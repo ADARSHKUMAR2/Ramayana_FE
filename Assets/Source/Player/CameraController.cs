@@ -1,0 +1,131 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Source.Player
+{
+    public class CameraController : MonoBehaviour
+    {
+        [Header("Target")]
+        [SerializeField] private Transform _target;
+        [SerializeField] private Vector3 _targetOffset = new Vector3(0f, 1.5f, 0f);
+
+        [Header("Orbit")]
+        [SerializeField] private float _sensitivity = 0.15f;
+        [SerializeField] private float _minPitch = -30f;
+        [SerializeField] private float _maxPitch = 65f;
+
+        [Header("Follow & Aim Offsets")]
+        [SerializeField] private float _defaultDistance = 4.5f;
+        [SerializeField] private float _aimDistance = 2.6f;
+        [SerializeField] private Vector3 _aimShoulderOffset = new Vector3(0.65f, 0.15f, 0f);
+        [SerializeField] private float _smoothSpeed = 12f;
+
+        [Header("Collision")]
+        [SerializeField] private LayerMask _collisionMask = ~0;
+        [SerializeField] private float _collisionRadius = 0.25f;
+
+        [Header("Input")]
+        [SerializeField] private InputActionAsset _inputActions;
+
+        public bool IsAiming { get; private set; }
+
+        private InputAction _lookAction;
+        private Vector2 _lookInput;
+        private float _yaw;
+        private float _pitch = 15f;
+        private float _currentDistance;
+        private Vector3 _currentShoulderOffset;
+
+        private void Awake()
+        {
+            _currentDistance = _defaultDistance;
+
+            if (_inputActions != null)
+            {
+                InputActionMap playerMap = _inputActions.FindActionMap("Player", true);
+                _lookAction = playerMap.FindAction("Look", true);
+            }
+        }
+
+        private void OnEnable()
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+
+            if (_lookAction != null)
+            {
+                _lookAction.performed += OnLookPerformed;
+                _lookAction.canceled += OnLookCanceled;
+                _lookAction.Enable();
+            }
+        }
+
+        private void OnDisable()
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+
+            if (_lookAction != null)
+            {
+                _lookAction.performed -= OnLookPerformed;
+                _lookAction.canceled -= OnLookCanceled;
+                _lookAction.Disable();
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (_target == null) return;
+
+            UpdateRotation();
+            UpdatePosition();
+        }
+
+        public void SetAiming(bool aiming)
+        {
+            IsAiming = aiming;
+        }
+
+        private void OnLookPerformed(InputAction.CallbackContext context)
+        {
+            _lookInput = context.ReadValue<Vector2>();
+        }
+
+        private void OnLookCanceled(InputAction.CallbackContext context)
+        {
+            _lookInput = Vector2.zero;
+        }
+
+        private void UpdateRotation()
+        {
+            _yaw += _lookInput.x * _sensitivity;
+            _pitch -= _lookInput.y * _sensitivity;
+            _pitch = Mathf.Clamp(_pitch, _minPitch, _maxPitch);
+        }
+
+        private void UpdatePosition()
+        {
+            Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+
+            float targetDistance = IsAiming ? _aimDistance : _defaultDistance;
+            Vector3 targetShoulder = IsAiming ? _aimShoulderOffset : Vector3.zero;
+
+            _currentDistance = Mathf.Lerp(_currentDistance, targetDistance, _smoothSpeed * Time.deltaTime);
+            _currentShoulderOffset = Vector3.Lerp(_currentShoulderOffset, targetShoulder, _smoothSpeed * Time.deltaTime);
+
+            Vector3 pivot = _target.position + _targetOffset + rotation * _currentShoulderOffset;
+            Vector3 desiredPosition = pivot - (rotation * Vector3.forward * _currentDistance);
+
+            Vector3 direction = desiredPosition - pivot;
+            float distance = direction.magnitude;
+
+            if (distance > 0.01f && Physics.SphereCast(pivot, _collisionRadius, direction.normalized, out RaycastHit hit, distance, _collisionMask, QueryTriggerInteraction.Ignore))
+            {
+                desiredPosition = pivot + direction.normalized * Mathf.Max(hit.distance - 0.1f, 0.3f);
+            }
+
+            transform.position = desiredPosition;
+            transform.rotation = rotation;
+        }
+    }
+}

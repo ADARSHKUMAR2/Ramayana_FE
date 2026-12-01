@@ -8,7 +8,8 @@
         "Source.Interaction",
         "Source.Quests",
         "Source.UI",
-        "Source.Audio"
+        "Source.Audio",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

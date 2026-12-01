@@ -1,0 +1,191 @@
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.InputSystem;
+
+namespace Source.Player
+{
+    [RequireComponent(typeof(CharacterController))]
+    public class PlayerController : MonoBehaviour
+    {
+        public static event UnityAction OnPlayerJumped;
+        public static event UnityAction OnPlayerLanded;
+
+        public static void RaisePlayerJumped() => OnPlayerJumped?.Invoke();
+        public static void RaisePlayerLanded() => OnPlayerLanded?.Invoke();
+
+        [Header("Movement")]
+        [SerializeField] private float _walkSpeed = 4.5f;
+        [SerializeField] private float _sprintSpeed = 7.5f;
+        [SerializeField] private float _rotationSpeed = 12f;
+
+        [Header("Jump & Gravity")]
+        [SerializeField] private float _jumpHeight = 1.6f;
+        [SerializeField] private float _gravity = -20f;
+
+        [Header("References")]
+        [SerializeField] private InputActionAsset _inputActions;
+        [SerializeField] private Transform _cameraTransform;
+
+        public bool IsGrounded { get; private set; }
+        public bool IsSprinting { get; private set; }
+        public Vector2 MoveInput { get; private set; }
+
+        private CharacterController _characterControllerComponent;
+        private InputAction _moveAction;
+        private InputAction _jumpAction;
+        private InputAction _sprintAction;
+
+        private Vector3 _velocity;
+        private bool _wasGrounded;
+
+        private void Awake()
+        {
+            _characterControllerComponent = GetComponent<CharacterController>();
+
+            if (_cameraTransform == null && Camera.main != null)
+            {
+                _cameraTransform = Camera.main.transform;
+            }
+
+            SetupInputActions();
+        }
+
+        private void OnEnable()
+        {
+            if (_moveAction != null)
+            {
+                _moveAction.performed += OnMovePerformed;
+                _moveAction.canceled += OnMoveCanceled;
+                _moveAction.Enable();
+            }
+
+            if (_jumpAction != null)
+            {
+                _jumpAction.performed += OnJumpPerformed;
+                _jumpAction.Enable();
+            }
+
+            if (_sprintAction != null)
+            {
+                _sprintAction.performed += OnSprintPerformed;
+                _sprintAction.canceled += OnSprintCanceled;
+                _sprintAction.Enable();
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_moveAction != null)
+            {
+                _moveAction.performed -= OnMovePerformed;
+                _moveAction.canceled -= OnMoveCanceled;
+                _moveAction.Disable();
+            }
+
+            if (_jumpAction != null)
+            {
+                _jumpAction.performed -= OnJumpPerformed;
+                _jumpAction.Disable();
+            }
+
+            if (_sprintAction != null)
+            {
+                _sprintAction.performed -= OnSprintPerformed;
+                _sprintAction.canceled -= OnSprintCanceled;
+                _sprintAction.Disable();
+            }
+        }
+
+        private void Update()
+        {
+            UpdateGroundedState();
+            MovePlayer();
+            ApplyGravity();
+        }
+
+        private void SetupInputActions()
+        {
+            if (_inputActions == null) return;
+
+            InputActionMap playerMap = _inputActions.FindActionMap("Player", true);
+            _moveAction = playerMap.FindAction("Move", true);
+            _jumpAction = playerMap.FindAction("Jump", true);
+            _sprintAction = playerMap.FindAction("Sprint", true);
+        }
+
+        private void OnMovePerformed(InputAction.CallbackContext context)
+        {
+            MoveInput = context.ReadValue<Vector2>();
+        }
+
+        private void OnMoveCanceled(InputAction.CallbackContext context)
+        {
+            MoveInput = Vector2.zero;
+        }
+
+        private void OnJumpPerformed(InputAction.CallbackContext context)
+        {
+            if (!IsGrounded) return;
+
+            _velocity.y = Mathf.Sqrt(_jumpHeight * -2f * _gravity);
+            RaisePlayerJumped();
+        }
+
+        private void OnSprintPerformed(InputAction.CallbackContext context)
+        {
+            IsSprinting = true;
+        }
+
+        private void OnSprintCanceled(InputAction.CallbackContext context)
+        {
+            IsSprinting = false;
+        }
+
+        private void UpdateGroundedState()
+        {
+            IsGrounded = _characterControllerComponent.isGrounded;
+
+            if (IsGrounded && _velocity.y < 0f)
+            {
+                _velocity.y = -2f;
+            }
+
+            if (!_wasGrounded && IsGrounded)
+            {
+                RaisePlayerLanded();
+            }
+
+            _wasGrounded = IsGrounded;
+        }
+
+        private void MovePlayer()
+        {
+            if (MoveInput.sqrMagnitude < 0.01f) return;
+
+            Vector3 forward = _cameraTransform != null ? _cameraTransform.forward : Vector3.forward;
+            Vector3 right = _cameraTransform != null ? _cameraTransform.right : Vector3.right;
+
+            forward.y = 0f;
+            right.y = 0f;
+            forward.Normalize();
+            right.Normalize();
+
+            Vector3 moveDirection = (forward * MoveInput.y + right * MoveInput.x).normalized;
+            float targetSpeed = IsSprinting ? _sprintSpeed : _walkSpeed;
+
+            _characterControllerComponent.Move(moveDirection * (targetSpeed * Time.deltaTime));
+
+            if (moveDirection.sqrMagnitude > 0.001f)
+            {
+                Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
+            }
+        }
+
+        private void ApplyGravity()
+        {
+            _velocity.y += _gravity * Time.deltaTime;
+            _characterControllerComponent.Move(_velocity * Time.deltaTime);
+        }
+    }
+}
