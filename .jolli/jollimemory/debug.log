@@ -1,0 +1,108 @@
+[2026-12-01T06:46:48.865Z] INFO  [SkillProjection] projectActiveSkills: 0 active (0 in registry)
+[2026-12-01T06:46:49.986Z] INFO  [RepoProfile] manual-disable MIGRATE → manuallyDisabled=false (pid=72093, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, fence=none, from=legacy-marker) ←  at wY (/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist/Extension.js:117:909) | at /Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist/Extension.js:118:953 | at async Ef (/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist/Extension.js:3:5846) | at async fY (/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist/Extension.js:118:572) | at async yo (/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist/Extension.js:118:475) | at async t.refreshHookPathsIfStale (/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist/Extension.js:4026:18339)
+[2026-12-01T06:46:50.202Z] INFO  [StorageFactory] StorageFactory.create: route=uncutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-01T06:46:50.275Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:46:50.427Z] INFO  [RepoProfile] manual-disable read → false (by=migrate:legacy-marker, pid=72093, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=undefined fence=none)
+[2026-12-01T06:46:50.428Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:46:50.456Z] INFO  [bridge] Merged mode activated {"branch":"main","creationPoint":"eed223a9","author":"Adarsh"}
+[2026-12-01T06:46:53.140Z] INFO  [StorageFactory] StorageFactory.create: route=uncutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-01T06:46:53.576Z] INFO  [StorageFactory] StorageFactory.create: route=uncutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-01T06:46:53.859Z] INFO  [SchemaV5Migration] Storage backend not initialized yet — skipping schema v5 migration (no data to migrate)
+[2026-12-01T06:46:53.859Z] INFO  [activate] Schema v5 migration: alreadyDone=false fresh=true migrated=0 skipped=0
+[2026-12-01T06:46:55.139Z] INFO  [Installer] Status: enabled=false, claude=false, git=false, geminiHook=false, hermesHook=false, worktreeHooks=false, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=0, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:46:55.141Z] INFO  [initialLoad] All panels loaded — updating status bar
+[2026-12-01T06:46:55.147Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:46:55.191Z] INFO  [Installer] Status: enabled=false, claude=false, git=false, geminiHook=false, hermesHook=false, worktreeHooks=false, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=0, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:46:55.194Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:46:55.933Z] INFO  [Installer] Status: enabled=false, claude=false, git=false, geminiHook=false, hermesHook=false, worktreeHooks=false, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=0, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:46:56.071Z] INFO  [Installer] Status: enabled=false, claude=false, git=false, geminiHook=false, hermesHook=false, worktreeHooks=false, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=0, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:46:56.092Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:46:56.095Z] INFO  [StorageFactory] StorageFactory.create: route=uncutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-01T06:46:56.908Z] INFO  [Installer] Status: enabled=false, claude=false, git=false, geminiHook=false, hermesHook=false, worktreeHooks=false, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=0, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:46:57.327Z] INFO  [RepoProfile] manual-disable read → false (by=manuallyDisabled, pid=72093, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=none)
+[2026-12-01T06:46:57.327Z] INFO  [activate] Auto-enabling Jolli Memory (no opt-out recorded)
+[2026-12-01T06:46:57.327Z] INFO  [bridge] enable() called
+[2026-12-01T06:46:57.388Z] INFO  [Installer] Installing Jolli Memory hooks
+[2026-12-01T06:46:57.874Z] INFO  [DispatchScripts] Wrote resolve-dist-path, run-hook, and run-cli scripts to /Users/adarsh/.jolli/jollimemory
+[2026-12-01T06:46:57.876Z] INFO  [DistPathWriter] Wrote dist-paths/vscode (version=0.99.18, distDir=/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist)
+[2026-12-01T06:46:57.895Z] INFO  [SkillInstaller] Wrote SKILL.md (revision 3) to /Users/adarsh/Ramayana_FE/.agents/skills/jolli-recall/SKILL.md
+[2026-12-01T06:46:57.899Z] INFO  [SkillInstaller] Wrote SKILL.md (revision 3) to /Users/adarsh/Ramayana_FE/.agents/skills/jolli-search/SKILL.md
+[2026-12-01T06:46:57.901Z] INFO  [SkillInstaller] Wrote SKILL.md (revision 6) to /Users/adarsh/Ramayana_FE/.agents/skills/jolli-local-run/SKILL.md
+[2026-12-01T06:46:57.902Z] INFO  [SkillInstaller] Wrote SKILL.md (revision 5) to /Users/adarsh/Ramayana_FE/.agents/skills/jolli-remote-run/SKILL.md
+[2026-12-01T06:46:57.904Z] INFO  [SkillInstaller] Wrote SKILL.md (revision 9) to /Users/adarsh/Ramayana_FE/.agents/skills/jolli/SKILL.md
+[2026-12-01T06:46:57.992Z] INFO  [GitExclude] Updated /Users/adarsh/Ramayana_FE/.git/info/exclude with 8 Jolli skill exclude paths
+[2026-12-01T06:46:57.993Z] INFO  [McpRegistration] Registered MCP server in /Users/adarsh/Ramayana_FE/.mcp.json
+[2026-12-01T06:46:57.994Z] INFO  [JsonMcpWriter] Registered MCP server in /Users/adarsh/Ramayana_FE/.cursor/mcp.json
+[2026-12-01T06:46:57.998Z] INFO  [JsonMcpWriter] MCP server already registered in /Users/adarsh/.gemini/settings.json — no write needed
+[2026-12-01T06:46:57.999Z] INFO  [JsonMcpWriter] MCP server already registered in /Users/adarsh/Library/Application Support/Code/User/mcp.json — no write needed
+[2026-12-01T06:46:58.000Z] INFO  [JsonMcpWriter] MCP server already registered in /Users/adarsh/Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json — no write needed
+[2026-12-01T06:46:58.001Z] INFO  [JsonMcpWriter] MCP server already registered in /Users/adarsh/.config/devin/config.json — no write needed
+[2026-12-01T06:46:58.001Z] INFO  [JsonMcpWriter] MCP server already registered in /Users/adarsh/.gemini/config/mcp_config.json — no write needed
+[2026-12-01T06:46:58.002Z] WARN  [GitHookInstaller] Existing post-commit hook found — Jolli Memory section appended
+[2026-12-01T06:46:58.007Z] INFO  [GitHookInstaller] Git post-commit hook installed
+[2026-12-01T06:46:58.011Z] INFO  [GitHookInstaller] Git post-rewrite hook installed
+[2026-12-01T06:46:58.012Z] INFO  [GitHookInstaller] Git prepare-commit-msg hook installed
+[2026-12-01T06:46:58.013Z] WARN  [GitHookInstaller] Existing post-merge hook found — Jolli Memory section appended
+[2026-12-01T06:46:58.017Z] INFO  [GitHookInstaller] Git post-merge hook installed
+[2026-12-01T06:46:58.018Z] WARN  [GitHookInstaller] Existing pre-push hook found — Jolli Memory section appended
+[2026-12-01T06:46:58.024Z] INFO  [GitHookInstaller] Git pre-push hook installed
+[2026-12-01T06:46:58.026Z] INFO  [GeminiHookInstaller] Gemini AfterAgent hook installed
+[2026-12-01T06:46:58.026Z] INFO  [Installer] Skipping v5 migration on vscode-extension source — Extension.ts owns it with UI
+[2026-12-01T06:46:58.026Z] INFO  [Installer] Installation complete
+[2026-12-01T06:46:58.028Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:46:58.063Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:46:58.894Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:46:59.213Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:46:59.308Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:46:59.980Z] INFO  [NoteService] detectNotes found 0 notes (0 in registry)
+[2026-12-01T06:47:00.482Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:47:56.870Z] INFO  [activate] Activating JolliMemory extension {"workspaceRoot":"/Users/adarsh/Ramayana_FE","extensionPath":"/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18"}
+[2026-12-01T06:47:57.006Z] INFO  [initialLoad] Loading all panels
+[2026-12-01T06:47:57.213Z] INFO  [RepoProfile] manual-disable read → false (by=manuallyDisabled, pid=74532, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=none)
+[2026-12-01T06:47:57.251Z] INFO  [PlanService] detectPlans found 0 plans (0 in registry)
+[2026-12-01T06:47:57.251Z] INFO  [NoteService] detectNotes found 0 notes (0 in registry)
+[2026-12-01T06:47:57.251Z] INFO  [references] detectReferences(*) found 0 (0 in registry)
+[2026-12-01T06:47:57.251Z] INFO  [SkillProjection] projectActiveSkills: 0 active (0 in registry)
+[2026-12-01T06:47:57.766Z] INFO  [StorageFactory] StorageFactory.create: route=uncutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-01T06:47:57.832Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:47:57.832Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:47:57.938Z] INFO  [bridge] Merged mode activated {"branch":"main","creationPoint":"eed223a9","author":"Adarsh"}
+[2026-12-01T06:48:00.411Z] INFO  [StorageFactory] StorageFactory.create: route=uncutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-01T06:48:00.944Z] INFO  [StorageFactory] StorageFactory.create: route=uncutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-01T06:48:01.164Z] INFO  [SchemaV5Migration] Storage backend not initialized yet — skipping schema v5 migration (no data to migrate)
+[2026-12-01T06:48:01.164Z] INFO  [activate] Schema v5 migration: alreadyDone=false fresh=true migrated=0 skipped=0
+[2026-12-01T06:48:01.831Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:48:01.831Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:48:01.832Z] INFO  [initialLoad] All panels loaded — updating status bar
+[2026-12-01T06:48:01.832Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:48:01.832Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:48:02.380Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:48:02.551Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:48:02.553Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:48:02.559Z] INFO  [StorageFactory] StorageFactory.create: route=uncutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-01T06:48:02.832Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:48:24.462Z] INFO  [activate] Activating JolliMemory extension {"workspaceRoot":"/Users/adarsh/Ramayana_FE","extensionPath":"/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18"}
+[2026-12-01T06:48:24.540Z] INFO  [initialLoad] Loading all panels
+[2026-12-01T06:48:25.050Z] INFO  [RepoProfile] manual-disable read → false (by=manuallyDisabled, pid=76144, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=none)
+[2026-12-01T06:48:25.089Z] INFO  [PlanService] detectPlans found 0 plans (0 in registry)
+[2026-12-01T06:48:25.089Z] INFO  [NoteService] detectNotes found 0 notes (0 in registry)
+[2026-12-01T06:48:25.089Z] INFO  [references] detectReferences(*) found 0 (0 in registry)
+[2026-12-01T06:48:25.089Z] INFO  [SkillProjection] projectActiveSkills: 0 active (0 in registry)
+[2026-12-01T06:48:25.375Z] INFO  [StorageFactory] StorageFactory.create: route=uncutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-01T06:48:25.437Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:48:25.437Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:48:25.718Z] INFO  [StorageFactory] StorageFactory.create: route=uncutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-01T06:48:25.803Z] INFO  [bridge] Merged mode activated {"branch":"main","creationPoint":"eed223a9","author":"Adarsh"}
+[2026-12-01T06:48:25.890Z] INFO  [StorageFactory] StorageFactory.create: route=uncutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-01T06:48:26.103Z] INFO  [SchemaV5Migration] Storage backend not initialized yet — skipping schema v5 migration (no data to migrate)
+[2026-12-01T06:48:26.103Z] INFO  [activate] Schema v5 migration: alreadyDone=false fresh=true migrated=0 skipped=0
+[2026-12-01T06:48:30.169Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:48:30.172Z] INFO  [initialLoad] All panels loaded — updating status bar
+[2026-12-01T06:48:30.172Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:48:30.197Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:48:30.199Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:48:30.689Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:48:30.765Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true
+[2026-12-01T06:48:30.771Z] INFO  [Installer] Checking Jolli Memory status
+[2026-12-01T06:48:30.772Z] INFO  [StorageFactory] StorageFactory.create: route=uncutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-01T06:48:31.149Z] INFO  [Installer] Status: enabled=true, claude=true, git=true, geminiHook=true, hermesHook=false, worktreeHooks=true, sessions=1, summaries=0, codex=false/undefined, gemini=true/true, enabledWorktrees=1, opencode=false/undefined, cursor=true/true, copilot=false/true, copilotChat=true, cline=true/true

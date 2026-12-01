@@ -1,0 +1,14 @@
+{
+    "name": "Source.Interaction",
+    "rootNamespace": "Source.Interaction",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": []
+}

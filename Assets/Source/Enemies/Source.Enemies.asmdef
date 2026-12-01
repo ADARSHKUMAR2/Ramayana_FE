@@ -1,0 +1,16 @@
+{
+    "name": "Source.Enemies",
+    "rootNamespace": "Source.Enemies",
+    "references": [
+        "Source.Combat"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

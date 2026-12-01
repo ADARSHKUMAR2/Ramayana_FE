@@ -1,0 +1,18 @@
+{
+    "name": "Source.UI",
+    "rootNamespace": "Source.UI",
+    "references": [
+        "Source.Quests",
+        "Source.Combat",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

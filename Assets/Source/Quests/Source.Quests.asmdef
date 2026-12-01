@@ -1,0 +1,16 @@
+{
+    "name": "Source.Quests",
+    "rootNamespace": "Source.Quests",
+    "references": [
+        "Source.Interaction"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,24 @@
+{
+    "name": "Source.Editor",
+    "rootNamespace": "Source.Editor",
+    "references": [
+        "Source.Player",
+        "Source.Combat",
+        "Source.Enemies",
+        "Source.Interaction",
+        "Source.Quests",
+        "Source.UI",
+        "Source.Audio"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
