@@ -30,7 +30,6 @@ namespace Source.Player
         public bool IsAiming { get; private set; }
 
         private InputAction _lookAction;
-        private Vector2 _lookInput;
         private float _yaw;
         private float _pitch = 15f;
         private float _currentDistance;
@@ -49,6 +48,7 @@ namespace Source.Player
 
         private void OnEnable()
         {
+            MobileInputController.OnLookInputChanged += OnMobileLookInputChanged;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
 
@@ -62,6 +62,7 @@ namespace Source.Player
 
         private void OnDisable()
         {
+            MobileInputController.OnLookInputChanged -= OnMobileLookInputChanged;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
@@ -77,7 +78,6 @@ namespace Source.Player
         {
             if (_target == null) return;
 
-            UpdateRotation();
             UpdatePosition();
         }
 
@@ -88,18 +88,23 @@ namespace Source.Player
 
         private void OnLookPerformed(InputAction.CallbackContext context)
         {
-            _lookInput = context.ReadValue<Vector2>();
+            if (Touchscreen.current != null) return;
+
+            Vector2 input = context.ReadValue<Vector2>();
+            ApplyLookDelta(input * _sensitivity);
         }
 
-        private void OnLookCanceled(InputAction.CallbackContext context)
+        private void OnLookCanceled(InputAction.CallbackContext context) { }
+
+        private void OnMobileLookInputChanged(Vector2 lookDelta)
         {
-            _lookInput = Vector2.zero;
+            ApplyLookDelta(lookDelta);
         }
 
-        private void UpdateRotation()
+        private void ApplyLookDelta(Vector2 lookDelta)
         {
-            _yaw += _lookInput.x * _sensitivity;
-            _pitch -= _lookInput.y * _sensitivity;
+            _yaw += lookDelta.x;
+            _pitch -= lookDelta.y;
             _pitch = Mathf.Clamp(_pitch, _minPitch, _maxPitch);
         }
 

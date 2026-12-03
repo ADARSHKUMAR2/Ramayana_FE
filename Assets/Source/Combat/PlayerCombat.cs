@@ -49,6 +49,9 @@ namespace Source.Combat
 
         private void OnEnable()
         {
+            MobileInputController.OnAimStateChanged += OnMobileAimStateChanged;
+            MobileInputController.OnFireRequested += OnMobileFireRequested;
+
             if (_aimAction != null)
             {
                 _aimAction.performed += OnAimPerformed;
@@ -65,6 +68,9 @@ namespace Source.Combat
 
         private void OnDisable()
         {
+            MobileInputController.OnAimStateChanged -= OnMobileAimStateChanged;
+            MobileInputController.OnFireRequested -= OnMobileFireRequested;
+
             if (_aimAction != null)
             {
                 _aimAction.performed -= OnAimPerformed;
@@ -105,6 +111,19 @@ namespace Source.Combat
         }
 
         private void OnAttackPerformed(InputAction.CallbackContext context)
+        {
+            if (!IsAiming) return;
+            if (Time.time < _nextFireTime) return;
+
+            FireArrow();
+        }
+
+        private void OnMobileAimStateChanged(bool isAiming)
+        {
+            SetAiming(isAiming);
+        }
+
+        private void OnMobileFireRequested()
         {
             if (!IsAiming) return;
             if (Time.time < _nextFireTime) return;

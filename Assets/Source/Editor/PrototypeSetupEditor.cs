@@ -2,6 +2,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using Source.Combat;
 using Source.Player;
 
@@ -13,6 +15,7 @@ namespace Source.Editor
         private const string RamaPrefabPath = "Assets/Prefabs/Player/Rama_Placeholder.prefab";
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
         private const string TestArenaScenePath = "Assets/Scenes/TestArena.unity";
+        private const string MobileCanvasName = "MobileControlsCanvas";
 
         [MenuItem("Project Ayodhya/Setup M2 TestArena")]
         public static void SetupM2TestArena()
@@ -154,8 +157,171 @@ namespace Source.Editor
             healthSo.FindProperty("_defeatBehaviour").enumValueIndex = (int)DefeatBehaviour.DeactivateGameObject;
             healthSo.ApplyModifiedPropertiesWithoutUndo();
 
+            CreateMobileControls();
+
             EditorSceneManager.SaveOpenScenes();
             Debug.Log("[Project Ayodhya] M2 TestArena setup complete.");
+        }
+
+        private static void CreateMobileControls()
+        {
+            GameObject existingCanvas = GameObject.Find(MobileCanvasName);
+            if (existingCanvas != null)
+            {
+                Object.DestroyImmediate(existingCanvas);
+            }
+
+            if (Object.FindFirstObjectByType<EventSystem>() == null)
+            {
+                GameObject eventSystemObject = new GameObject("EventSystem");
+                eventSystemObject.AddComponent<EventSystem>();
+                UnityEngine.InputSystem.UI.InputSystemUIInputModule inputModule =
+                    eventSystemObject.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+                inputModule.AssignDefaultActions();
+            }
+
+            GameObject canvasObject = new GameObject(MobileCanvasName, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            MobileInputController mobileInputController = canvasObject.AddComponent<MobileInputController>();
+            ConfigureTouchVisibility(canvasObject);
+
+            RectTransform lookArea = CreateRect("LookArea", canvasObject.transform,
+                new Vector2(0.5f, 0f), new Vector2(1f, 1f), new Vector2(0.5f, 0f), new Vector2(1f, 1f));
+            lookArea.SetAsFirstSibling();
+            Image lookImage = lookArea.gameObject.AddComponent<Image>();
+            lookImage.color = new Color(1f, 1f, 1f, 0.015f);
+            lookImage.raycastTarget = true;
+            AddPointerHandler(lookArea.gameObject, "HandleLookPointerDown", "HandleLookPointerUp", "HandleLookDrag", mobileInputController);
+
+            RectTransform movementArea = CreateRect("MovementArea", canvasObject.transform,
+                new Vector2(0f, 0f), new Vector2(0f, 0f), Vector2.zero, new Vector2(235f, 190f));
+            movementArea.sizeDelta = new Vector2(340f, 340f);
+            Image movementAreaImage = movementArea.gameObject.AddComponent<Image>();
+            movementAreaImage.color = new Color(0.08f, 0.1f, 0.13f, 0.28f);
+            movementAreaImage.raycastTarget = true;
+            AddPointerHandler(movementArea.gameObject, "HandleMovePointerDown", "HandleMovePointerUp", "HandleMoveDrag", mobileInputController);
+
+            RectTransform stick = CreateRect("Stick", movementArea,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            stick.sizeDelta = new Vector2(90f, 90f);
+            Image stickImage = stick.gameObject.AddComponent<Image>();
+            stickImage.color = new Color(0.85f, 0.9f, 1f, 0.42f);
+            stickImage.raycastTarget = false;
+            mobileInputController.Configure(movementArea, stick);
+
+            CreateActionButton(canvasObject.transform, "JumpButton", "JUMP", mobileInputController,
+                nameof(MobileInputController.OnJumpButtonPressed), Vector2.one, new Vector2(1f, 0f), new Vector2(-150f, 155f));
+
+            RectTransform sprintButton = CreateActionButton(canvasObject.transform, "SprintButton", "RUN", mobileInputController,
+                nameof(MobileInputController.OnSprintButtonPressed), Vector2.one, new Vector2(1f, 0f), new Vector2(-275f, 155f));
+            AddPointerHandler(sprintButton.gameObject, nameof(MobileInputController.HandleSprintPointerDown), nameof(MobileInputController.HandleSprintPointerUp), null, mobileInputController);
+
+            RectTransform aimButton = CreateActionButton(canvasObject.transform, "AimButton", "AIM", mobileInputController,
+                nameof(MobileInputController.OnAimButtonPressed), Vector2.one, new Vector2(1f, 0f), new Vector2(-150f, 285f));
+            aimButton.GetComponent<Button>().enabled = false;
+            AddPointerHandler(aimButton.gameObject, nameof(MobileInputController.HandleAimPointerDown), nameof(MobileInputController.HandleAimPointerUp), null, mobileInputController);
+
+            sprintButton.GetComponent<Button>().enabled = false;
+
+            CreateActionButton(canvasObject.transform, "FireButton", "FIRE", mobileInputController,
+                nameof(MobileInputController.OnFireButtonPressed), Vector2.one, new Vector2(1f, 0f), new Vector2(-285f, 315f));
+
+            EditorUtility.SetDirty(canvasObject);
+        }
+
+        private static void ConfigureTouchVisibility(GameObject canvasObject)
+        {
+            canvasObject.GetComponent<MobileInputController>().ConfigureTouchVisibility(true);
+        }
+
+        private static RectTransform CreateActionButton(
+            Transform parent,
+            string objectName,
+            string label,
+            MobileInputController mobileInputController,
+            string clickMethod,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 anchoredPosition)
+        {
+            RectTransform buttonRect = CreateRect(objectName, parent, anchorMin, anchorMax, anchorMax, anchorMax);
+            buttonRect.sizeDelta = new Vector2(104f, 104f);
+            buttonRect.anchoredPosition = anchoredPosition;
+
+            Image buttonImage = buttonRect.gameObject.AddComponent<Image>();
+            buttonImage.color = new Color(0.08f, 0.1f, 0.13f, 0.64f);
+            Button button = buttonRect.gameObject.AddComponent<Button>();
+            button.targetGraphic = buttonImage;
+            button.onClick.AddListener(() =>
+            {
+                switch (clickMethod)
+                {
+                    case nameof(MobileInputController.OnJumpButtonPressed):
+                        mobileInputController.OnJumpButtonPressed();
+                        break;
+                    case nameof(MobileInputController.OnFireButtonPressed):
+                        mobileInputController.OnFireButtonPressed();
+                        break;
+                }
+            });
+
+            GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            labelObject.transform.SetParent(buttonRect, false);
+            RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+            Text text = labelObject.GetComponent<Text>();
+            text.text = label;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = Color.white;
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = 22;
+            text.raycastTarget = false;
+
+            return buttonRect;
+        }
+
+        private static RectTransform CreateRect(
+            string objectName,
+            Transform parent,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 pivot,
+            Vector2 anchoredPosition)
+        {
+            GameObject rectObject = new GameObject(objectName, typeof(RectTransform));
+            rectObject.transform.SetParent(parent, false);
+            RectTransform rectTransform = rectObject.GetComponent<RectTransform>();
+            rectTransform.anchorMin = anchorMin;
+            rectTransform.anchorMax = anchorMax;
+            rectTransform.pivot = pivot;
+            rectTransform.anchoredPosition = anchoredPosition;
+            if (anchorMin != anchorMax)
+            {
+                rectTransform.offsetMin = Vector2.zero;
+                rectTransform.offsetMax = Vector2.zero;
+            }
+
+            return rectTransform;
+        }
+
+        private static void AddPointerHandler(
+            GameObject target,
+            string pointerDownMethod,
+            string pointerUpMethod,
+            string dragMethod,
+            MobileInputController mobileInputController)
+        {
+            MobilePointerHandler pointerHandler = target.AddComponent<MobilePointerHandler>();
+            pointerHandler.Configure(mobileInputController, pointerDownMethod, pointerUpMethod, dragMethod);
         }
     }
 }

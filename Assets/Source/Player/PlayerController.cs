@@ -52,6 +52,10 @@ namespace Source.Player
 
         private void OnEnable()
         {
+            MobileInputController.OnMoveInputChanged += OnMobileMoveInputChanged;
+            MobileInputController.OnJumpRequested += OnMobileJumpRequested;
+            MobileInputController.OnSprintStateChanged += OnMobileSprintStateChanged;
+
             if (_moveAction != null)
             {
                 _moveAction.performed += OnMovePerformed;
@@ -75,6 +79,10 @@ namespace Source.Player
 
         private void OnDisable()
         {
+            MobileInputController.OnMoveInputChanged -= OnMobileMoveInputChanged;
+            MobileInputController.OnJumpRequested -= OnMobileJumpRequested;
+            MobileInputController.OnSprintStateChanged -= OnMobileSprintStateChanged;
+
             if (_moveAction != null)
             {
                 _moveAction.performed -= OnMovePerformed;
@@ -139,6 +147,24 @@ namespace Source.Player
         private void OnSprintCanceled(InputAction.CallbackContext context)
         {
             IsSprinting = false;
+        }
+
+        private void OnMobileMoveInputChanged(Vector2 input)
+        {
+            MoveInput = input;
+        }
+
+        private void OnMobileJumpRequested()
+        {
+            if (!IsGrounded) return;
+
+            _velocity.y = Mathf.Sqrt(_jumpHeight * -2f * _gravity);
+            RaisePlayerJumped();
+        }
+
+        private void OnMobileSprintStateChanged(bool isSprinting)
+        {
+            IsSprinting = isSprinting;
         }
 
         private void UpdateGroundedState()
