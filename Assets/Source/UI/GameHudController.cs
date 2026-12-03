@@ -1,0 +1,187 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.InputSystem;
+using TMPro;
+using Source.Combat;
+using Source.Interaction;
+using Source.Quests;
+
+namespace Source.UI
+{
+    public class GameHudController : MonoBehaviour
+    {
+        [Header("Panels")]
+        [SerializeField] private GameObject _healthPanel;
+        [SerializeField] private GameObject _questPanel;
+        [SerializeField] private GameObject _interactionPromptPanel;
+        [SerializeField] private GameObject _aimReticle;
+
+        [Header("Text")]
+        [SerializeField] private TMP_Text _healthText;
+        [SerializeField] private TMP_Text _questTitleText;
+        [SerializeField] private TMP_Text _objectiveText;
+        [SerializeField] private TMP_Text _interactionPromptText;
+
+        [Header("Health Bar")]
+        [SerializeField] private Image _healthFillImage;
+
+        [Header("Scene References")]
+        [SerializeField] private Health _playerHealthComponent;
+        [SerializeField] private QuestManager _questManagerComponent;
+        [SerializeField] private InteractionController _interactionControllerComponent;
+        [SerializeField] private PlayerCombat _playerCombatComponent;
+
+        private void Awake()
+        {
+            ResolveHudVisualReferences();
+            ResolveSceneReferences();
+            InitializeHud();
+        }
+
+        private void OnEnable()
+        {
+            Health.OnHealthChanged += OnHealthChanged;
+            QuestManager.OnQuestStarted += OnQuestStarted;
+            QuestManager.OnObjectiveCompleted += OnObjectiveCompleted;
+            QuestManager.OnQuestCompleted += OnQuestCompleted;
+            InteractionController.OnTargetChanged += OnInteractionTargetChanged;
+            InteractionController.OnPromptChanged += OnInteractionPromptChanged;
+            PlayerCombat.OnAimStateChanged += OnAimStateChanged;
+        }
+
+        private void OnDisable()
+        {
+            Health.OnHealthChanged -= OnHealthChanged;
+            QuestManager.OnQuestStarted -= OnQuestStarted;
+            QuestManager.OnObjectiveCompleted -= OnObjectiveCompleted;
+            QuestManager.OnQuestCompleted -= OnQuestCompleted;
+            InteractionController.OnTargetChanged -= OnInteractionTargetChanged;
+            InteractionController.OnPromptChanged -= OnInteractionPromptChanged;
+            PlayerCombat.OnAimStateChanged -= OnAimStateChanged;
+        }
+
+        private void ResolveHudVisualReferences()
+        {
+            if (_healthPanel == null) _healthPanel = FindChild("HealthPanel");
+            if (_questPanel == null) _questPanel = FindChild("QuestPanel");
+            if (_interactionPromptPanel == null) _interactionPromptPanel = FindChild("InteractionPrompt");
+            if (_aimReticle == null) _aimReticle = FindChild("AimReticle");
+            if (_healthText == null) _healthText = FindChildComponent<TMP_Text>("HealthValue");
+            if (_questTitleText == null) _questTitleText = FindChildComponent<TMP_Text>("QuestTitle");
+            if (_objectiveText == null) _objectiveText = FindChildComponent<TMP_Text>("CurrentObjective");
+            if (_interactionPromptText == null) _interactionPromptText = FindChildComponent<TMP_Text>("PromptText");
+            if (_healthFillImage == null) _healthFillImage = FindChildComponent<Image>("HealthFill");
+        }
+
+        private GameObject FindChild(string childName)
+        {
+            Transform child = transform.Find("SafeArea/" + childName);
+            return child != null ? child.gameObject : null;
+        }
+
+        private TComponent FindChildComponent<TComponent>(string childName) where TComponent : Component
+        {
+            Transform child = transform.Find("SafeArea/" + childName);
+            return child != null ? child.GetComponent<TComponent>() : null;
+        }
+
+        private void ResolveSceneReferences()
+        {
+            if (_playerHealthComponent == null)
+            {
+                GameObject player = GameObject.FindWithTag("Player");
+                if (player != null) _playerHealthComponent = player.GetComponent<Health>();
+            }
+
+            if (_questManagerComponent == null) _questManagerComponent = Object.FindAnyObjectByType<QuestManager>();
+            if (_interactionControllerComponent == null) _interactionControllerComponent = Object.FindAnyObjectByType<InteractionController>();
+            if (_playerCombatComponent == null) _playerCombatComponent = Object.FindAnyObjectByType<PlayerCombat>();
+        }
+
+        private void InitializeHud()
+        {
+            if (_healthPanel != null) _healthPanel.SetActive(_playerHealthComponent != null);
+            if (_questPanel != null) _questPanel.SetActive(_questManagerComponent != null);
+            if (_interactionPromptPanel != null) _interactionPromptPanel.SetActive(false);
+            if (_aimReticle != null) _aimReticle.SetActive(_playerCombatComponent != null && _playerCombatComponent.IsAiming);
+
+            if (_playerHealthComponent != null)
+            {
+                UpdateHealth(_playerHealthComponent.CurrentHealth, _playerHealthComponent.MaximumHealth);
+            }
+
+            if (_questManagerComponent != null)
+            {
+                UpdateQuest(_questManagerComponent);
+            }
+
+            if (_interactionControllerComponent != null && _interactionControllerComponent.CurrentTarget != null)
+            {
+                UpdateInteractionPrompt(_interactionControllerComponent.CurrentTarget.Prompt);
+            }
+        }
+
+        private void OnHealthChanged(Health healthComponent, float currentHealth, float maximumHealth)
+        {
+            if (healthComponent != _playerHealthComponent) return;
+            UpdateHealth(currentHealth, maximumHealth);
+        }
+
+        private void OnQuestStarted(QuestManager questManager)
+        {
+            if (questManager != _questManagerComponent) return;
+            UpdateQuest(questManager);
+        }
+
+        private void OnObjectiveCompleted(QuestManager questManager, QuestObjectiveId objectiveId)
+        {
+            if (questManager != _questManagerComponent) return;
+            UpdateQuest(questManager);
+        }
+
+        private void OnQuestCompleted(QuestManager questManager)
+        {
+            if (questManager != _questManagerComponent) return;
+            UpdateQuest(questManager);
+        }
+
+        private void OnInteractionTargetChanged(Interactable interactable)
+        {
+            UpdateInteractionPrompt(interactable != null ? interactable.Prompt : string.Empty);
+        }
+
+        private void OnInteractionPromptChanged(string prompt)
+        {
+            UpdateInteractionPrompt(prompt);
+        }
+
+        private void OnAimStateChanged(bool isAiming)
+        {
+            if (_aimReticle != null) _aimReticle.SetActive(isAiming);
+        }
+
+        private void UpdateHealth(float currentHealth, float maximumHealth)
+        {
+            float normalizedHealth = maximumHealth > 0f ? Mathf.Clamp01(currentHealth / maximumHealth) : 0f;
+            if (_healthFillImage != null) _healthFillImage.fillAmount = normalizedHealth;
+            if (_healthText != null) _healthText.text = Mathf.CeilToInt(currentHealth) + " / " + Mathf.CeilToInt(maximumHealth);
+        }
+
+        private void UpdateQuest(QuestManager questManager)
+        {
+            if (_questTitleText != null) _questTitleText.text = questManager.QuestTitle;
+            if (_objectiveText != null) _objectiveText.text = questManager.GetCurrentObjectiveDescription();
+        }
+
+        private void UpdateInteractionPrompt(string prompt)
+        {
+            bool hasPrompt = !string.IsNullOrWhiteSpace(prompt);
+            if (_interactionPromptPanel != null) _interactionPromptPanel.SetActive(hasPrompt);
+            if (_interactionPromptText != null)
+            {
+                string inputHint = Touchscreen.current != null ? "USE" : "E";
+                _interactionPromptText.text = hasPrompt ? inputHint + "  ·  " + prompt : string.Empty;
+            }
+        }
+    }
+}

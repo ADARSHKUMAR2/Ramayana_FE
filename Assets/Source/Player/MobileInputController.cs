@@ -13,6 +13,7 @@ namespace Source.Player
         public static event UnityAction<bool> OnSprintStateChanged;
         public static event UnityAction<bool> OnAimStateChanged;
         public static event UnityAction OnFireRequested;
+        public static event UnityAction OnInteractRequested;
 
         public static void RaiseMoveInputChanged(Vector2 input) => OnMoveInputChanged?.Invoke(input);
         public static void RaiseLookInputChanged(Vector2 input) => OnLookInputChanged?.Invoke(input);
@@ -20,6 +21,7 @@ namespace Source.Player
         public static void RaiseSprintStateChanged(bool isSprinting) => OnSprintStateChanged?.Invoke(isSprinting);
         public static void RaiseAimStateChanged(bool isAiming) => OnAimStateChanged?.Invoke(isAiming);
         public static void RaiseFireRequested() => OnFireRequested?.Invoke();
+        public static void RaiseInteractRequested() => OnInteractRequested?.Invoke();
 
         [SerializeField, Min(20f)] private float _joystickRadius = 90f;
         [SerializeField, Min(0.01f)] private float _lookSensitivity = 0.18f;
@@ -112,6 +114,7 @@ namespace Source.Player
 
         public void OnJumpButtonPressed() => RaiseJumpRequested();
         public void OnFireButtonPressed() => RaiseFireRequested();
+        public void OnInteractButtonPressed() => RaiseInteractRequested();
 
         public void OnAimButtonPressed() => RaiseAimStateChanged(true);
         public void OnAimButtonReleased() => RaiseAimStateChanged(false);

@@ -1,0 +1,180 @@
+using System;
+using UnityEngine;
+using UnityEngine.Events;
+using Source.Interaction;
+
+namespace Source.Quests
+{
+    public enum ObjectiveStatus
+    {
+        Incomplete,
+        Complete,
+        Locked
+    }
+
+    [Serializable]
+    public struct ObjectiveDefinition
+    {
+        [SerializeField] private QuestObjectiveId _id;
+        [SerializeField] private string _description;
+        [SerializeField] private ObjectiveStatus _status;
+
+        public QuestObjectiveId Id => _id;
+        public string Description => _description;
+        public ObjectiveStatus Status => _status;
+
+        public ObjectiveDefinition WithStatus(ObjectiveStatus status)
+        {
+            ObjectiveDefinition result = this;
+            result._status = status;
+            return result;
+        }
+    }
+
+    public class QuestManager : MonoBehaviour
+    {
+        public static event UnityAction<QuestManager> OnQuestStarted;
+        public static event UnityAction<QuestManager, QuestObjectiveId> OnObjectiveCompleted;
+        public static event UnityAction<QuestManager> OnQuestCompleted;
+
+        public static void RaiseQuestStarted(QuestManager questManager) => OnQuestStarted?.Invoke(questManager);
+        public static void RaiseObjectiveCompleted(QuestManager questManager, QuestObjectiveId objectiveId) => OnObjectiveCompleted?.Invoke(questManager, objectiveId);
+        public static void RaiseQuestCompleted(QuestManager questManager) => OnQuestCompleted?.Invoke(questManager);
+
+        [Header("Quest Definition")]
+        [SerializeField] private string _questTitle = "The Disturbance in the Forest";
+        [SerializeField] private ObjectiveDefinition[] _objectives;
+
+        public string QuestTitle => _questTitle;
+        public ObjectiveDefinition[] Objectives => _objectives;
+        public bool IsCompleted { get; private set; }
+        public int CompletedObjectiveCount { get; private set; }
+
+        private void Start()
+        {
+            BeginQuest();
+        }
+
+        private void OnEnable()
+        {
+            Interactable.OnInteracted += OnInteractableInteracted;
+        }
+
+        private void OnDisable()
+        {
+            Interactable.OnInteracted -= OnInteractableInteracted;
+        }
+
+        public void BeginQuest()
+        {
+            IsCompleted = false;
+            CompletedObjectiveCount = 0;
+            ResetObjectiveStatuses();
+            RaiseQuestStarted(this);
+        }
+
+        public void CompleteObjective(QuestObjectiveId objectiveId)
+        {
+            if (IsCompleted) return;
+            if (_objectives == null || _objectives.Length == 0) return;
+            if (objectiveId == QuestObjectiveId.None) return;
+
+            int index = FindObjectiveIndex(objectiveId);
+            if (index < 0) return;
+
+            ObjectiveDefinition current = _objectives[index];
+            if (current.Status != ObjectiveStatus.Incomplete) return;
+
+            _objectives[index] = current.WithStatus(ObjectiveStatus.Complete);
+            CompletedObjectiveCount++;
+
+            UnlockNextObjective(index);
+
+            RaiseObjectiveCompleted(this, objectiveId);
+            TryCompleteQuest();
+        }
+
+        public string GetCurrentObjectiveDescription()
+        {
+            if (IsCompleted) return "Quest complete";
+
+            for (int i = 0; i < _objectives.Length; i++)
+            {
+                if (_objectives[i].Status == ObjectiveStatus.Incomplete) return _objectives[i].Description;
+            }
+
+            return "Find the next objective";
+        }
+
+        public float GetCompletionProgress()
+        {
+            if (_objectives == null || _objectives.Length == 0) return 0f;
+            return (float)CompletedObjectiveCount / _objectives.Length;
+        }
+
+        private void TryCompleteQuest()
+        {
+            if (_objectives == null || _objectives.Length == 0) return;
+
+            for (int i = 0; i < _objectives.Length; i++)
+            {
+                if (_objectives[i].Status != ObjectiveStatus.Complete) return;
+            }
+
+            IsCompleted = true;
+            RaiseQuestCompleted(this);
+        }
+
+        private void UnlockNextObjective(int completedIndex)
+        {
+            int nextIndex = completedIndex + 1;
+            if (nextIndex >= _objectives.Length) return;
+            if (_objectives[nextIndex].Status != ObjectiveStatus.Locked) return;
+
+            _objectives[nextIndex] = _objectives[nextIndex].WithStatus(ObjectiveStatus.Incomplete);
+        }
+
+        private void OnInteractableInteracted(Interactable interactable)
+        {
+            if (interactable == null) return;
+            CompleteObjective(interactable.ObjectiveId);
+        }
+
+        private int FindObjectiveIndex(QuestObjectiveId objectiveId)
+        {
+            if (_objectives == null) return -1;
+
+            for (int i = 0; i < _objectives.Length; i++)
+            {
+                if (_objectives[i].Id == objectiveId) return i;
+            }
+
+            return -1;
+        }
+
+        private void ResetObjectiveStatuses()
+        {
+            if (_objectives == null) return;
+
+            for (int i = 0; i < _objectives.Length; i++)
+            {
+                ObjectiveStatus initialStatus = i == 0 ? ObjectiveStatus.Incomplete : ObjectiveStatus.Locked;
+                _objectives[i] = _objectives[i].WithStatus(initialStatus);
+            }
+        }
+
+        private void OnValidate()
+        {
+            if (_objectives == null) return;
+
+            for (int i = 0; i < _objectives.Length; i++)
+            {
+                ObjectiveDefinition objective = _objectives[i];
+                if (objective.Status == ObjectiveStatus.Locked)
+                {
+                    _objectives[i] = objective.WithStatus(i == 0 ? ObjectiveStatus.Incomplete : ObjectiveStatus.Locked);
+                }
+            }
+        }
+    }
+}

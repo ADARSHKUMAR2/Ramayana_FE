@@ -4,6 +4,9 @@
     "references": [
         "Source.Quests",
         "Source.Combat",
+        "Source.Interaction",
+        "Unity.InputSystem",
+        "Unity.ugui",
         "Unity.TextMeshPro"
     ],
     "includePlatforms": [],

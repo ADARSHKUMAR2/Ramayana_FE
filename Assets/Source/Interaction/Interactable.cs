@@ -1,0 +1,125 @@
+using UnityEngine;
+using UnityEngine.Events;
+using Source.Player;
+
+namespace Source.Interaction
+{
+    public enum QuestObjectiveId
+    {
+        None,
+        FollowForestTrail,
+        InvestigateBlockedRoute,
+        FindForestClue,
+        ActivateAncientMechanism,
+        DefeatForestHostile,
+        ReachAncientLandmark,
+        DiscoverHiddenViewpoint,
+        DiscoverLoreObject
+    }
+
+    public enum InteractionType
+    {
+        Inspect,
+        Activate,
+        Collect
+    }
+
+    public class Interactable : MonoBehaviour
+    {
+        public static event UnityAction<Interactable> OnInteracted;
+        public static void RaiseInteracted(Interactable interactable) => OnInteracted?.Invoke(interactable);
+
+        [Header("Interaction")]
+        [SerializeField] private InteractionType _interactionType = InteractionType.Inspect;
+        [SerializeField] private QuestObjectiveId _objectiveId = QuestObjectiveId.None;
+        [SerializeField] private string _interactionPrompt = "Interact";
+        [SerializeField, TextArea] private string _interactionDescription;
+        [SerializeField] private bool _canInteractMultipleTimes = true;
+        [SerializeField] private bool _requiresAim = false;
+
+        [Header("Visual Feedback")]
+        [SerializeField] private Material _highlightMaterial;
+        [SerializeField] private float _highlightDuration = 0.3f;
+
+        public InteractionType Type => _interactionType;
+        public QuestObjectiveId ObjectiveId => _objectiveId;
+        public string Prompt => _interactionPrompt;
+        public string Description => _interactionDescription;
+        public bool CanInteractMultipleTimes => _canInteractMultipleTimes;
+        public bool RequiresAim => _requiresAim;
+        public bool HasBeenInteracted { get; private set; }
+
+        private Collider _colliderComponent;
+        private Material[] _originalMaterials;
+        private Renderer _rendererComponent;
+
+        private void Awake()
+        {
+            _colliderComponent = GetComponent<SphereCollider>();
+            if (_colliderComponent == null)
+            {
+                _colliderComponent = gameObject.AddComponent<SphereCollider>();
+            }
+
+            _colliderComponent.isTrigger = true;
+            _rendererComponent = GetComponentInChildren<Renderer>();
+            if (_rendererComponent != null)
+            {
+                _originalMaterials = _rendererComponent.materials;
+            }
+        }
+
+        public bool CanInteract(GameObject interactor)
+        {
+            if (!_canInteractMultipleTimes && HasBeenInteracted) return false;
+            if (_requiresAim && !IsPlayerAiming(interactor)) return false;
+            return true;
+        }
+
+        public void Interact(GameObject interactor)
+        {
+            if (!CanInteract(interactor)) return;
+
+            HasBeenInteracted = true;
+            OnInteractionPerformed(interactor);
+            RaiseInteracted(this);
+
+            if (!_canInteractMultipleTimes)
+            {
+                _colliderComponent.enabled = false;
+            }
+        }
+
+        private void OnValidate()
+        {
+            Collider collider = GetComponent<SphereCollider>();
+            if (collider != null) collider.isTrigger = true;
+        }
+
+        protected virtual void OnInteractionPerformed(GameObject interactor)
+        {
+            if (_highlightMaterial != null && _rendererComponent != null)
+            {
+                Material[] highlighted = new Material[_originalMaterials.Length];
+                for (int i = 0; i < highlighted.Length; i++) highlighted[i] = _highlightMaterial;
+                _rendererComponent.materials = highlighted;
+                Invoke(nameof(RestoreOriginalMaterials), _highlightDuration);
+            }
+        }
+
+        private void RestoreOriginalMaterials()
+        {
+            if (_rendererComponent != null && _originalMaterials != null)
+            {
+                _rendererComponent.materials = _originalMaterials;
+            }
+        }
+
+        private bool IsPlayerAiming(GameObject interactor)
+        {
+            IPlayerAimingState aimingState = interactor.GetComponentInChildren<IPlayerAimingState>();
+            return aimingState != null && aimingState.IsAiming;
+        }
+
+    }
+}

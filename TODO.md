@@ -58,8 +58,8 @@ Tracking progress for the 20–30 minute vertical slice (**Forest of Trials**) b
 ---
 
 ## M5 — Vertical Slice Integration
-- [ ] Implement `Interactable` system (inspect clues/lore, activate mechanisms, collect discoveries)
-- [ ] Implement `QuestManager` for *The Disturbance in the Forest*
+- [x] Implement `Interactable` system (inspect clues/lore, activate mechanisms, collect discoveries)
+- [x] Implement `QuestManager` for *The Disturbance in the Forest*
 - [ ] Add 2 optional discoveries (e.g., hidden viewpoint + lore object)
 - [ ] Implement `UIManager`:
   - [ ] HUD (health, current objective, aim reticle, interaction prompts)

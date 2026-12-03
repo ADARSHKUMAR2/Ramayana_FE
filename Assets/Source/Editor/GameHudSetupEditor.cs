@@ -1,0 +1,334 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using Source.Combat;
+using Source.Interaction;
+using Source.Player;
+using Source.Quests;
+using Source.UI;
+
+namespace Source.Editor
+{
+    public static class GameHudSetupEditor
+    {
+        private const string HudPrefabPath = "Assets/Prefabs/UI/Ayodhya_GameHUD.prefab";
+
+        [MenuItem("Project Ayodhya/Create Ayodhya HUD Prefab")]
+        public static void CreateHudPrefab()
+        {
+            EnsureUiPrefabFolder();
+            GameObject canvasObject = BuildHudCanvas();
+            PrefabUtility.SaveAsPrefabAsset(canvasObject, HudPrefabPath);
+            Object.DestroyImmediate(canvasObject);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Ayodhya HUD prefab created: " + HudPrefabPath);
+        }
+
+        [MenuItem("Project Ayodhya/Wire Selected HUD References")]
+        public static void WireSelectedHudReferences()
+        {
+            GameObject selectedObject = Selection.activeGameObject;
+            if (selectedObject == null)
+            {
+                EditorUtility.DisplayDialog("Wire HUD", "Select the HUD root object in the Hierarchy first.", "OK");
+                return;
+            }
+
+            GameHudController hudControllerComponent = selectedObject.GetComponent<GameHudController>();
+            if (hudControllerComponent == null)
+            {
+                EditorUtility.DisplayDialog("Wire HUD", "The selected object does not have a GameHudController component.", "OK");
+                return;
+            }
+
+            SerializedObject serializedObject = new SerializedObject(hudControllerComponent);
+            AssignChildGameObject(serializedObject, "_healthPanel", selectedObject.transform, "SafeArea/HealthPanel");
+            AssignChildGameObject(serializedObject, "_questPanel", selectedObject.transform, "SafeArea/QuestPanel");
+            AssignChildGameObject(serializedObject, "_interactionPromptPanel", selectedObject.transform, "SafeArea/InteractionPrompt");
+            AssignChildGameObject(serializedObject, "_aimReticle", selectedObject.transform, "SafeArea/AimReticle");
+            AssignChildComponent<TMP_Text>(serializedObject, "_healthText", selectedObject.transform, "SafeArea/HealthPanel/HealthValue");
+            AssignChildComponent<TMP_Text>(serializedObject, "_questTitleText", selectedObject.transform, "SafeArea/QuestPanel/QuestTitle");
+            AssignChildComponent<TMP_Text>(serializedObject, "_objectiveText", selectedObject.transform, "SafeArea/QuestPanel/CurrentObjective");
+            AssignChildComponent<TMP_Text>(serializedObject, "_interactionPromptText", selectedObject.transform, "SafeArea/InteractionPrompt/PromptText");
+            AssignChildComponent<Image>(serializedObject, "_healthFillImage", selectedObject.transform, "SafeArea/HealthPanel/HealthTrack/HealthFill");
+
+            GameObject playerObject = GameObject.FindWithTag("Player");
+            if (playerObject != null)
+            {
+                serializedObject.FindProperty("_playerHealthComponent").objectReferenceValue = playerObject.GetComponent<Health>();
+                serializedObject.FindProperty("_playerCombatComponent").objectReferenceValue = playerObject.GetComponent<PlayerCombat>();
+                serializedObject.FindProperty("_interactionControllerComponent").objectReferenceValue = playerObject.GetComponent<InteractionController>();
+            }
+
+            serializedObject.FindProperty("_questManagerComponent").objectReferenceValue = Object.FindAnyObjectByType<QuestManager>();
+            serializedObject.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(hudControllerComponent);
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            EditorSceneManager.SaveOpenScenes();
+            Debug.Log("Wired Ayodhya HUD references on " + selectedObject.name);
+        }
+
+        private static void AssignChildGameObject(SerializedObject serializedObject, string propertyName, Transform root, string childPath)
+        {
+            Transform child = root.Find(childPath);
+            if (child != null) serializedObject.FindProperty(propertyName).objectReferenceValue = child.gameObject;
+        }
+
+        private static void AssignChildComponent<TComponent>(SerializedObject serializedObject, string propertyName, Transform root, string childPath)
+            where TComponent : Component
+        {
+            Transform child = root.Find(childPath);
+            if (child == null) return;
+
+            TComponent component = child.GetComponent<TComponent>();
+            if (component != null) serializedObject.FindProperty(propertyName).objectReferenceValue = component;
+        }
+
+        [MenuItem("Project Ayodhya/Add Ayodhya HUD To Active Scene")]
+        public static void AddHudToActiveScene()
+        {
+            EnsureUiPrefabFolder();
+            GameObject canvasObject = BuildHudCanvas();
+            PrefabUtility.SaveAsPrefabAsset(canvasObject, HudPrefabPath);
+            Object.DestroyImmediate(canvasObject);
+
+            GameObject existingHud = GameObject.Find("Ayodhya_GameHUD");
+            if (existingHud != null)
+            {
+                bool replaceExistingHud = EditorUtility.DisplayDialog(
+                    "Replace Ayodhya HUD?",
+                    "The active scene already contains Ayodhya_GameHUD. Replace it with a newly generated HUD?",
+                    "Replace",
+                    "Cancel");
+                if (!replaceExistingHud) return;
+
+                Object.DestroyImmediate(existingHud);
+            }
+
+            GameObject hudPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(HudPrefabPath);
+            GameObject hudInstance = (GameObject)PrefabUtility.InstantiatePrefab(hudPrefab);
+            hudInstance.name = "Ayodhya_GameHUD";
+
+            EnsurePlayerHasHealth();
+            WireSceneComponents(hudInstance);
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            EditorSceneManager.SaveOpenScenes();
+            Debug.Log("Ayodhya HUD added to active scene.");
+        }
+
+        private static GameObject BuildHudCanvas()
+        {
+            GameObject canvasObject = new GameObject("Ayodhya_GameHUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvasComponent = canvasObject.GetComponent<Canvas>();
+            canvasComponent.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvasComponent.sortingOrder = 20;
+
+            CanvasScaler scalerComponent = canvasObject.GetComponent<CanvasScaler>();
+            scalerComponent.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scalerComponent.referenceResolution = new Vector2(1920f, 1080f);
+            scalerComponent.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scalerComponent.matchWidthOrHeight = 0.5f;
+
+            GameObject safeAreaObject = CreateUiObject("SafeArea", canvasObject.transform);
+            RectTransform safeAreaRect = safeAreaObject.GetComponent<RectTransform>();
+            safeAreaRect.anchorMin = Vector2.zero;
+            safeAreaRect.anchorMax = Vector2.one;
+            safeAreaRect.offsetMin = Vector2.zero;
+            safeAreaRect.offsetMax = Vector2.zero;
+            safeAreaObject.AddComponent<SafeAreaFitter>();
+
+            GameHudController hudControllerComponent = canvasObject.AddComponent<GameHudController>();
+
+            GameObject healthPanel = CreatePanel("HealthPanel", safeAreaObject.transform,
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(42f, -42f), new Vector2(380f, 106f),
+                new Color(0.035f, 0.08f, 0.075f, 0.90f));
+            CreateAccentStrip("GoldEdge", healthPanel.transform, new Vector2(0f, 0f), new Vector2(0f, 1f),
+                new Vector2(0f, 0.5f), new Vector2(5f, -8f), new Color(0.78f, 0.60f, 0.27f, 1f));
+            CreateLabel("VITALITY", healthPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(25f, -17f), new Vector2(-50f, 28f), 17, new Color(0.89f, 0.82f, 0.64f, 1f), TextAnchor.MiddleLeft);
+            TMP_Text healthText = CreateLabel("HealthValue", healthPanel.transform, new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-20f, -17f), new Vector2(155f, 30f), 19, Color.white, TextAnchor.MiddleRight);
+            Image healthBarBack = CreateImage("HealthTrack", healthPanel.transform,
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(24f, 20f), new Vector2(-24f, 19f),
+                new Color(0.12f, 0.17f, 0.14f, 1f));
+            Image healthFill = CreateImage("HealthFill", healthBarBack.transform,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+                new Color(0.73f, 0.22f, 0.16f, 1f));
+            healthFill.type = Image.Type.Filled;
+            healthFill.fillMethod = Image.FillMethod.Horizontal;
+            healthFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            healthFill.fillAmount = 1f;
+
+            GameObject questPanel = CreatePanel("QuestPanel", safeAreaObject.transform,
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(42f, -166f), new Vector2(440f, 142f),
+                new Color(0.035f, 0.08f, 0.075f, 0.84f));
+            CreateAccentStrip("QuestGoldEdge", questPanel.transform, new Vector2(0f, 0f), new Vector2(0f, 1f),
+                new Vector2(0f, 0.5f), new Vector2(5f, -8f), new Color(0.78f, 0.60f, 0.27f, 1f));
+            TMP_Text questTitleText = CreateLabel("QuestTitle", questPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(24f, -18f), new Vector2(-40f, 33f), 18, new Color(0.89f, 0.75f, 0.43f, 1f), TextAnchor.MiddleLeft);
+            TMP_Text objectiveText = CreateLabel("CurrentObjective", questPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(24f, -54f), new Vector2(-40f, -26f), 22, Color.white, TextAnchor.UpperLeft);
+
+            GameObject promptPanel = CreatePanel("InteractionPrompt", safeAreaObject.transform,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 145f), new Vector2(330f, 62f),
+                new Color(0.035f, 0.08f, 0.075f, 0.91f));
+            CreateAccentStrip("PromptAccent", promptPanel.transform, new Vector2(0f, 0f), new Vector2(0f, 1f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Color(0.78f, 0.60f, 0.27f, 1f));
+            TMP_Text promptText = CreateLabel("PromptText", promptPanel.transform, Vector2.zero, Vector2.one,
+                new Vector2(18f, 0f), new Vector2(-18f, 0f), 20, Color.white, TextAnchor.MiddleCenter);
+            promptPanel.SetActive(false);
+
+            GameObject reticle = CreateUiObject("AimReticle", safeAreaObject.transform);
+            RectTransform reticleRect = reticle.GetComponent<RectTransform>();
+            reticleRect.anchorMin = new Vector2(0.5f, 0.5f);
+            reticleRect.anchorMax = new Vector2(0.5f, 0.5f);
+            reticleRect.pivot = new Vector2(0.5f, 0.5f);
+            reticleRect.anchoredPosition = Vector2.zero;
+            reticleRect.sizeDelta = new Vector2(20f, 20f);
+            Image reticleImage = reticle.AddComponent<Image>();
+            reticleImage.color = new Color(0.95f, 0.84f, 0.55f, 0.95f);
+            reticleImage.raycastTarget = false;
+            reticle.SetActive(false);
+
+            SerializedObject hudSerializedObject = new SerializedObject(hudControllerComponent);
+            hudSerializedObject.FindProperty("_healthPanel").objectReferenceValue = healthPanel;
+            hudSerializedObject.FindProperty("_questPanel").objectReferenceValue = questPanel;
+            hudSerializedObject.FindProperty("_interactionPromptPanel").objectReferenceValue = promptPanel;
+            hudSerializedObject.FindProperty("_aimReticle").objectReferenceValue = reticle;
+            hudSerializedObject.FindProperty("_healthText").objectReferenceValue = healthText;
+            hudSerializedObject.FindProperty("_questTitleText").objectReferenceValue = questTitleText;
+            hudSerializedObject.FindProperty("_objectiveText").objectReferenceValue = objectiveText;
+            hudSerializedObject.FindProperty("_interactionPromptText").objectReferenceValue = promptText;
+            hudSerializedObject.FindProperty("_healthFillImage").objectReferenceValue = healthFill;
+            hudSerializedObject.ApplyModifiedPropertiesWithoutUndo();
+
+            return canvasObject;
+        }
+
+        private static GameObject CreatePanel(string objectName, Transform parent, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 anchoredPosition, Vector2 size, Color color)
+        {
+            GameObject panelObject = CreateUiObject(objectName, parent);
+            RectTransform rectTransform = panelObject.GetComponent<RectTransform>();
+            rectTransform.anchorMin = anchorMin;
+            rectTransform.anchorMax = anchorMax;
+            rectTransform.pivot = new Vector2(anchorMin.x, anchorMin.y);
+            rectTransform.anchoredPosition = anchoredPosition;
+            rectTransform.sizeDelta = size;
+            Image image = panelObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return panelObject;
+        }
+
+        private static void CreateAccentStrip(string objectName, Transform parent, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 anchoredPosition, Vector2 size, Color color)
+        {
+            GameObject stripObject = CreateUiObject(objectName, parent);
+            RectTransform rectTransform = stripObject.GetComponent<RectTransform>();
+            rectTransform.anchorMin = anchorMin;
+            rectTransform.anchorMax = anchorMax;
+            rectTransform.pivot = new Vector2(anchorMin.x, 0.5f);
+            rectTransform.anchoredPosition = anchoredPosition;
+            rectTransform.sizeDelta = size;
+            Image image = stripObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+        }
+
+        private static Image CreateImage(string objectName, Transform parent, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 offsetMin, Vector2 offsetMax, Color color)
+        {
+            GameObject imageObject = CreateUiObject(objectName, parent);
+            RectTransform rectTransform = imageObject.GetComponent<RectTransform>();
+            rectTransform.anchorMin = anchorMin;
+            rectTransform.anchorMax = anchorMax;
+            rectTransform.offsetMin = offsetMin;
+            rectTransform.offsetMax = offsetMax;
+            Image image = imageObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private static TMP_Text CreateLabel(string objectName, Transform parent, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 offsetMin, Vector2 offsetMax, int fontSize, Color color, TextAnchor alignment)
+        {
+            GameObject labelObject = CreateUiObject(objectName, parent);
+            RectTransform rectTransform = labelObject.GetComponent<RectTransform>();
+            rectTransform.anchorMin = anchorMin;
+            rectTransform.anchorMax = anchorMax;
+            rectTransform.offsetMin = offsetMin;
+            rectTransform.offsetMax = offsetMax;
+            TextMeshProUGUI text = labelObject.AddComponent<TextMeshProUGUI>();
+            if (TMP_Settings.defaultFontAsset != null) text.font = TMP_Settings.defaultFontAsset;
+            text.fontSize = fontSize;
+            text.color = color;
+            text.alignment = ConvertAlignment(alignment);
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private static TextAlignmentOptions ConvertAlignment(TextAnchor alignment)
+        {
+            switch (alignment)
+            {
+                case TextAnchor.MiddleLeft: return TextAlignmentOptions.MidlineLeft;
+                case TextAnchor.MiddleRight: return TextAlignmentOptions.MidlineRight;
+                case TextAnchor.UpperLeft: return TextAlignmentOptions.TopLeft;
+                default: return TextAlignmentOptions.Center;
+            }
+        }
+
+        private static GameObject CreateUiObject(string objectName, Transform parent)
+        {
+            GameObject uiObject = new GameObject(objectName, typeof(RectTransform));
+            uiObject.transform.SetParent(parent, false);
+            return uiObject;
+        }
+
+        private static void EnsureUiPrefabFolder()
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Prefabs/UI"))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/Prefabs")) AssetDatabase.CreateFolder("Assets", "Prefabs");
+                AssetDatabase.CreateFolder("Assets/Prefabs", "UI");
+            }
+        }
+
+        private static void EnsurePlayerHasHealth()
+        {
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player == null) return;
+
+            Health existingHealthComponent = player.GetComponent<Health>();
+            if (existingHealthComponent != null) return;
+
+            Health healthComponent = player.AddComponent<Health>();
+            EditorUtility.SetDirty(player);
+            EditorUtility.SetDirty(healthComponent);
+        }
+
+        private static void WireSceneComponents(GameObject hudInstance)
+        {
+            GameHudController hudControllerComponent = hudInstance.GetComponent<GameHudController>();
+            if (hudControllerComponent == null) return;
+
+            SerializedObject serializedObject = new SerializedObject(hudControllerComponent);
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player != null)
+            {
+                serializedObject.FindProperty("_playerHealthComponent").objectReferenceValue = player.GetComponent<Health>();
+                serializedObject.FindProperty("_playerCombatComponent").objectReferenceValue = player.GetComponent<PlayerCombat>();
+                serializedObject.FindProperty("_interactionControllerComponent").objectReferenceValue = player.GetComponent<InteractionController>();
+            }
+
+            serializedObject.FindProperty("_questManagerComponent").objectReferenceValue = Object.FindAnyObjectByType<QuestManager>();
+            serializedObject.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(hudControllerComponent);
+        }
+    }
+}

@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Source.Combat;
+using Source.Interaction;
 using Source.Player;
 
 namespace Source.Editor
@@ -117,6 +118,11 @@ namespace Source.Editor
             combatSo.FindProperty("_inputActions").objectReferenceValue = inputActions;
             combatSo.ApplyModifiedPropertiesWithoutUndo();
 
+            InteractionController interactionController = rama.AddComponent<InteractionController>();
+            SerializedObject interactionSo = new SerializedObject(interactionController);
+            interactionSo.FindProperty("_inputActions").objectReferenceValue = inputActions;
+            interactionSo.ApplyModifiedPropertiesWithoutUndo();
+
             GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(rama, RamaPrefabPath);
             Object.DestroyImmediate(rama);
 
@@ -194,7 +200,7 @@ namespace Source.Editor
                 Object.DestroyImmediate(existingCanvas);
             }
 
-            if (Object.FindFirstObjectByType<EventSystem>() == null)
+            if (Object.FindAnyObjectByType<EventSystem>() == null)
             {
                 GameObject eventSystemObject = new GameObject("EventSystem");
                 eventSystemObject.AddComponent<EventSystem>();
@@ -204,6 +210,7 @@ namespace Source.Editor
             }
 
             GameObject canvasObject = new GameObject(MobileCanvasName, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvasObject.transform.SetAsFirstSibling();
             Canvas canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
@@ -254,6 +261,9 @@ namespace Source.Editor
 
             CreateActionButton(canvasObject.transform, "FireButton", "FIRE", mobileInputController,
                 nameof(MobileInputController.OnFireButtonPressed), Vector2.one, new Vector2(1f, 0f), new Vector2(-285f, 315f));
+
+            CreateActionButton(canvasObject.transform, "InteractButton", "USE", mobileInputController,
+                nameof(MobileInputController.OnInteractButtonPressed), Vector2.one, new Vector2(1f, 0f), new Vector2(-150f, 430f));
 
             EditorUtility.SetDirty(canvasObject);
         }
@@ -637,7 +647,8 @@ namespace Source.Editor
             cameraObject.tag = "MainCamera";
             CameraController cameraController = cameraObject.GetComponent<CameraController>();
             SerializedObject cameraSo = new SerializedObject(cameraController);
-            cameraSo.FindProperty("_inputActions").objectReferenceValue = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath);
+            InputActionAsset inputActions = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath);
+            cameraSo.FindProperty("_inputActions").objectReferenceValue = inputActions;
 
             GameObject player = GameObject.FindWithTag("Player");
             if (player != null)
@@ -646,8 +657,20 @@ namespace Source.Editor
                 cameraSo.FindProperty("_targetOffset").vector3Value = new Vector3(0f, 1.5f, 0f);
                 cameraSo.FindProperty("_defaultDistance").floatValue = 12f;
                 cameraSo.FindProperty("_aimDistance").floatValue = 8f;
+
+                InteractionController interactionController = player.GetComponent<InteractionController>();
+                if (interactionController == null)
+                {
+                    interactionController = player.AddComponent<InteractionController>();
+                }
+
+                SerializedObject interactionSo = new SerializedObject(interactionController);
+                interactionSo.FindProperty("_cameraComponent").objectReferenceValue = cameraObject.GetComponent<Camera>();
+                interactionSo.FindProperty("_inputActions").objectReferenceValue = inputActions;
+                interactionSo.ApplyModifiedPropertiesWithoutUndo();
             }
             cameraSo.ApplyModifiedPropertiesWithoutUndo();
+
         }
 
         private static void CreateForestSignpost(Material stone, Material accent, Transform parent)

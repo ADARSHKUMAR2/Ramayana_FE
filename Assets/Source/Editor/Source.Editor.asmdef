@@ -10,7 +10,8 @@
         "Source.UI",
         "Source.Audio",
         "Unity.InputSystem",
-        "Unity.ugui"
+        "Unity.ugui",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

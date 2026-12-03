@@ -5,7 +5,7 @@ using Source.Player;
 
 namespace Source.Combat
 {
-    public class PlayerCombat : MonoBehaviour
+    public class PlayerCombat : MonoBehaviour, IPlayerAimingState
     {
         public static event UnityAction<bool> OnAimStateChanged;
         public static event UnityAction OnArrowFired;

@@ -1,7 +1,10 @@
 {
     "name": "Source.Interaction",
     "rootNamespace": "Source.Interaction",
-    "references": [],
+    "references": [
+        "Source.Player",
+        "Unity.InputSystem"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "autoReferenced": true,
