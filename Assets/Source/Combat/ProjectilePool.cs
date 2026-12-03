@@ -5,49 +5,68 @@ namespace Source.Combat
 {
     public class ProjectilePool : MonoBehaviour
     {
-        [SerializeField] private Projectile _prefab;
-        [SerializeField] private int _initialSize = 20;
+        [SerializeField] private Projectile _projectilePrefab;
+        [SerializeField, Min(0)] private int _initialSize = 20;
 
-        private readonly Queue<Projectile> _pool = new Queue<Projectile>();
+        private readonly Queue<Projectile> _availableProjectiles = new Queue<Projectile>();
+        private readonly HashSet<Projectile> _pooledProjectiles = new HashSet<Projectile>();
 
         private void Awake()
         {
+            if (_projectilePrefab == null)
+            {
+                Debug.LogError("ProjectilePool requires a projectile prefab.", this);
+                return;
+            }
+
             Prewarm();
         }
 
-        public Projectile Get(Vector3 position, Quaternion rotation)
+        public Projectile Get(Vector3 position, Quaternion rotation, Transform ownerTransform)
         {
-            Projectile instance = _pool.Count > 0 ? _pool.Dequeue() : CreateInstance();
-            instance.transform.SetPositionAndRotation(position, rotation);
-            instance.gameObject.SetActive(true);
-            return instance;
+            if (_projectilePrefab == null)
+            {
+                Debug.LogError("Cannot get a projectile: no projectile prefab is configured.", this);
+                return null;
+            }
+
+            Projectile projectileComponent = _availableProjectiles.Count > 0
+                ? _availableProjectiles.Dequeue()
+                : CreateProjectile();
+
+            _pooledProjectiles.Remove(projectileComponent);
+            projectileComponent.transform.SetPositionAndRotation(position, rotation);
+            projectileComponent.gameObject.SetActive(true);
+            projectileComponent.Initialize(ownerTransform);
+
+            return projectileComponent;
         }
 
-        public void Return(Projectile projectile)
+        public void Return(Projectile projectileComponent)
         {
-            if (projectile == null) return;
+            if (projectileComponent == null) return;
+            if (!_pooledProjectiles.Add(projectileComponent)) return;
 
-            projectile.gameObject.SetActive(false);
-            _pool.Enqueue(projectile);
+            projectileComponent.ResetForPool();
+            projectileComponent.gameObject.SetActive(false);
+            projectileComponent.transform.SetParent(transform);
+            _availableProjectiles.Enqueue(projectileComponent);
         }
 
         private void Prewarm()
         {
-            if (_prefab == null) return;
-
-            for (int i = 0; i < _initialSize; i++)
+            for (int index = 0; index < _initialSize; index++)
             {
-                Projectile instance = CreateInstance();
-                instance.gameObject.SetActive(false);
-                _pool.Enqueue(instance);
+                Projectile projectileComponent = CreateProjectile();
+                Return(projectileComponent);
             }
         }
 
-        private Projectile CreateInstance()
+        private Projectile CreateProjectile()
         {
-            Projectile instance = Instantiate(_prefab, transform);
-            instance.SetPool(this);
-            return instance;
+            Projectile projectileComponent = Instantiate(_projectilePrefab, transform);
+            projectileComponent.SetPool(this);
+            return projectileComponent;
         }
     }
 }

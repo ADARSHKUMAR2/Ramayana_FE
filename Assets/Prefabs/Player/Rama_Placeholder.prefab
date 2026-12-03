@@ -214,7 +214,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ace00b0b7990546bfbedb0debe3da9af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Source.Combat::Source.Combat.ProjectilePool
-  _prefab: {fileID: 6188731234113626043, guid: 053582740029a4aaeaff6ce52bb700e5, type: 3}
+  _projectilePrefab: {fileID: 6188731234113626043, guid: 053582740029a4aaeaff6ce52bb700e5, type: 3}
   _initialSize: 20
 --- !u!114 &3798116719873438236
 MonoBehaviour:

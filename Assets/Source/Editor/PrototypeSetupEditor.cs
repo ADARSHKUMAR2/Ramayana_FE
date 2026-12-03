@@ -34,6 +34,11 @@ namespace Source.Editor
             CapsuleCollider collider = arrowRoot.GetComponent<CapsuleCollider>();
             collider.isTrigger = true;
 
+            Rigidbody rigidbody = arrowRoot.AddComponent<Rigidbody>();
+            rigidbody.useGravity = false;
+            rigidbody.isKinematic = true;
+            rigidbody.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+
             Projectile projectile = arrowRoot.AddComponent<Projectile>();
 
             GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(arrowRoot, ArrowPrefabPath);
@@ -75,7 +80,7 @@ namespace Source.Editor
 
             ProjectilePool projectilePool = rama.AddComponent<ProjectilePool>();
             SerializedObject poolSo = new SerializedObject(projectilePool);
-            poolSo.FindProperty("_prefab").objectReferenceValue = arrowPrefab;
+            poolSo.FindProperty("_projectilePrefab").objectReferenceValue = arrowPrefab;
             poolSo.ApplyModifiedPropertiesWithoutUndo();
 
             PlayerCombat playerCombat = rama.AddComponent<PlayerCombat>();
@@ -130,12 +135,24 @@ namespace Source.Editor
             camSo.FindProperty("_inputActions").objectReferenceValue = inputActions;
             camSo.ApplyModifiedPropertiesWithoutUndo();
 
-            if (GameObject.Find("TargetDummy") == null)
+            GameObject dummy = GameObject.Find("TargetDummy");
+            if (dummy == null)
             {
-                GameObject dummy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                dummy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 dummy.name = "TargetDummy";
                 dummy.transform.position = new Vector3(0f, 1f, 10f);
             }
+
+            Health healthComponent = dummy.GetComponent<Health>();
+            if (healthComponent == null)
+            {
+                healthComponent = dummy.AddComponent<Health>();
+            }
+
+            SerializedObject healthSo = new SerializedObject(healthComponent);
+            healthSo.FindProperty("_maximumHealth").floatValue = 100f;
+            healthSo.FindProperty("_defeatBehaviour").enumValueIndex = (int)DefeatBehaviour.DeactivateGameObject;
+            healthSo.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveOpenScenes();
             Debug.Log("[Project Ayodhya] M2 TestArena setup complete.");

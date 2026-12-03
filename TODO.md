@@ -36,7 +36,7 @@ Tracking progress for the 20–30 minute vertical slice (**Forest of Trials**) b
 ---
 
 ## M3 — Combat Sandbox
-- [ ] Implement `Health` component (health state, hit reaction, defeat event)
+- [x] Implement `Health` component (health state, hit reaction, defeat event)
 - [ ] Implement `EnemyBrain` FSM (`Idle/Patrol → Detect → Approach/Attack → Recover → Return/Defeated`)
 - [ ] Add telegraphed attack wind-up, active window, and recovery cooldowns
 - [ ] Create Basic Hostile enemy prefab and test combat loop in `TestArena.unity`

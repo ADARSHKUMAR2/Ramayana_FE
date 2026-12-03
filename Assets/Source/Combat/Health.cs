@@ -1,0 +1,85 @@
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace Source.Combat
+{
+    public enum DefeatBehaviour
+    {
+        None,
+        DeactivateGameObject
+    }
+
+    public class Health : MonoBehaviour, IDamageable
+    {
+        public static event UnityAction<Health, float, float> OnHealthChanged;
+        public static event UnityAction<Health, float> OnDamageReceived;
+        public static event UnityAction<Health> OnDefeated;
+
+        public static void RaiseHealthChanged(Health healthComponent, float currentHealth, float maximumHealth)
+        {
+            OnHealthChanged?.Invoke(healthComponent, currentHealth, maximumHealth);
+        }
+
+        public static void RaiseDamageReceived(Health healthComponent, float damage)
+        {
+            OnDamageReceived?.Invoke(healthComponent, damage);
+        }
+
+        public static void RaiseDefeated(Health healthComponent)
+        {
+            OnDefeated?.Invoke(healthComponent);
+        }
+
+        [Header("Health")]
+        [SerializeField] private float _maximumHealth = 100f;
+        [SerializeField] private DefeatBehaviour _defeatBehaviour = DefeatBehaviour.None;
+
+        public float CurrentHealth { get; private set; }
+        public float MaximumHealth => _maximumHealth;
+        public bool IsDefeated { get; private set; }
+
+        private void Awake()
+        {
+            RestoreFullHealth();
+        }
+
+        private void OnEnable()
+        {
+            if (IsDefeated)
+            {
+                RestoreFullHealth();
+            }
+        }
+
+        public void TakeDamage(float damage)
+        {
+            if (IsDefeated) return;
+            if (damage <= 0f) return;
+
+            CurrentHealth = Mathf.Max(CurrentHealth - damage, 0f);
+            RaiseDamageReceived(this, damage);
+            RaiseHealthChanged(this, CurrentHealth, MaximumHealth);
+
+            if (CurrentHealth > 0f) return;
+
+            Defeat();
+        }
+
+        public void RestoreFullHealth()
+        {
+            IsDefeated = false;
+            CurrentHealth = MaximumHealth;
+            RaiseHealthChanged(this, CurrentHealth, MaximumHealth);
+        }
+
+        private void Defeat()
+        {
+            IsDefeated = true;
+            RaiseDefeated(this);
+
+            if (_defeatBehaviour != DefeatBehaviour.DeactivateGameObject) return;
+
+            gameObject.SetActive(false);
+        }
+    }
+}

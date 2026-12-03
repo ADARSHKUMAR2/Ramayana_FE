@@ -127,18 +127,19 @@ namespace Source.Combat
         private void FireArrow()
         {
             if (_arrowSpawnPoint == null) return;
-            if (_projectilePool == null && _arrowPrefab == null) return;
+            if (_projectilePool == null) return;
 
             _nextFireTime = Time.time + _fireCooldown;
 
             Vector3 aimDirection = GetAimDirection();
             Quaternion spawnRotation = Quaternion.LookRotation(aimDirection);
 
-            Projectile arrow = _projectilePool != null
-                ? _projectilePool.Get(_arrowSpawnPoint.position, spawnRotation)
-                : Instantiate(_arrowPrefab, _arrowSpawnPoint.position, spawnRotation);
+            Projectile arrow = _projectilePool.Get(
+                _arrowSpawnPoint.position,
+                spawnRotation,
+                transform);
 
-            arrow.Initialize(gameObject);
+            if (arrow == null) return;
 
             RaiseArrowFired();
         }
