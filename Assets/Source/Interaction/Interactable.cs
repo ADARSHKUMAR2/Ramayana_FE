@@ -78,15 +78,21 @@ namespace Source.Interaction
 
         public void Interact(GameObject interactor)
         {
-            if (!CanInteract(interactor)) return;
+            if (!CanInteract(interactor))
+            {
+                Debug.LogWarning("[Interactable] Interaction rejected for '" + name + "'. It may already have been used or require aiming.", this);
+                return;
+            }
 
             HasBeenInteracted = true;
+            Debug.Log("[Interactable] '" + name + "' interacted with. Type: " + _interactionType + ", objective: " + _objectiveId + ".", this);
             OnInteractionPerformed(interactor);
             RaiseInteracted(this);
 
             if (!_canInteractMultipleTimes)
             {
                 _colliderComponent.enabled = false;
+                Debug.Log("[Interactable] '" + name + "' disabled after one-time interaction.", this);
             }
         }
 

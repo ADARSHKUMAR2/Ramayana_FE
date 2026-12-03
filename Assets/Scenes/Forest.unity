@@ -3745,6 +3745,18 @@ PrefabInstance:
       propertyPath: _objectiveId
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2478606392246684488, guid: 28139ef9d7137417188122a7e641ef4b, type: 3}
+      propertyPath: _interactionType
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2478606392246684488, guid: 28139ef9d7137417188122a7e641ef4b, type: 3}
+      propertyPath: _interactionDescription
+      value: YESSS
+      objectReference: {fileID: 0}
+    - target: {fileID: 2478606392246684488, guid: 28139ef9d7137417188122a7e641ef4b, type: 3}
+      propertyPath: _canInteractMultipleTimes
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6822055936835983326, guid: 28139ef9d7137417188122a7e641ef4b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.1338
@@ -6276,6 +6288,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Source.Interaction::Source.Interaction.InteractionController
   _interactionDistance: 3
+  _targetExitBuffer: 0.35
   _interactionLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -26054,6 +26067,10 @@ PrefabInstance:
     - target: {fileID: 4545503665264641164, guid: 4dc0bc5db89ff4155987ca5afc4642e2, type: 3}
       propertyPath: _objectives.Array.data[0]._id
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4545503665264641164, guid: 4dc0bc5db89ff4155987ca5afc4642e2, type: 3}
+      propertyPath: _objectives.Array.data[0]._description
+      value: Oka
       objectReference: {fileID: 0}
     - target: {fileID: 8012215029843355393, guid: 4dc0bc5db89ff4155987ca5afc4642e2, type: 3}
       propertyPath: m_Name

@@ -21,6 +21,7 @@ namespace Source.UI
         [SerializeField] private TMP_Text _questTitleText;
         [SerializeField] private TMP_Text _objectiveText;
         [SerializeField] private TMP_Text _interactionPromptText;
+        [SerializeField] private TMP_Text _interactionDescriptionText;
 
         [Header("Health Bar")]
         [SerializeField] private Image _healthFillImage;
@@ -70,6 +71,7 @@ namespace Source.UI
             if (_questTitleText == null) _questTitleText = FindChildComponent<TMP_Text>("QuestTitle");
             if (_objectiveText == null) _objectiveText = FindChildComponent<TMP_Text>("CurrentObjective");
             if (_interactionPromptText == null) _interactionPromptText = FindChildComponent<TMP_Text>("PromptText");
+            if (_interactionDescriptionText == null) _interactionDescriptionText = FindChildComponent<TMP_Text>("DescriptionText");
             if (_healthFillImage == null) _healthFillImage = FindChildComponent<Image>("HealthFill");
         }
 
@@ -117,7 +119,9 @@ namespace Source.UI
 
             if (_interactionControllerComponent != null && _interactionControllerComponent.CurrentTarget != null)
             {
-                UpdateInteractionPrompt(_interactionControllerComponent.CurrentTarget.Prompt);
+                UpdateInteractionPrompt(
+                    _interactionControllerComponent.CurrentTarget.Prompt,
+                    _interactionControllerComponent.CurrentTarget.Description);
             }
         }
 
@@ -147,12 +151,23 @@ namespace Source.UI
 
         private void OnInteractionTargetChanged(Interactable interactable)
         {
-            UpdateInteractionPrompt(interactable != null ? interactable.Prompt : string.Empty);
+            UpdateInteractionPrompt(
+                interactable != null ? interactable.Prompt : string.Empty,
+                interactable != null ? interactable.Description : string.Empty);
         }
 
         private void OnInteractionPromptChanged(string prompt)
         {
-            UpdateInteractionPrompt(prompt);
+            if (string.IsNullOrWhiteSpace(prompt))
+            {
+                UpdateInteractionPrompt(string.Empty, string.Empty);
+                return;
+            }
+
+            string description = _interactionControllerComponent != null && _interactionControllerComponent.CurrentTarget != null
+                ? _interactionControllerComponent.CurrentTarget.Description
+                : string.Empty;
+            UpdateInteractionPrompt(prompt, description);
         }
 
         private void OnAimStateChanged(bool isAiming)
@@ -173,7 +188,7 @@ namespace Source.UI
             if (_objectiveText != null) _objectiveText.text = questManager.GetCurrentObjectiveDescription();
         }
 
-        private void UpdateInteractionPrompt(string prompt)
+        private void UpdateInteractionPrompt(string prompt, string description)
         {
             bool hasPrompt = !string.IsNullOrWhiteSpace(prompt);
             if (_interactionPromptPanel != null) _interactionPromptPanel.SetActive(hasPrompt);
@@ -181,6 +196,12 @@ namespace Source.UI
             {
                 string inputHint = Touchscreen.current != null ? "USE" : "E";
                 _interactionPromptText.text = hasPrompt ? inputHint + "  ·  " + prompt : string.Empty;
+            }
+
+            if (_interactionDescriptionText != null)
+            {
+                _interactionDescriptionText.text = hasPrompt ? description : string.Empty;
+                _interactionDescriptionText.gameObject.SetActive(hasPrompt && !string.IsNullOrWhiteSpace(description));
             }
         }
     }

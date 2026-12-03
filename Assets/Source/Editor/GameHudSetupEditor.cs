@@ -52,6 +52,7 @@ namespace Source.Editor
             AssignChildComponent<TMP_Text>(serializedObject, "_questTitleText", selectedObject.transform, "SafeArea/QuestPanel/QuestTitle");
             AssignChildComponent<TMP_Text>(serializedObject, "_objectiveText", selectedObject.transform, "SafeArea/QuestPanel/CurrentObjective");
             AssignChildComponent<TMP_Text>(serializedObject, "_interactionPromptText", selectedObject.transform, "SafeArea/InteractionPrompt/PromptText");
+            AssignChildComponent<TMP_Text>(serializedObject, "_interactionDescriptionText", selectedObject.transform, "SafeArea/InteractionPrompt/DescriptionText");
             AssignChildComponent<Image>(serializedObject, "_healthFillImage", selectedObject.transform, "SafeArea/HealthPanel/HealthTrack/HealthFill");
 
             GameObject playerObject = GameObject.FindWithTag("Player");
@@ -68,6 +69,50 @@ namespace Source.Editor
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             EditorSceneManager.SaveOpenScenes();
             Debug.Log("Wired Ayodhya HUD references on " + selectedObject.name);
+        }
+
+        [MenuItem("Project Ayodhya/Refresh Selected HUD Interaction Description")]
+        public static void RefreshSelectedHudInteractionDescription()
+        {
+            GameObject selectedObject = Selection.activeGameObject;
+            if (selectedObject == null || selectedObject.GetComponent<GameHudController>() == null)
+            {
+                EditorUtility.DisplayDialog("Refresh HUD", "Select the HUD root object with GameHudController first.", "OK");
+                return;
+            }
+
+            Transform promptPanel = selectedObject.transform.Find("SafeArea/InteractionPrompt");
+            if (promptPanel == null)
+            {
+                EditorUtility.DisplayDialog("Refresh HUD", "Could not find SafeArea/InteractionPrompt. Rebuild the HUD using Add Ayodhya HUD To Active Scene.", "OK");
+                return;
+            }
+
+            TMP_Text existingDescription = promptPanel.Find("DescriptionText")?.GetComponent<TMP_Text>();
+            if (existingDescription == null)
+            {
+                GameObject descriptionObject = CreateUiObject("DescriptionText", promptPanel);
+                RectTransform descriptionRect = descriptionObject.GetComponent<RectTransform>();
+                descriptionRect.anchorMin = Vector2.zero;
+                descriptionRect.anchorMax = Vector2.one;
+                descriptionRect.offsetMin = new Vector2(20f, -60f);
+                descriptionRect.offsetMax = new Vector2(-20f, 8f);
+                existingDescription = descriptionObject.AddComponent<TextMeshProUGUI>();
+                if (TMP_Settings.defaultFontAsset != null) existingDescription.font = TMP_Settings.defaultFontAsset;
+                existingDescription.fontSize = 16f;
+                existingDescription.color = new Color(0.90f, 0.87f, 0.78f, 1f);
+                existingDescription.alignment = TextAlignmentOptions.Center;
+                existingDescription.textWrappingMode = TextWrappingModes.Normal;
+                existingDescription.raycastTarget = false;
+            }
+
+            SerializedObject hudSerializedObject = new SerializedObject(selectedObject.GetComponent<GameHudController>());
+            hudSerializedObject.FindProperty("_interactionDescriptionText").objectReferenceValue = existingDescription;
+            hudSerializedObject.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(selectedObject.GetComponent<GameHudController>());
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            EditorSceneManager.SaveOpenScenes();
+            Debug.Log("Added and wired the interaction-description label on " + selectedObject.name);
         }
 
         private static void AssignChildGameObject(SerializedObject serializedObject, string propertyName, Transform root, string childPath)
@@ -172,13 +217,16 @@ namespace Source.Editor
                 new Vector2(24f, -54f), new Vector2(-40f, -26f), 22, Color.white, TextAnchor.UpperLeft);
 
             GameObject promptPanel = CreatePanel("InteractionPrompt", safeAreaObject.transform,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 145f), new Vector2(330f, 62f),
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 155f), new Vector2(480f, 118f),
                 new Color(0.035f, 0.08f, 0.075f, 0.91f));
             CreateAccentStrip("PromptAccent", promptPanel.transform, new Vector2(0f, 0f), new Vector2(0f, 1f),
-                new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Color(0.78f, 0.60f, 0.27f, 1f));
+                new Vector2(0f, 0.5f), new Vector2(5f, -8f), new Color(0.78f, 0.60f, 0.27f, 1f));
             TMP_Text promptText = CreateLabel("PromptText", promptPanel.transform, Vector2.zero, Vector2.one,
-                new Vector2(18f, 0f), new Vector2(-18f, 0f), 20, Color.white, TextAnchor.MiddleCenter);
+                new Vector2(20f, -10f), new Vector2(-20f, -58f), 20, Color.white, TextAnchor.MiddleCenter);
+            TMP_Text descriptionText = CreateLabel("DescriptionText", promptPanel.transform, Vector2.zero, Vector2.one,
+                new Vector2(20f, -60f), new Vector2(-20f, 8f), 16, new Color(0.90f, 0.87f, 0.78f, 1f), TextAnchor.MiddleCenter);
             promptPanel.SetActive(false);
+            descriptionText.gameObject.SetActive(false);
 
             GameObject reticle = CreateUiObject("AimReticle", safeAreaObject.transform);
             RectTransform reticleRect = reticle.GetComponent<RectTransform>();
@@ -201,6 +249,7 @@ namespace Source.Editor
             hudSerializedObject.FindProperty("_questTitleText").objectReferenceValue = questTitleText;
             hudSerializedObject.FindProperty("_objectiveText").objectReferenceValue = objectiveText;
             hudSerializedObject.FindProperty("_interactionPromptText").objectReferenceValue = promptText;
+            hudSerializedObject.FindProperty("_interactionDescriptionText").objectReferenceValue = descriptionText;
             hudSerializedObject.FindProperty("_healthFillImage").objectReferenceValue = healthFill;
             hudSerializedObject.ApplyModifiedPropertiesWithoutUndo();
 
