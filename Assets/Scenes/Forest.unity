@@ -6741,8 +6741,8 @@ GameObject:
   m_Component:
   - component: {fileID: 550059985}
   - component: {fileID: 550059988}
-  - component: {fileID: 550059987}
   - component: {fileID: 550059986}
+  - component: {fileID: 550059989}
   m_Layer: 0
   m_Name: LeftRidgeRock
   m_TagString: Untagged
@@ -6814,8 +6814,16 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!135 &550059987
-SphereCollider:
+--- !u!33 &550059988
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 550059984}
+  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!136 &550059989
+CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -6832,17 +6840,11 @@ SphereCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Radius: 0.5
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &550059988
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 550059984}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  serializedVersion: 2
+  m_Radius: 0.41885117
+  m_Height: 3.53
+  m_Direction: 1
+  m_Center: {x: -0.92, y: 0.0000000020886215, z: 0.029745901}
 --- !u!1 &556520195
 GameObject:
   m_ObjectHideFlags: 0
@@ -23472,7 +23474,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.5
+  m_Radius: 0.23
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!33 &1892138647
 MeshFilter:
