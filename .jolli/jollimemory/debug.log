@@ -1092,3 +1092,58 @@
 [2026-12-04T07:26:39.269Z] INFO  [PrePushHook] [trace=0b9a8e86aa6324b1213f837259ed59ed] pre-push hook: remote=origin budget=3000ms
 [2026-12-04T07:26:39.271Z] INFO  [RepoProfile] [trace=0b9a8e86aa6324b1213f837259ed59ed] manual-disable read → false (by=manuallyDisabled, pid=38787, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
 [2026-12-04T07:29:30.343Z] INFO  [bridge] Merged mode activated {"branch":"main","creationPoint":"eed223a9","author":"Adarsh"}
+[2026-12-04T07:30:05.263Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook started (source: message) ===
+[2026-12-04T07:30:05.274Z] INFO  [RepoProfile] manual-disable read → false (by=manuallyDisabled, pid=41468, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-04T07:30:05.286Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook finished ===
+[2026-12-04T07:30:05.534Z] INFO  [RepoProfile] [trace=f2721e20a8d006dfb5f779cb7d9c020b] manual-disable read → false (by=manuallyDisabled, pid=41489, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-04T07:30:05.543Z] INFO  [PostCommitHook] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Detected operation: commit
+[2026-12-04T07:30:05.558Z] INFO  [PostCommitHook] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Enqueued: type=commit hash=ba504e14
+[2026-12-04T07:30:05.558Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Launching background worker
+[2026-12-04T07:30:05.559Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Background worker spawned (PID: 41494)
+[2026-12-04T07:30:05.560Z] INFO  [EnsureGlobalDaemon] [trace=f2721e20a8d006dfb5f779cb7d9c020b] spawned global daemon ensure helper (pid 41495)
+[2026-12-04T07:30:05.748Z] INFO  [RepoProfile] [trace=f2721e20a8d006dfb5f779cb7d9c020b] manual-disable read → false (by=manuallyDisabled, pid=41494, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-04T07:30:05.788Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] === Queue worker started === node=24.13.0 kind=vscode-plugin source=vscode pkgVer=0.99.18 cliVer=0.99.18 dist=/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist
+[2026-12-04T07:30:05.797Z] INFO  [StorageFactory] [trace=f2721e20a8d006dfb5f779cb7d9c020b] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-04T07:30:05.975Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Processing queue entry: type=commit hash=ba504e14
+[2026-12-04T07:30:05.988Z] INFO  [GitOps] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Commit ba504e14: bug fixed
+[2026-12-04T07:30:05.988Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Commit: ba504e14 - bug fixed (11ms)
+[2026-12-04T07:30:06.062Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Discovered 1 Cline CLI session(s)
+[2026-12-04T07:30:06.086Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Discovered 1 Antigravity session(s)
+[2026-12-04T07:30:06.123Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Transcript source: session=1796106164907_he02d, lines=959→969, entries=2
+[2026-12-04T07:30:06.162Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Git diff: 5 files changed, +66 -10 (21ms)
+[2026-12-04T07:30:06.199Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Prompt blocks: plans=0 notes=0 references=0 (+0 track-only archived, not prompted) (AI soft-excluded 0)
+[2026-12-04T07:30:06.200Z] INFO  [Summarizer] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Generating summary for commit ba504e14
+[2026-12-04T07:30:06.200Z] INFO  [Summarizer] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Context: transcript=2, files=5, lines=66+10
+[2026-12-04T07:30:06.200Z] WARN  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] First API attempt failed: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).. Retrying in 2000ms...
+[2026-12-04T07:30:08.202Z] INFO  [Summarizer] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Generating summary for commit ba504e14
+[2026-12-04T07:30:08.202Z] INFO  [Summarizer] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Context: transcript=2, files=5, lines=66+10
+[2026-12-04T07:30:08.202Z] ERROR [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] API call failed after retry: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).
+[2026-12-04T07:30:08.203Z] WARN  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Saving summary with empty topics + llm-failed marker for commit ba504e14
+[2026-12-04T07:30:08.203Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] API summary generated (2.0s)
+[2026-12-04T07:30:08.204Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Plan registry scan: found 0 uncommitted slug(s) on main: []
+[2026-12-04T07:30:08.204Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Plan association: detected 0 slug(s) from transcripts: []
+[2026-12-04T07:30:08.204Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Note registry scan: found 0 uncommitted note(s) on main: []
+[2026-12-04T07:30:08.204Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Note association: detected 0 note(s): []
+[2026-12-04T07:30:08.204Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Reference association: detected 0 ref(s) for branch main
+[2026-12-04T07:30:08.206Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Summary built for ba504e14: recap=no, topics=0, plans=absent, notes=absent, references=absent
+[2026-12-04T07:30:08.279Z] INFO  [MetadataManager] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Manifest updated: main/bug-fixed-ba504e14.md (commit)
+[2026-12-04T07:30:08.279Z] INFO  [FolderStorage] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Markdown generated: main/bug-fixed-ba504e14.md
+[2026-12-04T07:30:08.280Z] INFO  [FolderStorage] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Wrote 4 files, deleted 0 (Add summary for ba504e14: bug fixed)
+[2026-12-04T07:30:08.280Z] INFO  [SummaryStore] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Summary stored successfully for commit ba504e14
+[2026-12-04T07:30:08.284Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Summary stored successfully for commit ba504e14 (78ms, 0 plans, 0 notes, 0 references)
+[2026-12-04T07:30:08.284Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] === Pipeline completed in 2.3s ===
+[2026-12-04T07:30:08.284Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] === Summary content (0 topics) ===
+[2026-12-04T07:30:08.288Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Processed 1 queue entries
+[2026-12-04T07:30:08.289Z] INFO  [PushExecutor] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Post-queue push trigger: scheduling drain for 1 newly generated summar(ies)
+[2026-12-04T07:30:08.337Z] INFO  [GitOps] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Commit ba504e14: bug fixed
+[2026-12-04T07:30:08.392Z] INFO  [StorageFactory] [trace=f2721e20a8d006dfb5f779cb7d9c020b] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-04T07:30:08.447Z] INFO  [QueueWorker] [trace=f2721e20a8d006dfb5f779cb7d9c020b] === Queue worker finished ===
+[2026-12-04T07:30:08.447Z] INFO  [SessionStartHook] [trace=f2721e20a8d006dfb5f779cb7d9c020b] Briefing cache not warmed — nothing to brief on this branch
+[2026-12-04T07:30:08.450Z] INFO  [SessionSync] [trace=f2721e20a8d006dfb5f779cb7d9c020b] session sync: not uploading — no API key configured
+[2026-12-04T07:30:08.545Z] INFO  [PlanService] detectPlans found 0 plans (0 in registry)
+[2026-12-04T07:30:08.545Z] INFO  [NoteService] detectNotes found 0 notes (0 in registry)
+[2026-12-04T07:30:08.545Z] INFO  [references] detectReferences(*) found 0 (0 in registry)
+[2026-12-04T07:30:08.545Z] INFO  [SkillProjection] projectActiveSkills: 0 active (0 in registry)
+[2026-12-04T07:30:09.871Z] INFO  [PrePushHook] [trace=7f7d92b9df88c87c93bfeadf22e50d8c] pre-push hook: remote=origin budget=3000ms
+[2026-12-04T07:30:09.874Z] INFO  [RepoProfile] [trace=7f7d92b9df88c87c93bfeadf22e50d8c] manual-disable read → false (by=manuallyDisabled, pid=41902, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-04T07:34:30.873Z] INFO  [bridge] Merged mode activated {"branch":"main","creationPoint":"eed223a9","author":"Adarsh"}

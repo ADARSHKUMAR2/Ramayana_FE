@@ -34,7 +34,7 @@ namespace Source.Interaction
             ResolveInteractAction();
             if (_interactAction == null)
             {
-                Debug.LogError("[InteractionController] Could not create or resolve the Interact input action.", this);
+                // Debug.LogError("[InteractionController] Could not create or resolve the Interact input action.", this);
                 return;
             }
 
@@ -124,18 +124,18 @@ namespace Source.Interaction
 
             _interactAction = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
             _ownsInteractAction = true;
-            Debug.LogWarning("[InteractionController] Player/Interact action was not assigned; using the E-key fallback action.", this);
+            // Debug.LogWarning("[InteractionController] Player/Interact action was not assigned; using the E-key fallback action.", this);
         }
 
         private void OnInteractPerformed(InputAction.CallbackContext context)
         {
-            Debug.Log("[InteractionController] Interact input received from " + context.control.displayName + ".", this);
+            // Debug.Log("[InteractionController] Interact input received from " + context.control.displayName + ".", this);
             InteractWithCurrentTarget();
         }
 
         private void OnMobileInteractRequested()
         {
-            Debug.Log("[InteractionController] Mobile interact input received.", this);
+            // Debug.Log("[InteractionController] Mobile interact input received.", this);
             InteractWithCurrentTarget();
         }
 
@@ -143,11 +143,11 @@ namespace Source.Interaction
         {
             if (CurrentTarget == null)
             {
-                Debug.LogWarning("[InteractionController] Interact pressed, but no interactable is currently in range.", this);
+                // Debug.LogWarning("[InteractionController] Interact pressed, but no interactable is currently in range.", this);
                 return;
             }
 
-            Debug.Log("[InteractionController] Interacting with '" + CurrentTarget.name + "' (" + CurrentTarget.Type + ", objective " + CurrentTarget.ObjectiveId + ").", CurrentTarget);
+            // Debug.Log("[InteractionController] Interacting with '" + CurrentTarget.name + "' (" + CurrentTarget.Type + ", objective " + CurrentTarget.ObjectiveId + ").", CurrentTarget);
             CurrentTarget.Interact(gameObject);
             UpdateCurrentTarget();
         }
@@ -157,9 +157,9 @@ namespace Source.Interaction
             if (CurrentTarget == target) return;
 
             CurrentTarget = target;
-            Debug.Log(target != null
-                ? "[InteractionController] Target acquired: '" + target.name + "'. Prompt: " + target.Prompt
-                : "[InteractionController] Target cleared; no interactable in range.", this);
+            // Debug.Log(target != null
+            //     ? "[InteractionController] Target acquired: '" + target.name + "'. Prompt: " + target.Prompt
+            //     : "[InteractionController] Target cleared; no interactable in range.", this);
             RaiseTargetChanged(target);
             RaisePromptChanged(target != null ? target.Prompt : string.Empty);
         }

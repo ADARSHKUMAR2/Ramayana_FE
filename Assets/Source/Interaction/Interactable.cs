@@ -97,12 +97,12 @@ namespace Source.Interaction
         {
             if (!CanInteract(interactor))
             {
-                Debug.LogWarning("[Interactable] Interaction rejected for '" + name + "'. It may already have been used or require aiming.", this);
+                // Debug.LogWarning("[Interactable] Interaction rejected for '" + name + "'. It may already have been used or require aiming.", this);
                 return;
             }
 
             HasBeenInteracted = true;
-            Debug.Log("[Interactable] '" + name + "' interacted with. Type: " + _interactionType + ", objective: " + _objectiveId + ".", this);
+            // Debug.Log("[Interactable] '" + name + "' interacted with. Type: " + _interactionType + ", objective: " + _objectiveId + ".", this);
             OnInteractionPerformed(interactor);
             RaiseInteracted(this);
 
