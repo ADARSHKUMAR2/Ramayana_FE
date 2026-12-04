@@ -87,8 +87,9 @@ namespace Source.Quests
                 return;
             }
 
-            int nextChapterIndex = CurrentChapterIndex;
-            int nextQuestIndex = CurrentQuestIndex + 1;
+            bool isFirstQuest = CurrentChapterIndex < 0;
+            int nextChapterIndex = isFirstQuest ? 0 : CurrentChapterIndex;
+            int nextQuestIndex = isFirstQuest ? 0 : CurrentQuestIndex + 1;
 
             while (nextChapterIndex < chapters.Length)
             {
