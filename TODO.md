@@ -58,6 +58,9 @@ Tracking progress for the 20–30 minute vertical slice (**Forest of Trials**) b
 ---
 
 ## M5 — Vertical Slice Integration
+- [x] Add ScriptableObject definitions for campaign, chapter, quest, and objective story data
+- [ ] Migrate *The Disturbance in the Forest* from legacy QuestManager fields to its QuestDefinition asset
+- [ ] Add CampaignProgressionManager to advance chapters and quests sequentially
 - [x] Implement `Interactable` system (inspect clues/lore, activate mechanisms, collect discoveries)
 - [x] Implement `QuestManager` for *The Disturbance in the Forest*
 - [ ] Add 2 optional discoveries (e.g., hidden viewpoint + lore object)

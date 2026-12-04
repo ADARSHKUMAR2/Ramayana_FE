@@ -29,6 +29,16 @@ namespace Source.Quests
             result._status = status;
             return result;
         }
+
+        public static ObjectiveDefinition FromDefinition(QuestObjectiveDefinition definition)
+        {
+            return new ObjectiveDefinition
+            {
+                _id = definition.ObjectiveId,
+                _description = definition.Description,
+                _status = ObjectiveStatus.Locked
+            };
+        }
     }
 
     public class QuestManager : MonoBehaviour
@@ -48,11 +58,14 @@ namespace Source.Quests
         public static void RaiseQuestCompleted(QuestManager questManager) => OnQuestCompleted?.Invoke(questManager);
         public static void RaiseCompletedQuestCountChanged(int completedQuestCount) => OnCompletedQuestCountChanged?.Invoke(completedQuestCount);
 
+        [Header("Data-Driven Quest (optional during migration)")]
+        [SerializeField] private QuestDefinition _questDefinition;
+
         [Header("Quest Definition")]
         [SerializeField] private string _questTitle = "The Disturbance in the Forest";
         [SerializeField] private ObjectiveDefinition[] _objectives;
 
-        public string QuestTitle => _questTitle;
+        public string QuestTitle => _questDefinition != null ? _questDefinition.Title : _questTitle;
         public ObjectiveDefinition[] Objectives => _objectives;
         public bool IsCompleted { get; private set; }
         public int CompletedObjectiveCount { get; private set; }
@@ -76,6 +89,8 @@ namespace Source.Quests
 
         public void BeginQuest()
         {
+            SyncObjectivesFromDefinition();
+
             if (IsCompleted && _hasCountedCompletion)
             {
                 _completedQuestCount = Mathf.Max(0, _completedQuestCount - 1);
@@ -210,6 +225,19 @@ namespace Source.Quests
             {
                 ObjectiveStatus initialStatus = i == 0 ? ObjectiveStatus.Incomplete : ObjectiveStatus.Locked;
                 _objectives[i] = _objectives[i].WithStatus(initialStatus);
+            }
+        }
+
+        private void SyncObjectivesFromDefinition()
+        {
+            if (_questDefinition == null || _questDefinition.Objectives == null) return;
+
+            QuestObjectiveDefinition[] definitions = _questDefinition.Objectives;
+            _objectives = new ObjectiveDefinition[definitions.Length];
+
+            for (int index = 0; index < definitions.Length; index++)
+            {
+                _objectives[index] = ObjectiveDefinition.FromDefinition(definitions[index]);
             }
         }
 
