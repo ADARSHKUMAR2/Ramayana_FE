@@ -51,6 +51,7 @@ namespace Source.Editor
             AssignChildComponent<TMP_Text>(serializedObject, "_healthText", selectedObject.transform, "SafeArea/HealthPanel/HealthValue");
             AssignChildComponent<TMP_Text>(serializedObject, "_questTitleText", selectedObject.transform, "SafeArea/QuestPanel/QuestTitle");
             AssignChildComponent<TMP_Text>(serializedObject, "_objectiveText", selectedObject.transform, "SafeArea/QuestPanel/CurrentObjective");
+            AssignChildComponent<TMP_Text>(serializedObject, "_objectiveProgressText", selectedObject.transform, "SafeArea/ObjectiveProgress");
             AssignChildComponent<TMP_Text>(serializedObject, "_interactionPromptText", selectedObject.transform, "SafeArea/InteractionPrompt/PromptText");
             AssignChildComponent<TMP_Text>(serializedObject, "_interactionDescriptionText", selectedObject.transform, "SafeArea/InteractionPrompt/DescriptionText");
             AssignChildComponent<Image>(serializedObject, "_healthFillImage", selectedObject.transform, "SafeArea/HealthPanel/HealthTrack/HealthFill");
@@ -113,6 +114,51 @@ namespace Source.Editor
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             EditorSceneManager.SaveOpenScenes();
             Debug.Log("Added and wired the interaction-description label on " + selectedObject.name);
+        }
+
+        [MenuItem("Project Ayodhya/Refresh Selected HUD Objective Progress")]
+        public static void RefreshSelectedHudQuestCounter()
+        {
+            GameObject selectedObject = Selection.activeGameObject;
+            if (selectedObject == null || selectedObject.GetComponent<GameHudController>() == null)
+            {
+                EditorUtility.DisplayDialog("Refresh HUD", "Select the HUD root object with GameHudController first.", "OK");
+                return;
+            }
+
+            Transform safeArea = selectedObject.transform.Find("SafeArea");
+            if (safeArea == null)
+            {
+                EditorUtility.DisplayDialog("Refresh HUD", "Could not find SafeArea under the selected HUD.", "OK");
+                return;
+            }
+
+            TMP_Text completedCountText = safeArea.Find("ObjectiveProgress")?.GetComponent<TMP_Text>();
+            if (completedCountText == null)
+            {
+                GameObject countObject = CreateUiObject("ObjectiveProgress", safeArea);
+                RectTransform countRect = countObject.GetComponent<RectTransform>();
+                countRect.anchorMin = new Vector2(1f, 1f);
+                countRect.anchorMax = new Vector2(1f, 1f);
+                countRect.pivot = new Vector2(1f, 1f);
+                countRect.anchoredPosition = new Vector2(-42f, -42f);
+                countRect.sizeDelta = new Vector2(340f, 54f);
+
+                completedCountText = countObject.AddComponent<TextMeshProUGUI>();
+                if (TMP_Settings.defaultFontAsset != null) completedCountText.font = TMP_Settings.defaultFontAsset;
+                completedCountText.fontSize = 20f;
+                completedCountText.color = new Color(0.89f, 0.75f, 0.43f, 1f);
+                completedCountText.alignment = TextAlignmentOptions.MidlineRight;
+                completedCountText.raycastTarget = false;
+            }
+
+            SerializedObject hudSerializedObject = new SerializedObject(selectedObject.GetComponent<GameHudController>());
+            hudSerializedObject.FindProperty("_objectiveProgressText").objectReferenceValue = completedCountText;
+            hudSerializedObject.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(selectedObject.GetComponent<GameHudController>());
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            EditorSceneManager.SaveOpenScenes();
+            Debug.Log("Added and wired objective progress on " + selectedObject.name);
         }
 
         private static void AssignChildGameObject(SerializedObject serializedObject, string propertyName, Transform root, string childPath)
@@ -216,6 +262,10 @@ namespace Source.Editor
             TMP_Text objectiveText = CreateLabel("CurrentObjective", questPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(24f, -54f), new Vector2(-40f, -26f), 22, Color.white, TextAnchor.UpperLeft);
 
+            TMP_Text objectiveProgressText = CreateLabel("ObjectiveProgress", safeAreaObject.transform,
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-42f, -42f), new Vector2(-382f, -96f),
+                20, new Color(0.89f, 0.75f, 0.43f, 1f), TextAnchor.MiddleRight);
+
             GameObject promptPanel = CreatePanel("InteractionPrompt", safeAreaObject.transform,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 155f), new Vector2(480f, 118f),
                 new Color(0.035f, 0.08f, 0.075f, 0.91f));
@@ -248,6 +298,7 @@ namespace Source.Editor
             hudSerializedObject.FindProperty("_healthText").objectReferenceValue = healthText;
             hudSerializedObject.FindProperty("_questTitleText").objectReferenceValue = questTitleText;
             hudSerializedObject.FindProperty("_objectiveText").objectReferenceValue = objectiveText;
+            hudSerializedObject.FindProperty("_objectiveProgressText").objectReferenceValue = objectiveProgressText;
             hudSerializedObject.FindProperty("_interactionPromptText").objectReferenceValue = promptText;
             hudSerializedObject.FindProperty("_interactionDescriptionText").objectReferenceValue = descriptionText;
             hudSerializedObject.FindProperty("_healthFillImage").objectReferenceValue = healthFill;

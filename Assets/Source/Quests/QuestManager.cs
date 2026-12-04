@@ -35,11 +35,18 @@ namespace Source.Quests
     {
         public static event UnityAction<QuestManager> OnQuestStarted;
         public static event UnityAction<QuestManager, QuestObjectiveId> OnObjectiveCompleted;
+        public static event UnityAction<QuestManager, int, int> OnObjectiveProgressChanged;
         public static event UnityAction<QuestManager> OnQuestCompleted;
+        public static event UnityAction<int> OnCompletedQuestCountChanged;
+
+        private static int _completedQuestCount;
+        public static int CompletedQuestCount => _completedQuestCount;
 
         public static void RaiseQuestStarted(QuestManager questManager) => OnQuestStarted?.Invoke(questManager);
         public static void RaiseObjectiveCompleted(QuestManager questManager, QuestObjectiveId objectiveId) => OnObjectiveCompleted?.Invoke(questManager, objectiveId);
+        public static void RaiseObjectiveProgressChanged(QuestManager questManager, int completedCount, int totalCount) => OnObjectiveProgressChanged?.Invoke(questManager, completedCount, totalCount);
         public static void RaiseQuestCompleted(QuestManager questManager) => OnQuestCompleted?.Invoke(questManager);
+        public static void RaiseCompletedQuestCountChanged(int completedQuestCount) => OnCompletedQuestCountChanged?.Invoke(completedQuestCount);
 
         [Header("Quest Definition")]
         [SerializeField] private string _questTitle = "The Disturbance in the Forest";
@@ -49,6 +56,8 @@ namespace Source.Quests
         public ObjectiveDefinition[] Objectives => _objectives;
         public bool IsCompleted { get; private set; }
         public int CompletedObjectiveCount { get; private set; }
+        public int TotalObjectiveCount => _objectives != null ? _objectives.Length : 0;
+        private bool _hasCountedCompletion;
 
         private void Start()
         {
@@ -67,10 +76,18 @@ namespace Source.Quests
 
         public void BeginQuest()
         {
+            if (IsCompleted && _hasCountedCompletion)
+            {
+                _completedQuestCount = Mathf.Max(0, _completedQuestCount - 1);
+                _hasCountedCompletion = false;
+                RaiseCompletedQuestCountChanged(_completedQuestCount);
+            }
+
             IsCompleted = false;
             CompletedObjectiveCount = 0;
             ResetObjectiveStatuses();
             RaiseQuestStarted(this);
+            RaiseObjectiveProgressChanged(this, CompletedObjectiveCount, TotalObjectiveCount);
         }
 
         public void CompleteObjective(QuestObjectiveId objectiveId)
@@ -91,6 +108,7 @@ namespace Source.Quests
             UnlockNextObjective(index);
 
             RaiseObjectiveCompleted(this, objectiveId);
+            RaiseObjectiveProgressChanged(this, CompletedObjectiveCount, TotalObjectiveCount);
             TryCompleteQuest();
         }
 
@@ -122,6 +140,13 @@ namespace Source.Quests
             }
 
             IsCompleted = true;
+            if (!_hasCountedCompletion)
+            {
+                _hasCountedCompletion = true;
+                _completedQuestCount++;
+                RaiseCompletedQuestCountChanged(_completedQuestCount);
+            }
+
             RaiseQuestCompleted(this);
         }
 

@@ -20,6 +20,7 @@ namespace Source.UI
         [SerializeField] private TMP_Text _healthText;
         [SerializeField] private TMP_Text _questTitleText;
         [SerializeField] private TMP_Text _objectiveText;
+        [SerializeField] private TMP_Text _objectiveProgressText;
         [SerializeField] private TMP_Text _interactionPromptText;
         [SerializeField] private TMP_Text _interactionDescriptionText;
 
@@ -44,6 +45,7 @@ namespace Source.UI
             Health.OnHealthChanged += OnHealthChanged;
             QuestManager.OnQuestStarted += OnQuestStarted;
             QuestManager.OnObjectiveCompleted += OnObjectiveCompleted;
+            QuestManager.OnObjectiveProgressChanged += OnObjectiveProgressChanged;
             QuestManager.OnQuestCompleted += OnQuestCompleted;
             InteractionController.OnTargetChanged += OnInteractionTargetChanged;
             InteractionController.OnPromptChanged += OnInteractionPromptChanged;
@@ -55,6 +57,7 @@ namespace Source.UI
             Health.OnHealthChanged -= OnHealthChanged;
             QuestManager.OnQuestStarted -= OnQuestStarted;
             QuestManager.OnObjectiveCompleted -= OnObjectiveCompleted;
+            QuestManager.OnObjectiveProgressChanged -= OnObjectiveProgressChanged;
             QuestManager.OnQuestCompleted -= OnQuestCompleted;
             InteractionController.OnTargetChanged -= OnInteractionTargetChanged;
             InteractionController.OnPromptChanged -= OnInteractionPromptChanged;
@@ -70,6 +73,7 @@ namespace Source.UI
             if (_healthText == null) _healthText = FindChildComponent<TMP_Text>("HealthValue");
             if (_questTitleText == null) _questTitleText = FindChildComponent<TMP_Text>("QuestTitle");
             if (_objectiveText == null) _objectiveText = FindChildComponent<TMP_Text>("CurrentObjective");
+            if (_objectiveProgressText == null) _objectiveProgressText = FindChildComponent<TMP_Text>("ObjectiveProgress");
             if (_interactionPromptText == null) _interactionPromptText = FindChildComponent<TMP_Text>("PromptText");
             if (_interactionDescriptionText == null) _interactionDescriptionText = FindChildComponent<TMP_Text>("DescriptionText");
             if (_healthFillImage == null) _healthFillImage = FindChildComponent<Image>("HealthFill");
@@ -117,6 +121,11 @@ namespace Source.UI
                 UpdateQuest(_questManagerComponent);
             }
 
+            if (_questManagerComponent != null)
+            {
+                UpdateObjectiveProgress(_questManagerComponent.CompletedObjectiveCount, _questManagerComponent.TotalObjectiveCount);
+            }
+
             if (_interactionControllerComponent != null && _interactionControllerComponent.CurrentTarget != null)
             {
                 UpdateInteractionPrompt(
@@ -147,6 +156,12 @@ namespace Source.UI
         {
             if (questManager != _questManagerComponent) return;
             UpdateQuest(questManager);
+        }
+
+        private void OnObjectiveProgressChanged(QuestManager questManager, int completedCount, int totalCount)
+        {
+            if (questManager != _questManagerComponent) return;
+            UpdateObjectiveProgress(completedCount, totalCount);
         }
 
         private void OnInteractionTargetChanged(Interactable interactable)
@@ -186,6 +201,14 @@ namespace Source.UI
         {
             if (_questTitleText != null) _questTitleText.text = questManager.QuestTitle;
             if (_objectiveText != null) _objectiveText.text = questManager.GetCurrentObjectiveDescription();
+        }
+
+        private void UpdateObjectiveProgress(int completedCount, int totalCount)
+        {
+            if (_objectiveProgressText != null)
+            {
+                _objectiveProgressText.text = "OBJECTIVES COMPLETED  " + completedCount + "/" + totalCount;
+            }
         }
 
         private void UpdateInteractionPrompt(string prompt, string description)
