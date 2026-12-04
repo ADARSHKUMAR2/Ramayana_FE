@@ -5,6 +5,9 @@ namespace Source.Quests
 {
     public class CampaignProgressionManager : MonoBehaviour
     {
+        private static CampaignDefinition _pendingCampaignDefinition;
+        private static int _pendingChapterIndex = -1;
+
         public static event UnityAction<ChapterDefinition> OnChapterStarted;
         public static event UnityAction<QuestDefinition> OnCampaignQuestStarted;
         public static event UnityAction OnCampaignCompleted;
@@ -46,8 +49,23 @@ namespace Source.Quests
         {
             if (_startCampaignOnEnable)
             {
+                if (_pendingCampaignDefinition == _campaignDefinition && _pendingChapterIndex >= 0)
+                {
+                    int chapterIndex = _pendingChapterIndex;
+                    _pendingCampaignDefinition = null;
+                    _pendingChapterIndex = -1;
+                    StartChapter(chapterIndex);
+                    return;
+                }
+
                 StartCampaign();
             }
+        }
+
+        public static void RequestChapterStart(CampaignDefinition campaignDefinition, int chapterIndex)
+        {
+            _pendingCampaignDefinition = campaignDefinition;
+            _pendingChapterIndex = chapterIndex;
         }
 
         public void StartCampaign()
@@ -68,6 +86,28 @@ namespace Source.Quests
             CurrentChapterIndex = -1;
             CurrentQuestIndex = -1;
             StartNextMainQuest();
+        }
+
+        public void StartChapter(int chapterIndex)
+        {
+            if (_campaignDefinition == null) return;
+            if (_questManagerComponent == null) return;
+
+            ChapterDefinition[] chapters = _campaignDefinition.Chapters;
+            if (chapters == null || chapterIndex < 0 || chapterIndex >= chapters.Length) return;
+
+            ChapterDefinition chapter = chapters[chapterIndex];
+            if (chapter == null || chapter.MainQuests == null || chapter.MainQuests.Length == 0) return;
+
+            CurrentChapterIndex = chapterIndex;
+            CurrentQuestIndex = 0;
+            CurrentChapter = chapter;
+            CurrentQuest = chapter.MainQuests[0];
+            IsCampaignCompleted = false;
+
+            RaiseChapterStarted(CurrentChapter);
+            _questManagerComponent.BeginQuest(CurrentQuest);
+            RaiseCampaignQuestStarted(CurrentQuest);
         }
 
         private void OnQuestCompleted(QuestManager questManager)

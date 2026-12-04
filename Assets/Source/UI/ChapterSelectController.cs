@@ -1,0 +1,289 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using Source.Quests;
+
+namespace Source.UI
+{
+    public enum ChapterAccessState
+    {
+        Locked,
+        Available,
+        Current,
+        Completed
+    }
+
+    public class ChapterSelectController : MonoBehaviour
+    {
+        public static event UnityAction<ChapterDefinition> OnChapterSelected;
+        public static void RaiseChapterSelected(ChapterDefinition chapterDefinition) => OnChapterSelected?.Invoke(chapterDefinition);
+
+        [Header("Campaign")]
+        [SerializeField] private CampaignDefinition _campaignDefinition;
+        [SerializeField] private CampaignProgressionManager _campaignProgressionManagerComponent;
+        [SerializeField] private bool _showLockedChapters = true;
+
+        [Header("UI")]
+        [SerializeField] private Transform _chapterListRoot;
+        [SerializeField] private Button _chapterButtonTemplate;
+        [SerializeField] private TMP_Text _campaignTitleText;
+        [SerializeField] private TMP_Text _chapterNumberText;
+        [SerializeField] private TMP_Text _chapterTitleText;
+        [SerializeField] private TMP_Text _chapterSynopsisText;
+        [SerializeField] private TMP_Text _chapterStatusText;
+        [SerializeField] private Button _continueButton;
+        [SerializeField] private Button _backButton;
+
+        [Header("Navigation")]
+        [SerializeField] private string _menuSceneName = "MainMenu";
+
+        private readonly List<Button> _createdChapterButtons = new List<Button>();
+        private ChapterDefinition _selectedChapter;
+
+        private void Awake()
+        {
+            ResolveReferences();
+            ConfigureNavigationButtons();
+            BuildChapterList();
+        }
+
+        private void OnEnable()
+        {
+            CampaignProgressionManager.OnChapterStarted += OnChapterStarted;
+        }
+
+        private void OnDisable()
+        {
+            CampaignProgressionManager.OnChapterStarted -= OnChapterStarted;
+        }
+
+        private void ResolveReferences()
+        {
+            if (_campaignProgressionManagerComponent == null)
+            {
+                _campaignProgressionManagerComponent = FindAnyObjectByType<CampaignProgressionManager>();
+            }
+
+            if (_campaignDefinition == null && _campaignProgressionManagerComponent != null)
+            {
+                _campaignDefinition = _campaignProgressionManagerComponent.Campaign;
+            }
+
+            if (_campaignTitleText != null && _campaignDefinition != null)
+            {
+                _campaignTitleText.text = _campaignDefinition.Title;
+            }
+        }
+
+        private void ConfigureNavigationButtons()
+        {
+            if (_continueButton != null)
+            {
+                _continueButton.onClick.AddListener(OnContinueButtonPressed);
+            }
+
+            if (_backButton != null)
+            {
+                _backButton.onClick.AddListener(OnBackButtonPressed);
+            }
+        }
+
+        private void BuildChapterList()
+        {
+            ClearChapterButtons();
+
+            if (_campaignDefinition == null || _chapterListRoot == null || _chapterButtonTemplate == null)
+            {
+                Debug.LogError("ChapterSelectController is missing its campaign, list root, or chapter button template.", this);
+                return;
+            }
+
+            ChapterDefinition[] chapters = _campaignDefinition.Chapters;
+            if (chapters == null) return;
+
+            for (int index = 0; index < chapters.Length; index++)
+            {
+                ChapterDefinition chapter = chapters[index];
+                if (chapter == null) continue;
+
+                ChapterAccessState accessState = GetAccessState(index);
+                if (!_showLockedChapters && accessState == ChapterAccessState.Locked) continue;
+
+                Button chapterButton = Instantiate(_chapterButtonTemplate, _chapterListRoot);
+                chapterButton.gameObject.SetActive(true);
+                chapterButton.name = "ChapterButton_" + chapter.ChapterNumber;
+                ConfigureChapterButton(chapterButton, chapter, accessState);
+                _createdChapterButtons.Add(chapterButton);
+            }
+
+            int initialIndex = _campaignProgressionManagerComponent != null
+                ? _campaignProgressionManagerComponent.CurrentChapterIndex
+                : -1;
+            if (initialIndex < 0 || chapters == null || initialIndex >= chapters.Length || chapters[initialIndex] == null)
+            {
+                initialIndex = FindFirstUnlockedChapterIndex(chapters);
+            }
+
+            if (chapters != null && initialIndex >= 0 && initialIndex < chapters.Length)
+            {
+                SelectChapter(chapters[initialIndex]);
+            }
+        }
+
+        private void ConfigureChapterButton(Button chapterButton, ChapterDefinition chapter, ChapterAccessState accessState)
+        {
+            TMP_Text chapterLabel = chapterButton.GetComponentInChildren<TMP_Text>(true);
+            if (chapterLabel != null)
+            {
+                string statusMark = accessState == ChapterAccessState.Completed ? "✓  " :
+                    accessState == ChapterAccessState.Locked ? "🔒  " : string.Empty;
+                chapterLabel.text = statusMark + chapter.ChapterNumber.ToString("00") + "  ·  " + chapter.Title;
+                chapterLabel.color = accessState == ChapterAccessState.Locked
+                    ? new Color(0.55f, 0.55f, 0.52f, 1f)
+                    : Color.white;
+            }
+
+            chapterButton.interactable = accessState != ChapterAccessState.Locked;
+            chapterButton.onClick.RemoveAllListeners();
+            chapterButton.onClick.AddListener(() => SelectChapter(chapter));
+        }
+
+        public ChapterAccessState GetAccessState(int chapterIndex)
+        {
+            if (chapterIndex < 0) return ChapterAccessState.Locked;
+
+            int currentIndex = _campaignProgressionManagerComponent != null
+                ? _campaignProgressionManagerComponent.CurrentChapterIndex
+                : -1;
+
+            if (currentIndex < 0)
+            {
+                return chapterIndex == 0 ? ChapterAccessState.Available : ChapterAccessState.Locked;
+            }
+
+            if (chapterIndex < currentIndex) return ChapterAccessState.Completed;
+            if (chapterIndex == currentIndex) return ChapterAccessState.Current;
+            if (chapterIndex == currentIndex + 1) return ChapterAccessState.Available;
+
+            return ChapterAccessState.Locked;
+        }
+
+        public void SelectChapter(ChapterDefinition chapter)
+        {
+            if (chapter == null) return;
+
+            int chapterIndex = FindChapterIndex(chapter);
+            if (chapterIndex < 0 || GetAccessState(chapterIndex) == ChapterAccessState.Locked) return;
+
+            _selectedChapter = chapter;
+            if (_chapterNumberText != null)
+            {
+                _chapterNumberText.text = "CHAPTER " + chapter.ChapterNumber.ToString("00");
+            }
+
+            if (_chapterTitleText != null)
+            {
+                _chapterTitleText.text = chapter.Title;
+            }
+
+            if (_chapterSynopsisText != null) _chapterSynopsisText.text = chapter.Synopsis;
+            if (_chapterStatusText != null) _chapterStatusText.text = GetStatusLabel(GetAccessState(chapterIndex));
+            if (_continueButton != null) _continueButton.interactable = chapter.MainQuests != null && chapter.MainQuests.Length > 0;
+        }
+
+        public void ContinueSelectedChapter()
+        {
+            if (_selectedChapter == null) return;
+
+            int chapterIndex = FindChapterIndex(_selectedChapter);
+            if (chapterIndex < 0 || GetAccessState(chapterIndex) == ChapterAccessState.Locked) return;
+
+            if (_campaignProgressionManagerComponent == null)
+            {
+                Debug.LogWarning("Chapter selection requires a CampaignProgressionManager to start the selected quest.", this);
+                RaiseChapterSelected(_selectedChapter);
+                return;
+            }
+
+            if (_selectedChapter.MainQuests == null || _selectedChapter.MainQuests.Length == 0) return;
+
+            RaiseChapterSelected(_selectedChapter);
+            CampaignProgressionManager.RequestChapterStart(_campaignDefinition, chapterIndex);
+
+            string targetSceneName = _selectedChapter.MainQuests[0].SceneName;
+            if (!string.IsNullOrWhiteSpace(targetSceneName) && SceneManager.GetActiveScene().name != targetSceneName)
+            {
+                SceneManager.LoadScene(targetSceneName);
+                return;
+            }
+
+            _campaignProgressionManagerComponent.StartChapter(chapterIndex);
+        }
+
+        private void OnChapterStarted(ChapterDefinition chapterDefinition)
+        {
+            BuildChapterList();
+            if (chapterDefinition != null) SelectChapter(chapterDefinition);
+        }
+
+        private void OnContinueButtonPressed()
+        {
+            ContinueSelectedChapter();
+        }
+
+        private void OnBackButtonPressed()
+        {
+            if (!string.IsNullOrWhiteSpace(_menuSceneName)) SceneManager.LoadScene(_menuSceneName);
+        }
+
+        private int FindFirstUnlockedChapterIndex(ChapterDefinition[] chapters)
+        {
+            if (chapters == null) return -1;
+
+            for (int index = 0; index < chapters.Length; index++)
+            {
+                if (chapters[index] == null) continue;
+                if (GetAccessState(index) != ChapterAccessState.Locked) return index;
+            }
+
+            return -1;
+        }
+
+        private int FindChapterIndex(ChapterDefinition chapter)
+        {
+            ChapterDefinition[] chapters = _campaignDefinition != null ? _campaignDefinition.Chapters : null;
+            if (chapters == null) return -1;
+
+            for (int index = 0; index < chapters.Length; index++)
+            {
+                if (chapters[index] == chapter) return index;
+            }
+
+            return -1;
+        }
+
+        private string GetStatusLabel(ChapterAccessState accessState)
+        {
+            switch (accessState)
+            {
+                case ChapterAccessState.Completed: return "COMPLETED · REPLAY AVAILABLE";
+                case ChapterAccessState.Current: return "CURRENT CHAPTER";
+                case ChapterAccessState.Available: return "AVAILABLE";
+                default: return "LOCKED";
+            }
+        }
+
+        private void ClearChapterButtons()
+        {
+            for (int index = 0; index < _createdChapterButtons.Count; index++)
+            {
+                if (_createdChapterButtons[index] != null) Destroy(_createdChapterButtons[index].gameObject);
+            }
+
+            _createdChapterButtons.Clear();
+        }
+    }
+}
