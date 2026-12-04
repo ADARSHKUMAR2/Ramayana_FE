@@ -12,6 +12,7 @@ namespace Source.Editor
             serializedObject.Update();
 
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_questTitle"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("_questDefinition"));
 
             SerializedProperty objectivesProperty = serializedObject.FindProperty("_objectives");
             EditorGUILayout.PropertyField(objectivesProperty, true);

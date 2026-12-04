@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Source.Quests::Source.Quests.CampaignDefinition
   _campaignId: project-ayodhya-main
   _title: Project Ayodhya
-  _sourceTraditionNote: 
-  _chapters: []
+  _sourceTraditionNote: Chapter 1 Begins here
+  _chapters:
+  - {fileID: 11400000, guid: 53845be2ee2f74fc7a11c85eaa38e6b7, type: 2}

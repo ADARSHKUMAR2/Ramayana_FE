@@ -1,5 +1,7 @@
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using Source.Quests;
 
 namespace Source.Editor
 {
@@ -40,6 +42,42 @@ namespace Source.Editor
             Selection.activeObject = campaign;
             EditorGUIUtility.PingObject(campaign);
             Debug.Log("Created campaign asset: " + campaignPath + ". Add chapter assets after selecting the tradition and chapter outline.");
+        }
+
+        [MenuItem("Project Ayodhya/Connect Selected Campaign To Scene")]
+        public static void ConnectSelectedCampaignToScene()
+        {
+            CampaignDefinition campaignDefinition = Selection.activeObject as CampaignDefinition;
+            if (campaignDefinition == null)
+            {
+                EditorUtility.DisplayDialog("Connect Campaign", "Select a CampaignDefinition asset in the Project window first.", "OK");
+                return;
+            }
+
+            QuestManager questManager = UnityEngine.Object.FindAnyObjectByType<QuestManager>();
+            if (questManager == null)
+            {
+                EditorUtility.DisplayDialog("Connect Campaign", "No QuestManager exists in the active scene. Add the existing QuestManager prefab/component first.", "OK");
+                return;
+            }
+
+            CampaignProgressionManager progressionManager = UnityEngine.Object.FindAnyObjectByType<CampaignProgressionManager>();
+            if (progressionManager == null)
+            {
+                progressionManager = questManager.gameObject.AddComponent<CampaignProgressionManager>();
+            }
+
+            SerializedObject serializedObject = new SerializedObject(progressionManager);
+            serializedObject.FindProperty("_campaignDefinition").objectReferenceValue = campaignDefinition;
+            serializedObject.FindProperty("_questManagerComponent").objectReferenceValue = questManager;
+            serializedObject.FindProperty("_startCampaignOnEnable").boolValue = true;
+            serializedObject.ApplyModifiedPropertiesWithoutUndo();
+
+            EditorUtility.SetDirty(questManager.gameObject);
+            EditorUtility.SetDirty(progressionManager);
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            EditorSceneManager.SaveOpenScenes();
+            Debug.Log("Connected campaign '" + campaignDefinition.Title + "' to QuestManager '" + questManager.name + "'.");
         }
 
         private static void EnsureFolder(string parentPath, string folderName)

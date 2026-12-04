@@ -30,6 +30,7 @@ namespace Source.UI
         [Header("Scene References")]
         [SerializeField] private Health _playerHealthComponent;
         [SerializeField] private QuestManager _questManagerComponent;
+        [SerializeField] private CampaignProgressionManager _campaignProgressionManagerComponent;
         [SerializeField] private InteractionController _interactionControllerComponent;
         [SerializeField] private PlayerCombat _playerCombatComponent;
 
@@ -100,6 +101,7 @@ namespace Source.UI
             }
 
             if (_questManagerComponent == null) _questManagerComponent = Object.FindAnyObjectByType<QuestManager>();
+            if (_campaignProgressionManagerComponent == null) _campaignProgressionManagerComponent = Object.FindAnyObjectByType<CampaignProgressionManager>();
             if (_interactionControllerComponent == null) _interactionControllerComponent = Object.FindAnyObjectByType<InteractionController>();
             if (_playerCombatComponent == null) _playerCombatComponent = Object.FindAnyObjectByType<PlayerCombat>();
         }
@@ -199,7 +201,10 @@ namespace Source.UI
 
         private void UpdateQuest(QuestManager questManager)
         {
-            if (_questTitleText != null) _questTitleText.text = questManager.QuestTitle;
+            string displayedTitle = _campaignProgressionManagerComponent != null && _campaignProgressionManagerComponent.CurrentQuest != null
+                ? _campaignProgressionManagerComponent.CurrentQuest.Title
+                : questManager.QuestTitle;
+            if (_questTitleText != null) _questTitleText.text = displayedTitle;
             if (_objectiveText != null) _objectiveText.text = questManager.GetCurrentObjectiveDescription();
         }
 

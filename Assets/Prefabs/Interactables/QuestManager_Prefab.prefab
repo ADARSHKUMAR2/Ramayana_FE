@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8181203328535545446}
   - component: {fileID: 4545503665264641164}
+  - component: {fileID: 3838804554789353378}
   m_Layer: 0
   m_Name: QuestManager_Prefab
   m_TagString: Untagged
@@ -44,5 +45,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8f6df510783c4d32a0c2d3c773f9e1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Source.Quests::Source.Quests.QuestManager
-  _questTitle: The Disturbance in the Forest
+  _questDefinition: {fileID: 0}
+  _questTitle: 
   _objectives: []
+--- !u!114 &3838804554789353378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8012215029843355393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 701098102e3a9471fbb9ec2b0281214e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.CampaignProgressionManager
+  _campaignDefinition: {fileID: 11400000, guid: b4ef2b9db9f9a457c8d75907979d98a8, type: 2}
+  _questManagerComponent: {fileID: 4545503665264641164}
+  _startCampaignOnEnable: 1

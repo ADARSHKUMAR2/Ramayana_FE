@@ -89,6 +89,12 @@ namespace Source.Quests
 
         public void BeginQuest()
         {
+            BeginQuest(_questDefinition);
+        }
+
+        public void BeginQuest(QuestDefinition questDefinition)
+        {
+            _questDefinition = questDefinition;
             SyncObjectivesFromDefinition();
 
             if (IsCompleted && _hasCountedCompletion)
@@ -104,6 +110,11 @@ namespace Source.Quests
             RefreshInteractableAvailability();
             RaiseQuestStarted(this);
             RaiseObjectiveProgressChanged(this, CompletedObjectiveCount, TotalObjectiveCount);
+        }
+
+        public void SetQuestDefinition(QuestDefinition questDefinition)
+        {
+            _questDefinition = questDefinition;
         }
 
         public void CompleteObjective(QuestObjectiveId objectiveId)
