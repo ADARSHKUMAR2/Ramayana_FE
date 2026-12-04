@@ -19,6 +19,7 @@ namespace Source.UI
         [Header("Text")]
         [SerializeField] private TMP_Text _healthText;
         [SerializeField] private TMP_Text _questTitleText;
+        [SerializeField] private TMP_Text _chapterTitleText;
         [SerializeField] private TMP_Text _objectiveText;
         [SerializeField] private TMP_Text _objectiveProgressText;
         [SerializeField] private TMP_Text _interactionPromptText;
@@ -48,6 +49,8 @@ namespace Source.UI
             QuestManager.OnObjectiveCompleted += OnObjectiveCompleted;
             QuestManager.OnObjectiveProgressChanged += OnObjectiveProgressChanged;
             QuestManager.OnQuestCompleted += OnQuestCompleted;
+            CampaignProgressionManager.OnChapterStarted += OnChapterStarted;
+            CampaignProgressionManager.OnCampaignQuestStarted += OnCampaignQuestStarted;
             InteractionController.OnTargetChanged += OnInteractionTargetChanged;
             InteractionController.OnPromptChanged += OnInteractionPromptChanged;
             PlayerCombat.OnAimStateChanged += OnAimStateChanged;
@@ -60,6 +63,8 @@ namespace Source.UI
             QuestManager.OnObjectiveCompleted -= OnObjectiveCompleted;
             QuestManager.OnObjectiveProgressChanged -= OnObjectiveProgressChanged;
             QuestManager.OnQuestCompleted -= OnQuestCompleted;
+            CampaignProgressionManager.OnChapterStarted -= OnChapterStarted;
+            CampaignProgressionManager.OnCampaignQuestStarted -= OnCampaignQuestStarted;
             InteractionController.OnTargetChanged -= OnInteractionTargetChanged;
             InteractionController.OnPromptChanged -= OnInteractionPromptChanged;
             PlayerCombat.OnAimStateChanged -= OnAimStateChanged;
@@ -73,6 +78,7 @@ namespace Source.UI
             if (_aimReticle == null) _aimReticle = FindChild("AimReticle");
             if (_healthText == null) _healthText = FindChildComponent<TMP_Text>("HealthValue");
             if (_questTitleText == null) _questTitleText = FindChildComponent<TMP_Text>("QuestTitle");
+            if (_chapterTitleText == null) _chapterTitleText = FindChildComponent<TMP_Text>("ChapterTitle");
             if (_objectiveText == null) _objectiveText = FindChildComponent<TMP_Text>("CurrentObjective");
             if (_objectiveProgressText == null) _objectiveProgressText = FindChildComponent<TMP_Text>("ObjectiveProgress");
             if (_interactionPromptText == null) _interactionPromptText = FindChildComponent<TMP_Text>("PromptText");
@@ -123,6 +129,15 @@ namespace Source.UI
                 UpdateQuest(_questManagerComponent);
             }
 
+            if (_campaignProgressionManagerComponent != null)
+            {
+                UpdateChapterTitle(_campaignProgressionManagerComponent.CurrentChapter);
+                if (_campaignProgressionManagerComponent.CurrentQuest != null)
+                {
+                    UpdateQuestTitle(_campaignProgressionManagerComponent.CurrentQuest.Title);
+                }
+            }
+
             if (_questManagerComponent != null)
             {
                 UpdateObjectiveProgress(_questManagerComponent.CompletedObjectiveCount, _questManagerComponent.TotalObjectiveCount);
@@ -158,6 +173,17 @@ namespace Source.UI
         {
             if (questManager != _questManagerComponent) return;
             UpdateQuest(questManager);
+        }
+
+        private void OnChapterStarted(ChapterDefinition chapterDefinition)
+        {
+            UpdateChapterTitle(chapterDefinition);
+        }
+
+        private void OnCampaignQuestStarted(QuestDefinition questDefinition)
+        {
+            if (questDefinition == null) return;
+            UpdateQuestTitle(questDefinition.Title);
         }
 
         private void OnObjectiveProgressChanged(QuestManager questManager, int completedCount, int totalCount)
@@ -201,11 +227,25 @@ namespace Source.UI
 
         private void UpdateQuest(QuestManager questManager)
         {
-            string displayedTitle = _campaignProgressionManagerComponent != null && _campaignProgressionManagerComponent.CurrentQuest != null
-                ? _campaignProgressionManagerComponent.CurrentQuest.Title
-                : questManager.QuestTitle;
-            if (_questTitleText != null) _questTitleText.text = displayedTitle;
+            if (_campaignProgressionManagerComponent == null || _campaignProgressionManagerComponent.CurrentQuest == null)
+            {
+                UpdateQuestTitle(questManager.QuestTitle);
+            }
+
             if (_objectiveText != null) _objectiveText.text = questManager.GetCurrentObjectiveDescription();
+        }
+
+        private void UpdateChapterTitle(ChapterDefinition chapterDefinition)
+        {
+            if (_chapterTitleText != null)
+            {
+                _chapterTitleText.text = chapterDefinition != null ? chapterDefinition.Title : string.Empty;
+            }
+        }
+
+        private void UpdateQuestTitle(string questTitle)
+        {
+            if (_questTitleText != null) _questTitleText.text = questTitle;
         }
 
         private void UpdateObjectiveProgress(int completedCount, int totalCount)

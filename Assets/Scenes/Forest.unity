@@ -3743,7 +3743,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2478606392246684488, guid: 28139ef9d7137417188122a7e641ef4b, type: 3}
       propertyPath: _objectiveId
-      value: 3
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2478606392246684488, guid: 28139ef9d7137417188122a7e641ef4b, type: 3}
       propertyPath: _availability
@@ -22054,6 +22054,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1326362541122224347, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 503
+      objectReference: {fileID: 0}
+    - target: {fileID: 1326362541122224347, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 50
+      objectReference: {fileID: 0}
     - target: {fileID: 2823299480026678430, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
       propertyPath: m_Name
       value: Ayodhya_GameHUD
@@ -22154,6 +22162,42 @@ PrefabInstance:
       propertyPath: _interactionControllerComponent
       value: 
       objectReference: {fileID: 506100756}
+    - target: {fileID: 3985197251965659060, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: _campaignProgressionManagerComponent
+      value: 
+      objectReference: {fileID: 2062566561}
+    - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: m_text
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: m_fontSize
+      value: 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: m_enableAutoSizing
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4278190080
+      objectReference: {fileID: 0}
+    - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: m_HorizontalAlignment
+      value: 2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -25669,6 +25713,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8f6df510783c4d32a0c2d3c773f9e1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Source.Quests::Source.Quests.QuestManager
+--- !u!114 &2062566561 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3838804554789353378, guid: 4dc0bc5db89ff4155987ca5afc4642e2, type: 3}
+  m_PrefabInstance: {fileID: 2099047832}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 701098102e3a9471fbb9ec2b0281214e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.CampaignProgressionManager
 --- !u!1 &2072068747
 GameObject:
   m_ObjectHideFlags: 0

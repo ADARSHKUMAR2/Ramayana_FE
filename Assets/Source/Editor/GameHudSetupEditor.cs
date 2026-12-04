@@ -50,6 +50,7 @@ namespace Source.Editor
             AssignChildGameObject(serializedObject, "_aimReticle", selectedObject.transform, "SafeArea/AimReticle");
             AssignChildComponent<TMP_Text>(serializedObject, "_healthText", selectedObject.transform, "SafeArea/HealthPanel/HealthValue");
             AssignChildComponent<TMP_Text>(serializedObject, "_questTitleText", selectedObject.transform, "SafeArea/QuestPanel/QuestTitle");
+            AssignChildComponent<TMP_Text>(serializedObject, "_chapterTitleText", selectedObject.transform, "SafeArea/QuestPanel/ChapterTitle");
             AssignChildComponent<TMP_Text>(serializedObject, "_objectiveText", selectedObject.transform, "SafeArea/QuestPanel/CurrentObjective");
             AssignChildComponent<TMP_Text>(serializedObject, "_objectiveProgressText", selectedObject.transform, "SafeArea/ObjectiveProgress");
             AssignChildComponent<TMP_Text>(serializedObject, "_interactionPromptText", selectedObject.transform, "SafeArea/InteractionPrompt/PromptText");
@@ -161,6 +162,59 @@ namespace Source.Editor
             Debug.Log("Added and wired objective progress on " + selectedObject.name);
         }
 
+        [MenuItem("Project Ayodhya/Refresh Selected HUD Chapter Title")]
+        public static void RefreshSelectedHudChapterTitle()
+        {
+            GameObject selectedObject = Selection.activeGameObject;
+            if (selectedObject == null || selectedObject.GetComponent<GameHudController>() == null)
+            {
+                EditorUtility.DisplayDialog("Refresh HUD", "Select the HUD root object with GameHudController first.", "OK");
+                return;
+            }
+
+            Transform questPanel = selectedObject.transform.Find("SafeArea/QuestPanel");
+            if (questPanel == null)
+            {
+                EditorUtility.DisplayDialog("Refresh HUD", "Could not find SafeArea/QuestPanel.", "OK");
+                return;
+            }
+
+            TMP_Text chapterTitleText = questPanel.Find("ChapterTitle")?.GetComponent<TMP_Text>();
+            if (chapterTitleText == null)
+            {
+                GameObject chapterTitleObject = CreateUiObject("ChapterTitle", questPanel);
+                RectTransform chapterRect = chapterTitleObject.GetComponent<RectTransform>();
+                chapterRect.anchorMin = new Vector2(0f, 1f);
+                chapterRect.anchorMax = new Vector2(1f, 1f);
+                chapterRect.pivot = new Vector2(0f, 1f);
+                chapterRect.anchoredPosition = new Vector2(24f, -6f);
+                chapterRect.sizeDelta = new Vector2(-48f, 24f);
+
+                chapterTitleText = chapterTitleObject.AddComponent<TextMeshProUGUI>();
+                if (TMP_Settings.defaultFontAsset != null) chapterTitleText.font = TMP_Settings.defaultFontAsset;
+                chapterTitleText.fontSize = 14f;
+                chapterTitleText.color = new Color(0.89f, 0.75f, 0.43f, 1f);
+                chapterTitleText.alignment = TextAlignmentOptions.MidlineLeft;
+                chapterTitleText.raycastTarget = false;
+
+                TMP_Text questTitleText = questPanel.Find("QuestTitle")?.GetComponent<TMP_Text>();
+                if (questTitleText != null)
+                {
+                    RectTransform questTitleRect = questTitleText.rectTransform;
+                    questTitleRect.offsetMin = new Vector2(24f, -48f);
+                    questTitleRect.offsetMax = new Vector2(-40f, 8f);
+                }
+            }
+
+            SerializedObject hudSerializedObject = new SerializedObject(selectedObject.GetComponent<GameHudController>());
+            hudSerializedObject.FindProperty("_chapterTitleText").objectReferenceValue = chapterTitleText;
+            hudSerializedObject.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(selectedObject.GetComponent<GameHudController>());
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            EditorSceneManager.SaveOpenScenes();
+            Debug.Log("Added and wired the chapter-title label on " + selectedObject.name);
+        }
+
         private static void AssignChildGameObject(SerializedObject serializedObject, string propertyName, Transform root, string childPath)
         {
             Transform child = root.Find(childPath);
@@ -258,9 +312,11 @@ namespace Source.Editor
             CreateAccentStrip("QuestGoldEdge", questPanel.transform, new Vector2(0f, 0f), new Vector2(0f, 1f),
                 new Vector2(0f, 0.5f), new Vector2(5f, -8f), new Color(0.78f, 0.60f, 0.27f, 1f));
             TMP_Text questTitleText = CreateLabel("QuestTitle", questPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(24f, -18f), new Vector2(-40f, 33f), 18, new Color(0.89f, 0.75f, 0.43f, 1f), TextAnchor.MiddleLeft);
+                new Vector2(24f, -48f), new Vector2(-40f, 8f), 18, Color.white, TextAnchor.MiddleLeft);
+            TMP_Text chapterTitleText = CreateLabel("ChapterTitle", questPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(24f, -6f), new Vector2(-40f, 30f), 14, new Color(0.89f, 0.75f, 0.43f, 1f), TextAnchor.MiddleLeft);
             TMP_Text objectiveText = CreateLabel("CurrentObjective", questPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(24f, -54f), new Vector2(-40f, -26f), 22, Color.white, TextAnchor.UpperLeft);
+                new Vector2(24f, -78f), new Vector2(-40f, -26f), 22, Color.white, TextAnchor.UpperLeft);
 
             TMP_Text objectiveProgressText = CreateLabel("ObjectiveProgress", safeAreaObject.transform,
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-42f, -42f), new Vector2(-382f, -96f),
@@ -297,6 +353,7 @@ namespace Source.Editor
             hudSerializedObject.FindProperty("_aimReticle").objectReferenceValue = reticle;
             hudSerializedObject.FindProperty("_healthText").objectReferenceValue = healthText;
             hudSerializedObject.FindProperty("_questTitleText").objectReferenceValue = questTitleText;
+            hudSerializedObject.FindProperty("_chapterTitleText").objectReferenceValue = chapterTitleText;
             hudSerializedObject.FindProperty("_objectiveText").objectReferenceValue = objectiveText;
             hudSerializedObject.FindProperty("_objectiveProgressText").objectReferenceValue = objectiveProgressText;
             hudSerializedObject.FindProperty("_interactionPromptText").objectReferenceValue = promptText;

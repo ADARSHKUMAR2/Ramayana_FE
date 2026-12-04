@@ -20,4 +20,7 @@ MonoBehaviour:
   - _objectiveId: 1
     _description: Follow the path only
     _completionType: 0
+  - _objectiveId: 2
+    _description: Objective 2
+    _completionType: 0
   _prerequisiteQuests: []

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2997b3e6126944b92913e16d8dc0c894, type: 3}
+  m_Name: QuestDefinition 1
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.QuestDefinition
+  _questId: 1
+  _title: First Task
+  _summary: Task to explore
+  _sceneName: Forest
+  _objectives:
+  - _objectiveId: 3
+    _description: Find clue
+    _completionType: 0
+  - _objectiveId: 4
+    _description: Objective 2 in quest 2
+    _completionType: 0
+  _prerequisiteQuests: []
