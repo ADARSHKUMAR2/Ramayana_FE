@@ -56,7 +56,7 @@ namespace Source.Interaction
         public bool CanInteractMultipleTimes => _canInteractMultipleTimes;
         public bool RequiresAim => _requiresAim;
         public bool HasBeenInteracted { get; private set; }
-        public bool IsQuestAvailable { get; private set; } = true;
+        public bool IsQuestAvailable { get; private set; }
 
         private Collider _colliderComponent;
         private Material[] _originalMaterials;
@@ -76,6 +76,8 @@ namespace Source.Interaction
             {
                 _originalMaterials = _rendererComponent.materials;
             }
+
+            IsQuestAvailable = _availability == InteractionAvailability.AlwaysAvailable;
         }
 
         public bool CanInteract(GameObject interactor)
