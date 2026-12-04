@@ -12,7 +12,11 @@ namespace Source.Editor
             serializedObject.Update();
 
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_interactionType"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("_availability"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_objectiveId"));
+            EditorGUILayout.HelpBox(
+                "Choose Always Available for optional interactions. Choose When Objective Is Active for sequential quest objects; the Quest Manager unlocks the object when its matching objective becomes current.",
+                MessageType.Info);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_interactionPrompt"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_interactionDescription"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_canInteractMultipleTimes"));

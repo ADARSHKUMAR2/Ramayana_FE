@@ -24,6 +24,12 @@ namespace Source.Interaction
         Collect
     }
 
+    public enum InteractionAvailability
+    {
+        AlwaysAvailable,
+        WhenObjectiveIsActive
+    }
+
     public class Interactable : MonoBehaviour
     {
         public static event UnityAction<Interactable> OnInteracted;
@@ -31,6 +37,7 @@ namespace Source.Interaction
 
         [Header("Interaction")]
         [SerializeField] private InteractionType _interactionType = InteractionType.Inspect;
+        [SerializeField] private InteractionAvailability _availability = InteractionAvailability.AlwaysAvailable;
         [SerializeField] private QuestObjectiveId _objectiveId = QuestObjectiveId.None;
         [SerializeField] private string _interactionPrompt = "Interact";
         [SerializeField, TextArea] private string _interactionDescription;
@@ -42,12 +49,14 @@ namespace Source.Interaction
         [SerializeField] private float _highlightDuration = 0.3f;
 
         public InteractionType Type => _interactionType;
+        public InteractionAvailability Availability => _availability;
         public QuestObjectiveId ObjectiveId => _objectiveId;
         public string Prompt => _interactionPrompt;
         public string Description => _interactionDescription;
         public bool CanInteractMultipleTimes => _canInteractMultipleTimes;
         public bool RequiresAim => _requiresAim;
         public bool HasBeenInteracted { get; private set; }
+        public bool IsQuestAvailable { get; private set; } = true;
 
         private Collider _colliderComponent;
         private Material[] _originalMaterials;
@@ -71,9 +80,15 @@ namespace Source.Interaction
 
         public bool CanInteract(GameObject interactor)
         {
+            if (_availability == InteractionAvailability.WhenObjectiveIsActive && !IsQuestAvailable) return false;
             if (!_canInteractMultipleTimes && HasBeenInteracted) return false;
             if (_requiresAim && !IsPlayerAiming(interactor)) return false;
             return true;
+        }
+
+        public void SetQuestAvailability(bool isAvailable)
+        {
+            IsQuestAvailable = _availability == InteractionAvailability.AlwaysAvailable || isAvailable;
         }
 
         public void Interact(GameObject interactor)

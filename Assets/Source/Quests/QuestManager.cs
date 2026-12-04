@@ -86,6 +86,7 @@ namespace Source.Quests
             IsCompleted = false;
             CompletedObjectiveCount = 0;
             ResetObjectiveStatuses();
+            RefreshInteractableAvailability();
             RaiseQuestStarted(this);
             RaiseObjectiveProgressChanged(this, CompletedObjectiveCount, TotalObjectiveCount);
         }
@@ -106,6 +107,7 @@ namespace Source.Quests
             CompletedObjectiveCount++;
 
             UnlockNextObjective(index);
+            RefreshInteractableAvailability();
 
             RaiseObjectiveCompleted(this, objectiveId);
             RaiseObjectiveProgressChanged(this, CompletedObjectiveCount, TotalObjectiveCount);
@@ -140,6 +142,7 @@ namespace Source.Quests
             }
 
             IsCompleted = true;
+            RefreshInteractableAvailability();
             if (!_hasCountedCompletion)
             {
                 _hasCountedCompletion = true;
@@ -163,6 +166,28 @@ namespace Source.Quests
         {
             if (interactable == null) return;
             CompleteObjective(interactable.ObjectiveId);
+        }
+
+        private void RefreshInteractableAvailability()
+        {
+            Interactable[] interactables = FindObjectsByType<Interactable>(FindObjectsSortMode.None);
+
+            for (int index = 0; index < interactables.Length; index++)
+            {
+                Interactable interactable = interactables[index];
+                if (interactable.Availability == InteractionAvailability.AlwaysAvailable) continue;
+
+                bool objectiveIsActive = !IsCompleted && IsObjectiveActive(interactable.ObjectiveId);
+                interactable.SetQuestAvailability(objectiveIsActive);
+            }
+        }
+
+        private bool IsObjectiveActive(QuestObjectiveId objectiveId)
+        {
+            if (objectiveId == QuestObjectiveId.None || _objectives == null) return false;
+
+            int objectiveIndex = FindObjectiveIndex(objectiveId);
+            return objectiveIndex >= 0 && _objectives[objectiveIndex].Status == ObjectiveStatus.Incomplete;
         }
 
         private int FindObjectiveIndex(QuestObjectiveId objectiveId)

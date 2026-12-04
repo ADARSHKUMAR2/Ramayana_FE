@@ -66,6 +66,11 @@ namespace Source.Interaction
 
         private void UpdateCurrentTarget()
         {
+            if (CurrentTarget != null && !CurrentTarget.CanInteract(gameObject))
+            {
+                SetCurrentTarget(null);
+            }
+
             float detectionDistance = CurrentTarget != null
                 ? _interactionDistance + _targetExitBuffer
                 : _interactionDistance;
