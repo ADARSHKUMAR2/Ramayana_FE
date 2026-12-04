@@ -34,102 +34,101 @@ def make_skin_texture(path: str) -> None:
             arr[:, :, c],
         )
 
-    # Subtle rosy blush on right half (face UV: x in 512..1024, y in 0..1024)
+    # Subtle rosy blush & facial contour on right half (face UV: x in 512..1024, y in 0..1024)
     # Note: In PIL coordinates, y=0 is TOP (UV v=1.0), y=h is BOTTOM (UV v=0.0).
-    # Face UV maps u in [0.5, 1.0] (center at u=0.75 -> x=768) and v in [0.0, 1.0].
+    # Face UV maps u in [0.54, 0.96] continuously across front hemisphere (center at u=0.75 -> x=768).
+    # Regions x in [512..560] and [976..1024] stay pure base skin so side seams are invisible.
     face_cx = 768.0
-    cheek_l = np.exp(-(((xx - (face_cx - 68)) ** 2 + (yy - 565) ** 2) / (2 * 40.0 ** 2)))
-    cheek_r = np.exp(-(((xx - (face_cx + 68)) ** 2 + (yy - 565) ** 2) / (2 * 40.0 ** 2)))
-    blush = (cheek_l + cheek_r) * 0.25
     face_mask = xx >= 512
-    arr[:, :, 0] = np.where(face_mask, np.clip(arr[:, :, 0] + blush * 120, 0, 255), arr[:, :, 0])
-    arr[:, :, 1] = np.where(face_mask, np.clip(arr[:, :, 1] - blush * 15, 0, 255), arr[:, :, 1])
-    arr[:, :, 2] = np.where(face_mask, np.clip(arr[:, :, 2] - blush * 25, 0, 255), arr[:, :, 2])
 
-    # Soft nose bridge highlight & chin highlight
-    nose_hi = np.exp(-(((xx - face_cx) ** 2) / (2 * 16.0 ** 2) + ((yy - 510) ** 2) / (2 * 65.0 ** 2)))
-    arr[:, :, 0] = np.where(face_mask, np.clip(arr[:, :, 0] + nose_hi * 24, 0, 255), arr[:, :, 0])
-    arr[:, :, 1] = np.where(face_mask, np.clip(arr[:, :, 1] + nose_hi * 28, 0, 255), arr[:, :, 1])
-    arr[:, :, 2] = np.where(face_mask, np.clip(arr[:, :, 2] + nose_hi * 20, 0, 255), arr[:, :, 2])
+    # Soft cheek blush (below eyes y~520, beside nose y~610)
+    cheek_l = np.exp(-(((xx - (face_cx - 72)) ** 2 + (yy - 615) ** 2) / (2 * 38.0 ** 2)))
+    cheek_r = np.exp(-(((xx - (face_cx + 72)) ** 2 + (yy - 615) ** 2) / (2 * 38.0 ** 2)))
+    blush = (cheek_l + cheek_r) * 0.20
+    arr[:, :, 0] = np.where(face_mask, np.clip(arr[:, :, 0] + blush * 110, 0, 255), arr[:, :, 0])
+    arr[:, :, 1] = np.where(face_mask, np.clip(arr[:, :, 1] - blush * 12, 0, 255), arr[:, :, 1])
+    arr[:, :, 2] = np.where(face_mask, np.clip(arr[:, :, 2] - blush * 20, 0, 255), arr[:, :, 2])
+
+    # Soft nose bridge highlight (between eyebrows y=460 down to nose tip y=635) & chin highlight (y=815)
+    nose_hi = np.exp(-(((xx - face_cx) ** 2) / (2 * 13.0 ** 2) + ((yy - 555) ** 2) / (2 * 65.0 ** 2)))
+    chin_hi = np.exp(-(((xx - face_cx) ** 2) / (2 * 26.0 ** 2) + ((yy - 825) ** 2) / (2 * 22.0 ** 2)))
+    face_hi = nose_hi * 24.0 + chin_hi * 16.0
+    arr[:, :, 0] = np.where(face_mask, np.clip(arr[:, :, 0] + face_hi * 0.85, 0, 255), arr[:, :, 0])
+    arr[:, :, 1] = np.where(face_mask, np.clip(arr[:, :, 1] + face_hi * 1.0, 0, 255), arr[:, :, 1])
+    arr[:, :, 2] = np.where(face_mask, np.clip(arr[:, :, 2] + face_hi * 0.75, 0, 255), arr[:, :, 2])
 
     img = Image.fromarray(arr.astype(np.uint8), "RGBA")
     draw = ImageDraw.Draw(img, "RGBA")
 
-    # Forehead Vaishnava Tilak (U-shaped white + central red stroke)
-    # Center face x = 768, forehead y ~ 290..395
+    # Forehead Vaishnava Tilak (U-shaped white + central red stroke) -> y = 305..412
     tilak_cx = 768
-    tilak_pts_left = [(tilak_cx - 18, 285), (tilak_cx - 14, 378), (tilak_cx, 392)]
-    tilak_pts_right = [(tilak_cx + 18, 285), (tilak_cx + 14, 378), (tilak_cx, 392)]
-    draw.line(tilak_pts_left, fill=(246, 248, 255, 255), width=8)
-    draw.line(tilak_pts_right, fill=(246, 248, 255, 255), width=8)
-    draw.ellipse((tilak_cx - 14, 378, tilak_cx + 14, 398), fill=(246, 248, 255, 255))
-    # Inner sky-blue cutout inside U
+    draw.line([(tilak_cx - 14, 305), (tilak_cx - 11, 396), (tilak_cx, 408)], fill=(246, 248, 255, 255), width=7)
+    draw.line([(tilak_cx + 14, 305), (tilak_cx + 11, 396), (tilak_cx, 408)], fill=(246, 248, 255, 255), width=7)
+    draw.ellipse((tilak_cx - 11, 396, tilak_cx + 11, 414), fill=(246, 248, 255, 255))
     draw.polygon(
-        [(tilak_cx - 8, 282), (tilak_cx + 8, 282), (tilak_cx + 5, 374), (tilak_cx - 5, 374)],
+        [(tilak_cx - 6, 302), (tilak_cx + 6, 302), (tilak_cx + 4, 392), (tilak_cx - 4, 392)],
         fill=(108, 174, 248, 255),
     )
-    # Central red Tilak flame/drop
-    draw.line([(tilak_cx, 292), (tilak_cx, 382)], fill=(214, 36, 26, 255), width=7)
-    draw.ellipse((tilak_cx - 5, 372, tilak_cx + 5, 388), fill=(214, 36, 26, 255))
+    draw.line([(tilak_cx, 312), (tilak_cx, 400)], fill=(214, 36, 26, 255), width=6)
+    draw.ellipse((tilak_cx - 4, 392, tilak_cx + 4, 406), fill=(214, 36, 26, 255))
 
-    # Eyebrows (arched dark charcoal-brown)
+    # Eyebrows (serene arched dark charcoal-brown, just above eyes) -> y ~ 472
     for sign in (-1, 1):
         pts = [
-            (face_cx + sign * 32, 434),
-            (face_cx + sign * 58, 418),
-            (face_cx + sign * 88, 422),
-            (face_cx + sign * 112, 436),
+            (face_cx + sign * 24, 482),
+            (face_cx + sign * 50, 466),
+            (face_cx + sign * 80, 469),
+            (face_cx + sign * 102, 484),
         ]
-        draw.line(pts, fill=(28, 20, 24, 255), width=9, joint="curve")
+        draw.line(pts, fill=(26, 18, 22, 255), width=8, joint="curve")
 
-    # Eyes (almond sclera + warm brown iris + dark pupil + catchlight + upper lash)
-    eye_y = 468
+    # Eyes (serene lotus/almond eyes at y = 518, x = 768 ± 60)
+    eye_y = 518
     for sign in (-1, 1):
-        ex = int(face_cx + sign * 66)
+        ex = int(face_cx + sign * 60)
         # Sclera almond
-        draw.ellipse((ex - 28, eye_y - 13, ex + 28, eye_y + 13), fill=(248, 250, 255, 255))
-        # Subtle upper eye shadow
-        draw.arc((ex - 30, eye_y - 16, ex + 30, eye_y + 12), start=185, end=355, fill=(40, 55, 95, 160), width=4)
-        # Iris
-        draw.ellipse((ex - 13, eye_y - 12, ex + 13, eye_y + 12), fill=(68, 38, 22, 255))
-        # Pupil
-        draw.ellipse((ex - 7, eye_y - 7, ex + 7, eye_y + 7), fill=(18, 12, 12, 255))
-        # Catchlight
-        draw.ellipse((ex - 4, eye_y - 6, ex + 1, eye_y - 1), fill=(255, 255, 255, 240))
-        # Upper eyelash line
-        draw.arc((ex - 31, eye_y - 15, ex + 31, eye_y + 13), start=190, end=350, fill=(20, 14, 16, 255), width=6)
-        # Lower lash subtle line
-        draw.arc((ex - 26, eye_y - 10, ex + 26, eye_y + 14), start=20, end=160, fill=(45, 58, 92, 180), width=3)
+        draw.ellipse((ex - 26, eye_y - 12, ex + 26, eye_y + 12), fill=(248, 250, 255, 255))
+        # Soft eyelid crease above eye
+        draw.arc((ex - 28, eye_y - 19, ex + 28, eye_y + 7), start=190, end=350, fill=(52, 92, 160, 145), width=3)
+        # Warm brown iris
+        draw.ellipse((ex - 12, eye_y - 11, ex + 12, eye_y + 11), fill=(64, 36, 20, 255))
+        # Dark pupil
+        draw.ellipse((ex - 6, eye_y - 6, ex + 6, eye_y + 6), fill=(16, 10, 12, 255))
+        # Crisp white catchlight
+        draw.ellipse((ex - 4, eye_y - 5, ex + 1, eye_y), fill=(255, 255, 255, 245))
+        # Upper lash line
+        draw.arc((ex - 28, eye_y - 14, ex + 28, eye_y + 12), start=190, end=350, fill=(20, 14, 16, 255), width=5)
+        # Subtle lower lash shadow
+        draw.arc((ex - 24, eye_y - 9, ex + 24, eye_y + 13), start=20, end=160, fill=(48, 66, 112, 160), width=3)
 
-    # Gentle nostril accents
-    draw.ellipse((face_cx - 17, 560, face_cx - 8, 567), fill=(62, 114, 188, 170))
-    draw.ellipse((face_cx + 8, 560, face_cx + 17, 567), fill=(62, 114, 188, 170))
+    # Gentle nostril accents under nose tip -> y = 648
+    draw.ellipse((face_cx - 16, 644, face_cx - 7, 651), fill=(58, 108, 184, 160))
+    draw.ellipse((face_cx + 7, 644, face_cx + 16, 651), fill=(58, 108, 184, 160))
 
-    # Serene rosy lips (bow-shaped upper lip, fuller lower lip)
-    lip_y = 626
+    # Serene fuller rosy lips at mouth level -> y = 716
+    lip_y = 716
     draw.polygon(
         [
-            (face_cx - 32, lip_y),
-            (face_cx - 13, lip_y - 11),
+            (face_cx - 38, lip_y),
+            (face_cx - 14, lip_y - 11),
             (face_cx, lip_y - 6),
-            (face_cx + 13, lip_y - 11),
-            (face_cx + 32, lip_y),
-            (face_cx, lip_y + 3),
+            (face_cx + 14, lip_y - 11),
+            (face_cx + 38, lip_y),
+            (face_cx, lip_y + 4),
         ],
-        fill=(196, 68, 90, 255),
+        fill=(198, 68, 92, 255),
     )
     draw.polygon(
         [
-            (face_cx - 28, lip_y + 1),
-            (face_cx + 28, lip_y + 1),
-            (face_cx + 16, lip_y + 14),
-            (face_cx, lip_y + 16),
-            (face_cx - 16, lip_y + 14),
+            (face_cx - 34, lip_y + 1),
+            (face_cx + 34, lip_y + 1),
+            (face_cx + 18, lip_y + 15),
+            (face_cx, lip_y + 18),
+            (face_cx - 18, lip_y + 15),
         ],
-        fill=(224, 96, 116, 255),
+        fill=(228, 98, 120, 255),
     )
-    # Center smile crease
-    draw.line([(face_cx - 33, lip_y), (face_cx, lip_y + 2), (face_cx + 33, lip_y)], fill=(120, 38, 60, 220), width=3)
+    draw.line([(face_cx - 39, lip_y - 1), (face_cx, lip_y + 3), (face_cx + 39, lip_y - 1)], fill=(120, 38, 60, 210), width=3)
 
     img = img.filter(ImageFilter.GaussianBlur(radius=0.4))
     img.save(path)

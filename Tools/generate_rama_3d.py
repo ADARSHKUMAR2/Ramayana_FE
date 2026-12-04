@@ -557,8 +557,8 @@ def build_rama_mesh(bones: List[Dict]) -> MeshBuilder:
         (1.25, 0.175, 0.130, 0.120, 0.010),  # ribcage / lower chest
         (1.36, 0.195, 0.132, 0.122, 0.008),  # pectorals
         (1.44, 0.170, 0.105, 0.105, 0.000),  # upper shoulders/clavicle
-        (1.495, 0.056, 0.055, 0.056, -0.004), # base neck
-        (1.575, 0.045, 0.045, 0.046, 0.000),  # upper neck
+        (1.495, 0.056, 0.052, 0.056, -0.010), # base neck
+        (1.575, 0.044, 0.042, 0.046, -0.012), # upper neck (shifted slightly back for clean chin overhang)
     ]
     n_tseg = 18
     t_rings, t_uvs = [], []
@@ -579,48 +579,76 @@ def build_rama_mesh(bones: List[Dict]) -> MeshBuilder:
         t_uvs.append(uv_row)
     mb.add_tube(0, t_rings, t_uvs, w_torso, closed_loop=True, cap_start=True, cap_end=True)
 
-    # --- 2. SCULPTED HEAD WITH FACE UV PROJECTION (Skin: Submesh 0) ---
-    # Head centered around (0, 1.652, 0.01), height ~ 0.23m (1.535..1.768)
-    head_rings, head_uvs = [], []
-    lat_n, lon_n = 14, 20
-    for i in range(lat_n + 1):
-        v_lat = i / float(lat_n)  # 0=chin bottom, 1=crown top
+    # --- 2. SCULPTED HEAD WITH CALIBRATED ANATOMY & SEAMLESS FRONTAL UV (Skin: Submesh 0) ---
+    # Head centered around (0, 1.658, 0.004), height ~ 0.226m (1.545..1.771)
+    def eval_head_point(v_lat: float, theta: float) -> Tuple[float, float, float]:
         phi = -math.pi * 0.46 + math.pi * 0.92 * v_lat
         cp, sp = math.cos(phi), math.sin(phi)
+        ca, sa = math.cos(theta), math.sin(theta)
+
+        hx = 0.083 * cp * ca
+        hy = 1.658 + 0.114 * sp
+        hz = 0.004 + 0.094 * cp * sa
+
+        # Jawline & chin contour below cheek level (v_lat < 0.36)
+        if v_lat < 0.36:
+            jaw_t = (0.36 - v_lat) / 0.36
+            hx *= (1.0 - 0.30 * (jaw_t ** 1.15))
+            if sa > 0.25:
+                # Subtle chin prominence around v_lat = 0.11..0.18
+                chin_w = math.exp(-((ca / 0.32) ** 2)) * math.exp(-(((v_lat - 0.13) / 0.08) ** 2))
+                hz += 0.008 * chin_w
+            elif sa < 0:
+                hz *= (1.0 - 0.14 * jaw_t)
+
+        # Gentle recessed eye sockets & cheekbone contour on front face (sa > 0.55)
+        if sa > 0.55:
+            eye_side = math.exp(-(((abs(ca) - 0.32) / 0.17) ** 2))
+            eye_vert = math.exp(-(((v_lat - 0.50) / 0.07) ** 2))
+            hz -= 0.005 * eye_side * eye_vert
+
+            cheek_side = math.exp(-(((abs(ca) - 0.48) / 0.20) ** 2))
+            cheek_vert = math.exp(-(((v_lat - 0.38) / 0.09) ** 2))
+            hz += 0.004 * cheek_side * cheek_vert
+
+            # Sculpted straight human nose: gentle bridge at eye level (0.52) sloping down to tip (0.35), tucked cleanly at 0.30
+            if 0.29 <= v_lat <= 0.54:
+                nose_lat = math.exp(-((ca / 0.145) ** 2))
+                if v_lat >= 0.35:
+                    slope = (0.54 - v_lat) / 0.19  # 0 at brow -> 1 at tip
+                    nose_prof = slope ** 0.85
+                else:
+                    nose_prof = max(0.0, (v_lat - 0.29) / 0.06) ** 1.4
+                hz += 0.019 * nose_lat * nose_prof
+
+            # Soft brow ridge (v_lat ~ 0.57)
+            brow_w = math.exp(-((ca / 0.52) ** 2)) * math.exp(-(((v_lat - 0.57) / 0.05) ** 2))
+            hz += 0.004 * brow_w
+
+            # Subtle upper/lower lip fullness (v_lat ~ 0.23)
+            lip_w = math.exp(-((ca / 0.22) ** 2)) * math.exp(-(((v_lat - 0.23) / 0.038) ** 2))
+            hz += 0.0045 * lip_w
+
+        return (hx, hy, hz)
+
+    head_rings, head_uvs = [], []
+    lat_n, lon_n = 24, 32
+    for i in range(lat_n + 1):
+        v_lat = i / float(lat_n)  # 0=chin bottom, 1=crown top
         ring, uv_row = [], []
         for j in range(lon_n):
             theta = 2.0 * math.pi * (j / float(lon_n))
             ca, sa = math.cos(theta), math.sin(theta)
-            # Ellipsoid base
-            hx = 0.085 * cp * ca
-            hy = 1.652 + 0.116 * sp
-            hz = 0.006 + 0.095 * cp * sa
-            # Taper jaw narrower below eye level
-            if v_lat < 0.45:
-                jaw_t = (0.45 - v_lat) / 0.45
-                hx *= (1.0 - 0.28 * jaw_t)
-                if sa < 0:
-                    hz *= (1.0 - 0.15 * jaw_t)
-            # Nose protrusion around front center (theta ~ pi/2 -> sa ~ 1, v_lat ~ 0.46)
-            if sa > 0.85 and 0.36 <= v_lat <= 0.62:
-                nose_w = math.exp(-((ca / 0.22) ** 2)) * math.exp(-(((v_lat - 0.46) / 0.10) ** 2))
-                hz += 0.022 * nose_w
-            # Brow ridge slight prominence
-            if sa > 0.70 and 0.58 <= v_lat <= 0.68:
-                hz += 0.006 * max(0.0, sa - 0.7)
-            ring.append((hx, hy, hz))
+            ring.append(eval_head_point(v_lat, theta))
 
-            # UV mapping: front face projects cleanly onto right half of Rama_Skin.png (u in 0.5..1.0)
-            if sa > 0.15:
-                # Frontal projection: u centered at 0.75, v centered at 0.52
-                u = 0.75 + (hx / 0.105) * 0.22
-                v = 0.24 + v_lat * 0.66
-                u = min(0.98, max(0.52, u))
-                v = min(0.95, max(0.05, v))
+            # Continuous UV across front hemisphere (no cheek/temple seam!)
+            if sa >= 0.0:
+                u = 0.75 + 0.21 * ca
+            elif ca >= 0.0:
+                u = 0.96 + 0.03 * (1.0 - ca)
             else:
-                # Back/sides of head use plain sky-blue skin region (u in 0.05..0.42)
-                u = 0.12 + 0.28 * (j / float(lon_n))
-                v = 0.2 + 0.6 * v_lat
+                u = 0.54 - 0.03 * (1.0 + ca)
+            v = 0.08 + 0.84 * v_lat
             uv_row.append((u, v))
         head_rings.append(ring)
         head_uvs.append(uv_row)
@@ -629,7 +657,7 @@ def build_rama_mesh(bones: List[Dict]) -> MeshBuilder:
     # Ears (left & right)
     for sign in (-1, 1):
         mb.add_ellipsoid(
-            0, (sign * 0.088, 1.655, -0.005), (0.015, 0.032, 0.020),
+            0, (sign * 0.085, 1.648, -0.006), (0.014, 0.028, 0.018),
             (0.10, 0.25, 0.35, 0.65), w_head, lat_segs=6, lon_segs=8
         )
 
@@ -723,33 +751,65 @@ def build_rama_mesh(bones: List[Dict]) -> MeshBuilder:
         ]
         mb.add_swept_tube(0, foot_pts, foot_radii, (0.10, 0.15, 0.35, 0.55), leg_wf, n_seg=10)
 
-    # --- 5. HAIR, TOPKNOT BUN (JATA), AND FLOWING LOCKS (Hair: Submesh 1) ---
-    # Skull hair cap
-    mb.add_ellipsoid(
-        1, (0.0, 1.685, -0.015), (0.094, 0.098, 0.102),
-        (0.05, 0.05, 0.95, 0.95), w_head, lat_segs=10, lon_segs=14
-    )
+    # --- 5. HAIR, CONTOURED HAIRLINE CAP, TOPKNOT BUN (JATA), AND FLOWING LOCKS (Hair: Submesh 1) ---
+    # Smoothly contoured skull hair shell that wraps outside the head with zero zigzag intersection!
+    def hairline_v_at(theta: float) -> float:
+        sa = math.sin(theta)
+        ca = math.cos(theta)
+        # Front center forehead hairline at 0.77, gentle temple curve, sweeps behind ear (sa < 0) down to nape (0.20)
+        widow_peak = 0.022 * math.exp(-((ca / 0.18) ** 2)) if sa > 0.5 else 0.0
+        if sa >= 0.0:
+            base_v = 0.54 + 0.24 * (sa ** 0.85) - widow_peak
+        else:
+            base_v = 0.54 - 0.34 * ((-sa) ** 0.75)
+        return max(0.18, min(0.84, base_v))
+
+    h_rings, h_uvs = [], []
+    h_lat_n, h_lon_n = 12, 32
+    head_c = np.array([0.0, 1.658, 0.004])
+    for i in range(h_lat_n + 1):
+        t_h = i / float(h_lat_n)  # 0=hairline edge, 1=top of crown
+        ring, uv_row = [], []
+        for j in range(h_lon_n):
+            theta = 2.0 * math.pi * (j / float(h_lon_n))
+            v_start = hairline_v_at(theta)
+            v_lat = v_start + (0.985 - v_start) * t_h
+            sx, sy, sz = eval_head_point(v_lat, theta)
+            p_vec = np.array([sx, sy, sz])
+            out_dir = p_vec - head_c
+            out_dir /= max(1e-6, np.linalg.norm(out_dir))
+            # Edge tucks gently (-0.001) into skin for clean contact; crown puffs +0.013m for hair volume
+            thick = -0.001 + 0.015 * (math.sin(min(1.0, t_h * 1.4) * math.pi * 0.5))
+            if math.sin(theta) < -0.2:
+                thick += 0.006 * t_h
+            hp = p_vec + out_dir * thick
+            ring.append((float(hp[0]), float(hp[1]), float(hp[2])))
+            uv_row.append((0.05 + 0.90 * (j / float(h_lon_n)), 0.05 + 0.90 * t_h))
+        h_rings.append(ring)
+        h_uvs.append(uv_row)
+    mb.add_tube(1, h_rings, h_uvs, w_head, closed_loop=True, cap_start=False, cap_end=True)
+
     # High Topknot Bun (Jata) on crown
     mb.add_ellipsoid(
-        1, (0.0, 1.80, -0.025), (0.052, 0.058, 0.052),
-        (0.05, 0.05, 0.95, 0.95), w_head, lat_segs=8, lon_segs=12, rot_euler=(-12, 0, 0)
+        1, (0.0, 1.798, -0.022), (0.048, 0.056, 0.048),
+        (0.05, 0.05, 0.95, 0.95), w_head, lat_segs=10, lon_segs=14, rot_euler=(-10, 0, 0)
     )
     # Upper crown twist tier
     mb.add_ellipsoid(
-        1, (0.0, 1.845, -0.030), (0.032, 0.030, 0.032),
-        (0.05, 0.05, 0.95, 0.95), w_head, lat_segs=6, lon_segs=10
+        1, (0.0, 1.842, -0.028), (0.030, 0.028, 0.030),
+        (0.05, 0.05, 0.95, 0.95), w_head, lat_segs=8, lon_segs=12
     )
-    # Flowing wavy shoulder locks behind ears & upper back
-    for lock_x, lock_z, tilt in [
-        (-0.088, -0.045, -10), (-0.055, -0.088, -5), (0.0, -0.102, 0), (0.055, -0.088, 5), (0.088, -0.045, 10)
+    # Flowing wavy shoulder locks tucked smoothly from behind ears & nape down onto upper back
+    for lock_x, lock_z, start_y in [
+        (-0.072, -0.052, 1.65), (-0.045, -0.082, 1.66), (0.0, -0.094, 1.66), (0.045, -0.082, 1.66), (0.072, -0.052, 1.65)
     ]:
         lock_pts = [
-            (lock_x * 0.85, 1.67, lock_z),
-            (lock_x * 1.08, 1.56, lock_z - 0.015),
-            (lock_x * 1.32, 1.46, lock_z - 0.010),
-            (lock_x * 1.42, 1.39, lock_z + 0.010),
+            (lock_x * 0.88, start_y, lock_z),
+            (lock_x * 1.05, 1.56, lock_z - 0.015),
+            (lock_x * 1.24, 1.46, lock_z - 0.010),
+            (lock_x * 1.32, 1.38, lock_z + 0.008),
         ]
-        lock_rad = [(0.032, 0.028), (0.036, 0.026), (0.030, 0.022), (0.014, 0.012)]
+        lock_rad = [(0.022, 0.020), (0.034, 0.024), (0.028, 0.020), (0.010, 0.009)]
         mb.add_swept_tube(
             1, lock_pts, lock_rad, (0.05, 0.05, 0.95, 0.95),
             lambda p, *_: [(b_idx["Head"], 0.65), (b_idx["UpperChest"], 0.35)] if p[1] < 1.50 else [(b_idx["Head"], 1.0)],
@@ -916,14 +976,14 @@ def build_rama_mesh(bones: List[Dict]) -> MeshBuilder:
 
     # Dangling Gold Earrings (Kundala)
     for sign in (-1, 1):
-        mb.add_ellipsoid(4, (sign * 0.095, 1.615, -0.002), (0.012, 0.024, 0.012), (0.05, 0.05, 0.45, 0.95), w_head, lat_segs=6, lon_segs=8)
+        mb.add_ellipsoid(4, (sign * 0.092, 1.610, -0.006), (0.011, 0.022, 0.011), (0.05, 0.05, 0.45, 0.95), w_head, lat_segs=6, lon_segs=8)
 
     # Collar Gold Necklace (Kanthi) + Chest Medallion
     kanthi_pts = []
-    for k in range(13):
-        ang = 2.0 * math.pi * (k / 12.0)
+    for k in range(25):
+        ang = 2.0 * math.pi * (k / 24.0)
         kanthi_pts.append((0.088 * math.cos(ang), 1.495 - 0.026 * max(0.0, math.sin(ang)), 0.088 * math.sin(ang)))
-    mb.add_swept_tube(4, kanthi_pts, [(0.011, 0.011)] * 13, (0.05, 0.05, 0.45, 0.95), lambda *_: [(b_idx["UpperChest"], 0.7), (b_idx["Neck"], 0.3)], n_seg=6, cap_start=False, cap_end=False)
+    mb.add_swept_tube(4, kanthi_pts, [(0.010, 0.010)] * 25, (0.05, 0.05, 0.45, 0.95), lambda *_: [(b_idx["UpperChest"], 0.7), (b_idx["Neck"], 0.3)], n_seg=8, cap_start=False, cap_end=False)
     # Diamond Gold Chest Pendant
     mb.add_ellipsoid(4, (0.0, 1.36, 0.150), (0.028, 0.038, 0.012), (0.05, 0.05, 0.45, 0.95), lambda *_: [(b_idx["UpperChest"], 1.0)], lat_segs=6, lon_segs=8)
 
@@ -1273,16 +1333,16 @@ def build_animations(rama_bones: List[Dict], bow_bones: List[Dict]) -> List[Dict
             "Chest": (1.5 + s * 1.4, 2.0, 0.0),
             "UpperChest": (1.0 + s * 1.0, 0.0, 0.0),
             "Head": (-2.0 - s * 1.2, 0.0, 0.0),
-            # Left arm relaxed down holding Kodanda bow upright
+            # Left arm relaxed down holding Kodanda bow upright (ry > 0 bends elbow forward)
             "LeftShoulder": (0.0, 0.0, 8.0),
-            "LeftUpperArm": (8.0, 14.0, 56.0 + s * 1.5),
-            "LeftLowerArm": (0.0, 26.0, 10.0),
-            "LeftHand": (12.0, -10.0, -54.0),
-            # Right arm relaxed at side
+            "LeftUpperArm": (-4.0, 0.0, 58.0 + s * 1.5),
+            "LeftLowerArm": (0.0, 24.0, 8.0),
+            "LeftHand": (6.0, 8.0, -56.0),
+            # Right arm relaxed at side (ry < 0 bends elbow forward)
             "RightShoulder": (0.0, 0.0, -8.0),
-            "RightUpperArm": (4.0, 10.0, -68.0 - s * 1.5),
-            "RightLowerArm": (0.0, 22.0, -10.0),
-            "RightHand": (0.0, 0.0, 12.0),
+            "RightUpperArm": (-2.0, 0.0, -68.0 - s * 1.5),
+            "RightLowerArm": (0.0, -20.0, -6.0),
+            "RightHand": (0.0, 0.0, 8.0),
             # Subtle heroic stance legs
             "LeftUpperLeg": (-2.0, -6.0, -4.0),
             "LeftLowerLeg": (4.0, 0.0, 0.0),
@@ -1311,16 +1371,16 @@ def build_animations(rama_bones: List[Dict], bow_bones: List[Dict]) -> List[Dict
             "Spine": (4.0, -s * 4.0, s * 1.5),
             "Chest": (3.0, -s * 5.0, 0.0),
             "Head": (-4.0, s * 3.0, 0.0),
-            # Left arm swings slightly with bow
+            # Left arm swings opposite to left leg (rx < 0 = forward, rx > 0 = backward; ry > 0 = elbow bends forward)
             "LeftShoulder": (0.0, 0.0, 6.0),
-            "LeftUpperArm": (4.0, -14.0 + s * 14.0, 60.0),
-            "LeftLowerArm": (0.0, -34.0 - max(0.0, -s) * 10.0, 8.0),
-            "LeftHand": (10.0, 8.0, -64.0),
-            # Right arm swings opposite to right leg
+            "LeftUpperArm": (-4.0 + s * 18.0, 0.0, 58.0),
+            "LeftLowerArm": (0.0, 24.0 + max(0.0, -s) * 12.0, 6.0),
+            "LeftHand": (4.0, 8.0, -54.0),
+            # Right arm swings opposite to right leg (rx < 0 = forward, rx > 0 = backward; ry < 0 = elbow bends forward)
             "RightShoulder": (0.0, 0.0, -6.0),
-            "RightUpperArm": (4.0, 8.0 - s * 22.0, -68.0),
-            "RightLowerArm": (0.0, 24.0 + max(0.0, s) * 16.0, -8.0),
-            "RightHand": (0.0, 0.0, 10.0),
+            "RightUpperArm": (-4.0 - s * 24.0, 0.0, -66.0),
+            "RightLowerArm": (0.0, -22.0 - max(0.0, s) * 16.0, -6.0),
+            "RightHand": (0.0, 0.0, 8.0),
             # Left leg
             "LeftUpperLeg": (-s * 28.0 - 2.0, 0.0, -2.0),
             "LeftLowerLeg": (max(0.0, -c) * 44.0 + 4.0, 0.0, 0.0),
@@ -1349,16 +1409,16 @@ def build_animations(rama_bones: List[Dict], bow_bones: List[Dict]) -> List[Dict
             "Spine": (8.0, -s * 7.0, 0.0),
             "Chest": (8.0, -s * 8.0, 0.0),
             "Head": (-12.0, s * 5.0, 0.0),
-            # Left arm holds bow dynamically tucked
-            "LeftShoulder": (0.0, -8.0, 8.0),
-            "LeftUpperArm": (10.0, -28.0 + s * 18.0, 52.0),
-            "LeftLowerArm": (0.0, -56.0, 12.0),
-            "LeftHand": (12.0, 12.0, -58.0),
-            # Right arm pumps briskly
-            "RightShoulder": (0.0, 6.0, -8.0),
-            "RightUpperArm": (8.0, 14.0 - s * 36.0, -60.0),
-            "RightLowerArm": (0.0, 64.0 + max(0.0, s) * 18.0, -8.0),
-            "RightHand": (0.0, 0.0, 10.0),
+            # Left arm holds bow dynamically tucked (ry > 0 bends elbow forward)
+            "LeftShoulder": (0.0, 0.0, 8.0),
+            "LeftUpperArm": (-8.0 + s * 26.0, 0.0, 52.0),
+            "LeftLowerArm": (0.0, 54.0 + max(0.0, -s) * 14.0, 8.0),
+            "LeftHand": (6.0, 10.0, -48.0),
+            # Right arm pumps briskly opposite right leg (ry < 0 bends elbow forward)
+            "RightShoulder": (0.0, 0.0, -8.0),
+            "RightUpperArm": (-10.0 - s * 38.0, 0.0, -60.0),
+            "RightLowerArm": (0.0, -62.0 - max(0.0, s) * 18.0, -8.0),
+            "RightHand": (0.0, 0.0, 8.0),
             # Legs energetic stride
             "LeftUpperLeg": (-s * 48.0 - 6.0, 0.0, -2.0),
             "LeftLowerLeg": (max(0.0, -c) * 76.0 + 10.0, 0.0, 0.0),
@@ -1393,10 +1453,10 @@ def build_animations(rama_bones: List[Dict], bow_bones: List[Dict]) -> List[Dict
             [(0.0, (10, 0, 0)), (0.18, (60, 0, 0)), (0.45, (28, 0, 0)), (0.78, (22, 0, 0)), (1.0, (6, 0, 0))], u
         )
         l_arm = sample_keyframe_track(
-            [(0.0, (8, -14, 58)), (0.18, (15, -24, 48)), (0.45, (-10, -35, 28)), (0.8, (4, -18, 52)), (1.0, (6, -14, 62))], u
+            [(0.0, (-6, 0, 56)), (0.18, (18, 0, 46)), (0.45, (-32, 0, 28)), (0.8, (-10, 0, 52)), (1.0, (-4, 0, 58))], u
         )
         r_arm = sample_keyframe_track(
-            [(0.0, (6, 10, -64)), (0.18, (18, 22, -52)), (0.45, (-8, 28, -24)), (0.8, (4, 14, -56)), (1.0, (4, 10, -68))], u
+            [(0.0, (-4, 0, -64)), (0.18, (20, 0, -52)), (0.45, (-28, 0, -24)), (0.8, (-8, 0, -56)), (1.0, (-2, 0, -68))], u
         )
         spine_r = sample_keyframe_track(
             [(0.0, (4, 0, 0)), (0.18, (16, 0, 0)), (0.45, (-4, 0, 0)), (0.8, (6, 0, 0)), (1.0, (2, 0, 0))], u
@@ -1407,10 +1467,11 @@ def build_animations(rama_bones: List[Dict], bow_bones: List[Dict]) -> List[Dict
             "Chest": (spine_r[0] * 0.6, 0.0, 0.0),
             "Head": (-spine_r[0] * 0.8, 0.0, 0.0),
             "LeftUpperArm": l_arm,
-            "LeftLowerArm": (0.0, -36.0, 10.0),
-            "LeftHand": (12.0, 10.0, -60.0),
+            "LeftLowerArm": (0.0, 36.0, 8.0),
+            "LeftHand": (6.0, 8.0, -54.0),
             "RightUpperArm": r_arm,
-            "RightLowerArm": (0.0, 42.0, -10.0),
+            "RightLowerArm": (0.0, -38.0, -8.0),
+            "RightHand": (0.0, 0.0, 8.0),
             "LeftUpperLeg": lu_leg,
             "LeftLowerLeg": ll_leg,
             "RightUpperLeg": ru_leg,
@@ -1517,11 +1578,12 @@ def build_animations(rama_bones: List[Dict], bow_bones: List[Dict]) -> List[Dict
             "Spine": recoil,
             "Chest": (recoil[0] * 0.7, 0.0, 0.0),
             "Head": (recoil[0] * 0.8, -recoil[1] * 0.5, 0.0),
-            "LeftUpperArm": (10.0, -14.0, 56.0),
-            "LeftLowerArm": (0.0, -32.0, 12.0),
-            "LeftHand": (12.0, 10.0, -68.0),
-            "RightUpperArm": (12.0, 18.0, -58.0),
-            "RightLowerArm": (0.0, 34.0, -10.0),
+            "LeftUpperArm": (-4.0, 0.0, 56.0),
+            "LeftLowerArm": (0.0, 28.0, 8.0),
+            "LeftHand": (6.0, 8.0, -54.0),
+            "RightUpperArm": (-4.0, 0.0, -58.0),
+            "RightLowerArm": (0.0, -28.0, -8.0),
+            "RightHand": (0.0, 0.0, 8.0),
             "LeftUpperLeg": (-6.0, 0.0, -4.0),
             "LeftLowerLeg": (10.0, 0.0, 0.0),
             "RightUpperLeg": (6.0, 0.0, 4.0),
@@ -1548,11 +1610,12 @@ def build_animations(rama_bones: List[Dict], bow_bones: List[Dict]) -> List[Dict
             "Spine": (14.0 * u, 0.0, 0.0),
             "Chest": (12.0 * u, 0.0, 0.0),
             "Head": (18.0 * u, 0.0, 0.0),
-            "LeftUpperArm": (10.0, -20.0, 62.0 - 20.0 * u),
-            "LeftLowerArm": (0.0, -34.0, 12.0),
-            "LeftHand": (12.0, 10.0, -68.0),
-            "RightUpperArm": (12.0, 18.0, -68.0 + 25.0 * u),
-            "RightLowerArm": (0.0, 28.0, -10.0),
+            "LeftUpperArm": (-4.0, 0.0, 62.0 - 20.0 * u),
+            "LeftLowerArm": (0.0, 32.0, 8.0),
+            "LeftHand": (6.0, 8.0, -54.0),
+            "RightUpperArm": (-4.0, 0.0, -68.0 + 25.0 * u),
+            "RightLowerArm": (0.0, -28.0, -8.0),
+            "RightHand": (0.0, 0.0, 8.0),
             "LeftUpperLeg": l_leg,
             "LeftLowerLeg": l_knee,
             "RightUpperLeg": r_leg,
@@ -2164,8 +2227,11 @@ def main() -> None:
     render_full_character_pose("02_idle_3q.png", anim_map["Rama_Idle"], 0.25, cam_pos=(1.35, 1.15, 3.1), look=(0.0, 0.95, 0.0))
     render_full_character_pose("03_idle_back.png", anim_map["Rama_Idle"], 0.25, cam_pos=(-1.2, 1.25, -3.1), look=(0.0, 0.98, 0.0))
     render_full_character_pose("04_walk.png", anim_map["Rama_Walk"], 0.25, cam_pos=(2.2, 1.10, 2.3), look=(0.0, 0.95, 0.0))
+    render_full_character_pose("04_walk_right.png", anim_map["Rama_Walk"], 0.25, cam_pos=(2.8, 1.05, 0.3), look=(0.0, 0.95, 0.0))
     render_full_character_pose("05_run.png", anim_map["Rama_Run"], 0.25, cam_pos=(2.3, 1.08, 2.2), look=(0.0, 0.95, 0.0))
     render_full_character_pose("06_aim.png", anim_map["Rama_Aim"], 0.25, cam_pos=(2.2, 1.25, 2.2), look=(0.0, 1.15, 0.25))
+    render_full_character_pose("08_face_closeup_front.png", None, 0.0, cam_pos=(0.0, 1.67, 0.72), look=(0.0, 1.66, 0.0))
+    render_full_character_pose("09_face_closeup_side.png", None, 0.0, cam_pos=(0.56, 1.67, 0.42), look=(0.0, 1.66, 0.0))
 
     # Standalone props closeup
     render_preview(
