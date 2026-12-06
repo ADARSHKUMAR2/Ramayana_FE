@@ -2009,8 +2009,8 @@ def render_preview(
                     continue
 
                 sub_z[vis] = zz[vis]
-                uu = np.clip(w0[vis] * uvs[i0, 0] + w1[vis] * uvs[i1, 0] + w2[vis] * uvs[i2, 0], 0.0, 0.999)
-                vv = np.clip(w0[vis] * uvs[i0, 1] + w1[vis] * uvs[i1, 1] + w2[vis] * uvs[i2, 1], 0.0, 0.999)
+                uu = np.mod(w0[vis] * uvs[i0, 0] + w1[vis] * uvs[i1, 0] + w2[vis] * uvs[i2, 0], 1.0)
+                vv = np.mod(w0[vis] * uvs[i0, 1] + w1[vis] * uvs[i1, 1] + w2[vis] * uvs[i2, 1], 1.0)
                 tx = (uu * (tw - 1)).astype(np.int32)
                 ty = ((1.0 - vv) * (th - 1)).astype(np.int32)
                 rgb = np.clip(tex[ty, tx, :3].astype(np.float32) * ndotl, 0, 255).astype(np.uint8)

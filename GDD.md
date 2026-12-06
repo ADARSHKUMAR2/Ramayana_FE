@@ -91,35 +91,120 @@ The player should feel:
 
 ## **4.1 Narrative Approach**
 
-The game will draw inspiration from the Ramayana, a living epic with multiple textual, regional and oral traditions.
+The game draws inspiration from the Ramayana, a living epic with multiple textual, regional and oral traditions. Before finalizing chapter scripts, character motivations, relationships, clothing, symbols, or major events, select and research the specific tradition or source material being adapted. Clearly distinguish tradition-derived material from original gameplay inventions.
 
-Before finalizing the story, select the specific tradition or source material being adapted. Research character motivations, names, relationships, clothing, symbols and major events. Clearly distinguish original gameplay inventions from tradition-derived material.
+## **4.2 Proposed Campaign Structure — 15 Chapters**
 
-## **4.2 Proposed Story Structure**
+The following is the current high-level campaign roadmap. The chapter sequence is a design proposal and must be checked against the selected Ramayana tradition before it is treated as definitive. Story events and gameplay elements are deliberately distinguished: **gameplay elements below are original design recommendations, not events prescribed by the source texts.**
 
-[PM Modi - Character Life Simulation by Jabali AI](https://images.openai.com/static-rsc-4/Qz9pr7d8sHQxdLcUnTVvff-mfEP5e8t0doJKlLfSstToZNygdHxTrE8loO6nXo6Rrj0a_OO1pwHBI4N3-YhZYTYtIAzYjec6bu1feUYf40Q9buFM5Po3vPuah58GbI4-1WtweRmf_Aor7sfDM803RzQEWdyRZ52_5iurndevwRY?purpose=inline)
+### **Act I — The Prince of Ayodhya**
 
-**Chapter 1 — The Beginning**
+| Chapter | Story focus | Gameplay identity | Chapter ending |
+| --- | --- | --- | --- |
+| **1 — The Prince of Ayodhya** | Introduce Rama, Ayodhya, his family, and his sense of duty. | Palace exploration, movement and interaction onboarding, archery practice, and meeting key characters. | Rama is invited to accompany sage Vishvamitra. |
+| **2 — The Sage's Mission** | Rama and Lakshmana accompany Vishvamitra and encounter threats to the sages' rituals. | Forest navigation, archery challenges, hermitage defense, and a first major combat encounter. | The brothers are invited to Mithila. |
+| **3 — The Bow of Mithila** | Rama reaches Mithila, encounters Sita's story, and participates in the bow challenge. | Festival-city exploration, character conversations, a skill-based bow challenge, and a cinematic wedding sequence. | The story returns to Ayodhya and sets up succession and exile. |
+| **4 — The Path of Exile** | The succession crisis leads to Rama accepting exile; Sita and Lakshmana accompany him. | Travel beyond the city, forest trails, basic supplies, and optional conversation choices. | Ayodhya's familiar setting gives way to the wilderness. |
 
-Introduce Rama, the setting, the controls and the immediate objective. Establish the tone and give players a reason to explore.
+### **Act II — The Forest and the Turning Point**
 
-[Ancient civilization 3D stylized bundle](https://images.openai.com/static-rsc-4/DUQwDCpmWwmiM-rqkZc2RtfJpMyy2ZfpAbHzoAxE82vl6HpDQNpbtOFOVPt0rQqysY_uOky25SEvrv59XEFkDJOEUd7C1UNL5zoPrgUzYerpJ2gOPNvCVEd12BcIjU1T3c361MnCFFk22PifK79YqdfDwzhwg7s8aP9vi2Y5koQ?purpose=inline)
+| Chapter | Story focus | Gameplay identity | Chapter ending |
+| --- | --- | --- | --- |
+| **5 — Life in the Forest** | Establish forest life and the relationships among Rama, Sita, and Lakshmana. | Compact forest exploration, visits to sages, hidden paths, and hermitage defense. | An encounter with Surpanakha escalates the conflict. |
+| **6 — The Golden Deer** | The deer draws Rama away; deception culminates in Sita's abduction by Ravana. | Tracking, changing terrain, clue-following, return to an altered hermitage, and investigation. | Rama discovers Sita is gone; treat this as a major emotional turning point. |
 
-**Chapter 2 — Forest Trials**
+### **Act III — Allies and the Search**
 
-Explore wilderness, investigate disturbances, solve environmental puzzles and face escalating threats.
+| Chapter | Story focus | Gameplay identity | Chapter ending |
+| --- | --- | --- | --- |
+| **7 — The Trail of Clues** | Rama searches for Sita and learns clues about the abduction, including Jatayu's encounter with Ravana. | Environmental investigation, tracking, exploration, and a short evidence-linking puzzle. | The search leads toward Kishkindha. |
+| **8 — The Alliance of Kishkindha** | Rama meets Hanuman and Sugriva; their alliance becomes central to the search. | Mountain exploration, a trust-building trial, and a mission involving Sugriva and Vali, handled according to the selected tradition. | The vanara forces begin searching for Sita. |
+| **9 — The Great Leap** | Hanuman's search party reaches the ocean, and Hanuman prepares to cross it. | Dedicated Hanuman sequence with traversal challenges, leaps, aerial movement, and hazards. | Hanuman reaches Lanka; introduce his distinct playable abilities. |
+| **10 — The Garden of Ashoka** | Hanuman searches Lanka, finds Sita in Ashoka Vatika, and delivers Rama's message. | Stealth, patrol avoidance, city exploration, and a major story interaction. | Hanuman is discovered, setting up escape and return with news. |
 
-[Temple Run 2 Free Download For Pc - Temple Run Online](https://images.openai.com/static-rsc-4/tsqRwYJ1gX_QXdDb1APHmnHxul5xXOw0PtcLqaJbDn4x1_ZpS5J6-nmUn53VAuGR-tZayE6MqvG6DsXGWHI72ASmC5T8G_G4qFfbFvmnczIj8DBJuKfMHLjtrGchwAEggAY6vjBADnbYlGyE6vgcZEagE5OTVoYQSNBCSnK9MMM?purpose=inline)
+### **Act IV — The War for Lanka**
 
-**Chapter 3 — The Wider Journey**
+| Chapter | Story focus | Gameplay identity | Chapter ending |
+| --- | --- | --- | --- |
+| **11 — The Bridge to Lanka** | Rama's allies prepare to reach Lanka. | Coordination, route activation, resource-light construction, and defending workers from interruptions. | The army crosses toward Lanka. |
+| **12 — The Gates of Lanka** | The conflict expands into a major war with confrontations involving different warriors. | Combat arenas, ally protection, objective-based encounters, and mini-bosses. | The central confrontation draws nearer. |
+| **13 — The Final Battle** | Build toward Rama's confrontation with Ravana and the resolution of the war. | Multi-stage boss encounter using readable attacks, movement, archery, and ally support. | Victory leads into emotional resolution, not only a victory screen. |
 
-Expand the adventure with new locations, relationships, quests, moral challenges and enemy types.
+### **Act V — The Return**
 
-[POLYGON - Dark Fortress Pack - Art by Synty](https://images.openai.com/static-rsc-4/zRhBzhiDGh28a85-mf7ndxh_b6Yim_oqr1UMwN1cyp40zqBDJF6cZSnxf4ZvL-aQQFPe7wsOhR_x4R5Vv8hqWhixf45ZjKsHP8pp_n_u8_h311nqQPELmrQlOSj6UDF4b5zi4eIzfL5zMAyi9t4j-PxLdMKJkNb32E2cO5s5KO8?purpose=inline)
+| Chapter | Story focus | Gameplay identity | Chapter ending |
+| --- | --- | --- | --- |
+| **14 — The Return to Ayodhya** | The return from Lanka and restoration of Rama's place in Ayodhya. | Calmer travel, character conversations, and revisiting locations from the opening. | Ayodhya welcomes the returning heroes. |
+| **15 — The Coronation** | Rama and Sita's return culminates in the coronation and establishment of Rama's rule. | Cinematic finale, character-arc resolution, revisiting key locations, and optional epilogue. | Close the main campaign; selected later episodes may form a separate story arc. |
 
-**Chapter 4 — The Lanka Campaign**
+### **4.2.1 Chapter Gameplay Variety**
 
-A possible later major arc with new environments, allies, large encounters and a climactic story. This is long-term scope, not part of the initial prototype.
+The production goal is to avoid repeating the same walk-combat-cutscene loop in every chapter. Each chapter should have a clear gameplay identity and introduce mechanics only when the production can support them.
+
+| Chapter type | Main gameplay | Candidate mechanic |
+| --- | --- | --- |
+| Ayodhya | Exploration and dialogue | Interactions and quests |
+| Vishvamitra's mission | Archery and defense | Aim, shoot, and target selection |
+| Forest exile | Exploration | Discoverable paths and clues |
+| Golden Deer | Tracking and investigation | Track following and evidence inspection |
+| Kishkindha | Traversal and encounters | Climbing and environmental challenges |
+| Hanuman in Lanka | Stealth and agility | Enemy awareness and hiding |
+| Bridge to Lanka | Objective-based teamwork | Resource gathering and defense |
+| Battle for Lanka | Combat | Enemy patterns and ally objectives |
+| Final battle | Boss fight | Multi-stage combat |
+| Return and coronation | Narrative exploration | Revisiting places and story resolution |
+
+Not every chapter needs combat. A significant discovery or memorable stealth sequence can carry a chapter just as effectively as a boss fight. New mechanics such as climbing, aerial movement, stealth, or resource gathering remain candidate systems, not commitments, until they are prototyped and scoped.
+
+### **4.2.2 Recommended Chapter Loop**
+
+1. **Story introduction:** Establish why the player is here and the chapter's emotional context.
+2. **Exploration and objectives:** Discover locations, clues, and characters.
+3. **Main challenge:** Deliver a chapter-specific combat encounter, puzzle, stealth section, or traversal challenge.
+4. **Story payoff:** Present a revelation, encounter, or turning point.
+5. **Reward and transition:** Record progress, unlock the next chapter, and lead into the next story stage.
+
+### **4.2.3 Production Scope**
+
+The 15-chapter roadmap is the long-term narrative vision, not the initial production commitment. The first playable deliverable remains the small Forest of Trials vertical slice described below. Build the campaign framework for expansion, but validate one complete chapter/quest loop before producing the entire story.
+
+### **4.2.4 Chapter 1 — The Prince of Ayodhya: Chapter Plan**
+
+**Role in the campaign:** Introduce Rama and Ayodhya, establish the themes of duty and responsibility, teach the player the basic interaction and archery controls, and end with the invitation that leads into Chapter 2. This is a future full-campaign chapter; it is not part of the initial Forest of Trials vertical-slice scope.
+
+**Narrative status:** The beats below follow the current campaign proposal. Names, relationships, specific events, visual symbols, and dialogue must be checked against the Ramayana tradition selected for the adaptation. Gameplay tasks are original design recommendations, not source-text events.
+
+**Target experience:** A calm, welcoming introductory chapter lasting approximately 15–25 minutes in a later campaign build. Prioritize legible spaces, character introductions, and a memorable transition over combat or a large explorable city.
+
+**Player-facing sequence:**
+
+1. **Opening — Ayodhya and Rama:** Establish the location and introduce Rama through a short cinematic or authored in-engine sequence. Keep exposition brief; let the city and character behavior convey the tone.
+2. **Explore the palace courtyard:** Give the player control in a compact, visually readable palace/courtyard environment. Teach movement, camera control, and the interaction prompt through one safe interaction.
+3. **Meet the royal household:** Guide Rama to a small number of important characters selected after source research. Use short conversations that establish relationships and Rama’s sense of duty. Avoid a large dialogue tree in the first implementation.
+4. **Archery practice:** Introduce aim, reticle, and fire controls at a safe training range. Use stationary targets, clear success feedback, and no health risk. This is a gameplay tutorial, not a claim about a canonical event.
+5. **Optional discovery:** Place one optional inscription, viewpoint, or environmental detail that rewards exploration without blocking progress. Research its cultural meaning before final art or text is written.
+6. **Story payoff — Vishvamitra’s invitation:** Conclude with the proposed invitation for Rama to accompany Vishvamitra. Confirm the exact framing against the selected tradition.
+7. **Chapter completion:** Mark the chapter complete, update campaign progress, and offer Continue. Unlock Chapter 2 only when its scene and content are ready.
+
+**Main objective sequence (provisional):**
+
+| Order | Objective | Completion condition | Required? |
+| --- | --- | --- | --- |
+| 1 | Explore the palace courtyard | Reach the designated courtyard area | Yes |
+| 2 | Meet the selected royal characters | Complete the required introductory conversations | Yes |
+| 3 | Complete archery practice | Hit the required training targets | Yes |
+| 4 | Receive Vishvamitra’s invitation | Complete the closing story interaction/sequence | Yes |
+| Optional | Discover an Ayodhya landmark or lore detail | Inspect the optional discovery | No |
+
+Treat these names and conditions as production placeholders until Chapter 1 writing is reviewed against the chosen source.
+
+**Initial environment scope:** One compact palace courtyard, a short connecting walkway, a small interaction area, and a safe archery range. Do not build the entire city for this chapter’s first playable pass. Use a limited prop set, strong landmarks, and a guided route.
+
+**Required content:** Rama; a small set of source-checked supporting characters; one palace/courtyard environment; training targets; one optional discovery; a short opening and closing sequence; chapter/quest HUD updates; and a chapter-end transition. Placeholder character models and simple dialogue presentation are acceptable during blockout.
+
+**Acceptance checks:** A first-time player can move through the guided route, understand interaction and archery controls, complete required objectives in order, skip the optional discovery without blocking progress, and recognize the invitation as the transition to the next chapter. No combat encounter is required in Chapter 1.
+
+**Production gate:** Finalize dialogue, character depictions, and tradition-sensitive events only after choosing and researching the source tradition. Prototype movement, interactions, and archery in the existing test environment before building a polished palace scene.
 
 ## **4.3 Vertical-Slice Story**
 

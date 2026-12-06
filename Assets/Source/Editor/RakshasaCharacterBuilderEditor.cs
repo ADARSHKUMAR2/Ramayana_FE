@@ -1,6 +1,10 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using Source.Combat;
 using Source.Enemies;
 
 namespace Source.Editor
@@ -8,139 +12,432 @@ namespace Source.Editor
     public static class RakshasaCharacterBuilderEditor
     {
         private const string CharacterRoot = "Assets/Art/Characters/Enemies/Rakshasa";
+        private const string DataPath = CharacterRoot + "/Data/Rakshasa3DData.bytes";
+        private const string TexturesFolder = CharacterRoot + "/Textures";
         private const string MaterialFolder = CharacterRoot + "/Materials";
+        private const string MeshesFolder = CharacterRoot + "/Meshes";
         private const string AnimationFolder = CharacterRoot + "/Animations";
         private const string PrefabFolder = "Assets/Prefabs/Enemies";
         private const string PrefabPath = PrefabFolder + "/Rakshasa_Enemy.prefab";
+        private const string TrishulPrefabPath = PrefabFolder + "/Rakshasa_Trishul.prefab";
         private const string ControllerPath = AnimationFolder + "/Rakshasa_AnimatorController.controller";
 
-        private static readonly Color AshSkinColor = new Color(0.20f, 0.22f, 0.24f, 1f);
-        private static readonly Color ArmorGoldColor = new Color(0.70f, 0.43f, 0.12f, 1f);
-        private static readonly Color ClothRedColor = new Color(0.48f, 0.055f, 0.045f, 1f);
-        private static readonly Color HairColor = new Color(0.035f, 0.025f, 0.025f, 1f);
-        private static readonly Color EyeColor = new Color(0.85f, 0.10f, 0.035f, 1f);
+        private sealed class BoneSpec
+        {
+            public string Name;
+            public int Parent;
+            public Vector3 LocalPos;
+            public Quaternion LocalRot;
+            public Matrix4x4 InvBindPose;
+        }
+
+        private sealed class MeshSpec
+        {
+            public string Name;
+            public string[] SubmeshNames;
+            public Vector3[] Positions;
+            public Vector3[] Normals;
+            public Vector2[] UVs;
+            public BoneWeight[] Weights;
+            public int[][] Submeshes;
+            public BoneSpec[] Bones;
+        }
+
+        private sealed class AnimSpec
+        {
+            public string Name;
+            public float Duration;
+            public bool Loop;
+            public float[] Times;
+            public Dictionary<string, Quaternion[]> RotTracks;
+            public Dictionary<string, Vector3[]> PosTracks;
+        }
 
         [MenuItem("Project Ayodhya/Build Rakshasa Enemy Character")]
         public static void BuildRakshasaEnemyCharacter()
         {
-            EnsureFolder("Assets/Art/Characters", "Enemies");
-            EnsureFolder("Assets/Art/Characters/Enemies", "Rakshasa");
-            EnsureFolder(CharacterRoot, "Materials");
-            EnsureFolder(CharacterRoot, "Animations");
-            EnsureFolder("Assets/Prefabs", "Enemies");
+            if (!File.Exists(DataPath))
+            {
+                Debug.LogError("[Project Ayodhya] Missing Rakshasa 3D data at " + DataPath);
+                return;
+            }
 
-            Material skin = GetOrCreateMaterial("Rakshasa_AshSkin", AshSkinColor, 0.15f, 0f);
-            Material armor = GetOrCreateMaterial("Rakshasa_AntiqueGold", ArmorGoldColor, 0.48f, 0f);
-            Material cloth = GetOrCreateMaterial("Rakshasa_SaffronRedCloth", ClothRedColor, 0.08f, 0f);
-            Material hair = GetOrCreateMaterial("Rakshasa_BlackHair", HairColor, 0.08f, 0f);
-            Material eyes = GetOrCreateMaterial("Rakshasa_Eyes", EyeColor, 0.2f, 0f);
+            EnsureFolders();
 
-            AnimatorController animatorController = BuildAnimatorController();
-            GameObject root = BuildEnemyHierarchy(skin, armor, cloth, hair, eyes, animatorController);
+            MeshSpec rakshasaSpec;
+            MeshSpec trishulSpec;
+            List<AnimSpec> animations;
 
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
-            Object.DestroyImmediate(root);
+            using (FileStream fs = File.OpenRead(DataPath))
+            using (BinaryReader reader = new BinaryReader(fs, Encoding.UTF8))
+            {
+                string magic = Encoding.ASCII.GetString(reader.ReadBytes(8));
+                if (magic != "RAKS3D01")
+                {
+                    Debug.LogError("[Project Ayodhya] Invalid Rakshasa3DData magic header: " + magic);
+                    return;
+                }
+
+                rakshasaSpec = ReadMeshSpec(reader);
+                trishulSpec = ReadMeshSpec(reader);
+
+                int animCount = reader.ReadUInt16();
+                animations = new List<AnimSpec>(animCount);
+                for (int i = 0; i < animCount; i++)
+                {
+                    animations.Add(ReadAnimSpec(reader));
+                }
+            }
+
+            Material[] rakshasaMaterials = BuildRakshasaMaterials();
+            Material weaponMaterial = CreateUrpLitMaterial("Rakshasa_Weapon", TexturesFolder + "/Rakshasa_Weapon.png", 0.72f, 0.42f);
+
+            Mesh rakshasaMesh = SaveMeshAsset(rakshasaSpec, MeshesFolder + "/Rakshasa_Mesh.asset");
+            Mesh trishulMesh = SaveMeshAsset(trishulSpec, MeshesFolder + "/RakshasaTrishul_Mesh.asset");
+
+            GameObject trishulPrefab = BuildTrishulPrefab(trishulMesh, weaponMaterial);
+            Dictionary<string, AnimationClip> clipMap = BuildAnimationClips(animations);
+            AnimatorController controller = BuildAnimatorController(clipMap);
+
+            GameObject enemyPrefab = BuildRakshasaPrefab(rakshasaSpec, rakshasaMesh, rakshasaMaterials, trishulPrefab, controller);
+
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Selection.activeObject = prefab;
-            EditorGUIUtility.PingObject(prefab);
-            Debug.Log("Built Rakshasa enemy prefab, Animator Controller, and Idle/Walk/Victory/Death clips at " + PrefabPath);
+            Selection.activeObject = enemyPrefab;
+            EditorGUIUtility.PingObject(enemyPrefab);
+            Debug.Log("[Project Ayodhya] Built rigged Rakshasa Warrior, Trishul weapon, Avatars, and 8 animations at " + PrefabPath);
         }
 
-        private static GameObject BuildEnemyHierarchy(Material skin, Material armor, Material cloth, Material hair, Material eyes, AnimatorController controller)
+        private static void EnsureFolders()
         {
-            GameObject root = new GameObject("Rakshasa_Enemy");
-            CharacterController characterController = root.AddComponent<CharacterController>();
-            characterController.center = new Vector3(0f, 1.25f, 0f);
-            characterController.height = 2.5f;
-            characterController.radius = 0.48f;
-
-            Transform hips = CreateBone("Hips", root.transform, new Vector3(0f, 1.05f, 0f));
-            Transform spine = CreateBone("Spine", hips, new Vector3(0f, 0.32f, 0f));
-            Transform chest = CreateBone("Chest", spine, new Vector3(0f, 0.35f, 0f));
-            Transform neck = CreateBone("Neck", chest, new Vector3(0f, 0.48f, 0f));
-            Transform head = CreateBone("Head", neck, new Vector3(0f, 0.18f, 0f));
-            Transform leftUpperArm = CreateBone("LeftUpperArm", chest, new Vector3(-0.48f, 0.22f, 0f));
-            Transform leftLowerArm = CreateBone("LeftLowerArm", leftUpperArm, new Vector3(-0.48f, -0.05f, 0f));
-            Transform rightUpperArm = CreateBone("RightUpperArm", chest, new Vector3(0.48f, 0.22f, 0f));
-            Transform rightLowerArm = CreateBone("RightLowerArm", rightUpperArm, new Vector3(0.48f, -0.05f, 0f));
-            Transform leftUpperLeg = CreateBone("LeftUpperLeg", hips, new Vector3(-0.23f, -0.22f, 0f));
-            Transform leftLowerLeg = CreateBone("LeftLowerLeg", leftUpperLeg, new Vector3(0f, -0.58f, 0f));
-            Transform rightUpperLeg = CreateBone("RightUpperLeg", hips, new Vector3(0.23f, -0.22f, 0f));
-            Transform rightLowerLeg = CreateBone("RightLowerLeg", rightUpperLeg, new Vector3(0f, -0.58f, 0f));
-
-            CreatePrimitivePart("Dhoti", PrimitiveType.Capsule, hips, new Vector3(0f, -0.05f, 0f), new Vector3(0.78f, 0.68f, 0.52f), cloth, Vector3.zero);
-            CreatePrimitivePart("Torso", PrimitiveType.Capsule, spine, new Vector3(0f, 0.35f, 0f), new Vector3(1.0f, 0.83f, 0.56f), skin, Vector3.zero);
-            CreatePrimitivePart("ChestArmor", PrimitiveType.Sphere, chest, new Vector3(0f, 0.27f, 0.02f), new Vector3(1.08f, 0.54f, 0.61f), armor, Vector3.zero);
-            CreatePrimitivePart("ArmorMedallion", PrimitiveType.Sphere, chest, new Vector3(0f, 0.15f, -0.31f), new Vector3(0.28f, 0.32f, 0.12f), armor, Vector3.zero);
-            CreatePrimitivePart("Head", PrimitiveType.Sphere, head, new Vector3(0f, 0.06f, 0f), new Vector3(0.60f, 0.66f, 0.55f), skin, Vector3.zero);
-            CreatePrimitivePart("JawBeard", PrimitiveType.Sphere, head, new Vector3(0f, -0.30f, -0.12f), new Vector3(0.62f, 0.38f, 0.54f), hair, Vector3.zero);
-            CreatePrimitivePart("MustacheLeft", PrimitiveType.Sphere, head, new Vector3(-0.28f, -0.02f, -0.31f), new Vector3(0.34f, 0.14f, 0.16f), hair, new Vector3(0f, 0f, -18f));
-            CreatePrimitivePart("MustacheRight", PrimitiveType.Sphere, head, new Vector3(0.28f, -0.02f, -0.31f), new Vector3(0.34f, 0.14f, 0.16f), hair, new Vector3(0f, 0f, 18f));
-            CreatePrimitivePart("Topknot", PrimitiveType.Sphere, head, new Vector3(0f, 0.50f, 0f), new Vector3(0.25f, 0.48f, 0.25f), hair, Vector3.zero);
-            CreatePrimitivePart("CrownBase", PrimitiveType.Cylinder, head, new Vector3(0f, 0.38f, 0f), new Vector3(0.40f, 0.10f, 0.40f), armor, Vector3.zero);
-            CreatePrimitivePart("LeftHorn", PrimitiveType.Capsule, head, new Vector3(-0.35f, 0.34f, 0f), new Vector3(0.18f, 0.50f, 0.18f), armor, new Vector3(0f, 0f, -24f));
-            CreatePrimitivePart("RightHorn", PrimitiveType.Capsule, head, new Vector3(0.35f, 0.34f, 0f), new Vector3(0.18f, 0.50f, 0.18f), armor, new Vector3(0f, 0f, 24f));
-            CreatePrimitivePart("LeftEye", PrimitiveType.Sphere, head, new Vector3(-0.16f, 0.12f, -0.28f), new Vector3(0.11f, 0.07f, 0.045f), eyes, Vector3.zero);
-            CreatePrimitivePart("RightEye", PrimitiveType.Sphere, head, new Vector3(0.16f, 0.12f, -0.28f), new Vector3(0.11f, 0.07f, 0.045f), eyes, Vector3.zero);
-            CreatePrimitivePart("Belt", PrimitiveType.Cylinder, hips, new Vector3(0f, 0.24f, 0f), new Vector3(0.48f, 0.10f, 0.48f), armor, Vector3.zero);
-            CreatePrimitivePart("BeltPlate", PrimitiveType.Cube, hips, new Vector3(0f, 0.22f, -0.42f), new Vector3(0.38f, 0.42f, 0.10f), armor, Vector3.zero);
-
-            CreateBoneLimb("LeftArm", leftUpperArm, leftLowerArm, skin, armor, -1f);
-            CreateBoneLimb("RightArm", rightUpperArm, rightLowerArm, skin, armor, 1f);
-            CreateBoneLimb("LeftLeg", leftUpperLeg, leftLowerLeg, skin, armor, -1f);
-            CreateBoneLimb("RightLeg", rightUpperLeg, rightLowerLeg, skin, armor, 1f);
-
-            Transform weaponRoot = new GameObject("Trident").transform;
-            weaponRoot.SetParent(rightLowerArm, false);
-            weaponRoot.localPosition = new Vector3(0.10f, -0.38f, 0.05f);
-            CreatePrimitivePart("TridentShaft", PrimitiveType.Cylinder, weaponRoot, new Vector3(0f, -0.20f, 0f), new Vector3(0.055f, 1.05f, 0.055f), hair, new Vector3(0f, 0f, 90f));
-            CreatePrimitivePart("TridentHead", PrimitiveType.Capsule, weaponRoot, new Vector3(0f, 0.95f, 0f), new Vector3(0.20f, 0.42f, 0.20f), armor, Vector3.zero);
-            CreatePrimitivePart("TridentLeftProng", PrimitiveType.Capsule, weaponRoot, new Vector3(-0.15f, 0.78f, 0f), new Vector3(0.10f, 0.28f, 0.10f), armor, new Vector3(0f, 0f, -30f));
-            CreatePrimitivePart("TridentRightProng", PrimitiveType.Capsule, weaponRoot, new Vector3(0.15f, 0.78f, 0f), new Vector3(0.10f, 0.28f, 0.10f), armor, new Vector3(0f, 0f, 30f));
-
-            Animator animator = root.AddComponent<Animator>();
-            animator.runtimeAnimatorController = controller;
-            animator.applyRootMotion = false;
-            root.AddComponent<EnemyAnimationDriver>();
-
-            return root;
+            EnsureFolder("Assets/Art/Characters", "Enemies");
+            EnsureFolder("Assets/Art/Characters/Enemies", "Rakshasa");
+            EnsureFolder(CharacterRoot, "Materials");
+            EnsureFolder(CharacterRoot, "Meshes");
+            EnsureFolder(CharacterRoot, "Animations");
+            EnsureFolder("Assets", "Prefabs");
+            EnsureFolder("Assets/Prefabs", "Enemies");
         }
 
-        private static void CreateBoneLimb(string limbName, Transform upperBone, Transform lowerBone, Material skin, Material armor, float side)
+        private static void EnsureFolder(string parent, string folderName)
         {
-            CreatePrimitivePart(limbName + "Upper", PrimitiveType.Capsule, upperBone, new Vector3(0f, -0.25f, 0f), new Vector3(0.43f, 0.48f, 0.43f), skin, new Vector3(0f, 0f, side * -90f));
-            CreatePrimitivePart(limbName + "Lower", PrimitiveType.Capsule, lowerBone, new Vector3(0f, -0.28f, 0f), new Vector3(0.34f, 0.42f, 0.34f), skin, new Vector3(0f, 0f, side * -90f));
-            CreatePrimitivePart(limbName + "Bracer", PrimitiveType.Cylinder, lowerBone, new Vector3(0f, -0.12f, 0f), new Vector3(0.39f, 0.13f, 0.39f), armor, new Vector3(0f, 0f, side * -90f));
+            string full = parent + "/" + folderName;
+            if (!AssetDatabase.IsValidFolder(full))
+            {
+                AssetDatabase.CreateFolder(parent, folderName);
+            }
         }
 
-        private static Transform CreateBone(string boneName, Transform parent, Vector3 localPosition)
+        private static string ReadString(BinaryReader reader)
         {
-            GameObject boneObject = new GameObject(boneName);
-            boneObject.transform.SetParent(parent, false);
-            boneObject.transform.localPosition = localPosition;
-            return boneObject.transform;
+            int len = reader.ReadUInt16();
+            return Encoding.UTF8.GetString(reader.ReadBytes(len));
         }
 
-        private static void CreatePrimitivePart(string partName, PrimitiveType primitiveType, Transform parent,
-            Vector3 localPosition, Vector3 localScale, Material material, Vector3 localEulerAngles)
+        private static MeshSpec ReadMeshSpec(BinaryReader reader)
         {
-            GameObject part = GameObject.CreatePrimitive(primitiveType);
-            part.name = partName;
-            part.transform.SetParent(parent, false);
-            part.transform.localPosition = localPosition;
-            part.transform.localRotation = Quaternion.Euler(localEulerAngles);
-            part.transform.localScale = localScale;
+            MeshSpec spec = new MeshSpec();
+            spec.Name = ReadString(reader);
 
-            Renderer renderer = part.GetComponent<Renderer>();
-            if (renderer != null) renderer.sharedMaterial = material;
+            int subCount = reader.ReadUInt16();
+            spec.SubmeshNames = new string[subCount];
+            for (int i = 0; i < subCount; i++)
+            {
+                spec.SubmeshNames[i] = ReadString(reader);
+            }
 
-            Collider collider = part.GetComponent<Collider>();
-            if (collider != null) Object.DestroyImmediate(collider);
+            int vertCount = (int)reader.ReadUInt32();
+            spec.Positions = new Vector3[vertCount];
+            spec.Normals = new Vector3[vertCount];
+            spec.UVs = new Vector2[vertCount];
+            spec.Weights = new BoneWeight[vertCount];
+
+            for (int i = 0; i < vertCount; i++)
+            {
+                spec.Positions[i] = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                spec.Normals[i] = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                spec.UVs[i] = new Vector2(reader.ReadSingle(), reader.ReadSingle());
+
+                int wCount = reader.ReadByte();
+                BoneWeight bw = new BoneWeight();
+                for (int k = 0; k < wCount; k++)
+                {
+                    int bi = reader.ReadUInt16();
+                    float w = reader.ReadSingle();
+                    switch (k)
+                    {
+                        case 0: bw.boneIndex0 = bi; bw.weight0 = w; break;
+                        case 1: bw.boneIndex1 = bi; bw.weight1 = w; break;
+                        case 2: bw.boneIndex2 = bi; bw.weight2 = w; break;
+                        case 3: bw.boneIndex3 = bi; bw.weight3 = w; break;
+                    }
+                }
+                spec.Weights[i] = bw;
+            }
+
+            spec.Submeshes = new int[subCount][];
+            for (int s = 0; s < subCount; s++)
+            {
+                int idxCount = (int)reader.ReadUInt32();
+                int[] tris = new int[idxCount];
+                for (int k = 0; k < idxCount; k++)
+                {
+                    tris[k] = (int)reader.ReadUInt32();
+                }
+                spec.Submeshes[s] = tris;
+            }
+
+            int boneCount = reader.ReadUInt16();
+            spec.Bones = new BoneSpec[boneCount];
+            for (int b = 0; b < boneCount; b++)
+            {
+                BoneSpec bs = new BoneSpec();
+                bs.Name = ReadString(reader);
+                bs.Parent = reader.ReadInt16();
+                bs.LocalPos = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                bs.LocalRot = new Quaternion(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+
+                Matrix4x4 m = new Matrix4x4();
+                m.m00 = reader.ReadSingle(); m.m10 = reader.ReadSingle(); m.m20 = reader.ReadSingle(); m.m30 = reader.ReadSingle();
+                m.m01 = reader.ReadSingle(); m.m11 = reader.ReadSingle(); m.m21 = reader.ReadSingle(); m.m31 = reader.ReadSingle();
+                m.m02 = reader.ReadSingle(); m.m12 = reader.ReadSingle(); m.m22 = reader.ReadSingle(); m.m32 = reader.ReadSingle();
+                m.m03 = reader.ReadSingle(); m.m13 = reader.ReadSingle(); m.m23 = reader.ReadSingle(); m.m33 = reader.ReadSingle();
+                bs.InvBindPose = m;
+
+                spec.Bones[b] = bs;
+            }
+
+            return spec;
         }
 
-        private static AnimatorController BuildAnimatorController()
+        private static AnimSpec ReadAnimSpec(BinaryReader reader)
+        {
+            AnimSpec anim = new AnimSpec();
+            anim.Name = ReadString(reader);
+            anim.Duration = reader.ReadSingle();
+            anim.Loop = reader.ReadByte() != 0;
+
+            int frameCount = reader.ReadUInt16();
+            anim.Times = new float[frameCount];
+            for (int i = 0; i < frameCount; i++)
+            {
+                anim.Times[i] = reader.ReadSingle();
+            }
+
+            int rotCount = reader.ReadUInt16();
+            anim.RotTracks = new Dictionary<string, Quaternion[]>(rotCount);
+            for (int r = 0; r < rotCount; r++)
+            {
+                string path = ReadString(reader);
+                Quaternion[] quats = new Quaternion[frameCount];
+                for (int f = 0; f < frameCount; f++)
+                {
+                    quats[f] = new Quaternion(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                }
+                anim.RotTracks[path] = quats;
+            }
+
+            int posCount = reader.ReadUInt16();
+            anim.PosTracks = new Dictionary<string, Vector3[]>(posCount);
+            for (int p = 0; p < posCount; p++)
+            {
+                string path = ReadString(reader);
+                Vector3[] poss = new Vector3[frameCount];
+                for (int f = 0; f < frameCount; f++)
+                {
+                    poss[f] = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                }
+                anim.PosTracks[path] = poss;
+            }
+
+            return anim;
+        }
+
+        private static Material[] BuildRakshasaMaterials()
+        {
+            return new[]
+            {
+                CreateUrpLitMaterial("Rakshasa_Skin", TexturesFolder + "/Rakshasa_Skin.png", 0.05f, 0.34f),
+                CreateUrpLitMaterial("Rakshasa_Hair", TexturesFolder + "/Rakshasa_Hair.png", 0.0f, 0.24f),
+                CreateUrpLitMaterial("Rakshasa_Cloth", TexturesFolder + "/Rakshasa_Cloth.png", 0.05f, 0.36f),
+                CreateUrpLitMaterial("Rakshasa_GoldArmor", TexturesFolder + "/Rakshasa_GoldArmor.png", 0.80f, 0.68f),
+            };
+        }
+
+        private static Material CreateUrpLitMaterial(string matName, string texturePath, float metallic, float smoothness)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+
+            string assetPath = MaterialFolder + "/" + matName + ".mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (material == null)
+            {
+                material = new Material(shader) { name = matName };
+                AssetDatabase.CreateAsset(material, assetPath);
+            }
+
+            material.shader = shader;
+            Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            if (tex != null)
+            {
+                if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", tex);
+                material.mainTexture = tex;
+            }
+
+            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", Color.white);
+            material.color = Color.white;
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static Mesh SaveMeshAsset(MeshSpec spec, string assetPath)
+        {
+            Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(assetPath);
+            Mesh mesh = existing != null ? existing : new Mesh();
+            mesh.Clear();
+            mesh.name = spec.Name;
+            mesh.vertices = spec.Positions;
+            mesh.normals = spec.Normals;
+            mesh.uv = spec.UVs;
+            mesh.subMeshCount = spec.Submeshes.Length;
+            for (int s = 0; s < spec.Submeshes.Length; s++)
+            {
+                mesh.SetTriangles(spec.Submeshes[s], s);
+            }
+
+            if (spec.Bones != null && spec.Bones.Length > 0)
+            {
+                mesh.boneWeights = spec.Weights;
+                Matrix4x4[] bindPoses = new Matrix4x4[spec.Bones.Length];
+                for (int i = 0; i < spec.Bones.Length; i++)
+                {
+                    bindPoses[i] = spec.Bones[i].InvBindPose;
+                }
+                mesh.bindposes = bindPoses;
+            }
+
+            mesh.RecalculateBounds();
+            if (existing == null)
+            {
+                AssetDatabase.CreateAsset(mesh, assetPath);
+            }
+            else
+            {
+                EditorUtility.SetDirty(mesh);
+            }
+
+            return mesh;
+        }
+
+        private static Transform[] InstantiateBoneHierarchy(Transform parent, BoneSpec[] bones)
+        {
+            Transform[] transforms = new Transform[bones.Length];
+            for (int i = 0; i < bones.Length; i++)
+            {
+                GameObject go = new GameObject(bones[i].Name);
+                Transform t = go.transform;
+                Transform p = bones[i].Parent >= 0 ? transforms[bones[i].Parent] : parent;
+                t.SetParent(p, false);
+                t.localPosition = bones[i].LocalPos;
+                t.localRotation = bones[i].LocalRot;
+                t.localScale = Vector3.one;
+                transforms[i] = t;
+            }
+            return transforms;
+        }
+
+        private static GameObject BuildTrishulPrefab(Mesh trishulMesh, Material weaponMaterial)
+        {
+            GameObject root = new GameObject("Rakshasa_Trishul");
+            root.AddComponent<MeshFilter>().sharedMesh = trishulMesh;
+            root.AddComponent<MeshRenderer>().sharedMaterial = weaponMaterial;
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, TrishulPrefabPath);
+            Object.DestroyImmediate(root);
+            return saved;
+        }
+
+        private static Dictionary<string, AnimationClip> BuildAnimationClips(List<AnimSpec> animations)
+        {
+            Dictionary<string, AnimationClip> result = new Dictionary<string, AnimationClip>();
+            foreach (AnimSpec anim in animations)
+            {
+                string clipPath = AnimationFolder + "/" + anim.Name + ".anim";
+                AnimationClip existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
+                AnimationClip clip = existing != null ? existing : new AnimationClip();
+                clip.ClearCurves();
+                clip.name = anim.Name;
+                clip.frameRate = 30f;
+
+                foreach (KeyValuePair<string, Quaternion[]> kvp in anim.RotTracks)
+                {
+                    AnimationCurve cx = new AnimationCurve();
+                    AnimationCurve cy = new AnimationCurve();
+                    AnimationCurve cz = new AnimationCurve();
+                    AnimationCurve cw = new AnimationCurve();
+
+                    for (int i = 0; i < anim.Times.Length; i++)
+                    {
+                        float t = anim.Times[i];
+                        Quaternion q = kvp.Value[i];
+                        cx.AddKey(t, q.x);
+                        cy.AddKey(t, q.y);
+                        cz.AddKey(t, q.z);
+                        cw.AddKey(t, q.w);
+                    }
+
+                    clip.SetCurve(kvp.Key, typeof(Transform), "localRotation.x", cx);
+                    clip.SetCurve(kvp.Key, typeof(Transform), "localRotation.y", cy);
+                    clip.SetCurve(kvp.Key, typeof(Transform), "localRotation.z", cz);
+                    clip.SetCurve(kvp.Key, typeof(Transform), "localRotation.w", cw);
+                }
+
+                foreach (KeyValuePair<string, Vector3[]> kvp in anim.PosTracks)
+                {
+                    AnimationCurve px = new AnimationCurve();
+                    AnimationCurve py = new AnimationCurve();
+                    AnimationCurve pz = new AnimationCurve();
+
+                    for (int i = 0; i < anim.Times.Length; i++)
+                    {
+                        float t = anim.Times[i];
+                        Vector3 v = kvp.Value[i];
+                        px.AddKey(t, v.x);
+                        py.AddKey(t, v.y);
+                        pz.AddKey(t, v.z);
+                    }
+
+                    clip.SetCurve(kvp.Key, typeof(Transform), "localPosition.x", px);
+                    clip.SetCurve(kvp.Key, typeof(Transform), "localPosition.y", py);
+                    clip.SetCurve(kvp.Key, typeof(Transform), "localPosition.z", pz);
+                }
+
+                clip.EnsureQuaternionContinuity();
+
+                AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
+                settings.loopTime = anim.Loop;
+                AnimationUtility.SetAnimationClipSettings(clip, settings);
+
+                if (existing == null)
+                {
+                    AssetDatabase.CreateAsset(clip, clipPath);
+                }
+                else
+                {
+                    EditorUtility.SetDirty(clip);
+                }
+
+                result[anim.Name] = clip;
+            }
+
+            return result;
+        }
+
+        private static AnimatorController BuildAnimatorController(Dictionary<string, AnimationClip> clips)
         {
             if (AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath) != null)
             {
@@ -149,137 +446,245 @@ namespace Source.Editor
 
             AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             controller.AddParameter("MoveSpeed", AnimatorControllerParameterType.Float);
+            controller.AddParameter("IsPatrolling", AnimatorControllerParameterType.Bool);
+            controller.AddParameter("IsDefending", AnimatorControllerParameterType.Bool);
+            controller.AddParameter("Attack", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("Victory", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("Die", AnimatorControllerParameterType.Trigger);
 
-            AnimatorStateMachine stateMachine = controller.layers[0].stateMachine;
-            AnimationClip idleClip = CreateAnimationClip("Rakshasa_Idle", false, false);
-            AnimationClip walkClip = CreateAnimationClip("Rakshasa_Walk", true, true);
-            AnimationClip victoryClip = CreateAnimationClip("Rakshasa_Victory", false, false);
-            AnimationClip deathClip = CreateAnimationClip("Rakshasa_Death", false, false);
+            AnimatorStateMachine rootSm = controller.layers[0].stateMachine;
 
-            AnimatorState idleState = controller.CreateBlendTreeInController("Locomotion", out BlendTree locomotionTree, 0);
+            // Locomotion 1D BlendTree (Idle -> Patrol -> Walk -> Run)
+            AnimatorState locomotionState = controller.CreateBlendTreeInController("Locomotion", out BlendTree locomotionTree, 0);
             locomotionTree.blendType = BlendTreeType.Simple1D;
             locomotionTree.blendParameter = "MoveSpeed";
             locomotionTree.useAutomaticThresholds = false;
-            locomotionTree.AddChild(idleClip, 0f);
-            locomotionTree.AddChild(walkClip, 1f);
-            stateMachine.defaultState = idleState;
+            locomotionTree.AddChild(clips["Rakshasa_Idle"], 0.0f);
+            locomotionTree.AddChild(clips["Rakshasa_Patrol"], 0.33f);
+            locomotionTree.AddChild(clips["Rakshasa_Walk"], 0.66f);
+            locomotionTree.AddChild(clips["Rakshasa_Run"], 1.0f);
+            rootSm.defaultState = locomotionState;
 
-            AnimatorState victoryState = stateMachine.AddState("Victory");
-            victoryState.motion = victoryClip;
-            AnimatorState deathState = stateMachine.AddState("Death");
-            deathState.motion = deathClip;
+            AnimatorState patrolState = rootSm.AddState("Patrol");
+            patrolState.motion = clips["Rakshasa_Patrol"];
 
-            AnimatorStateTransition toVictory = idleState.AddTransition(victoryState);
-            toVictory.AddCondition(AnimatorConditionMode.If, 0f, "Victory");
-            toVictory.hasExitTime = false;
-            toVictory.duration = 0.18f;
+            AnimatorState defenseState = rootSm.AddState("Defense");
+            defenseState.motion = clips["Rakshasa_Defense"];
 
-            AnimatorStateTransition toDeathFromLocomotion = idleState.AddTransition(deathState);
-            toDeathFromLocomotion.AddCondition(AnimatorConditionMode.If, 0f, "Die");
-            toDeathFromLocomotion.hasExitTime = false;
-            toDeathFromLocomotion.duration = 0.12f;
+            AnimatorState attackState = rootSm.AddState("Attack");
+            attackState.motion = clips["Rakshasa_Attack"];
 
-            AnimatorStateTransition toDeathFromVictory = victoryState.AddTransition(deathState);
-            toDeathFromVictory.AddCondition(AnimatorConditionMode.If, 0f, "Die");
-            toDeathFromVictory.hasExitTime = false;
-            toDeathFromVictory.duration = 0.12f;
+            AnimatorState winState = rootSm.AddState("Win");
+            winState.motion = clips["Rakshasa_Win"];
 
-            AssetDatabase.SaveAssets();
+            AnimatorState dieState = rootSm.AddState("Die");
+            dieState.motion = clips["Rakshasa_Die"];
+
+            // Locomotion <-> Patrol
+            AnimatorStateTransition toPatrol = locomotionState.AddTransition(patrolState);
+            toPatrol.AddCondition(AnimatorConditionMode.If, 0f, "IsPatrolling");
+            toPatrol.hasExitTime = false;
+            toPatrol.duration = 0.16f;
+
+            AnimatorStateTransition patrolToLoco = patrolState.AddTransition(locomotionState);
+            patrolToLoco.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsPatrolling");
+            patrolToLoco.hasExitTime = false;
+            patrolToLoco.duration = 0.16f;
+
+            // Locomotion / Patrol <-> Defense
+            AnimatorStateTransition toDefense = locomotionState.AddTransition(defenseState);
+            toDefense.AddCondition(AnimatorConditionMode.If, 0f, "IsDefending");
+            toDefense.hasExitTime = false;
+            toDefense.duration = 0.12f;
+
+            AnimatorStateTransition patrolToDefense = patrolState.AddTransition(defenseState);
+            patrolToDefense.AddCondition(AnimatorConditionMode.If, 0f, "IsDefending");
+            patrolToDefense.hasExitTime = false;
+            patrolToDefense.duration = 0.12f;
+
+            AnimatorStateTransition defenseToLoco = defenseState.AddTransition(locomotionState);
+            defenseToLoco.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsDefending");
+            defenseToLoco.hasExitTime = false;
+            defenseToLoco.duration = 0.14f;
+
+            // Attack
+            AnimatorStateTransition anyAttack = rootSm.AddAnyStateTransition(attackState);
+            anyAttack.AddCondition(AnimatorConditionMode.If, 0f, "Attack");
+            anyAttack.hasExitTime = false;
+            anyAttack.duration = 0.08f;
+            anyAttack.canTransitionToSelf = false;
+
+            AnimatorStateTransition attackToLoco = attackState.AddTransition(locomotionState);
+            attackToLoco.hasExitTime = true;
+            attackToLoco.exitTime = 0.90f;
+            attackToLoco.duration = 0.14f;
+
+            // Win / Victory
+            AnimatorStateTransition anyWin = rootSm.AddAnyStateTransition(winState);
+            anyWin.AddCondition(AnimatorConditionMode.If, 0f, "Victory");
+            anyWin.hasExitTime = false;
+            anyWin.duration = 0.14f;
+            anyWin.canTransitionToSelf = false;
+
+            // Die
+            AnimatorStateTransition anyDie = rootSm.AddAnyStateTransition(dieState);
+            anyDie.AddCondition(AnimatorConditionMode.If, 0f, "Die");
+            anyDie.hasExitTime = false;
+            anyDie.duration = 0.10f;
+            anyDie.canTransitionToSelf = false;
+
+            EditorUtility.SetDirty(controller);
             return controller;
         }
 
-        private static AnimationClip CreateAnimationClip(string clipName, bool loop, bool walking)
+        private static Avatar BuildAndSaveAvatars(GameObject rakshasaRoot)
         {
-            string clipPath = AnimationFolder + "/" + clipName + ".anim";
-            AnimationClip existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
-            if (existing != null) AssetDatabase.DeleteAsset(clipPath);
+            Avatar genericAvatar = AvatarBuilder.BuildGenericAvatar(rakshasaRoot, "");
+            genericAvatar.name = "Rakshasa_GenericAvatar";
+            SaveOrReplaceAsset(genericAvatar, AnimationFolder + "/Rakshasa_GenericAvatar.asset");
 
-            AnimationClip clip = new AnimationClip { name = clipName, frameRate = 30f };
-            SetRotationCurve(clip, "Hips", Vector3.zero, walking ? new Vector3(0f, 0f, 4f) : new Vector3(0f, 0f, -3f), 0.8f, loop);
+            HumanDescription desc = CreateHumanDescription(rakshasaRoot);
+            Avatar humanoidAvatar = AvatarBuilder.BuildHumanAvatar(rakshasaRoot, desc);
+            humanoidAvatar.name = "Rakshasa_HumanoidAvatar";
+            SaveOrReplaceAsset(humanoidAvatar, AnimationFolder + "/Rakshasa_HumanoidAvatar.asset");
 
-            if (walking)
-            {
-                SetRotationCurve(clip, "Hips/LeftUpperLeg", new Vector3(0f, 0f, -28f), new Vector3(0f, 0f, 28f), 0.8f, true);
-                SetRotationCurve(clip, "Hips/RightUpperLeg", new Vector3(0f, 0f, 28f), new Vector3(0f, 0f, -28f), 0.8f, true);
-                SetRotationCurve(clip, "Hips/Spine/Chest/LeftUpperArm", new Vector3(0f, 0f, 18f), new Vector3(0f, 0f, -18f), 0.8f, true);
-                SetRotationCurve(clip, "Hips/Spine/Chest/RightUpperArm", new Vector3(0f, 0f, -18f), new Vector3(0f, 0f, 18f), 0.8f, true);
-            }
-            else if (clipName == "Rakshasa_Victory")
-            {
-                SetRotationCurve(clip, "Hips/Spine/Chest/LeftUpperArm", Vector3.zero, new Vector3(0f, 0f, -88f), 1.2f, false);
-                SetRotationCurve(clip, "Hips/Spine/Chest/RightUpperArm", Vector3.zero, new Vector3(0f, 0f, 88f), 1.2f, false);
-                SetRotationCurve(clip, "Hips/Spine/Chest", Vector3.zero, new Vector3(-7f, 0f, 0f), 1.2f, false);
-            }
-            else if (clipName == "Rakshasa_Death")
-            {
-                SetRotationCurve(clip, "Hips", Vector3.zero, new Vector3(72f, 0f, 0f), 1.5f, false);
-                SetRotationCurve(clip, "Hips/Spine/Chest", Vector3.zero, new Vector3(-55f, 0f, 0f), 1.5f, false);
-                SetRotationCurve(clip, "Hips/Spine/Chest/LeftUpperArm", Vector3.zero, new Vector3(0f, 0f, -46f), 1.5f, false);
-                SetRotationCurve(clip, "Hips/Spine/Chest/RightUpperArm", Vector3.zero, new Vector3(0f, 0f, 46f), 1.5f, false);
-            }
-
-            AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
-            settings.loopTime = loop;
-            AnimationUtility.SetAnimationClipSettings(clip, settings);
-            AssetDatabase.CreateAsset(clip, clipPath);
-            return clip;
+            return genericAvatar;
         }
 
-        private static void SetRotationCurve(AnimationClip clip, string bonePath, Vector3 startEuler, Vector3 endEuler, float duration, bool loop)
+        private static void SaveOrReplaceAsset(Object asset, string path)
         {
-            Quaternion startRotation = Quaternion.Euler(startEuler);
-            Quaternion middleRotation = Quaternion.Euler(endEuler);
-            Quaternion endRotation = loop ? startRotation : middleRotation;
-            float middleTime = duration * 0.5f;
-
-            AnimationCurve xCurve = new AnimationCurve(
-                new Keyframe(0f, startRotation.x),
-                new Keyframe(middleTime, middleRotation.x),
-                new Keyframe(duration, endRotation.x));
-            AnimationCurve yCurve = new AnimationCurve(
-                new Keyframe(0f, startRotation.y),
-                new Keyframe(middleTime, middleRotation.y),
-                new Keyframe(duration, endRotation.y));
-            AnimationCurve zCurve = new AnimationCurve(
-                new Keyframe(0f, startRotation.z),
-                new Keyframe(middleTime, middleRotation.z),
-                new Keyframe(duration, endRotation.z));
-            AnimationCurve wCurve = new AnimationCurve(
-                new Keyframe(0f, startRotation.w),
-                new Keyframe(middleTime, middleRotation.w),
-                new Keyframe(duration, endRotation.w));
-
-            clip.SetCurve(bonePath, typeof(Transform), "localRotation.x", xCurve);
-            clip.SetCurve(bonePath, typeof(Transform), "localRotation.y", yCurve);
-            clip.SetCurve(bonePath, typeof(Transform), "localRotation.z", zCurve);
-            clip.SetCurve(bonePath, typeof(Transform), "localRotation.w", wCurve);
+            Object existing = AssetDatabase.LoadAssetAtPath<Object>(path);
+            if (existing != null)
+            {
+                AssetDatabase.DeleteAsset(path);
+            }
+            AssetDatabase.CreateAsset(asset, path);
         }
 
-        private static Material GetOrCreateMaterial(string materialName, Color color, float metallic, float smoothness)
+        private static HumanDescription CreateHumanDescription(GameObject root)
         {
-            string materialPath = MaterialFolder + "/" + materialName + ".mat";
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
-            if (material == null)
+            Dictionary<string, string> humanMapping = new Dictionary<string, string>
             {
-                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-                if (shader == null) shader = Shader.Find("Standard");
-                material = new Material(shader) { name = materialName };
-                AssetDatabase.CreateAsset(material, materialPath);
+                { "Hips", "Hips" },
+                { "Spine", "Spine" },
+                { "Chest", "Chest" },
+                { "UpperChest", "UpperChest" },
+                { "Neck", "Neck" },
+                { "Head", "Head" },
+                { "LeftShoulder", "LeftShoulder" },
+                { "LeftUpperArm", "LeftUpperArm" },
+                { "LeftLowerArm", "LeftLowerArm" },
+                { "LeftHand", "LeftHand" },
+                { "RightShoulder", "RightShoulder" },
+                { "RightUpperArm", "RightUpperArm" },
+                { "RightLowerArm", "RightLowerArm" },
+                { "RightHand", "RightHand" },
+                { "LeftUpperLeg", "LeftUpperLeg" },
+                { "LeftLowerLeg", "LeftLowerLeg" },
+                { "LeftFoot", "LeftFoot" },
+                { "LeftToes", "LeftToes" },
+                { "RightUpperLeg", "RightUpperLeg" },
+                { "RightLowerLeg", "RightLowerLeg" },
+                { "RightFoot", "RightFoot" },
+                { "RightToes", "RightToes" },
+            };
+
+            List<HumanBone> humanBones = new List<HumanBone>();
+            foreach (KeyValuePair<string, string> kvp in humanMapping)
+            {
+                humanBones.Add(new HumanBone
+                {
+                    boneName = kvp.Key,
+                    humanName = kvp.Value,
+                    limit = new HumanLimit { useDefaultValues = true }
+                });
             }
 
-            material.color = color;
-            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
-            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
-            EditorUtility.SetDirty(material);
-            return material;
+            List<SkeletonBone> skeletonBones = new List<SkeletonBone>();
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                skeletonBones.Add(new SkeletonBone
+                {
+                    name = t.name,
+                    position = t.localPosition,
+                    rotation = t.localRotation,
+                    scale = t.localScale
+                });
+            }
+
+            return new HumanDescription
+            {
+                human = humanBones.ToArray(),
+                skeleton = skeletonBones.ToArray(),
+                upperArmTwist = 0.5f,
+                lowerArmTwist = 0.5f,
+                upperLegTwist = 0.5f,
+                lowerLegTwist = 0.5f,
+                armStretch = 0.05f,
+                legStretch = 0.05f,
+                feetSpacing = 0f,
+                hasTranslationDoF = false
+            };
         }
 
-        private static void EnsureFolder(string parent, string folderName)
+        private static GameObject BuildRakshasaPrefab(
+            MeshSpec rakshasaSpec,
+            Mesh rakshasaMesh,
+            Material[] rakshasaMaterials,
+            GameObject trishulPrefab,
+            AnimatorController controller)
         {
-            string folderPath = parent + "/" + folderName;
-            if (!AssetDatabase.IsValidFolder(folderPath)) AssetDatabase.CreateFolder(parent, folderName);
+            GameObject root = new GameObject("Rakshasa_Enemy");
+
+            CharacterController cc = root.AddComponent<CharacterController>();
+            cc.center = new Vector3(0f, 1.12f, 0f);
+            cc.height = 2.25f;
+            cc.radius = 0.45f;
+
+            Transform[] boneTransforms = InstantiateBoneHierarchy(root.transform, rakshasaSpec.Bones);
+            Dictionary<string, Transform> boneByName = new Dictionary<string, Transform>(boneTransforms.Length);
+            foreach (Transform bt in boneTransforms)
+            {
+                boneByName[bt.name] = bt;
+            }
+
+            GameObject meshObj = new GameObject("Rakshasa_Mesh");
+            meshObj.transform.SetParent(root.transform, false);
+            SkinnedMeshRenderer smr = meshObj.AddComponent<SkinnedMeshRenderer>();
+            smr.sharedMesh = rakshasaMesh;
+            smr.sharedMaterials = rakshasaMaterials;
+            smr.bones = boneTransforms;
+            smr.rootBone = boneByName["Hips"];
+            smr.updateWhenOffscreen = true;
+
+            // Attach separate 3D Trishul spear prefab into WeaponHandSocket
+            GameObject trishulInstance = (GameObject)PrefabUtility.InstantiatePrefab(trishulPrefab);
+            trishulInstance.name = "Rakshasa_Trishul";
+            trishulInstance.transform.SetParent(boneByName["WeaponHandSocket"], false);
+            trishulInstance.transform.localPosition = Vector3.zero;
+            trishulInstance.transform.localRotation = Quaternion.identity;
+
+            Avatar genericAvatar = BuildAndSaveAvatars(root);
+            Animator animator = root.AddComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+            animator.avatar = genericAvatar;
+            animator.applyRootMotion = false;
+
+            Health health = root.AddComponent<Health>();
+            SerializedObject healthSo = new SerializedObject(health);
+            healthSo.FindProperty("_maximumHealth").floatValue = 150f;
+            healthSo.FindProperty("_defeatBehaviour").enumValueIndex = (int)DefeatBehaviour.None;
+            healthSo.ApplyModifiedPropertiesWithoutUndo();
+
+            EnemyAnimationDriver driver = root.AddComponent<EnemyAnimationDriver>();
+            SerializedObject driverSo = new SerializedObject(driver);
+            driverSo.FindProperty("_animatorComponent").objectReferenceValue = animator;
+            driverSo.FindProperty("_healthComponent").objectReferenceValue = health;
+            driverSo.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            Object.DestroyImmediate(root);
+            return saved;
         }
     }
 }
