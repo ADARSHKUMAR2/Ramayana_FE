@@ -295,11 +295,29 @@ namespace Source.Editor
             Material skinMat = CreateLitMat("NPC_SkinWarm", new Color(0.86f, 0.67f, 0.50f), 0.28f);
             Material goldMat = CreateLitMat("NPC_GoldCrown", new Color(0.92f, 0.72f, 0.22f), 0.78f);
 
+            const string dasharathaPrefabPath = "Assets/Prefabs/Characters/KingDasharatha_Character.prefab";
+            const string vashishthaPrefabPath = "Assets/Prefabs/Characters/GuruVashishtha_Character.prefab";
+
+            // Disable ThroneSeatController & its trigger on Ayodhya_Throne while King Dasharatha is seated there
+            ThroneSeatController[] throneSeats = envRoot.GetComponentsInChildren<ThroneSeatController>(true);
+            for (int i = 0; i < throneSeats.Length; i++)
+            {
+                throneSeats[i].enabled = false;
+                Collider[] throneCols = throneSeats[i].GetComponents<Collider>();
+                for (int c = 0; c < throneCols.Length; c++)
+                {
+                    if (throneCols[c].isTrigger) throneCols[c].enabled = false;
+                }
+            }
+
             CreateDialogueNpc(
                 "NPC_KingDasharatha",
                 envRoot,
-                new Vector3(-2.4f, 1.95f, 21.4f),
-                new Vector3(0f, 155f, 0f),
+                new Vector3(0f, 2.34f, 22.88f),
+                new Vector3(0f, 180f, 0f),
+                dasharathaPrefabPath,
+                new Vector3(0f, 0.8f, 1.4f),
+                3.6f,
                 royalCrimson, skinMat, goldMat, true,
                 QuestObjectiveId.SpeakWithRoyalHousehold,
                 InteractionAvailability.WhenObjectiveIsActive,
@@ -319,6 +337,9 @@ namespace Source.Editor
                 envRoot,
                 new Vector3(8.5f, 1.20f, -4.5f),
                 new Vector3(0f, -65f, 0f),
+                vashishthaPrefabPath,
+                new Vector3(0f, 1.0f, 0f),
+                2.6f,
                 sageSaffron, skinMat, goldMat, false,
                 QuestObjectiveId.SpeakWithRoyalHousehold,
                 InteractionAvailability.WhenObjectiveIsActive,
@@ -410,8 +431,11 @@ namespace Source.Editor
             GameObject sageObj = CreateDialogueNpc(
                 "NPC_SageVishvamitra",
                 envRoot,
-                new Vector3(0f, 1.20f, -14.8f),
-                new Vector3(0f, 180f, 0f),
+                new Vector3(1.8f, 1.20f, -15.6f),
+                new Vector3(0f, 192f, 0f),
+                "Assets/Prefabs/Characters/SageVishvamitra_Character.prefab",
+                new Vector3(0f, 1.0f, 0f),
+                2.6f,
                 sageRobe, skinMat, goldMat, false,
                 QuestObjectiveId.ReceiveVishvamitraInvitation,
                 InteractionAvailability.WhenObjectiveIsActive,
@@ -480,6 +504,9 @@ namespace Source.Editor
             Transform parent,
             Vector3 position,
             Vector3 eulerRot,
+            string prefabPath,
+            Vector3 triggerCenter,
+            float triggerRadius,
             Material robeMat,
             Material skinMat,
             Material goldMat,
@@ -493,38 +520,57 @@ namespace Source.Editor
             bool completeWhenFinished,
             string[] lines)
         {
-            GameObject npc = new GameObject(objectName);
-            npc.transform.SetParent(parent, false);
-            npc.transform.SetPositionAndRotation(position, Quaternion.Euler(eulerRot));
-
-            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            body.name = "Body";
-            body.transform.SetParent(npc.transform, false);
-            body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-            body.transform.localScale = new Vector3(0.55f, 0.9f, 0.45f);
-            body.GetComponent<Renderer>().sharedMaterial = robeMat;
-
-            GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            head.name = "Head";
-            head.transform.SetParent(npc.transform, false);
-            head.transform.localPosition = new Vector3(0f, 1.92f, 0f);
-            head.transform.localScale = new Vector3(0.32f, 0.36f, 0.32f);
-            head.GetComponent<Renderer>().sharedMaterial = skinMat;
-
-            if (hasCrown)
+            GameObject prefab = !string.IsNullOrEmpty(prefabPath)
+                ? AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath)
+                : null;
+            if (prefab == null && !string.IsNullOrEmpty(prefabPath))
             {
-                GameObject crown = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                crown.name = "Crown";
-                crown.transform.SetParent(npc.transform, false);
-                crown.transform.localPosition = new Vector3(0f, 2.18f, 0f);
-                crown.transform.localScale = new Vector3(0.24f, 0.16f, 0.24f);
-                crown.GetComponent<Renderer>().sharedMaterial = goldMat;
+                Chapter1NPCBuilderEditor.BuildChapter1NPCs();
+                prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            }
+
+            GameObject npc;
+            if (prefab != null)
+            {
+                npc = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+                npc.name = objectName;
+                npc.transform.SetPositionAndRotation(position, Quaternion.Euler(eulerRot));
+            }
+            else
+            {
+                npc = new GameObject(objectName);
+                npc.transform.SetParent(parent, false);
+                npc.transform.SetPositionAndRotation(position, Quaternion.Euler(eulerRot));
+
+                GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                body.name = "Body";
+                body.transform.SetParent(npc.transform, false);
+                body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+                body.transform.localScale = new Vector3(0.55f, 0.9f, 0.45f);
+                body.GetComponent<Renderer>().sharedMaterial = robeMat;
+
+                GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                head.name = "Head";
+                head.transform.SetParent(npc.transform, false);
+                head.transform.localPosition = new Vector3(0f, 1.92f, 0f);
+                head.transform.localScale = new Vector3(0.32f, 0.36f, 0.32f);
+                head.GetComponent<Renderer>().sharedMaterial = skinMat;
+
+                if (hasCrown)
+                {
+                    GameObject crown = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    crown.name = "Crown";
+                    crown.transform.SetParent(npc.transform, false);
+                    crown.transform.localPosition = new Vector3(0f, 2.18f, 0f);
+                    crown.transform.localScale = new Vector3(0.24f, 0.16f, 0.24f);
+                    crown.GetComponent<Renderer>().sharedMaterial = goldMat;
+                }
             }
 
             SphereCollider trigger = npc.AddComponent<SphereCollider>();
             trigger.isTrigger = true;
-            trigger.center = new Vector3(0f, 1.0f, 0f);
-            trigger.radius = 2.6f;
+            trigger.center = triggerCenter;
+            trigger.radius = triggerRadius;
 
             DialogueSequenceInteractable interactable = npc.AddComponent<DialogueSequenceInteractable>();
             SerializedObject so = new SerializedObject(interactable);
