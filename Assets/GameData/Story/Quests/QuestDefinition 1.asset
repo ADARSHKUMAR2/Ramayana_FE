@@ -12,15 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2997b3e6126944b92913e16d8dc0c894, type: 3}
   m_Name: QuestDefinition 1
   m_EditorClassIdentifier: Source.Quests::Source.Quests.QuestDefinition
-  _questId: 1
-  _title: First Task
-  _summary: Task to explore
+  _questId: q2-disturbance-in-forest
+  _title: The Disturbance in the Forest
+  _summary: Follow the forest trail, find clues, solve the ancient mechanism, and defeat the hostile threat.
   _sceneName: Forest
   _objectives:
+  - _objectiveId: 1
+    _description: Follow the Dandakaranya forest trail
+    _completionType: 2
   - _objectiveId: 3
-    _description: Find clue
+    _description: Find signs of the forest disturbance
     _completionType: 0
   - _objectiveId: 4
-    _description: Objective 2 in quest 2
-    _completionType: 0
+    _description: Activate the ancient forest mechanism
+    _completionType: 3
+  - _objectiveId: 5
+    _description: Defeat the hostile Rakshasa warrior
+    _completionType: 1
+  - _objectiveId: 6
+    _description: Reach the ancient forest shrine
+    _completionType: 2
   _prerequisiteQuests: []

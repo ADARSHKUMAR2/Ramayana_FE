@@ -152,6 +152,11 @@ namespace Source.Quests
             return "Find the next objective";
         }
 
+        public bool IsObjectiveCurrentlyActive(QuestObjectiveId objectiveId)
+        {
+            return !IsCompleted && IsObjectiveActive(objectiveId);
+        }
+
         public float GetCompletionProgress()
         {
             if (_objectives == null || _objectives.Length == 0) return 0f;
@@ -190,7 +195,7 @@ namespace Source.Quests
 
         private void OnInteractableInteracted(Interactable interactable)
         {
-            if (interactable == null) return;
+            if (interactable == null || !interactable.AutoCompleteObjectiveOnInteract) return;
             CompleteObjective(interactable.ObjectiveId);
         }
 

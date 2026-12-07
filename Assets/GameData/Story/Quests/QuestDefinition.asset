@@ -12,15 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2997b3e6126944b92913e16d8dc0c894, type: 3}
   m_Name: QuestDefinition
   m_EditorClassIdentifier: Source.Quests::Source.Quests.QuestDefinition
-  _questId: 1
-  _title: First Task
-  _summary: Task to explore
-  _sceneName: Forest
+  _questId: q1-prince-of-ayodhya
+  _title: The Prince of Ayodhya
+  _summary: Explore Ayodhya Palace, meet the royal court, complete archery practice, and answer Sage Vishvamitra's invitation.
+  _sceneName: Chapter1_Ayodhya
   _objectives:
-  - _objectiveId: 1
-    _description: Follow the path only
+  - _objectiveId: 9
+    _description: Enter and explore the Ayodhya Palace courtyard
+    _completionType: 2
+  - _objectiveId: 10
+    _description: Speak with King Dasharatha and Guru Vashishtha (2)
     _completionType: 0
-  - _objectiveId: 2
-    _description: Objective 2
-    _completionType: 0
+  - _objectiveId: 11
+    _description: Hit 3 bullseye targets at the Royal Archery Range
+    _completionType: 1
+  - _objectiveId: 12
+    _description: Speak with Sage Vishvamitra in the courtyard
+    _completionType: 4
   _prerequisiteQuests: []

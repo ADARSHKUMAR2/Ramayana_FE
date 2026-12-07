@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7805e305f2ec844cb84fa3478c1f477d, type: 3}
   m_Name: ChapterDefinition 1
   m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
-  _chapterId: 1
+  _chapterId: ch2-the-sages-mission
   _chapterNumber: 2
-  _title: Forest STory
-  _synopsis: 'The beginning of Forst '
+  _title: The Sage's Mission
+  _synopsis: Accompany Sage Vishvamitra into the Dandakaranya forest trail, uncover signs of disturbance, and confront the Rakshasa threat.
   _mainQuests:
   - {fileID: 11400000, guid: 86e6fdf0a8c104dbb899461c2cd4e254, type: 2}
   _optionalQuests: []

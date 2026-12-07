@@ -14,7 +14,12 @@ namespace Source.Interaction
         DefeatForestHostile,
         ReachAncientLandmark,
         DiscoverHiddenViewpoint,
-        DiscoverLoreObject
+        DiscoverLoreObject,
+        ExploreAyodhyaCourtyard,
+        SpeakWithRoyalHousehold,
+        CompleteArcheryPractice,
+        ReceiveVishvamitraInvitation,
+        InspectOptionalAyodhyaLore
     }
 
     public enum InteractionType
@@ -43,6 +48,7 @@ namespace Source.Interaction
         [SerializeField, TextArea] private string _interactionDescription;
         [SerializeField] private bool _canInteractMultipleTimes = true;
         [SerializeField] private bool _requiresAim = false;
+        [SerializeField] private bool _autoCompleteObjectiveOnInteract = true;
 
         [Header("Visual Feedback")]
         [SerializeField] private Material _highlightMaterial;
@@ -55,6 +61,7 @@ namespace Source.Interaction
         public string Description => _interactionDescription;
         public bool CanInteractMultipleTimes => _canInteractMultipleTimes;
         public bool RequiresAim => _requiresAim;
+        public bool AutoCompleteObjectiveOnInteract => _autoCompleteObjectiveOnInteract;
         public bool HasBeenInteracted { get; private set; }
         public bool IsQuestAvailable { get; private set; }
 

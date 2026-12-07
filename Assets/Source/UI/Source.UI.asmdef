@@ -5,6 +5,7 @@
         "Source.Quests",
         "Source.Combat",
         "Source.Interaction",
+        "Source.Player",
         "Unity.InputSystem",
         "Unity.ugui",
         "Unity.TextMeshPro"

@@ -285,6 +285,8 @@ namespace Source.Editor
             safeAreaObject.AddComponent<SafeAreaFitter>();
 
             GameHudController hudControllerComponent = canvasObject.AddComponent<GameHudController>();
+            ChapterDialogueHudPanel dialogueHudPanel = canvasObject.AddComponent<ChapterDialogueHudPanel>();
+            ChapterEndScreenController chapterEndController = canvasObject.AddComponent<ChapterEndScreenController>();
 
             GameObject healthPanel = CreatePanel("HealthPanel", safeAreaObject.transform,
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(42f, -42f), new Vector2(380f, 106f),
@@ -361,7 +363,121 @@ namespace Source.Editor
             hudSerializedObject.FindProperty("_healthFillImage").objectReferenceValue = healthFill;
             hudSerializedObject.ApplyModifiedPropertiesWithoutUndo();
 
+            BuildDialogueAndChapterPanels(safeAreaObject.transform, dialogueHudPanel, chapterEndController);
+
             return canvasObject;
+        }
+
+        private static void BuildDialogueAndChapterPanels(
+            Transform safeArea,
+            ChapterDialogueHudPanel dialoguePanelController,
+            ChapterEndScreenController chapterEndController)
+        {
+            // Notification Toast Banner (Top-Center)
+            GameObject toastBanner = CreatePanel("ToastBanner", safeArea,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -52f), new Vector2(540f, 54f),
+                new Color(0.045f, 0.095f, 0.082f, 0.94f));
+            toastBanner.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1f);
+            CreateAccentStrip("ToastGoldEdge", toastBanner.transform, new Vector2(0f, 0f), new Vector2(0f, 1f),
+                new Vector2(0f, 0.5f), new Vector2(5f, -6f), new Color(0.85f, 0.68f, 0.30f, 1f));
+            TMP_Text toastText = CreateLabel("ToastText", toastBanner.transform, Vector2.zero, Vector2.one,
+                new Vector2(18f, 4f), new Vector2(-18f, -4f), 20, new Color(0.95f, 0.87f, 0.62f, 1f), TextAnchor.MiddleCenter);
+            toastBanner.SetActive(false);
+
+            // Narrative Dialogue Panel (Lower-Center)
+            GameObject dialoguePanel = CreatePanel("DialoguePanel", safeArea,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 44f), new Vector2(860f, 210f),
+                new Color(0.032f, 0.072f, 0.068f, 0.95f));
+            dialoguePanel.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0f);
+            dialoguePanel.GetComponent<Image>().raycastTarget = true;
+            CreateAccentStrip("DialogueGoldEdge", dialoguePanel.transform, new Vector2(0f, 0f), new Vector2(0f, 1f),
+                new Vector2(0f, 0.5f), new Vector2(6f, -10f), new Color(0.84f, 0.66f, 0.28f, 1f));
+            TMP_Text speakerName = CreateLabel("SpeakerName", dialoguePanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(28f, -52f), new Vector2(-28f, -14f), 22, new Color(0.92f, 0.78f, 0.44f, 1f), TextAnchor.MiddleLeft);
+            TMP_Text dialogueBody = CreateLabel("DialogueBody", dialoguePanel.transform, Vector2.zero, Vector2.one,
+                new Vector2(28f, 58f), new Vector2(-28f, -56f), 22, Color.white, TextAnchor.UpperLeft);
+
+            GameObject nextBtnObj = CreateUiObject("NextButton", dialoguePanel.transform);
+            RectTransform nextRect = nextBtnObj.GetComponent<RectTransform>();
+            nextRect.anchorMin = new Vector2(1f, 0f);
+            nextRect.anchorMax = new Vector2(1f, 0f);
+            nextRect.pivot = new Vector2(1f, 0f);
+            nextRect.anchoredPosition = new Vector2(-22f, 16f);
+            nextRect.sizeDelta = new Vector2(240f, 38f);
+            Image nextBg = nextBtnObj.AddComponent<Image>();
+            nextBg.color = new Color(0.68f, 0.50f, 0.20f, 0.92f);
+            Button nextBtn = nextBtnObj.AddComponent<Button>();
+            nextBtn.targetGraphic = nextBg;
+            TMP_Text nextLabel = CreateLabel("NextLabel", nextBtnObj.transform, Vector2.zero, Vector2.one,
+                new Vector2(8f, 2f), new Vector2(-8f, -2f), 16, Color.white, TextAnchor.MiddleCenter);
+            nextLabel.text = "Continue  [E / Click]";
+            dialoguePanel.SetActive(false);
+
+            SerializedObject dSo = new SerializedObject(dialoguePanelController);
+            dSo.FindProperty("_dialoguePanel").objectReferenceValue = dialoguePanel;
+            dSo.FindProperty("_speakerText").objectReferenceValue = speakerName;
+            dSo.FindProperty("_dialogueBodyText").objectReferenceValue = dialogueBody;
+            dSo.FindProperty("_nextHintText").objectReferenceValue = nextLabel;
+            dSo.FindProperty("_nextButton").objectReferenceValue = nextBtn;
+            dSo.FindProperty("_toastPanel").objectReferenceValue = toastBanner;
+            dSo.FindProperty("_toastText").objectReferenceValue = toastText;
+            dSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Chapter Complete Modal Panel
+            GameObject endPanel = CreatePanel("ChapterCompletePanel", safeArea,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 390f),
+                new Color(0.03f, 0.068f, 0.062f, 0.97f));
+            endPanel.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.5f);
+            endPanel.GetComponent<Image>().raycastTarget = true;
+            CreateAccentStrip("EndTopRule", endPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0f, 0f), new Vector2(-16f, 6f), new Color(0.84f, 0.66f, 0.28f, 1f));
+            TMP_Text endHeading = CreateLabel("BannerHeading", endPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(32f, -72f), new Vector2(-32f, -26f), 22, new Color(0.90f, 0.75f, 0.40f, 1f), TextAnchor.MiddleCenter);
+            TMP_Text endTitle = CreateLabel("ChapterName", endPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(32f, -124f), new Vector2(-32f, -74f), 34, Color.white, TextAnchor.MiddleCenter);
+            TMP_Text endBody = CreateLabel("ClosingSummary", endPanel.transform, Vector2.zero, Vector2.one,
+                new Vector2(46f, 108f), new Vector2(-46f, -140f), 20, new Color(0.88f, 0.87f, 0.82f, 1f), TextAnchor.MiddleCenter);
+
+            Button continueBtn = CreateHudButton("ContinueButton", endPanel.transform, "CONTINUE TO CHAPTER 2",
+                new Vector2(0.5f, 0f), new Vector2(-145f, 54f), new Vector2(270f, 52f), new Color(0.73f, 0.54f, 0.22f, 1f));
+            Button menuBtn = CreateHudButton("MenuButton", endPanel.transform, "MAIN MENU",
+                new Vector2(0.5f, 0f), new Vector2(155f, 54f), new Vector2(220f, 52f), new Color(0.14f, 0.21f, 0.18f, 1f));
+            endPanel.SetActive(false);
+
+            SerializedObject eSo = new SerializedObject(chapterEndController);
+            eSo.FindProperty("_chapterCompletePanel").objectReferenceValue = endPanel;
+            eSo.FindProperty("_chapterBannerTitle").objectReferenceValue = endHeading;
+            eSo.FindProperty("_chapterBannerSubtitle").objectReferenceValue = endTitle;
+            eSo.FindProperty("_chapterBannerBody").objectReferenceValue = endBody;
+            eSo.FindProperty("_continueNextChapterButton").objectReferenceValue = continueBtn;
+            eSo.FindProperty("_mainMenuButton").objectReferenceValue = menuBtn;
+            eSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static Button CreateHudButton(
+            string name,
+            Transform parent,
+            string label,
+            Vector2 anchor,
+            Vector2 pos,
+            Vector2 size,
+            Color bgColor)
+        {
+            GameObject btnObj = CreateUiObject(name, parent);
+            RectTransform rt = btnObj.GetComponent<RectTransform>();
+            rt.anchorMin = anchor;
+            rt.anchorMax = anchor;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            Image img = btnObj.AddComponent<Image>();
+            img.color = bgColor;
+            Button btn = btnObj.AddComponent<Button>();
+            btn.targetGraphic = img;
+            TMP_Text txt = CreateLabel("Label", btnObj.transform, Vector2.zero, Vector2.one,
+                new Vector2(8f, 4f), new Vector2(-8f, -4f), 18, Color.white, TextAnchor.MiddleCenter);
+            txt.text = label;
+            return btn;
         }
 
         private static GameObject CreatePanel(string objectName, Transform parent, Vector2 anchorMin, Vector2 anchorMax,
