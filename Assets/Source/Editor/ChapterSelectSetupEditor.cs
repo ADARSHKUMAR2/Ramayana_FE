@@ -140,10 +140,11 @@ namespace Source.Editor
                 new Vector2(42f, -270f), new Vector2(-84f, 2f), new Color(0.76f, 0.58f, 0.25f, 0.75f));
 
             TMP_Text synopsis = CreateText("ChapterSynopsis", detailsPanel.transform,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(42f, -292f), new Vector2(-42f, -380f),
-                20f, new Color(0.85f, 0.86f, 0.80f, 1f), TextAlignmentOptions.TopLeft);
+                Vector2.zero, Vector2.one, new Vector2(42f, 110f), new Vector2(-42f, -292f),
+                18f, new Color(0.85f, 0.86f, 0.80f, 1f), TextAlignmentOptions.TopLeft);
             synopsis.text = "Choose a chapter to view its story summary.";
             synopsis.textWrappingMode = TextWrappingModes.Normal;
+            synopsis.lineSpacing = 6f;
 
             Button backButton = CreateButton("BackButton", safeArea.transform, "BACK TO MENU",
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(42f, 24f), new Vector2(260f, 58f),
