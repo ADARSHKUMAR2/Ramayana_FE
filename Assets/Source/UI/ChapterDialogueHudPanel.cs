@@ -35,6 +35,8 @@ namespace Source.UI
         private PlayerCombat _playerCombatComponent;
         private bool _hadControlPaused;
 
+        public static event Action<bool> OnDialogueStateChanged;
+
         public bool IsDialogueOpen => _dialoguePanel != null && _dialoguePanel.activeSelf;
 
         private void Awake()
@@ -63,6 +65,7 @@ namespace Source.UI
             MultiStepObjectiveTracker.OnStatusNotification -= ShowToast;
             MobileInputController.OnInteractRequested -= OnMobileAdvanceRequested;
             RestorePlayerControls();
+            OnDialogueStateChanged?.Invoke(false);
         }
 
         private void Update()
@@ -142,6 +145,7 @@ namespace Source.UI
 
             if (_speakerText != null) _speakerText.text = speakerName;
             if (_dialoguePanel != null) _dialoguePanel.SetActive(true);
+            OnDialogueStateChanged?.Invoke(true);
 
             PausePlayerControls();
             RefreshDialogueText();
@@ -184,6 +188,7 @@ namespace Source.UI
         private void CloseDialogue()
         {
             if (_dialoguePanel != null) _dialoguePanel.SetActive(false);
+            OnDialogueStateChanged?.Invoke(false);
 
             Action callback = _onCompletedCallback;
             _activeLines = null;

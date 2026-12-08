@@ -41,6 +41,7 @@ namespace Source.UI
         [SerializeField] private string _menuSceneName = "MainMenu";
 
         private readonly List<Button> _createdChapterButtons = new List<Button>();
+        private readonly List<ChapterDefinition> _buttonChapters = new List<ChapterDefinition>();
         private ChapterDefinition _selectedChapter;
 
         private void Awake()
@@ -117,6 +118,7 @@ namespace Source.UI
                 chapterButton.name = "ChapterButton_" + chapter.ChapterNumber;
                 ConfigureChapterButton(chapterButton, chapter, accessState);
                 _createdChapterButtons.Add(chapterButton);
+                _buttonChapters.Add(chapter);
             }
 
             int initialIndex = _campaignProgressionManagerComponent != null
@@ -208,6 +210,21 @@ namespace Source.UI
             {
                 bool hasPlayableQuest = chapter.MainQuests != null && chapter.MainQuests.Length > 0;
                 _continueButton.interactable = accessState != ChapterAccessState.Locked && hasPlayableQuest;
+            }
+
+            UpdateSelectionHighlights(chapter);
+        }
+
+        private void UpdateSelectionHighlights(ChapterDefinition selectedChapter)
+        {
+            for (int i = 0; i < _createdChapterButtons.Count; i++)
+            {
+                Button btn = _createdChapterButtons[i];
+                if (btn == null || btn.targetGraphic == null) continue;
+                bool isSelected = i < _buttonChapters.Count && _buttonChapters[i] == selectedChapter;
+                btn.targetGraphic.color = isSelected
+                    ? new Color(1.0f, 0.90f, 0.62f, 1f)
+                    : new Color(0.84f, 0.88f, 0.86f, 0.94f);
             }
         }
 
@@ -301,6 +318,7 @@ namespace Source.UI
             }
 
             _createdChapterButtons.Clear();
+            _buttonChapters.Clear();
         }
     }
 }

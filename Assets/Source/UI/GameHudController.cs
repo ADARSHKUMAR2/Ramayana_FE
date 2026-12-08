@@ -35,6 +35,10 @@ namespace Source.UI
         [SerializeField] private InteractionController _interactionControllerComponent;
         [SerializeField] private PlayerCombat _playerCombatComponent;
 
+        private bool _isDialogueOpen;
+        private string _cachedPrompt = string.Empty;
+        private string _cachedDescription = string.Empty;
+
         private void Awake()
         {
             ResolveHudVisualReferences();
@@ -54,6 +58,7 @@ namespace Source.UI
             InteractionController.OnTargetChanged += OnInteractionTargetChanged;
             InteractionController.OnPromptChanged += OnInteractionPromptChanged;
             PlayerCombat.OnAimStateChanged += OnAimStateChanged;
+            ChapterDialogueHudPanel.OnDialogueStateChanged += OnDialogueStateChanged;
         }
 
         private void OnDisable()
@@ -68,6 +73,7 @@ namespace Source.UI
             InteractionController.OnTargetChanged -= OnInteractionTargetChanged;
             InteractionController.OnPromptChanged -= OnInteractionPromptChanged;
             PlayerCombat.OnAimStateChanged -= OnAimStateChanged;
+            ChapterDialogueHudPanel.OnDialogueStateChanged -= OnDialogueStateChanged;
         }
 
         private void ResolveHudVisualReferences()
@@ -80,7 +86,11 @@ namespace Source.UI
             if (_questTitleText == null) _questTitleText = FindChildComponent<TMP_Text>("QuestTitle");
             if (_chapterTitleText == null) _chapterTitleText = FindChildComponent<TMP_Text>("ChapterTitle");
             if (_objectiveText == null) _objectiveText = FindChildComponent<TMP_Text>("CurrentObjective");
-            if (_objectiveProgressText == null) _objectiveProgressText = FindChildComponent<TMP_Text>("ObjectiveProgress");
+            if (_objectiveProgressText == null)
+            {
+                _objectiveProgressText = FindChildComponent<TMP_Text>("ObjectiveProgress")
+                    ?? FindChildComponent<TMP_Text>("ObjectiveBadge/ObjectiveProgress");
+            }
             if (_interactionPromptText == null) _interactionPromptText = FindChildComponent<TMP_Text>("PromptText");
             if (_interactionDescriptionText == null) _interactionDescriptionText = FindChildComponent<TMP_Text>("DescriptionText");
             if (_healthFillImage == null) _healthFillImage = FindChildComponent<Image>("HealthFill");
@@ -215,13 +225,33 @@ namespace Source.UI
 
         private void OnAimStateChanged(bool isAiming)
         {
-            if (_aimReticle != null) _aimReticle.SetActive(isAiming);
+            if (_aimReticle != null) _aimReticle.SetActive(isAiming && !_isDialogueOpen);
+        }
+
+        private void OnDialogueStateChanged(bool isOpen)
+        {
+            _isDialogueOpen = isOpen;
+            if (isOpen)
+            {
+                if (_interactionPromptPanel != null) _interactionPromptPanel.SetActive(false);
+                if (_aimReticle != null) _aimReticle.SetActive(false);
+            }
+            else
+            {
+                UpdateInteractionPrompt(_cachedPrompt, _cachedDescription);
+            }
         }
 
         private void UpdateHealth(float currentHealth, float maximumHealth)
         {
             float normalizedHealth = maximumHealth > 0f ? Mathf.Clamp01(currentHealth / maximumHealth) : 0f;
-            if (_healthFillImage != null) _healthFillImage.fillAmount = normalizedHealth;
+            if (_healthFillImage != null)
+            {
+                _healthFillImage.fillAmount = normalizedHealth;
+                _healthFillImage.color = normalizedHealth > 0.30f
+                    ? Color.white
+                    : new Color(1.0f, 0.55f, 0.50f, 1f);
+            }
             if (_healthText != null) _healthText.text = Mathf.CeilToInt(currentHealth) + " / " + Mathf.CeilToInt(maximumHealth);
         }
 
@@ -239,7 +269,9 @@ namespace Source.UI
         {
             if (_chapterTitleText != null)
             {
-                _chapterTitleText.text = chapterDefinition != null ? chapterDefinition.Title : string.Empty;
+                _chapterTitleText.text = chapterDefinition != null
+                    ? "CHAPTER " + chapterDefinition.ChapterNumber.ToString("00") + "  ·  ROYAL CHRONICLE"
+                    : string.Empty;
             }
         }
 
@@ -252,13 +284,16 @@ namespace Source.UI
         {
             if (_objectiveProgressText != null)
             {
-                _objectiveProgressText.text = "OBJECTIVES COMPLETED  " + completedCount + "/" + totalCount;
+                _objectiveProgressText.text = "OBJECTIVES  " + completedCount + " / " + totalCount;
             }
         }
 
         private void UpdateInteractionPrompt(string prompt, string description)
         {
-            bool hasPrompt = !string.IsNullOrWhiteSpace(prompt);
+            _cachedPrompt = prompt ?? string.Empty;
+            _cachedDescription = description ?? string.Empty;
+
+            bool hasPrompt = !_isDialogueOpen && !string.IsNullOrWhiteSpace(prompt);
             if (_interactionPromptPanel != null) _interactionPromptPanel.SetActive(hasPrompt);
             if (_interactionPromptText != null)
             {

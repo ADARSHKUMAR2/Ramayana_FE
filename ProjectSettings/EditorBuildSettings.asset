@@ -12,9 +12,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Chapter1_Ayodhya.unity
     guid: 291d7466aa8fa43c9b4285451bf85342
   - enabled: 1
-    path: Assets/Scenes/TestArena.unity
-    guid: b906a16cddb1b4d6d8c954fd7d23326e
-  - enabled: 1
     path: Assets/Scenes/Forest.unity
     guid: 1ca0cfb9cb97447aebc061869501e69c
   m_configObjects:

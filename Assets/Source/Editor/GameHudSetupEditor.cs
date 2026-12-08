@@ -52,7 +52,7 @@ namespace Source.Editor
             AssignChildComponent<TMP_Text>(serializedObject, "_questTitleText", selectedObject.transform, "SafeArea/QuestPanel/QuestTitle");
             AssignChildComponent<TMP_Text>(serializedObject, "_chapterTitleText", selectedObject.transform, "SafeArea/QuestPanel/ChapterTitle");
             AssignChildComponent<TMP_Text>(serializedObject, "_objectiveText", selectedObject.transform, "SafeArea/QuestPanel/CurrentObjective");
-            AssignChildComponent<TMP_Text>(serializedObject, "_objectiveProgressText", selectedObject.transform, "SafeArea/ObjectiveProgress");
+            AssignChildComponent<TMP_Text>(serializedObject, "_objectiveProgressText", selectedObject.transform, "SafeArea/ObjectiveBadge/ObjectiveProgress");
             AssignChildComponent<TMP_Text>(serializedObject, "_interactionPromptText", selectedObject.transform, "SafeArea/InteractionPrompt/PromptText");
             AssignChildComponent<TMP_Text>(serializedObject, "_interactionDescriptionText", selectedObject.transform, "SafeArea/InteractionPrompt/DescriptionText");
             AssignChildComponent<Image>(serializedObject, "_healthFillImage", selectedObject.transform, "SafeArea/HealthPanel/HealthTrack/HealthFill");
@@ -289,50 +289,93 @@ namespace Source.Editor
             ChapterEndScreenController chapterEndController = canvasObject.AddComponent<ChapterEndScreenController>();
 
             GameObject healthPanel = CreatePanel("HealthPanel", safeAreaObject.transform,
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(42f, -42f), new Vector2(380f, 106f),
-                new Color(0.035f, 0.08f, 0.075f, 0.90f));
-            CreateAccentStrip("GoldEdge", healthPanel.transform, new Vector2(0f, 0f), new Vector2(0f, 1f),
-                new Vector2(0f, 0.5f), new Vector2(5f, -8f), new Color(0.78f, 0.60f, 0.27f, 1f));
-            CreateLabel("VITALITY", healthPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(25f, -17f), new Vector2(-50f, 28f), 17, new Color(0.89f, 0.82f, 0.64f, 1f), TextAnchor.MiddleLeft);
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -36f), new Vector2(416f, 114f),
+                Color.white, "UI_Panel_OrnateFrame.png");
+
+            Image healthCrest = CreateImage("SuryaCrest", healthPanel.transform,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero, Color.white);
+            RectTransform hcRt = healthCrest.rectTransform;
+            hcRt.pivot = new Vector2(0f, 0.5f);
+            hcRt.anchoredPosition = new Vector2(20f, 0f);
+            hcRt.sizeDelta = new Vector2(54f, 54f);
+            AyodhyaUiThemeEditor.ApplySlicedSprite(healthCrest, "UI_Surya_Crest.png", Color.white);
+            healthCrest.preserveAspect = true;
+
+            TMP_Text vitLabel = CreateLabel("VITALITY", healthPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(86f, -44f), new Vector2(-140f, -14f), 14, new Color(0.92f, 0.78f, 0.42f, 1f), TextAnchor.MiddleLeft);
+            vitLabel.text = "VITALITY";
+            vitLabel.characterSpacing = 3.5f;
+            vitLabel.fontStyle = FontStyles.Bold;
+            AyodhyaUiThemeEditor.AddTextShadow(vitLabel);
+
             TMP_Text healthText = CreateLabel("HealthValue", healthPanel.transform, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-20f, -17f), new Vector2(155f, 30f), 19, Color.white, TextAnchor.MiddleRight);
+                new Vector2(-165f, -44f), new Vector2(-24f, -14f), 17, new Color(0.98f, 0.94f, 0.84f, 1f), TextAnchor.MiddleRight);
+            healthText.fontStyle = FontStyles.Bold;
+            AyodhyaUiThemeEditor.AddTextShadow(healthText);
+
             Image healthBarBack = CreateImage("HealthTrack", healthPanel.transform,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(24f, 20f), new Vector2(-24f, 19f),
-                new Color(0.12f, 0.17f, 0.14f, 1f));
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(86f, 22f), new Vector2(-24f, 50f),
+                Color.white, "UI_Hud_VitBarFrame.png");
             Image healthFill = CreateImage("HealthFill", healthBarBack.transform,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
-                new Color(0.73f, 0.22f, 0.16f, 1f));
+                Vector2.zero, Vector2.one, new Vector2(6f, 6f), new Vector2(-6f, -6f),
+                Color.white, "UI_Hud_VitBarFill.png");
             healthFill.type = Image.Type.Filled;
             healthFill.fillMethod = Image.FillMethod.Horizontal;
             healthFill.fillOrigin = (int)Image.OriginHorizontal.Left;
             healthFill.fillAmount = 1f;
 
             GameObject questPanel = CreatePanel("QuestPanel", safeAreaObject.transform,
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(42f, -166f), new Vector2(440f, 142f),
-                new Color(0.035f, 0.08f, 0.075f, 0.84f));
-            CreateAccentStrip("QuestGoldEdge", questPanel.transform, new Vector2(0f, 0f), new Vector2(0f, 1f),
-                new Vector2(0f, 0.5f), new Vector2(5f, -8f), new Color(0.78f, 0.60f, 0.27f, 1f));
-            TMP_Text questTitleText = CreateLabel("QuestTitle", questPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(24f, -48f), new Vector2(-40f, 8f), 18, Color.white, TextAnchor.MiddleLeft);
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -162f), new Vector2(468f, 162f),
+                Color.white, "UI_Panel_OrnateFrame.png");
             TMP_Text chapterTitleText = CreateLabel("ChapterTitle", questPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(24f, -6f), new Vector2(-40f, 30f), 14, new Color(0.89f, 0.75f, 0.43f, 1f), TextAnchor.MiddleLeft);
-            TMP_Text objectiveText = CreateLabel("CurrentObjective", questPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(24f, -78f), new Vector2(-40f, -26f), 22, Color.white, TextAnchor.UpperLeft);
+                new Vector2(26f, -42f), new Vector2(-26f, -16f), 13, new Color(0.90f, 0.75f, 0.38f, 1f), TextAnchor.MiddleLeft);
+            chapterTitleText.characterSpacing = 3f;
+            chapterTitleText.fontStyle = FontStyles.Bold;
+            AyodhyaUiThemeEditor.AddTextShadow(chapterTitleText);
 
-            TMP_Text objectiveProgressText = CreateLabel("ObjectiveProgress", safeAreaObject.transform,
-                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-42f, -42f), new Vector2(-382f, -96f),
-                20, new Color(0.89f, 0.75f, 0.43f, 1f), TextAnchor.MiddleRight);
+            TMP_Text questTitleText = CreateLabel("QuestTitle", questPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(26f, -72f), new Vector2(-26f, -40f), 20, new Color(0.99f, 0.96f, 0.88f, 1f), TextAnchor.MiddleLeft);
+            questTitleText.fontStyle = FontStyles.Bold;
+            AyodhyaUiThemeEditor.AddTextShadow(questTitleText);
+
+            Image questDiv = CreateImage("QuestDivider", questPanel.transform,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(22f, -84f), new Vector2(-22f, -70f),
+                Color.white, "UI_Divider_Ornament.png");
+
+            TMP_Text objectiveText = CreateLabel("CurrentObjective", questPanel.transform, new Vector2(0f, 0f), new Vector2(1f, 1f),
+                new Vector2(26f, 18f), new Vector2(-26f, -88f), 17, new Color(0.90f, 0.86f, 0.74f, 1f), TextAnchor.UpperLeft);
+            AyodhyaUiThemeEditor.AddTextShadow(objectiveText);
+
+            // Top-Right Objective Counter inside dark-gold pill for guaranteed legibility over bright sandstone
+            GameObject objectiveBadge = CreatePanel("ObjectiveBadge", safeAreaObject.transform,
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -36f), new Vector2(296f, 52f),
+                Color.white, "UI_Badge_Pill.png");
+            objectiveBadge.GetComponent<RectTransform>().pivot = new Vector2(1f, 1f);
+            Image objCrest = CreateImage("ObjCrest", objectiveBadge.transform,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero, Color.white);
+            objCrest.rectTransform.pivot = new Vector2(0f, 0.5f);
+            objCrest.rectTransform.anchoredPosition = new Vector2(18f, 0f);
+            objCrest.rectTransform.sizeDelta = new Vector2(26f, 26f);
+            AyodhyaUiThemeEditor.ApplySlicedSprite(objCrest, "UI_Surya_Crest.png", Color.white);
+            objCrest.preserveAspect = true;
+
+            TMP_Text objectiveProgressText = CreateLabel("ObjectiveProgress", objectiveBadge.transform,
+                Vector2.zero, Vector2.one, new Vector2(52f, 2f), new Vector2(-20f, -2f),
+                16, new Color(0.95f, 0.82f, 0.46f, 1f), TextAnchor.MiddleRight);
+            objectiveProgressText.characterSpacing = 2.5f;
+            objectiveProgressText.fontStyle = FontStyles.Bold;
+            AyodhyaUiThemeEditor.AddTextShadow(objectiveProgressText);
 
             GameObject promptPanel = CreatePanel("InteractionPrompt", safeAreaObject.transform,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 155f), new Vector2(480f, 118f),
-                new Color(0.035f, 0.08f, 0.075f, 0.91f));
-            CreateAccentStrip("PromptAccent", promptPanel.transform, new Vector2(0f, 0f), new Vector2(0f, 1f),
-                new Vector2(0f, 0.5f), new Vector2(5f, -8f), new Color(0.78f, 0.60f, 0.27f, 1f));
-            TMP_Text promptText = CreateLabel("PromptText", promptPanel.transform, Vector2.zero, Vector2.one,
-                new Vector2(20f, -10f), new Vector2(-20f, -58f), 20, Color.white, TextAnchor.MiddleCenter);
-            TMP_Text descriptionText = CreateLabel("DescriptionText", promptPanel.transform, Vector2.zero, Vector2.one,
-                new Vector2(20f, -60f), new Vector2(-20f, 8f), 16, new Color(0.90f, 0.87f, 0.78f, 1f), TextAnchor.MiddleCenter);
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 138f), new Vector2(500f, 102f),
+                Color.white, "UI_Badge_Pill.png");
+            TMP_Text promptText = CreateLabel("PromptText", promptPanel.transform, new Vector2(0f, 0.42f), new Vector2(1f, 1f),
+                new Vector2(26f, 2f), new Vector2(-26f, -12f), 20, new Color(0.98f, 0.90f, 0.62f, 1f), TextAnchor.MiddleCenter);
+            promptText.fontStyle = FontStyles.Bold;
+            AyodhyaUiThemeEditor.AddTextShadow(promptText);
+            TMP_Text descriptionText = CreateLabel("DescriptionText", promptPanel.transform, new Vector2(0f, 0f), new Vector2(1f, 0.48f),
+                new Vector2(26f, 12f), new Vector2(-26f, 0f), 15, new Color(0.88f, 0.85f, 0.76f, 1f), TextAnchor.MiddleCenter);
+            AyodhyaUiThemeEditor.AddTextShadow(descriptionText);
             promptPanel.SetActive(false);
             descriptionText.gameObject.SetActive(false);
 
@@ -342,9 +385,10 @@ namespace Source.Editor
             reticleRect.anchorMax = new Vector2(0.5f, 0.5f);
             reticleRect.pivot = new Vector2(0.5f, 0.5f);
             reticleRect.anchoredPosition = Vector2.zero;
-            reticleRect.sizeDelta = new Vector2(20f, 20f);
+            reticleRect.sizeDelta = new Vector2(46f, 46f);
             Image reticleImage = reticle.AddComponent<Image>();
-            reticleImage.color = new Color(0.95f, 0.84f, 0.55f, 0.95f);
+            AyodhyaUiThemeEditor.ApplySlicedSprite(reticleImage, "UI_Bow_Reticle.png", Color.white);
+            reticleImage.preserveAspect = true;
             reticleImage.raycastTarget = false;
             reticle.SetActive(false);
 
@@ -375,42 +419,50 @@ namespace Source.Editor
         {
             // Notification Toast Banner (Top-Center)
             GameObject toastBanner = CreatePanel("ToastBanner", safeArea,
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -52f), new Vector2(540f, 54f),
-                new Color(0.045f, 0.095f, 0.082f, 0.94f));
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(580f, 58f),
+                Color.white, "UI_Badge_Pill.png");
             toastBanner.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1f);
-            CreateAccentStrip("ToastGoldEdge", toastBanner.transform, new Vector2(0f, 0f), new Vector2(0f, 1f),
-                new Vector2(0f, 0.5f), new Vector2(5f, -6f), new Color(0.85f, 0.68f, 0.30f, 1f));
             TMP_Text toastText = CreateLabel("ToastText", toastBanner.transform, Vector2.zero, Vector2.one,
-                new Vector2(18f, 4f), new Vector2(-18f, -4f), 20, new Color(0.95f, 0.87f, 0.62f, 1f), TextAnchor.MiddleCenter);
+                new Vector2(24f, 4f), new Vector2(-24f, -4f), 19, new Color(0.96f, 0.85f, 0.52f, 1f), TextAnchor.MiddleCenter);
+            toastText.fontStyle = FontStyles.Bold;
+            AyodhyaUiThemeEditor.AddTextShadow(toastText);
             toastBanner.SetActive(false);
 
             // Narrative Dialogue Panel (Lower-Center)
             GameObject dialoguePanel = CreatePanel("DialoguePanel", safeArea,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 44f), new Vector2(860f, 210f),
-                new Color(0.032f, 0.072f, 0.068f, 0.95f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(920f, 224f),
+                Color.white, "UI_Panel_OrnateFrame.png");
             dialoguePanel.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0f);
             dialoguePanel.GetComponent<Image>().raycastTarget = true;
-            CreateAccentStrip("DialogueGoldEdge", dialoguePanel.transform, new Vector2(0f, 0f), new Vector2(0f, 1f),
-                new Vector2(0f, 0.5f), new Vector2(6f, -10f), new Color(0.84f, 0.66f, 0.28f, 1f));
-            TMP_Text speakerName = CreateLabel("SpeakerName", dialoguePanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(28f, -52f), new Vector2(-28f, -14f), 22, new Color(0.92f, 0.78f, 0.44f, 1f), TextAnchor.MiddleLeft);
-            TMP_Text dialogueBody = CreateLabel("DialogueBody", dialoguePanel.transform, Vector2.zero, Vector2.one,
-                new Vector2(28f, 58f), new Vector2(-28f, -56f), 22, Color.white, TextAnchor.UpperLeft);
 
-            GameObject nextBtnObj = CreateUiObject("NextButton", dialoguePanel.transform);
-            RectTransform nextRect = nextBtnObj.GetComponent<RectTransform>();
-            nextRect.anchorMin = new Vector2(1f, 0f);
-            nextRect.anchorMax = new Vector2(1f, 0f);
-            nextRect.pivot = new Vector2(1f, 0f);
-            nextRect.anchoredPosition = new Vector2(-22f, 16f);
-            nextRect.sizeDelta = new Vector2(240f, 38f);
-            Image nextBg = nextBtnObj.AddComponent<Image>();
-            nextBg.color = new Color(0.68f, 0.50f, 0.20f, 0.92f);
-            Button nextBtn = nextBtnObj.AddComponent<Button>();
-            nextBtn.targetGraphic = nextBg;
-            TMP_Text nextLabel = CreateLabel("NextLabel", nextBtnObj.transform, Vector2.zero, Vector2.one,
-                new Vector2(8f, 2f), new Vector2(-8f, -2f), 16, Color.white, TextAnchor.MiddleCenter);
-            nextLabel.text = "Continue  [E / Click]";
+            Image dlgCrest = CreateImage("DialogueCrest", dialoguePanel.transform,
+                new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero, Color.white);
+            dlgCrest.rectTransform.pivot = new Vector2(0f, 1f);
+            dlgCrest.rectTransform.anchoredPosition = new Vector2(26f, -18f);
+            dlgCrest.rectTransform.sizeDelta = new Vector2(36f, 36f);
+            AyodhyaUiThemeEditor.ApplySlicedSprite(dlgCrest, "UI_Surya_Crest.png", Color.white);
+            dlgCrest.preserveAspect = true;
+
+            TMP_Text speakerName = CreateLabel("SpeakerName", dialoguePanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(72f, -54f), new Vector2(-32f, -16f), 23, new Color(0.95f, 0.81f, 0.44f, 1f), TextAnchor.MiddleLeft);
+            speakerName.fontStyle = FontStyles.Bold;
+            AyodhyaUiThemeEditor.AddTextShadow(speakerName);
+
+            CreateImage("DialogueDivider", dialoguePanel.transform,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(24f, -68f), new Vector2(-24f, -52f),
+                Color.white, "UI_Divider_Ornament.png");
+
+            TMP_Text dialogueBody = CreateLabel("DialogueBody", dialoguePanel.transform, Vector2.zero, Vector2.one,
+                new Vector2(32f, 64f), new Vector2(-32f, -70f), 21, new Color(0.97f, 0.94f, 0.86f, 1f), TextAnchor.UpperLeft);
+            dialogueBody.lineSpacing = 4f;
+            AyodhyaUiThemeEditor.AddTextShadow(dialogueBody);
+
+            Button nextBtn = CreateHudButton("NextButton", dialoguePanel.transform, "Continue  [E / Click]",
+                new Vector2(1f, 0f), new Vector2(-150f, 38f), new Vector2(248f, 44f), Color.white, "UI_Button_RoyalGold.png");
+            TMP_Text nextLabel = nextBtn.GetComponentInChildren<TMP_Text>(true);
+            nextLabel.gameObject.name = "NextLabel";
+            nextLabel.fontSize = 15f;
+            nextLabel.fontStyle = FontStyles.Bold;
             dialoguePanel.SetActive(false);
 
             SerializedObject dSo = new SerializedObject(dialoguePanelController);
@@ -425,23 +477,43 @@ namespace Source.Editor
 
             // Chapter Complete Modal Panel
             GameObject endPanel = CreatePanel("ChapterCompletePanel", safeArea,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 390f),
-                new Color(0.03f, 0.068f, 0.062f, 0.97f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820f, 440f),
+                Color.white, "UI_Panel_OrnateFrame.png");
             endPanel.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.5f);
             endPanel.GetComponent<Image>().raycastTarget = true;
-            CreateAccentStrip("EndTopRule", endPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 0f), new Vector2(-16f, 6f), new Color(0.84f, 0.66f, 0.28f, 1f));
+
+            Image endCrest = CreateImage("EndSuryaCrest", endPanel.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero, Color.white);
+            endCrest.rectTransform.pivot = new Vector2(0.5f, 1f);
+            endCrest.rectTransform.anchoredPosition = new Vector2(0f, -20f);
+            endCrest.rectTransform.sizeDelta = new Vector2(64f, 64f);
+            AyodhyaUiThemeEditor.ApplySlicedSprite(endCrest, "UI_Surya_Crest.png", Color.white);
+            endCrest.preserveAspect = true;
+
             TMP_Text endHeading = CreateLabel("BannerHeading", endPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(32f, -72f), new Vector2(-32f, -26f), 22, new Color(0.90f, 0.75f, 0.40f, 1f), TextAnchor.MiddleCenter);
+                new Vector2(36f, -118f), new Vector2(-36f, -86f), 16, new Color(0.92f, 0.77f, 0.40f, 1f), TextAnchor.MiddleCenter);
+            endHeading.characterSpacing = 4f;
+            endHeading.fontStyle = FontStyles.Bold;
+            AyodhyaUiThemeEditor.AddTextShadow(endHeading);
+
             TMP_Text endTitle = CreateLabel("ChapterName", endPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(32f, -124f), new Vector2(-32f, -74f), 34, Color.white, TextAnchor.MiddleCenter);
+                new Vector2(36f, -168f), new Vector2(-36f, -120f), 34, new Color(0.99f, 0.96f, 0.88f, 1f), TextAnchor.MiddleCenter);
+            endTitle.fontStyle = FontStyles.Bold;
+            AyodhyaUiThemeEditor.AddTextShadow(endTitle);
+
+            CreateImage("EndDivider", endPanel.transform,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(48f, -186f), new Vector2(-48f, -170f),
+                Color.white, "UI_Divider_Ornament.png");
+
             TMP_Text endBody = CreateLabel("ClosingSummary", endPanel.transform, Vector2.zero, Vector2.one,
-                new Vector2(46f, 108f), new Vector2(-46f, -140f), 20, new Color(0.88f, 0.87f, 0.82f, 1f), TextAnchor.MiddleCenter);
+                new Vector2(54f, 114f), new Vector2(-54f, -196f), 19, new Color(0.90f, 0.88f, 0.80f, 1f), TextAnchor.MiddleCenter);
+            endBody.lineSpacing = 5f;
+            AyodhyaUiThemeEditor.AddTextShadow(endBody);
 
             Button continueBtn = CreateHudButton("ContinueButton", endPanel.transform, "CONTINUE TO CHAPTER 2",
-                new Vector2(0.5f, 0f), new Vector2(-145f, 54f), new Vector2(270f, 52f), new Color(0.73f, 0.54f, 0.22f, 1f));
+                new Vector2(0.5f, 0f), new Vector2(-150f, 58f), new Vector2(280f, 54f), Color.white, "UI_Button_RoyalGold.png");
             Button menuBtn = CreateHudButton("MenuButton", endPanel.transform, "MAIN MENU",
-                new Vector2(0.5f, 0f), new Vector2(155f, 54f), new Vector2(220f, 52f), new Color(0.14f, 0.21f, 0.18f, 1f));
+                new Vector2(0.5f, 0f), new Vector2(155f, 58f), new Vector2(226f, 54f), Color.white, "UI_Button_RoyalSlate.png");
             endPanel.SetActive(false);
 
             SerializedObject eSo = new SerializedObject(chapterEndController);
@@ -461,7 +533,8 @@ namespace Source.Editor
             Vector2 anchor,
             Vector2 pos,
             Vector2 size,
-            Color bgColor)
+            Color bgColor,
+            string spriteName = null)
         {
             GameObject btnObj = CreateUiObject(name, parent);
             RectTransform rt = btnObj.GetComponent<RectTransform>();
@@ -472,16 +545,22 @@ namespace Source.Editor
             rt.sizeDelta = size;
             Image img = btnObj.AddComponent<Image>();
             img.color = bgColor;
+            if (!string.IsNullOrEmpty(spriteName))
+            {
+                AyodhyaUiThemeEditor.ApplySlicedSprite(img, spriteName, bgColor);
+            }
             Button btn = btnObj.AddComponent<Button>();
             btn.targetGraphic = img;
             TMP_Text txt = CreateLabel("Label", btnObj.transform, Vector2.zero, Vector2.one,
-                new Vector2(8f, 4f), new Vector2(-8f, -4f), 18, Color.white, TextAnchor.MiddleCenter);
+                new Vector2(8f, 4f), new Vector2(-8f, -4f), 17, new Color(0.99f, 0.96f, 0.88f, 1f), TextAnchor.MiddleCenter);
+            txt.fontStyle = FontStyles.Bold;
             txt.text = label;
+            AyodhyaUiThemeEditor.AddTextShadow(txt);
             return btn;
         }
 
         private static GameObject CreatePanel(string objectName, Transform parent, Vector2 anchorMin, Vector2 anchorMax,
-            Vector2 anchoredPosition, Vector2 size, Color color)
+            Vector2 anchoredPosition, Vector2 size, Color color, string spriteName = null)
         {
             GameObject panelObject = CreateUiObject(objectName, parent);
             RectTransform rectTransform = panelObject.GetComponent<RectTransform>();
@@ -492,6 +571,10 @@ namespace Source.Editor
             rectTransform.sizeDelta = size;
             Image image = panelObject.AddComponent<Image>();
             image.color = color;
+            if (!string.IsNullOrEmpty(spriteName))
+            {
+                AyodhyaUiThemeEditor.ApplySlicedSprite(image, spriteName, color);
+            }
             image.raycastTarget = false;
             return panelObject;
         }
@@ -512,7 +595,7 @@ namespace Source.Editor
         }
 
         private static Image CreateImage(string objectName, Transform parent, Vector2 anchorMin, Vector2 anchorMax,
-            Vector2 offsetMin, Vector2 offsetMax, Color color)
+            Vector2 offsetMin, Vector2 offsetMax, Color color, string spriteName = null)
         {
             GameObject imageObject = CreateUiObject(objectName, parent);
             RectTransform rectTransform = imageObject.GetComponent<RectTransform>();
@@ -522,6 +605,10 @@ namespace Source.Editor
             rectTransform.offsetMax = offsetMax;
             Image image = imageObject.AddComponent<Image>();
             image.color = color;
+            if (!string.IsNullOrEmpty(spriteName))
+            {
+                AyodhyaUiThemeEditor.ApplySlicedSprite(image, spriteName, color);
+            }
             image.raycastTarget = false;
             return image;
         }
