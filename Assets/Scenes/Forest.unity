@@ -3627,7 +3627,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1041832783139469246, guid: 28139ef9d7137417188122a7e641ef4b, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2478606392246684488, guid: 28139ef9d7137417188122a7e641ef4b, type: 3}
       propertyPath: _objectiveId
@@ -10836,7 +10836,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1041832783139469246, guid: 28139ef9d7137417188122a7e641ef4b, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2478606392246684488, guid: 28139ef9d7137417188122a7e641ef4b, type: 3}
       propertyPath: _objectiveId
@@ -20391,13 +20391,17 @@ PrefabInstance:
       propertyPath: _campaignProgressionManagerComponent
       value: 
       objectReference: {fileID: 2062566561}
+    - target: {fileID: 6214443348228464865, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
     - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
       propertyPath: m_text
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
       propertyPath: m_fontSize
-      value: 18
+      value: 13
       objectReference: {fileID: 0}
     - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
       propertyPath: m_fontColor.b
@@ -20413,11 +20417,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
       propertyPath: m_enableAutoSizing
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4278190080
+      objectReference: {fileID: 0}
+    - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 9076121828064060554, guid: c9aec9135fc4543a4a80cda6d5849f87, type: 3}
       propertyPath: m_HorizontalAlignment
