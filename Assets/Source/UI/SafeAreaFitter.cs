@@ -8,10 +8,14 @@ namespace Source.UI
         private RectTransform _rectTransform;
         private Rect _lastSafeArea;
         private Vector2Int _lastScreenSize;
+        private Vector2 _baseOffsetMin;
+        private Vector2 _baseOffsetMax;
 
         private void Awake()
         {
             _rectTransform = GetComponent<RectTransform>();
+            _baseOffsetMin = _rectTransform.offsetMin;
+            _baseOffsetMax = _rectTransform.offsetMax;
             ApplySafeArea();
         }
 
@@ -38,8 +42,8 @@ namespace Source.UI
 
             _rectTransform.anchorMin = anchorMin;
             _rectTransform.anchorMax = anchorMax;
-            _rectTransform.offsetMin = Vector2.zero;
-            _rectTransform.offsetMax = Vector2.zero;
+            _rectTransform.offsetMin = _baseOffsetMin;
+            _rectTransform.offsetMax = _baseOffsetMax;
         }
     }
 }
