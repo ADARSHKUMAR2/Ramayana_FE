@@ -135,18 +135,30 @@ namespace Source.UI
 
         private void ConfigureChapterButton(Button chapterButton, ChapterDefinition chapter, ChapterAccessState accessState)
         {
+            bool isLocked = accessState == ChapterAccessState.Locked;
+
             TMP_Text chapterLabel = chapterButton.GetComponentInChildren<TMP_Text>(true);
             if (chapterLabel != null)
             {
-                string statusMark = accessState == ChapterAccessState.Completed ? "✓  " :
-                    accessState == ChapterAccessState.Locked ? "🔒  " : string.Empty;
+                string statusMark = accessState == ChapterAccessState.Completed ? "✓  " : string.Empty;
                 chapterLabel.text = statusMark + chapter.ChapterNumber.ToString("00") + "  ·  " + chapter.Title;
-                chapterLabel.color = accessState == ChapterAccessState.Locked
+                chapterLabel.color = isLocked
                     ? new Color(0.55f, 0.55f, 0.52f, 1f)
                     : Color.white;
             }
 
-            chapterButton.interactable = accessState != ChapterAccessState.Locked;
+            Transform lockTransform = chapterButton.transform.Find("LockImg");
+            if (lockTransform != null)
+            {
+                lockTransform.gameObject.SetActive(isLocked);
+                Image lockImage = lockTransform.GetComponent<Image>();
+                if (lockImage != null)
+                {
+                    lockImage.enabled = isLocked;
+                }
+            }
+
+            chapterButton.interactable = true;
             chapterButton.onClick.RemoveAllListeners();
             chapterButton.onClick.AddListener(() => SelectChapter(chapter));
         }
@@ -176,8 +188,9 @@ namespace Source.UI
             if (chapter == null) return;
 
             int chapterIndex = FindChapterIndex(chapter);
-            if (chapterIndex < 0 || GetAccessState(chapterIndex) == ChapterAccessState.Locked) return;
+            if (chapterIndex < 0) return;
 
+            ChapterAccessState accessState = GetAccessState(chapterIndex);
             _selectedChapter = chapter;
             if (_chapterNumberText != null)
             {
@@ -190,8 +203,12 @@ namespace Source.UI
             }
 
             if (_chapterSynopsisText != null) _chapterSynopsisText.text = chapter.Synopsis;
-            if (_chapterStatusText != null) _chapterStatusText.text = GetStatusLabel(GetAccessState(chapterIndex));
-            if (_continueButton != null) _continueButton.interactable = chapter.MainQuests != null && chapter.MainQuests.Length > 0;
+            if (_chapterStatusText != null) _chapterStatusText.text = GetStatusLabel(accessState);
+            if (_continueButton != null)
+            {
+                bool hasPlayableQuest = chapter.MainQuests != null && chapter.MainQuests.Length > 0;
+                _continueButton.interactable = accessState != ChapterAccessState.Locked && hasPlayableQuest;
+            }
         }
 
         public void ContinueSelectedChapter()
