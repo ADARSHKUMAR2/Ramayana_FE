@@ -278,7 +278,7 @@ namespace Source.Editor
 
         private static void BuildRoyalHouseholdCharacters(Transform envRoot, Transform systemsParent, QuestManager questManager)
         {
-            // Multi-step tracker requiring King Dasharatha, Queen Kaikeyi, and Guru Vashishtha
+            // Multi-step tracker requiring the Royal Court at the throne (Dasharatha / Kaikeyi = 1) and Guru Vashishtha (1)
             GameObject trackerObj = new GameObject("Tracker_RoyalHousehold");
             trackerObj.transform.SetParent(systemsParent, false);
             MultiStepObjectiveTracker tracker = trackerObj.AddComponent<MultiStepObjectiveTracker>();
@@ -286,7 +286,7 @@ namespace Source.Editor
             trSo.FindProperty("_questManagerComponent").objectReferenceValue = questManager;
             trSo.FindProperty("_objectiveId").enumValueIndex = (int)QuestObjectiveId.SpeakWithRoyalHousehold;
             trSo.FindProperty("_sourceMode").enumValueIndex = (int)MultiStepSourceMode.DialogueSequence;
-            trSo.FindProperty("_requiredCount").intValue = 3;
+            trSo.FindProperty("_requiredCount").intValue = 2;
             trSo.FindProperty("_progressLabelFormat").stringValue = "Royal Court Spoken: {0} / {1}";
             trSo.ApplyModifiedPropertiesWithoutUndo();
 
@@ -325,7 +325,7 @@ namespace Source.Editor
                 "Speak with King Dasharatha",
                 "Monarch of Ayodhya",
                 "King Dasharatha",
-                "KingDasharatha",
+                "RoyalCourt",
                 false,
                 new[]
                 {
@@ -347,7 +347,7 @@ namespace Source.Editor
                 "Speak with Queen Kaikeyi",
                 "Queen of Ayodhya",
                 "Queen Kaikeyi",
-                "QueenKaikeyi",
+                "RoyalCourt",
                 false,
                 new[]
                 {

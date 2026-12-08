@@ -33,6 +33,7 @@ namespace Source.UI
         private PlayerController _playerControllerComponent;
         private CameraController _cameraControllerComponent;
         private PlayerCombat _playerCombatComponent;
+        private InteractionController _interactionControllerComponent;
         private bool _hadControlPaused;
 
         public static event Action<bool> OnDialogueStateChanged;
@@ -217,8 +218,10 @@ namespace Source.UI
             {
                 _playerControllerComponent = player.GetComponent<PlayerController>();
                 _playerCombatComponent = player.GetComponent<PlayerCombat>();
+                _interactionControllerComponent = player.GetComponent<InteractionController>();
                 if (_playerControllerComponent != null) _playerControllerComponent.enabled = false;
                 if (_playerCombatComponent != null) _playerCombatComponent.enabled = false;
+                if (_interactionControllerComponent != null) _interactionControllerComponent.enabled = false;
             }
 
             _cameraControllerComponent = FindAnyObjectByType<CameraController>();
@@ -235,6 +238,7 @@ namespace Source.UI
 
             if (_playerControllerComponent != null) _playerControllerComponent.enabled = true;
             if (_playerCombatComponent != null) _playerCombatComponent.enabled = true;
+            if (_interactionControllerComponent != null) _interactionControllerComponent.enabled = true;
             if (_cameraControllerComponent != null) _cameraControllerComponent.enabled = true;
 
             Cursor.lockState = CursorLockMode.Locked;
