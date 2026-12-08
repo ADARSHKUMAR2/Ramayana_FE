@@ -118,7 +118,7 @@ TextureImporter:
         width: 755
         height: 254
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -127,6 +127,28 @@ TextureImporter:
       bones: []
       spriteID: 4f16b4128e3bd46a980e44ece9c7e98e
       internalID: 1234779279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ornate Ayodhya Epic Game UI Atlas_1
+      rect:
+        serializedVersion: 2
+        x: 1052
+        y: 46
+        width: 295
+        height: 134
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23cb7efb9474d4d6fbb22664f4bac2c3
+      internalID: 106482359
       vertices: []
       indices: 
       edges: []
@@ -146,6 +168,7 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       Ornate Ayodhya Epic Game UI Atlas_0: 1234779279
+      Ornate Ayodhya Epic Game UI Atlas_1: 106482359
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
