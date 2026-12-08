@@ -15,7 +15,19 @@ MonoBehaviour:
   _chapterId: ch1-prince-of-ayodhya
   _chapterNumber: 1
   _title: The Prince of Ayodhya
-  _synopsis: "Founded along the sacred banks of the Sarayu River in Kosala, Ayodhya stands as the radiant capital of the ancient Solar Dynasty (Surya Vamsa)\u2014descended from Ikshvaku and King Raghu, rulers whose word stood unshaken as the mountains. Guided by the wisdom of royal preceptor Guru Vashishtha, the kingdom flourishes in peace under King Dasharatha.\n\nAs the eldest prince, Rama has grown into a warrior renowned for calm restraint, mastery of the bow, and unwavering devotion to Dharma. Yet beyond Ayodhya's sunlit courtyards, darkness stirs in the forest hermitages of Siddhashrama, where rakshasas disrupt the sages' sacred fire rituals\u2014drawing the great ascetic Sage Vishvamitra to the palace gates.\n\nExplore the royal courtyard of Ayodhya Palace, converse with King Dasharatha and Guru Vashishtha, sharpen your archery at the eastern training range, and answer Sage Vishvamitra's call."
+  _synopsis: "Founded along the sacred banks of the Sarayu River in Kosala, Ayodhya
+    stands as the radiant capital of the ancient Solar Dynasty (Surya Vamsa)\u2014descended
+    from Ikshvaku and King Raghu, rulers whose word stood unshaken as the mountains.
+    Guided by the wisdom of royal preceptor Guru Vashishtha, the kingdom flourishes
+    in peace under King Dasharatha.\n\nAs the eldest prince, Rama has grown into
+    a warrior renowned for calm restraint, mastery of the bow, and unwavering devotion
+    to Dharma. Yet beyond Ayodhya's sunlit courtyards, darkness stirs in the forest
+    hermitages of Siddhashrama, where rakshasas disrupt the sages' sacred fire rituals\u2014drawing
+    the great ascetic Sage Vishvamitra to the palace gates.\n\nExplore the royal
+    courtyard of Ayodhya Palace, converse with King Dasharatha and Guru Vashishtha,
+    sharpen your archery at the eastern training range, and answer Sage Vishvamitra's
+    call."
+  _chapterImage: {fileID: 681121679, guid: f91ca3db023404851835424771ffd60d, type: 3}
   _mainQuests:
   - {fileID: 11400000, guid: 8a6646552f6014e2d929829dfa5a63fc, type: 2}
   _optionalQuests: []

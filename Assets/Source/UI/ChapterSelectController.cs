@@ -37,6 +37,12 @@ namespace Source.UI
         [SerializeField] private Button _continueButton;
         [SerializeField] private Button _backButton;
 
+        [Header("Carousel UI")]
+        [SerializeField] private Image _chapterPreviewImage;
+        [SerializeField] private Image _lockOverlayImage;
+        [SerializeField] private Button _previousChapterButton;
+        [SerializeField] private Button _nextChapterButton;
+
         [Header("Navigation")]
         [SerializeField] private string _menuSceneName = "MainMenu";
 
@@ -90,35 +96,56 @@ namespace Source.UI
             {
                 _backButton.onClick.AddListener(OnBackButtonPressed);
             }
+
+            if (_previousChapterButton != null)
+            {
+                _previousChapterButton.onClick.AddListener(SelectPreviousChapter);
+            }
+
+            if (_nextChapterButton != null)
+            {
+                _nextChapterButton.onClick.AddListener(SelectNextChapter);
+            }
         }
+
+        private bool IsCarouselMode => _previousChapterButton != null || _nextChapterButton != null;
 
         private void BuildChapterList()
         {
             ClearChapterButtons();
 
-            if (_campaignDefinition == null || _chapterListRoot == null || _chapterButtonTemplate == null)
+            if (_campaignDefinition == null)
             {
-                Debug.LogError("ChapterSelectController is missing its campaign, list root, or chapter button template.", this);
+                Debug.LogError("ChapterSelectController is missing its campaign.", this);
                 return;
             }
 
             ChapterDefinition[] chapters = _campaignDefinition.Chapters;
             if (chapters == null) return;
 
-            for (int index = 0; index < chapters.Length; index++)
+            if (!IsCarouselMode)
             {
-                ChapterDefinition chapter = chapters[index];
-                if (chapter == null) continue;
+                if (_chapterListRoot == null || _chapterButtonTemplate == null)
+                {
+                    Debug.LogError("ChapterSelectController is missing its list root or chapter button template.", this);
+                    return;
+                }
 
-                ChapterAccessState accessState = GetAccessState(index);
-                if (!_showLockedChapters && accessState == ChapterAccessState.Locked) continue;
+                for (int index = 0; index < chapters.Length; index++)
+                {
+                    ChapterDefinition chapter = chapters[index];
+                    if (chapter == null) continue;
 
-                Button chapterButton = Instantiate(_chapterButtonTemplate, _chapterListRoot);
-                chapterButton.gameObject.SetActive(true);
-                chapterButton.name = "ChapterButton_" + chapter.ChapterNumber;
-                ConfigureChapterButton(chapterButton, chapter, accessState);
-                _createdChapterButtons.Add(chapterButton);
-                _buttonChapters.Add(chapter);
+                    ChapterAccessState accessState = GetAccessState(index);
+                    if (!_showLockedChapters && accessState == ChapterAccessState.Locked) continue;
+
+                    Button chapterButton = Instantiate(_chapterButtonTemplate, _chapterListRoot);
+                    chapterButton.gameObject.SetActive(true);
+                    chapterButton.name = "ChapterButton_" + chapter.ChapterNumber;
+                    ConfigureChapterButton(chapterButton, chapter, accessState);
+                    _createdChapterButtons.Add(chapterButton);
+                    _buttonChapters.Add(chapter);
+                }
             }
 
             int initialIndex = _campaignProgressionManagerComponent != null
@@ -193,10 +220,11 @@ namespace Source.UI
             if (chapterIndex < 0) return;
 
             ChapterAccessState accessState = GetAccessState(chapterIndex);
+            bool isLocked = accessState == ChapterAccessState.Locked;
             _selectedChapter = chapter;
             if (_chapterNumberText != null)
             {
-                _chapterNumberText.text = "CHAPTER " + chapter.ChapterNumber.ToString("00");
+                _chapterNumberText.text = "Chapter - " + chapter.ChapterNumber.ToString("00");
             }
 
             if (_chapterTitleText != null)
@@ -206,13 +234,46 @@ namespace Source.UI
 
             if (_chapterSynopsisText != null) _chapterSynopsisText.text = chapter.Synopsis;
             if (_chapterStatusText != null) _chapterStatusText.text = GetStatusLabel(accessState);
+            if (_chapterPreviewImage != null && chapter.ChapterImage != null)
+            {
+                _chapterPreviewImage.sprite = chapter.ChapterImage;
+            }
+            if (_lockOverlayImage != null)
+            {
+                _lockOverlayImage.gameObject.SetActive(isLocked);
+                _lockOverlayImage.enabled = isLocked;
+            }
+
+            ChapterDefinition[] chapters = _campaignDefinition != null ? _campaignDefinition.Chapters : null;
+            int totalChapters = chapters != null ? chapters.Length : 0;
+            if (_previousChapterButton != null) _previousChapterButton.interactable = chapterIndex > 0;
+            if (_nextChapterButton != null) _nextChapterButton.interactable = chapterIndex < totalChapters - 1;
+
             if (_continueButton != null)
             {
                 bool hasPlayableQuest = chapter.MainQuests != null && chapter.MainQuests.Length > 0;
-                _continueButton.interactable = accessState != ChapterAccessState.Locked && hasPlayableQuest;
+                _continueButton.interactable = !isLocked && hasPlayableQuest;
             }
 
             UpdateSelectionHighlights(chapter);
+        }
+
+        public void SelectPreviousChapter()
+        {
+            ChapterDefinition[] chapters = _campaignDefinition != null ? _campaignDefinition.Chapters : null;
+            if (chapters == null || chapters.Length == 0) return;
+            int current = FindChapterIndex(_selectedChapter);
+            int target = Mathf.Max(0, current - 1);
+            if (chapters[target] != null) SelectChapter(chapters[target]);
+        }
+
+        public void SelectNextChapter()
+        {
+            ChapterDefinition[] chapters = _campaignDefinition != null ? _campaignDefinition.Chapters : null;
+            if (chapters == null || chapters.Length == 0) return;
+            int current = FindChapterIndex(_selectedChapter);
+            int target = Mathf.Min(chapters.Length - 1, current + 1);
+            if (chapters[target] != null) SelectChapter(chapters[target]);
         }
 
         private void UpdateSelectionHighlights(ChapterDefinition selectedChapter)
