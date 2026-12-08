@@ -21,7 +21,7 @@ MonoBehaviour:
     _description: Enter and explore the Ayodhya Palace courtyard
     _completionType: 2
   - _objectiveId: 10
-    _description: Speak with King Dasharatha and Guru Vashishtha (2)
+    _description: Speak with King Dasharatha, Queen Kaikeyi, and Guru Vashishtha (3)
     _completionType: 0
   - _objectiveId: 11
     _description: Hit 3 bullseye targets at the Royal Archery Range

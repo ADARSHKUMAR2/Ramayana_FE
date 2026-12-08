@@ -278,7 +278,7 @@ namespace Source.Editor
 
         private static void BuildRoyalHouseholdCharacters(Transform envRoot, Transform systemsParent, QuestManager questManager)
         {
-            // Multi-step tracker requiring both King Dasharatha and Guru Vashishtha
+            // Multi-step tracker requiring King Dasharatha, Queen Kaikeyi, and Guru Vashishtha
             GameObject trackerObj = new GameObject("Tracker_RoyalHousehold");
             trackerObj.transform.SetParent(systemsParent, false);
             MultiStepObjectiveTracker tracker = trackerObj.AddComponent<MultiStepObjectiveTracker>();
@@ -286,7 +286,7 @@ namespace Source.Editor
             trSo.FindProperty("_questManagerComponent").objectReferenceValue = questManager;
             trSo.FindProperty("_objectiveId").enumValueIndex = (int)QuestObjectiveId.SpeakWithRoyalHousehold;
             trSo.FindProperty("_sourceMode").enumValueIndex = (int)MultiStepSourceMode.DialogueSequence;
-            trSo.FindProperty("_requiredCount").intValue = 2;
+            trSo.FindProperty("_requiredCount").intValue = 3;
             trSo.FindProperty("_progressLabelFormat").stringValue = "Royal Court Spoken: {0} / {1}";
             trSo.ApplyModifiedPropertiesWithoutUndo();
 
@@ -296,6 +296,7 @@ namespace Source.Editor
             Material goldMat = CreateLitMat("NPC_GoldCrown", new Color(0.92f, 0.72f, 0.22f), 0.78f);
 
             const string dasharathaPrefabPath = "Assets/Prefabs/Characters/KingDasharatha_Character.prefab";
+            const string kaikeyiPrefabPath = "Assets/Prefabs/Characters/QueenKaikeyi_Character.prefab";
             const string vashishthaPrefabPath = "Assets/Prefabs/Characters/GuruVashishtha_Character.prefab";
 
             // Disable ThroneSeatController & its trigger on Ayodhya_Throne while King Dasharatha is seated there
@@ -328,8 +329,31 @@ namespace Source.Editor
                 false,
                 new[]
                 {
-                    "Rama, my son, the halls of Ayodhya are tranquil today, yet duty always calls upon the watchful.",
-                    "Speak with Guru Vashishtha in the courtyard and test your bow at the eastern training range."
+                    "Rama, my son... bound by my ancient vow, my heart breaks before Queen Kaikeyi's stern decree.",
+                    "Hear Queen Kaikeyi beside the throne, seek Guru Vashishtha's counsel, and test your bow at the eastern range."
+                });
+
+            CreateDialogueNpc(
+                "NPC_QueenKaikeyi",
+                envRoot,
+                new Vector3(-2.15f, 1.95f, 22.65f),
+                new Vector3(0f, 162f, 0f),
+                kaikeyiPrefabPath,
+                new Vector3(0f, 1.0f, 0.5f),
+                3.2f,
+                royalCrimson, skinMat, goldMat, true,
+                QuestObjectiveId.SpeakWithRoyalHousehold,
+                InteractionAvailability.WhenObjectiveIsActive,
+                "Speak with Queen Kaikeyi",
+                "Queen of Ayodhya",
+                "Queen Kaikeyi",
+                "QueenKaikeyi",
+                false,
+                new[]
+                {
+                    "By the two sacred boons King Dasharatha once swore to me, the crown of Ayodhya belongs to my son Bharata.",
+                    "Hear my royal command, Rama: relinquish the throne and depart into forest exile for fourteen years.",
+                    "Go without delay—honor your father's pledge, seek Guru Vashishtha's blessing, and take up your bow beyond the gates."
                 });
 
             CreateDialogueNpc(
@@ -525,7 +549,14 @@ namespace Source.Editor
                 : null;
             if (prefab == null && !string.IsNullOrEmpty(prefabPath))
             {
-                Chapter1NPCBuilderEditor.BuildChapter1NPCs();
+                if (prefabPath.Contains("Kaikeyi"))
+                {
+                    KaikeyiCharacterBuilderEditor.BuildKaikeyiPrefab();
+                }
+                else
+                {
+                    Chapter1NPCBuilderEditor.BuildChapter1NPCs();
+                }
                 prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
             }
 
