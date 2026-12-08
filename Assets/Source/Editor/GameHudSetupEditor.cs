@@ -287,6 +287,7 @@ namespace Source.Editor
             GameHudController hudControllerComponent = canvasObject.AddComponent<GameHudController>();
             ChapterDialogueHudPanel dialogueHudPanel = canvasObject.AddComponent<ChapterDialogueHudPanel>();
             ChapterEndScreenController chapterEndController = canvasObject.AddComponent<ChapterEndScreenController>();
+            PlayerDefeatScreenController defeatScreenController = canvasObject.AddComponent<PlayerDefeatScreenController>();
 
             GameObject healthPanel = CreatePanel("HealthPanel", safeAreaObject.transform,
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -36f), new Vector2(416f, 114f),
@@ -407,7 +408,7 @@ namespace Source.Editor
             hudSerializedObject.FindProperty("_healthFillImage").objectReferenceValue = healthFill;
             hudSerializedObject.ApplyModifiedPropertiesWithoutUndo();
 
-            BuildDialogueAndChapterPanels(safeAreaObject.transform, dialogueHudPanel, chapterEndController);
+            BuildDialogueAndChapterPanels(safeAreaObject.transform, dialogueHudPanel, chapterEndController, defeatScreenController);
 
             return canvasObject;
         }
@@ -415,7 +416,8 @@ namespace Source.Editor
         private static void BuildDialogueAndChapterPanels(
             Transform safeArea,
             ChapterDialogueHudPanel dialoguePanelController,
-            ChapterEndScreenController chapterEndController)
+            ChapterEndScreenController chapterEndController,
+            PlayerDefeatScreenController defeatScreenController)
         {
             // Notification Toast Banner (Top-Center)
             GameObject toastBanner = CreatePanel("ToastBanner", safeArea,
@@ -524,6 +526,56 @@ namespace Source.Editor
             eSo.FindProperty("_continueNextChapterButton").objectReferenceValue = continueBtn;
             eSo.FindProperty("_mainMenuButton").objectReferenceValue = menuBtn;
             eSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Player Defeat / Replay Modal Panel
+            GameObject defeatPanel = CreatePanel("ChapterDefeatPanel", safeArea,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780f, 420f),
+                Color.white, "UI_Panel_OrnateFrame.png");
+            defeatPanel.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.5f);
+            defeatPanel.GetComponent<Image>().raycastTarget = true;
+
+            Image defCrest = CreateImage("DefeatSuryaCrest", defeatPanel.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero, Color.white);
+            defCrest.rectTransform.pivot = new Vector2(0.5f, 1f);
+            defCrest.rectTransform.anchoredPosition = new Vector2(0f, -20f);
+            defCrest.rectTransform.sizeDelta = new Vector2(60f, 60f);
+            AyodhyaUiThemeEditor.ApplySlicedSprite(defCrest, "UI_Surya_Crest.png", new Color(0.95f, 0.55f, 0.45f, 1f));
+            defCrest.preserveAspect = true;
+
+            TMP_Text defHeading = CreateLabel("DefeatHeading", defeatPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(36f, -114f), new Vector2(-36f, -84f), 16, new Color(0.94f, 0.48f, 0.36f, 1f), TextAnchor.MiddleCenter);
+            defHeading.characterSpacing = 4f;
+            defHeading.fontStyle = FontStyles.Bold;
+            AyodhyaUiThemeEditor.AddTextShadow(defHeading);
+
+            TMP_Text defTitle = CreateLabel("DefeatTitle", defeatPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(36f, -164f), new Vector2(-36f, -116f), 34, new Color(0.99f, 0.96f, 0.88f, 1f), TextAnchor.MiddleCenter);
+            defTitle.fontStyle = FontStyles.Bold;
+            AyodhyaUiThemeEditor.AddTextShadow(defTitle);
+
+            CreateImage("DefeatDivider", defeatPanel.transform,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(48f, -182f), new Vector2(-48f, -166f),
+                Color.white, "UI_Divider_Ornament.png");
+
+            TMP_Text defBody = CreateLabel("DefeatBody", defeatPanel.transform, Vector2.zero, Vector2.one,
+                new Vector2(54f, 112f), new Vector2(-54f, -192f), 19, new Color(0.90f, 0.88f, 0.80f, 1f), TextAnchor.MiddleCenter);
+            defBody.lineSpacing = 5f;
+            AyodhyaUiThemeEditor.AddTextShadow(defBody);
+
+            Button replayBtn = CreateHudButton("ReplayButton", defeatPanel.transform, "REPLAY CHAPTER",
+                new Vector2(0.5f, 0f), new Vector2(-145f, 58f), new Vector2(260f, 54f), Color.white, "UI_Button_RoyalGold.png");
+            Button defMenuBtn = CreateHudButton("DefeatMenuButton", defeatPanel.transform, "MAIN MENU",
+                new Vector2(0.5f, 0f), new Vector2(145f, 58f), new Vector2(226f, 54f), Color.white, "UI_Button_RoyalSlate.png");
+            defeatPanel.SetActive(false);
+
+            SerializedObject defSo = new SerializedObject(defeatScreenController);
+            defSo.FindProperty("_defeatPanel").objectReferenceValue = defeatPanel;
+            defSo.FindProperty("_headingText").objectReferenceValue = defHeading;
+            defSo.FindProperty("_titleText").objectReferenceValue = defTitle;
+            defSo.FindProperty("_bodyText").objectReferenceValue = defBody;
+            defSo.FindProperty("_replayButton").objectReferenceValue = replayBtn;
+            defSo.FindProperty("_mainMenuButton").objectReferenceValue = defMenuBtn;
+            defSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static Button CreateHudButton(

@@ -104,6 +104,7 @@ namespace Source.Quests
             CurrentChapter = chapter;
             CurrentQuest = chapter.MainQuests[0];
             IsCampaignCompleted = false;
+            ChapterProgressSave.UnlockChapter(chapter, chapterIndex);
 
             RaiseChapterStarted(CurrentChapter);
             _questManagerComponent.BeginQuest(CurrentQuest);
@@ -152,6 +153,16 @@ namespace Source.Quests
                     }
 
                     bool chapterChanged = nextChapterIndex != CurrentChapterIndex;
+                    if (chapterChanged)
+                    {
+                        if (CurrentChapterIndex >= 0 && CurrentChapter != null)
+                        {
+                            ChapterProgressSave.MarkChapterCompleted(CurrentChapter, CurrentChapterIndex);
+                        }
+
+                        ChapterProgressSave.UnlockChapter(chapter, nextChapterIndex);
+                    }
+
                     CurrentChapterIndex = nextChapterIndex;
                     CurrentQuestIndex = nextQuestIndex;
                     CurrentChapter = chapter;
@@ -176,6 +187,11 @@ namespace Source.Quests
 
         private void CompleteCampaign()
         {
+            if (CurrentChapterIndex >= 0 && CurrentChapter != null)
+            {
+                ChapterProgressSave.MarkChapterCompleted(CurrentChapter, CurrentChapterIndex);
+            }
+
             IsCampaignCompleted = true;
             CurrentChapter = null;
             CurrentQuest = null;

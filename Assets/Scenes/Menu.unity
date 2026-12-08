@@ -410,48 +410,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
---- !u!114 &660936058
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 26334dca26e4049e1a512430bfd210d3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Source.Quests::Source.Quests.CampaignDefinition
-  _campaignId: project-ayodhya-main
-  _title: Project Ayodhya
-  _sourceTraditionNote: 
-  _chapters:
-  - {fileID: 11400000, guid: 53845be2ee2f74fc7a11c85eaa38e6b7, type: 2}
-  - {fileID: 816290730}
 --- !u!224 &772448663 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 166451317236087926, guid: 17c3412557a4845009a5e6d9644ce7d1, type: 3}
   m_PrefabInstance: {fileID: 2070470797}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &816290730
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7805e305f2ec844cb84fa3478c1f477d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
-  _chapterId: 
-  _chapterNumber: 2
-  _title: The Sage's Mission
-  _synopsis: Rama and Lakshmana accompany Sage Vishvamitra through dense forest trails.
-  _chapterImage: {fileID: 0}
-  _mainQuests: []
-  _optionalQuests: []
 --- !u!1 &950695900
 GameObject:
   m_ObjectHideFlags: 0
@@ -1298,7 +1261,7 @@ PrefabInstance:
     - target: {fileID: 3322249059203668147, guid: 17c3412557a4845009a5e6d9644ce7d1, type: 3}
       propertyPath: _campaignDefinition
       value: 
-      objectReference: {fileID: 660936058}
+      objectReference: {fileID: 11400000, guid: b4ef2b9db9f9a457c8d75907979d98a8, type: 2}
     - target: {fileID: 3322249059203668147, guid: 17c3412557a4845009a5e6d9644ce7d1, type: 3}
       propertyPath: _chapterPreviewImage
       value: 

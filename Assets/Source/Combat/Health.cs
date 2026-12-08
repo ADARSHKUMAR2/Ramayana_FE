@@ -37,6 +37,7 @@ namespace Source.Combat
         public float CurrentHealth { get; private set; }
         public float MaximumHealth => _maximumHealth;
         public bool IsDefeated { get; private set; }
+        public bool IsInvulnerable { get; set; }
 
         private void Awake()
         {
@@ -53,7 +54,7 @@ namespace Source.Combat
 
         public void TakeDamage(float damage)
         {
-            if (IsDefeated) return;
+            if (IsDefeated || IsInvulnerable) return;
             if (damage <= 0f) return;
 
             CurrentHealth = Mathf.Max(CurrentHealth - damage, 0f);

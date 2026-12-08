@@ -192,6 +192,8 @@ namespace Source.Combat
 
             _isDefeated = true;
             UpdateNockedArrowVisibility(false);
+            if (_playerControllerComponent != null) _playerControllerComponent.enabled = false;
+            if (_playerCombatComponent != null) _playerCombatComponent.enabled = false;
             _animatorComponent.SetTrigger(DefeatTriggerHash);
         }
 

@@ -113,6 +113,16 @@ namespace Source.UI
         public void ShowChapterCompleteScreen()
         {
             _hasShown = true;
+
+            CampaignDefinition campaign = _campaignProgressionComponent != null ? _campaignProgressionComponent.Campaign : null;
+            int completedChapterIndex = Mathf.Max(0, _nextChapterIndex - 1);
+            ChapterProgressSave.MarkChapterCompletedInCampaign(campaign, completedChapterIndex);
+
+            if (_nextChapterIndex >= 0)
+            {
+                ChapterProgressSave.UnlockChapterInCampaign(campaign, _nextChapterIndex);
+            }
+
             if (_chapterCompletePanel != null) _chapterCompletePanel.SetActive(true);
 
             if (_chapterBannerTitle != null) _chapterBannerTitle.text = "CHAPTER 1 COMPLETE";

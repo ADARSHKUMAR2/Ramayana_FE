@@ -2,7 +2,10 @@
     "name": "Source.Enemies",
     "rootNamespace": "Source.Enemies",
     "references": [
-        "Source.Combat"
+        "Source.Combat",
+        "Source.Interaction",
+        "Source.Quests",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

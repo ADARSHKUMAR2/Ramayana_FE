@@ -54,12 +54,13 @@ namespace Source.UI
         {
             ResolveReferences();
             ConfigureNavigationButtons();
-            BuildChapterList();
         }
 
         private void OnEnable()
         {
             CampaignProgressionManager.OnChapterStarted += OnChapterStarted;
+            ResolveReferences();
+            BuildChapterList();
         }
 
         private void OnDisable()
@@ -196,18 +197,31 @@ namespace Source.UI
         {
             if (chapterIndex < 0) return ChapterAccessState.Locked;
 
+            ChapterDefinition[] chapters = _campaignDefinition != null ? _campaignDefinition.Chapters : null;
+            ChapterDefinition chapter = (chapters != null && chapterIndex < chapters.Length)
+                ? chapters[chapterIndex]
+                : null;
+
             int currentIndex = _campaignProgressionManagerComponent != null
                 ? _campaignProgressionManagerComponent.CurrentChapterIndex
                 : -1;
 
-            if (currentIndex < 0)
+            if (currentIndex >= 0)
             {
-                return chapterIndex == 0 ? ChapterAccessState.Available : ChapterAccessState.Locked;
+                if (chapterIndex == currentIndex) return ChapterAccessState.Current;
+                if (chapterIndex < currentIndex) return ChapterAccessState.Completed;
+                if (chapterIndex == currentIndex + 1) return ChapterAccessState.Available;
             }
 
-            if (chapterIndex < currentIndex) return ChapterAccessState.Completed;
-            if (chapterIndex == currentIndex) return ChapterAccessState.Current;
-            if (chapterIndex == currentIndex + 1) return ChapterAccessState.Available;
+            if (ChapterProgressSave.IsChapterCompleted(chapter, chapterIndex))
+            {
+                return ChapterAccessState.Completed;
+            }
+
+            if (ChapterProgressSave.IsChapterUnlocked(chapter, chapterIndex))
+            {
+                return ChapterAccessState.Available;
+            }
 
             return ChapterAccessState.Locked;
         }
@@ -296,13 +310,6 @@ namespace Source.UI
             int chapterIndex = FindChapterIndex(_selectedChapter);
             if (chapterIndex < 0 || GetAccessState(chapterIndex) == ChapterAccessState.Locked) return;
 
-            if (_campaignProgressionManagerComponent == null)
-            {
-                Debug.LogWarning("Chapter selection requires a CampaignProgressionManager to start the selected quest.", this);
-                RaiseChapterSelected(_selectedChapter);
-                return;
-            }
-
             if (_selectedChapter.MainQuests == null || _selectedChapter.MainQuests.Length == 0) return;
 
             RaiseChapterSelected(_selectedChapter);
@@ -312,6 +319,12 @@ namespace Source.UI
             if (!string.IsNullOrWhiteSpace(targetSceneName) && SceneManager.GetActiveScene().name != targetSceneName)
             {
                 SceneManager.LoadScene(targetSceneName);
+                return;
+            }
+
+            if (_campaignProgressionManagerComponent == null)
+            {
+                Debug.LogWarning("Chapter selection requires a CampaignProgressionManager to start the selected quest in the active scene.", this);
                 return;
             }
 
@@ -338,7 +351,7 @@ namespace Source.UI
         {
             if (chapters == null) return -1;
 
-            for (int index = 0; index < chapters.Length; index++)
+            for (int index = chapters.Length - 1; index >= 0; index--)
             {
                 if (chapters[index] == null) continue;
                 if (GetAccessState(index) != ChapterAccessState.Locked) return index;

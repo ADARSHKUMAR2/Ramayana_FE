@@ -92,9 +92,10 @@ namespace Source.Combat
             if (!_isInitialized || _hasImpacted) return;
             if (other == null || IsOwnedByProjectile(other.transform)) return;
 
-            _hasImpacted = true;
-
             IDamageable damageable = other.GetComponentInParent<IDamageable>();
+            if (other.isTrigger && damageable == null) return;
+
+            _hasImpacted = true;
             damageable?.TakeDamage(_damage);
 
             RaiseProjectileImpacted(transform.position);

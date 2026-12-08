@@ -682,6 +682,8 @@ namespace Source.Editor
             driverSo.FindProperty("_healthComponent").objectReferenceValue = health;
             driverSo.ApplyModifiedPropertiesWithoutUndo();
 
+            root.AddComponent<RakshasaCombatAI>();
+
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             return saved;
