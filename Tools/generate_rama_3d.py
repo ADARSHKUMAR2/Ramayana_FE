@@ -133,9 +133,12 @@ class MeshBuilder:
     def add_tri(self, submesh: int, i0: int, i1: int, i2: int) -> None:
         self.submeshes[submesh].extend([i0, i1, i2])
 
-    def add_quad(self, submesh: int, i0: int, i1: int, i2: int, i3: int) -> None:
+    def add_quad(self, submesh: int, i0: int, i1: int, i2: int, i3: int, alt_diag: bool = False) -> None:
         # i0 -> i1 -> i2 -> i3 around quad perimeter; outward cross(p1-p0, p2-p0)
-        self.submeshes[submesh].extend([i0, i1, i2, i0, i2, i3])
+        if not alt_diag:
+            self.submeshes[submesh].extend([i0, i1, i2, i0, i2, i3])
+        else:
+            self.submeshes[submesh].extend([i1, i2, i3, i1, i3, i0])
 
     def add_tube(
         self,
@@ -146,6 +149,7 @@ class MeshBuilder:
         closed_loop: bool = True,
         cap_start: bool = False,
         cap_end: bool = False,
+        mirror_symmetry: bool = False,
     ) -> None:
         """Build a watertight tube/loft from ring cross-sections.
         Assumes each ring winds from +X toward +Z around +Y (or along a local frame where
@@ -182,10 +186,14 @@ class MeshBuilder:
                 b = ring_indices[r + 1][s]
                 c = ring_indices[r + 1][s_next]
                 d = ring_indices[r][s_next]
+                alt = False
+                if mirror_symmetry:
+                    mid_x = 0.5 * (rings[r][s][0] + rings[r][s_next][0])
+                    alt = mid_x < 0.0
                 if not flip:
-                    self.add_quad(submesh, a, b, c, d)
+                    self.add_quad(submesh, a, b, c, d, alt_diag=alt)
                 else:
-                    self.add_quad(submesh, a, d, c, b)
+                    self.add_quad(submesh, a, d, c, b, alt_diag=alt)
 
         if cap_start and closed_loop:
             c_pos = tuple(np.mean(rings[0], axis=0))
@@ -579,60 +587,119 @@ def build_rama_mesh(bones: List[Dict]) -> MeshBuilder:
         t_uvs.append(uv_row)
     mb.add_tube(0, t_rings, t_uvs, w_torso, closed_loop=True, cap_start=True, cap_end=True)
 
-    # --- 2. SCULPTED HEAD WITH CALIBRATED ANATOMY & SEAMLESS FRONTAL UV (Skin: Submesh 0) ---
-    # Head centered around (0, 1.658, 0.004), height ~ 0.226m (1.545..1.771)
+    def smoothstep(edge0: float, edge1: float, x: float) -> float:
+        t = max(0.0, min(1.0, (x - edge0) / (edge1 - edge0)))
+        return t * t * (3.0 - 2.0 * t)
+
+    # --- 2. SYMMETRICAL, NON-OVAL SCULPTED WARRIOR HEAD & FACE (Skin: Submesh 0) ---
+    def head_half_width(v_lat: float) -> float:
+        pts = [
+            (0.00, 0.008),
+            (0.03, 0.022),
+            (0.07, 0.033),
+            (0.14, 0.052),
+            (0.23, 0.068),
+            (0.33, 0.076),
+            (0.43, 0.081),
+            (0.57, 0.080),
+            (0.71, 0.076),
+            (0.85, 0.066),
+            (0.95, 0.040),
+            (1.00, 0.008),
+        ]
+        for k in range(len(pts) - 1):
+            v0, w0 = pts[k]
+            v1, w1 = pts[k + 1]
+            if v0 <= v_lat <= v1:
+                t = (v_lat - v0) / max(1e-6, v1 - v0)
+                return w0 + (w1 - w0) * (t * t * (3.0 - 2.0 * t))
+        return 0.008
+
+    def head_depth_front(v_lat: float) -> float:
+        pts = [
+            (0.00, 0.014),
+            (0.04, 0.062),
+            (0.09, 0.082),
+            (0.20, 0.086),
+            (0.34, 0.091),
+            (0.48, 0.093),
+            (0.64, 0.091),
+            (0.78, 0.082),
+            (0.92, 0.056),
+            (1.00, 0.014),
+        ]
+        for k in range(len(pts) - 1):
+            v0, d0 = pts[k]
+            v1, d1 = pts[k + 1]
+            if v0 <= v_lat <= v1:
+                t = (v_lat - v0) / max(1e-6, v1 - v0)
+                return d0 + (d1 - d0) * (t * t * (3.0 - 2.0 * t))
+        return 0.014
+
     def eval_head_point(v_lat: float, theta: float) -> Tuple[float, float, float]:
-        phi = -math.pi * 0.46 + math.pi * 0.92 * v_lat
-        cp, sp = math.cos(phi), math.sin(phi)
-        ca, sa = math.cos(theta), math.sin(theta)
+        ca = math.cos(theta)
+        sa = math.sin(theta)
+        aca = abs(ca)
 
-        hx = 0.083 * cp * ca
-        hy = 1.658 + 0.114 * sp
-        hz = 0.004 + 0.094 * cp * sa
+        if 0.08 <= v_lat <= 0.72 and sa >= -0.1:
+            sq_factor = 0.80 + 0.20 * (1.0 - smoothstep(0.10, 0.35, v_lat) * (1.0 - smoothstep(0.50, 0.72, v_lat)))
+            cx_shape = math.copysign(max(0.0, aca) ** sq_factor, ca)
+            cz_shape = math.copysign(max(0.0, abs(sa)) ** 0.90, sa)
+        else:
+            cx_shape = ca
+            cz_shape = sa
 
-        # Jawline & chin contour below cheek level (v_lat < 0.36)
-        if v_lat < 0.36:
-            jaw_t = (0.36 - v_lat) / 0.36
-            hx *= (1.0 - 0.30 * (jaw_t ** 1.15))
-            if sa > 0.25:
-                # Subtle chin prominence around v_lat = 0.11..0.18
-                chin_w = math.exp(-((ca / 0.32) ** 2)) * math.exp(-(((v_lat - 0.13) / 0.08) ** 2))
-                hz += 0.008 * chin_w
-            elif sa < 0:
-                hz *= (1.0 - 0.14 * jaw_t)
+        y_norm = -1.0 + 2.0 * v_lat
+        y_curve = math.sin(y_norm * math.pi * 0.465)
+        hy = 1.652 + 0.103 * y_curve
 
-        # Gentle recessed eye sockets & cheekbone contour on front face (sa > 0.55)
-        if sa > 0.55:
-            eye_side = math.exp(-(((abs(ca) - 0.32) / 0.17) ** 2))
-            eye_vert = math.exp(-(((v_lat - 0.50) / 0.07) ** 2))
-            hz -= 0.005 * eye_side * eye_vert
+        w_lat = head_half_width(v_lat)
+        d_front = head_depth_front(v_lat)
+        d_back = 0.095 * math.cos(y_norm * math.pi * 0.46)
 
-            cheek_side = math.exp(-(((abs(ca) - 0.48) / 0.20) ** 2))
-            cheek_vert = math.exp(-(((v_lat - 0.38) / 0.09) ** 2))
-            hz += 0.004 * cheek_side * cheek_vert
+        hx = w_lat * cx_shape
+        hz_base = (d_front if sa >= 0.0 else d_back) * cz_shape
 
-            # Sculpted straight human nose: gentle bridge at eye level (0.52) sloping down to tip (0.35), tucked cleanly at 0.30
-            if 0.29 <= v_lat <= 0.54:
-                nose_lat = math.exp(-((ca / 0.145) ** 2))
-                if v_lat >= 0.35:
-                    slope = (0.54 - v_lat) / 0.19  # 0 at brow -> 1 at tip
-                    nose_prof = slope ** 0.85
+        if sa < -0.15 and v_lat < 0.32:
+            neck_t = (0.32 - v_lat) / 0.32
+            hz_base *= (1.0 - 0.18 * neck_t)
+
+        hz = 0.004 + hz_base
+
+        if sa > 0.35:
+            chin_w = math.exp(-((aca / 0.28) ** 2)) * math.exp(-(((v_lat - 0.105) / 0.055) ** 2))
+            hz += 0.007 * chin_w
+            mento_dip = math.exp(-((aca / 0.22) ** 2)) * math.exp(-(((v_lat - 0.175) / 0.028) ** 2))
+            hz -= 0.0022 * mento_dip
+
+            gonion_w = math.exp(-(((aca - 0.75) / 0.18) ** 2)) * math.exp(-(((v_lat - 0.23) / 0.07) ** 2))
+            hx += math.copysign(0.003 * gonion_w, ca)
+
+            cheek_w = math.exp(-(((aca - 0.48) / 0.20) ** 2)) * math.exp(-(((v_lat - 0.39) / 0.07) ** 2))
+            hz += 0.004 * cheek_w
+
+            eye_side = math.exp(-(((aca - 0.32) / 0.16) ** 2))
+            eye_vert = math.exp(-(((v_lat - 0.475) / 0.058) ** 2))
+            hz -= 0.0045 * eye_side * eye_vert
+
+            brow_w = math.exp(-((aca / 0.54) ** 2)) * math.exp(-(((v_lat - 0.535) / 0.042) ** 2))
+            hz += 0.0042 * brow_w
+
+            if 0.29 <= v_lat <= 0.535:
+                nose_lat = math.exp(-((aca / 0.118) ** 2))
+                if v_lat >= 0.365:
+                    nose_prof = smoothstep(0.535, 0.365, v_lat) ** 0.88
                 else:
-                    nose_prof = max(0.0, (v_lat - 0.29) / 0.06) ** 1.4
-                hz += 0.019 * nose_lat * nose_prof
+                    nose_prof = 0.30 + 0.70 * smoothstep(0.29, 0.365, v_lat) ** 1.1
+                hz += 0.0135 * nose_lat * nose_prof
 
-            # Soft brow ridge (v_lat ~ 0.57)
-            brow_w = math.exp(-((ca / 0.52) ** 2)) * math.exp(-(((v_lat - 0.57) / 0.05) ** 2))
-            hz += 0.004 * brow_w
-
-            # Subtle upper/lower lip fullness (v_lat ~ 0.23)
-            lip_w = math.exp(-((ca / 0.22) ** 2)) * math.exp(-(((v_lat - 0.23) / 0.038) ** 2))
-            hz += 0.0045 * lip_w
+            lip_w = math.exp(-((aca / 0.21) ** 2)) * math.exp(-(((v_lat - 0.242) / 0.044) ** 2))
+            hz += 0.0048 * lip_w
 
         return (hx, hy, hz)
 
     head_rings, head_uvs = [], []
-    lat_n, lon_n = 24, 32
+    lat_n, lon_n = 34, 48
     for i in range(lat_n + 1):
         v_lat = i / float(lat_n)  # 0=chin bottom, 1=crown top
         ring, uv_row = [], []
@@ -652,7 +719,7 @@ def build_rama_mesh(bones: List[Dict]) -> MeshBuilder:
             uv_row.append((u, v))
         head_rings.append(ring)
         head_uvs.append(uv_row)
-    mb.add_tube(0, head_rings, head_uvs, w_head, closed_loop=True, cap_start=True, cap_end=True)
+    mb.add_tube(0, head_rings, head_uvs, w_head, closed_loop=True, cap_start=True, cap_end=True, mirror_symmetry=True)
 
     # Ears (left & right)
     for sign in (-1, 1):
@@ -756,38 +823,38 @@ def build_rama_mesh(bones: List[Dict]) -> MeshBuilder:
     def hairline_v_at(theta: float) -> float:
         sa = math.sin(theta)
         ca = math.cos(theta)
-        # Front center forehead hairline at 0.77, gentle temple curve, sweeps behind ear (sa < 0) down to nape (0.20)
-        widow_peak = 0.022 * math.exp(-((ca / 0.18) ** 2)) if sa > 0.5 else 0.0
+        aca = abs(ca)
+        center_dip = 0.014 * math.exp(-((aca / 0.16) ** 2)) if sa > 0.45 else 0.0
+        temple_scoop = 0.028 * math.exp(-(((aca - 0.55) / 0.22) ** 2)) if sa > 0.2 else 0.0
         if sa >= 0.0:
-            base_v = 0.54 + 0.24 * (sa ** 0.85) - widow_peak
+            base_v = 0.52 + 0.175 * (sa ** 0.85) - center_dip + temple_scoop
         else:
-            base_v = 0.54 - 0.34 * ((-sa) ** 0.75)
-        return max(0.18, min(0.84, base_v))
+            base_v = 0.52 - 0.31 * ((-sa) ** 0.78)
+        return max(0.20, min(0.80, base_v))
 
     h_rings, h_uvs = [], []
-    h_lat_n, h_lon_n = 12, 32
-    head_c = np.array([0.0, 1.658, 0.004])
+    h_lat_n, h_lon_n = 18, 48
+    head_c = np.array([0.0, 1.652, 0.004])
     for i in range(h_lat_n + 1):
         t_h = i / float(h_lat_n)  # 0=hairline edge, 1=top of crown
         ring, uv_row = [], []
         for j in range(h_lon_n):
             theta = 2.0 * math.pi * (j / float(h_lon_n))
             v_start = hairline_v_at(theta)
-            v_lat = v_start + (0.985 - v_start) * t_h
+            v_lat = v_start + (0.988 - v_start) * t_h
             sx, sy, sz = eval_head_point(v_lat, theta)
             p_vec = np.array([sx, sy, sz])
             out_dir = p_vec - head_c
             out_dir /= max(1e-6, np.linalg.norm(out_dir))
-            # Edge tucks gently (-0.001) into skin for clean contact; crown puffs +0.013m for hair volume
-            thick = -0.001 + 0.015 * (math.sin(min(1.0, t_h * 1.4) * math.pi * 0.5))
-            if math.sin(theta) < -0.2:
-                thick += 0.006 * t_h
+            thick = -0.001 + 0.018 * (math.sin(min(1.0, t_h * 1.35) * math.pi * 0.5))
+            if math.sin(theta) < -0.15:
+                thick += 0.008 * t_h
             hp = p_vec + out_dir * thick
             ring.append((float(hp[0]), float(hp[1]), float(hp[2])))
             uv_row.append((0.05 + 0.90 * (j / float(h_lon_n)), 0.05 + 0.90 * t_h))
         h_rings.append(ring)
         h_uvs.append(uv_row)
-    mb.add_tube(1, h_rings, h_uvs, w_head, closed_loop=True, cap_start=False, cap_end=True)
+    mb.add_tube(1, h_rings, h_uvs, w_head, closed_loop=True, cap_start=False, cap_end=True, mirror_symmetry=True)
 
     # High Topknot Bun (Jata) on crown
     mb.add_ellipsoid(
