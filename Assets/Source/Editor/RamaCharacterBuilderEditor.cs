@@ -529,6 +529,17 @@ namespace Source.Editor
             locomotionTree.AddChild(clips["Rama_Idle"], 0f);
             locomotionTree.AddChild(clips["Rama_Walk"], 0.5f);
             locomotionTree.AddChild(clips["Rama_Run"], 1.0f);
+
+            // Rama_Walk.anim knee-bend phase is inverted, so play it in reverse to walk forward cleanly.
+            ChildMotion[] locomotionChildren = locomotionTree.children;
+            for (int i = 0; i < locomotionChildren.Length; i++)
+            {
+                if (locomotionChildren[i].motion == clips["Rama_Walk"])
+                {
+                    locomotionChildren[i].timeScale = -1f;
+                }
+            }
+            locomotionTree.children = locomotionChildren;
             rootSm.defaultState = locomotionState;
 
             AnimatorState aimState = rootSm.AddState("Aim");

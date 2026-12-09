@@ -159,7 +159,7 @@ AnimatorStateMachine:
     m_Position: {x: 340, y: 260, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 7725168063072344472}
-    m_Position: {x: 375, y: 325, z: 0}
+    m_Position: {x: 380, y: 320, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -4646854850541537390}
     m_Position: {x: 410, y: 390, z: 0}
@@ -519,7 +519,7 @@ BlendTree:
     m_Motion: {fileID: 7400000, guid: 6a49d9d2e7d7f4770aa73ebccd4affcd, type: 2}
     m_Threshold: 0.5
     m_Position: {x: 0, y: 0}
-    m_TimeScale: 1
+    m_TimeScale: -1
     m_CycleOffset: 0
     m_DirectBlendParameter: Blend
     m_Mirror: 0
@@ -527,7 +527,7 @@ BlendTree:
     m_Motion: {fileID: 7400000, guid: 21f3b27847614449cbc07537bcb2ca39, type: 2}
     m_Threshold: 1
     m_Position: {x: 0, y: 0}
-    m_TimeScale: 1
+    m_TimeScale: -1
     m_CycleOffset: 0
     m_DirectBlendParameter: Blend
     m_Mirror: 0
