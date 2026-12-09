@@ -57,6 +57,7 @@ namespace Source.UI
         {
             DialogueSequenceInteractable.OnDialogueRequested += OnDialogueRequested;
             MultiStepObjectiveTracker.OnStatusNotification += ShowToast;
+            InteractableVfxFeedback.OnStatusMessage += ShowToast;
             MobileInputController.OnInteractRequested += OnMobileAdvanceRequested;
         }
 
@@ -64,6 +65,7 @@ namespace Source.UI
         {
             DialogueSequenceInteractable.OnDialogueRequested -= OnDialogueRequested;
             MultiStepObjectiveTracker.OnStatusNotification -= ShowToast;
+            InteractableVfxFeedback.OnStatusMessage -= ShowToast;
             MobileInputController.OnInteractRequested -= OnMobileAdvanceRequested;
             RestorePlayerControls();
             OnDialogueStateChanged?.Invoke(false);

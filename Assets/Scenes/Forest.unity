@@ -1028,8 +1028,10 @@ Material:
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
+  stringTagMap:
+    RenderType: Opaque
+  disabledShaderPasses:
+  - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -1126,7 +1128,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.26, g: 0.16, b: 0.12, a: 1}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 0.25999996, g: 0.15999997, b: 0.11999995, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
@@ -6058,6 +6060,7 @@ GameObject:
   - component: {fileID: 441880897}
   - component: {fileID: 441880896}
   - component: {fileID: 441880895}
+  - component: {fileID: 441880898}
   m_Layer: 0
   m_Name: AncientForestMechanism
   m_TagString: Untagged
@@ -6125,6 +6128,27 @@ Transform:
   - {fileID: 1628201}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &441880898
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 441880894}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7d93483e45284b75a8fd1d754d14a6f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Source.Interaction::Source.Interaction.InteractableVfxFeedback
+  _interactable: {fileID: 441880895}
+  _visualTransform: {fileID: 1628201}
+  _style: 1
+  _accentColor: {r: 1, g: 0.8, b: 0.22, a: 1}
+  _idleBobAmplitude: 0.1
+  _idleSpinSpeed: 45
+  _activatedSpinSpeed: 320
+  _activatedLiftHeight: 0.45
+  _feedbackMessage: "Ancient Surya Seal awakened \u2014 a Rakshasa Guardian emerges!"
 --- !u!1001 &466476456
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10556,6 +10580,7 @@ GameObject:
   - component: {fileID: 792579543}
   - component: {fileID: 792579542}
   - component: {fileID: 792579541}
+  - component: {fileID: 792579544}
   m_Layer: 0
   m_Name: ForestDisturbanceClue
   m_TagString: Untagged
@@ -10623,6 +10648,28 @@ Transform:
   - {fileID: 1614205509}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &792579544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 792579540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7d93483e45284b75a8fd1d754d14a6f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Source.Interaction::Source.Interaction.InteractableVfxFeedback
+  _interactable: {fileID: 792579541}
+  _visualTransform: {fileID: 1614205509}
+  _style: 0
+  _accentColor: {r: 1, g: 0.36, b: 0.12, a: 1}
+  _idleBobAmplitude: 0.08
+  _idleSpinSpeed: 35
+  _activatedSpinSpeed: 220
+  _activatedLiftHeight: 0.25
+  _feedbackMessage: "Rakshasa taint discovered \u2014 awaken the Ancient Surya Seal
+    nearby!"
 --- !u!1 &801142810
 GameObject:
   m_ObjectHideFlags: 0
@@ -13575,8 +13622,10 @@ Material:
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
+  stringTagMap:
+    RenderType: Opaque
+  disabledShaderPasses:
+  - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -13673,7 +13722,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.85, g: 0.32, b: 0.12, a: 1}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 0.85, g: 0.31999996, b: 0.11999995, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
@@ -21530,8 +21579,10 @@ Material:
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
+  stringTagMap:
+    RenderType: Opaque
+  disabledShaderPasses:
+  - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -21628,7 +21679,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.95, g: 0.78, b: 0.25, a: 1}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 0.95, g: 0.78, b: 0.24999997, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
@@ -21718,8 +21769,10 @@ Material:
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
+  stringTagMap:
+    RenderType: Opaque
+  disabledShaderPasses:
+  - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -21816,7 +21869,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.86, g: 0.66, b: 0.24, a: 1}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 0.86, g: 0.65999997, b: 0.23999995, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
