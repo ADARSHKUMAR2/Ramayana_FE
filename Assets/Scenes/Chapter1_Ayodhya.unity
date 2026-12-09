@@ -821,6 +821,7 @@ MonoBehaviour:
   _stepId: RoyalCourt
   _completeObjectiveWhenFinished: 0
   _isOptionalLoreCard: 0
+  _nextDialogueOnComplete: {fileID: 0}
 --- !u!135 &502587235
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -2512,6 +2513,7 @@ MonoBehaviour:
   _stepId: SuryaLore
   _completeObjectiveWhenFinished: 0
   _isOptionalLoreCard: 1
+  _nextDialogueOnComplete: {fileID: 0}
 --- !u!135 &776534785
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -3618,6 +3620,7 @@ MonoBehaviour:
   _stepId: RoyalCourt
   _completeObjectiveWhenFinished: 0
   _isOptionalLoreCard: 0
+  _nextDialogueOnComplete: {fileID: 502587234}
 --- !u!135 &1458563406
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -3936,6 +3939,7 @@ MonoBehaviour:
   _stepId: GuruVashishtha
   _completeObjectiveWhenFinished: 0
   _isOptionalLoreCard: 0
+  _nextDialogueOnComplete: {fileID: 0}
 --- !u!135 &1664615783
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -4097,6 +4101,7 @@ MonoBehaviour:
   _stepId: SageVishvamitra
   _completeObjectiveWhenFinished: 1
   _isOptionalLoreCard: 0
+  _nextDialogueOnComplete: {fileID: 0}
 --- !u!135 &1736651064
 SphereCollider:
   m_ObjectHideFlags: 0

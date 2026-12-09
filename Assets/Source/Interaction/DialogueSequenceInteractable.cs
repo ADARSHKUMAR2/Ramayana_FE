@@ -15,6 +15,9 @@ namespace Source.Interaction
         [SerializeField] private string _stepId;
         [SerializeField] private bool _completeObjectiveWhenFinished;
         [SerializeField] private bool _isOptionalLoreCard;
+        [SerializeField] private DialogueSequenceInteractable _nextDialogueOnComplete;
+
+        private GameObject _lastInteractor;
 
         public string SpeakerName => _speakerName;
         public string[] DialogueLines => _dialogueLines;
@@ -25,6 +28,7 @@ namespace Source.Interaction
         protected override void OnInteractionPerformed(GameObject interactor)
         {
             base.OnInteractionPerformed(interactor);
+            _lastInteractor = interactor;
 
             if (_dialogueLines == null || _dialogueLines.Length == 0)
             {
@@ -44,6 +48,11 @@ namespace Source.Interaction
         private void NotifyFinished()
         {
             OnDialogueSequenceCompleted?.Invoke(this);
+
+            if (_nextDialogueOnComplete != null && _nextDialogueOnComplete.CanInteract(_lastInteractor))
+            {
+                _nextDialogueOnComplete.Interact(_lastInteractor);
+            }
         }
     }
 }
