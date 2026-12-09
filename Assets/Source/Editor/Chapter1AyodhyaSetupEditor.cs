@@ -83,6 +83,7 @@ namespace Source.Editor
             // UI & EventSystem
             CreateEventSystem();
             InstantiateAndWireHud(player, questManager);
+            CreateIntroCutscene(player.transform, palace.transform, mainCam);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, Chapter1ScenePath);
@@ -655,6 +656,18 @@ namespace Source.Editor
             hudSo.FindProperty("_questManagerComponent").objectReferenceValue = questManager;
             hudSo.FindProperty("_campaignProgressionManagerComponent").objectReferenceValue = questManager.GetComponent<CampaignProgressionManager>();
             hudSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void CreateIntroCutscene(Transform ramaTransform, Transform palaceTransform, Camera mainCam)
+        {
+            GameObject introObj = new GameObject("AyodhyaIntroCutscene");
+            AyodhyaIntroCutsceneController intro = introObj.AddComponent<AyodhyaIntroCutsceneController>();
+
+            SerializedObject so = new SerializedObject(intro);
+            so.FindProperty("_ramaTransform").objectReferenceValue = ramaTransform;
+            so.FindProperty("_palaceRoot").objectReferenceValue = palaceTransform;
+            so.FindProperty("_cameraController").objectReferenceValue = mainCam != null ? mainCam.GetComponent<CameraController>() : null;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void RegisterSceneInBuildSettings(string scenePath)

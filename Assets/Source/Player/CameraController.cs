@@ -86,6 +86,32 @@ namespace Source.Player
             IsAiming = aiming;
         }
 
+        public void GetFollowPose(float yaw, float pitch, out Vector3 position, out Quaternion rotation)
+        {
+            rotation = Quaternion.Euler(pitch, yaw, 0f);
+            if (_target == null)
+            {
+                position = transform.position;
+                return;
+            }
+
+            Vector3 pivot = _target.position + _targetOffset;
+            position = pivot - (rotation * Vector3.forward * _defaultDistance);
+        }
+
+        public void SnapBehindTarget(float yaw = 0f, float pitch = 15f)
+        {
+            _yaw = yaw;
+            _pitch = Mathf.Clamp(pitch, _minPitch, _maxPitch);
+            _currentDistance = _defaultDistance;
+            _currentShoulderOffset = Vector3.zero;
+            IsAiming = false;
+            if (_target != null)
+            {
+                UpdatePosition();
+            }
+        }
+
         private void OnLookPerformed(InputAction.CallbackContext context)
         {
             if (Touchscreen.current != null) return;
