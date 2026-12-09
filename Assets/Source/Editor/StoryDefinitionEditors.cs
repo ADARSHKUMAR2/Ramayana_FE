@@ -11,6 +11,7 @@ namespace Source.Editor
         {
             serializedObject.Update();
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_campaignId"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("_completionSummary"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_title"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_sourceTraditionNote"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_chapters"), true);
@@ -28,6 +29,7 @@ namespace Source.Editor
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_chapterNumber"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_title"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_synopsis"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("_completionSummary"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_chapterImage"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_mainQuests"), true);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("_optionalQuests"), true);

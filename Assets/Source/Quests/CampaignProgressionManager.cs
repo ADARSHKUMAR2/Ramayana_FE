@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 namespace Source.Quests
 {
@@ -9,10 +10,12 @@ namespace Source.Quests
         private static int _pendingChapterIndex = -1;
 
         public static event UnityAction<ChapterDefinition> OnChapterStarted;
+        public static event UnityAction<ChapterDefinition, ChapterDefinition> OnChapterCompleted;
         public static event UnityAction<QuestDefinition> OnCampaignQuestStarted;
         public static event UnityAction OnCampaignCompleted;
 
         public static void RaiseChapterStarted(ChapterDefinition chapterDefinition) => OnChapterStarted?.Invoke(chapterDefinition);
+        public static void RaiseChapterCompleted(ChapterDefinition completedChapter, ChapterDefinition nextChapter) => OnChapterCompleted?.Invoke(completedChapter, nextChapter);
         public static void RaiseCampaignQuestStarted(QuestDefinition questDefinition) => OnCampaignQuestStarted?.Invoke(questDefinition);
         public static void RaiseCampaignCompleted() => OnCampaignCompleted?.Invoke();
 
@@ -26,6 +29,8 @@ namespace Source.Quests
         public int CurrentChapterIndex { get; private set; } = -1;
         public int CurrentQuestIndex { get; private set; } = -1;
         public bool IsCampaignCompleted { get; private set; }
+        public ChapterDefinition NextChapter { get; private set; }
+        public bool IsWaitingForChapterContinue { get; private set; }
 
         private void Awake()
         {
@@ -83,6 +88,7 @@ namespace Source.Quests
             }
 
             IsCampaignCompleted = false;
+            IsWaitingForChapterContinue = false;
             CurrentChapterIndex = -1;
             CurrentQuestIndex = -1;
             StartNextMainQuest();
@@ -103,7 +109,9 @@ namespace Source.Quests
             CurrentQuestIndex = 0;
             CurrentChapter = chapter;
             CurrentQuest = chapter.MainQuests[0];
+            NextChapter = null;
             IsCampaignCompleted = false;
+            IsWaitingForChapterContinue = false;
             ChapterProgressSave.UnlockChapter(chapter, chapterIndex);
 
             RaiseChapterStarted(CurrentChapter);
@@ -115,8 +123,125 @@ namespace Source.Quests
         {
             if (questManager != _questManagerComponent) return;
             if (IsCampaignCompleted) return;
+            if (IsWaitingForChapterContinue) return;
 
-            StartNextMainQuest();
+            StartNextQuestInCurrentChapter();
+        }
+
+        private void StartNextQuestInCurrentChapter()
+        {
+            if (CurrentChapter == null)
+            {
+                StartNextMainQuest();
+                return;
+            }
+
+            QuestDefinition[] mainQuests = CurrentChapter.MainQuests;
+            int nextQuestIndex = CurrentQuestIndex + 1;
+            while (mainQuests != null && nextQuestIndex < mainQuests.Length && mainQuests[nextQuestIndex] == null)
+            {
+                nextQuestIndex++;
+            }
+
+            if (mainQuests != null && nextQuestIndex < mainQuests.Length)
+            {
+                CurrentQuestIndex = nextQuestIndex;
+                CurrentQuest = mainQuests[nextQuestIndex];
+                _questManagerComponent.BeginQuest(CurrentQuest);
+                RaiseCampaignQuestStarted(CurrentQuest);
+                return;
+            }
+
+            CompleteCurrentChapter();
+        }
+
+        private void CompleteCurrentChapter()
+        {
+            if (CurrentChapter == null)
+            {
+                CompleteCampaign();
+                return;
+            }
+
+            ChapterProgressSave.MarkChapterCompleted(CurrentChapter, CurrentChapterIndex);
+            NextChapter = FindNextPlayableChapter(CurrentChapterIndex + 1);
+            if (NextChapter != null)
+            {
+                ChapterProgressSave.UnlockChapter(NextChapter, FindChapterIndex(NextChapter));
+            }
+
+            IsWaitingForChapterContinue = true;
+            RaiseChapterCompleted(CurrentChapter, NextChapter);
+        }
+
+        public void ContinueAfterChapterComplete()
+        {
+            if (!IsWaitingForChapterContinue) return;
+
+            IsWaitingForChapterContinue = false;
+            if (NextChapter == null)
+            {
+                CompleteCampaign();
+                return;
+            }
+
+            int nextChapterIndex = FindChapterIndex(NextChapter);
+            QuestDefinition nextQuest = GetFirstPlayableQuest(NextChapter);
+            if (nextChapterIndex < 0 || nextQuest == null)
+            {
+                Debug.LogError("The next chapter has no playable main quest.", this);
+                return;
+            }
+
+            string nextSceneName = nextQuest.SceneName;
+            if (!string.IsNullOrWhiteSpace(nextSceneName) && SceneManager.GetActiveScene().name != nextSceneName)
+            {
+                RequestChapterStart(_campaignDefinition, nextChapterIndex);
+                SceneManager.LoadScene(nextSceneName);
+                return;
+            }
+
+            StartChapter(nextChapterIndex);
+        }
+
+        private ChapterDefinition FindNextPlayableChapter(int startIndex)
+        {
+            ChapterDefinition[] chapters = _campaignDefinition != null ? _campaignDefinition.Chapters : null;
+            if (chapters == null) return null;
+
+            for (int index = Mathf.Max(startIndex, 0); index < chapters.Length; index++)
+            {
+                ChapterDefinition chapter = chapters[index];
+                if (GetFirstPlayableQuest(chapter) != null) return chapter;
+            }
+
+            return null;
+        }
+
+        private int FindChapterIndex(ChapterDefinition chapterDefinition)
+        {
+            ChapterDefinition[] chapters = _campaignDefinition != null ? _campaignDefinition.Chapters : null;
+            if (chapters == null || chapterDefinition == null) return -1;
+
+            for (int index = 0; index < chapters.Length; index++)
+            {
+                if (chapters[index] == chapterDefinition) return index;
+            }
+
+            return -1;
+        }
+
+        private static QuestDefinition GetFirstPlayableQuest(ChapterDefinition chapterDefinition)
+        {
+            QuestDefinition[] quests = chapterDefinition != null ? chapterDefinition.MainQuests : null;
+            if (quests == null) return null;
+
+            for (int index = 0; index < quests.Length; index++)
+            {
+                if (quests[index] != null) return quests[index];
+            }
+
+            return null;
         }
 
         private void StartNextMainQuest()
@@ -195,6 +320,8 @@ namespace Source.Quests
             IsCampaignCompleted = true;
             CurrentChapter = null;
             CurrentQuest = null;
+            NextChapter = null;
+            IsWaitingForChapterContinue = false;
             RaiseCampaignCompleted();
             Debug.Log("Campaign completed: " + _campaignDefinition.Title, this);
         }

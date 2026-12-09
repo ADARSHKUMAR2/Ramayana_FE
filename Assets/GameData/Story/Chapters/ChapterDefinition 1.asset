@@ -16,6 +16,7 @@ MonoBehaviour:
   _chapterNumber: 2
   _title: The Sage's Mission
   _synopsis: Accompany Sage Vishvamitra into the Dandakaranya forest trail, uncover signs of disturbance, and confront the Rakshasa threat.
+  _completionSummary: "The forest mission is complete. Rama and Lakshmana continue toward Mithila."
   _mainQuests:
   - {fileID: 11400000, guid: 86e6fdf0a8c104dbb899461c2cd4e254, type: 2}
   _optionalQuests: []

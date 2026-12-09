@@ -303,19 +303,19 @@ namespace Source.Editor
             healthCrest.preserveAspect = true;
 
             TMP_Text vitLabel = CreateLabel("VITALITY", healthPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(86f, -44f), new Vector2(-140f, -14f), 14, new Color(0.92f, 0.78f, 0.42f, 1f), TextAnchor.MiddleLeft);
+                new Vector2(36f, -100f), new Vector2(-36f, -72f), 14, new Color(0.92f, 0.77f, 0.40f, 1f), TextAnchor.MiddleCenter);
             vitLabel.text = "VITALITY";
             vitLabel.characterSpacing = 3.5f;
             vitLabel.fontStyle = FontStyles.Bold;
             AyodhyaUiThemeEditor.AddTextShadow(vitLabel);
 
             TMP_Text healthText = CreateLabel("HealthValue", healthPanel.transform, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-165f, -44f), new Vector2(-24f, -14f), 17, new Color(0.98f, 0.94f, 0.84f, 1f), TextAnchor.MiddleRight);
+                new Vector2(36f, -150f), new Vector2(-36f, -112f), 27, new Color(0.99f, 0.96f, 0.88f, 1f), TextAnchor.MiddleCenter);
             healthText.fontStyle = FontStyles.Bold;
             AyodhyaUiThemeEditor.AddTextShadow(healthText);
 
             Image healthBarBack = CreateImage("HealthTrack", healthPanel.transform,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(86f, 22f), new Vector2(-24f, 50f),
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(48f, -180f), new Vector2(-48f, -166f),
                 Color.white, "UI_Hud_VitBarFrame.png");
             Image healthFill = CreateImage("HealthFill", healthBarBack.transform,
                 Vector2.zero, Vector2.one, new Vector2(6f, 6f), new Vector2(-6f, -6f),
@@ -329,7 +329,7 @@ namespace Source.Editor
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -162f), new Vector2(468f, 162f),
                 Color.white, "UI_Panel_OrnateFrame.png");
             TMP_Text chapterTitleText = CreateLabel("ChapterTitle", questPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(26f, -42f), new Vector2(-26f, -16f), 13, new Color(0.90f, 0.75f, 0.38f, 1f), TextAnchor.MiddleLeft);
+                new Vector2(54f, 124f), new Vector2(-54f, -206f), 16, new Color(0.90f, 0.88f, 0.80f, 1f), TextAnchor.MiddleCenter);
             chapterTitleText.characterSpacing = 3f;
             chapterTitleText.fontStyle = FontStyles.Bold;
             AyodhyaUiThemeEditor.AddTextShadow(chapterTitleText);
@@ -493,26 +493,29 @@ namespace Source.Editor
             endCrest.preserveAspect = true;
 
             TMP_Text endHeading = CreateLabel("BannerHeading", endPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(36f, -118f), new Vector2(-36f, -86f), 16, new Color(0.92f, 0.77f, 0.40f, 1f), TextAnchor.MiddleCenter);
+                new Vector2(36f, -100f), new Vector2(-36f, -72f), 14, new Color(0.92f, 0.77f, 0.40f, 1f), TextAnchor.MiddleCenter);
             endHeading.characterSpacing = 4f;
             endHeading.fontStyle = FontStyles.Bold;
             AyodhyaUiThemeEditor.AddTextShadow(endHeading);
 
             TMP_Text endTitle = CreateLabel("ChapterName", endPanel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(36f, -168f), new Vector2(-36f, -120f), 34, new Color(0.99f, 0.96f, 0.88f, 1f), TextAnchor.MiddleCenter);
+                new Vector2(36f, -150f), new Vector2(-36f, -112f), 27, new Color(0.99f, 0.96f, 0.88f, 1f), TextAnchor.MiddleCenter);
             endTitle.fontStyle = FontStyles.Bold;
             AyodhyaUiThemeEditor.AddTextShadow(endTitle);
 
             CreateImage("EndDivider", endPanel.transform,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(48f, -186f), new Vector2(-48f, -170f),
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(48f, -180f), new Vector2(-48f, -166f),
                 Color.white, "UI_Divider_Ornament.png");
 
             TMP_Text endBody = CreateLabel("ClosingSummary", endPanel.transform, Vector2.zero, Vector2.one,
-                new Vector2(54f, 114f), new Vector2(-54f, -196f), 19, new Color(0.90f, 0.88f, 0.80f, 1f), TextAnchor.MiddleCenter);
+                new Vector2(54f, 124f), new Vector2(-54f, -206f), 16, new Color(0.90f, 0.88f, 0.80f, 1f), TextAnchor.MiddleCenter);
             endBody.lineSpacing = 5f;
+            endBody.textWrappingMode = TextWrappingModes.Normal;
+            endBody.overflowMode = TextOverflowModes.Ellipsis;
+            endBody.maxVisibleLines = 3;
             AyodhyaUiThemeEditor.AddTextShadow(endBody);
 
-            Button continueBtn = CreateHudButton("ContinueButton", endPanel.transform, "CONTINUE TO CHAPTER 2",
+            Button continueBtn = CreateHudButton("ContinueButton", endPanel.transform, "CONTINUE",
                 new Vector2(0.5f, 0f), new Vector2(-150f, 58f), new Vector2(280f, 54f), Color.white, "UI_Button_RoyalGold.png");
             Button menuBtn = CreateHudButton("MenuButton", endPanel.transform, "MAIN MENU",
                 new Vector2(0.5f, 0f), new Vector2(155f, 58f), new Vector2(226f, 54f), Color.white, "UI_Button_RoyalSlate.png");

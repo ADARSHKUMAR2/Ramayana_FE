@@ -28,6 +28,7 @@ MonoBehaviour:
     sharpen your archery at the eastern training range, and answer Sage Vishvamitra's
     call."
   _chapterImage: {fileID: 681121679, guid: f91ca3db023404851835424771ffd60d, type: 3}
+  _completionSummary: "Rama answers Sage Vishvamitra's call and prepares to leave Ayodhya."
   _mainQuests:
   - {fileID: 11400000, guid: 8a6646552f6014e2d929829dfa5a63fc, type: 2}
   _optionalQuests: []

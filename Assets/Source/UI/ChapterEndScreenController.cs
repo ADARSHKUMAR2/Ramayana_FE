@@ -19,12 +19,9 @@ namespace Source.UI
         [SerializeField] private Button _mainMenuButton;
 
         [Header("Scene Navigation")]
-        [SerializeField] private string _nextChapterSceneName = "Forest";
-        [SerializeField] private int _nextChapterIndex = 1;
         [SerializeField] private string _menuSceneName = "Menu";
 
         private CampaignProgressionManager _campaignProgressionComponent;
-        private QuestManager _questManagerComponent;
         private AyodhyaDepartureCutsceneController _departureCutsceneController;
         private bool _hasShown;
 
@@ -46,12 +43,12 @@ namespace Source.UI
 
         private void OnEnable()
         {
-            QuestManager.OnQuestCompleted += OnQuestCompleted;
+            CampaignProgressionManager.OnChapterCompleted += OnChapterCompleted;
         }
 
         private void OnDisable()
         {
-            QuestManager.OnQuestCompleted -= OnQuestCompleted;
+            CampaignProgressionManager.OnChapterCompleted -= OnChapterCompleted;
         }
 
         private void ResolveReferences()
@@ -93,66 +90,72 @@ namespace Source.UI
             }
 
             _campaignProgressionComponent = FindAnyObjectByType<CampaignProgressionManager>();
-            _questManagerComponent = FindAnyObjectByType<QuestManager>();
             _departureCutsceneController = FindAnyObjectByType<AyodhyaDepartureCutsceneController>();
         }
 
-        private void OnQuestCompleted(QuestManager questManager)
+        private void OnChapterCompleted(ChapterDefinition completedChapter, ChapterDefinition nextChapter)
         {
             if (_hasShown) return;
-            if (_questManagerComponent != null && questManager != _questManagerComponent) return;
-
-            bool isChapterOneScene = SceneManager.GetActiveScene().name.StartsWith("Chapter1");
-            bool isChapterOneActive = _campaignProgressionComponent != null
-                && _campaignProgressionComponent.CurrentChapter != null
-                && _campaignProgressionComponent.CurrentChapter.ChapterNumber == 1;
-
-            if (!isChapterOneScene && !isChapterOneActive) return;
+            if (completedChapter == null) return;
 
             _hasShown = true;
-            if (_departureCutsceneController != null)
+            if (completedChapter.ChapterNumber == 1 && _departureCutsceneController != null)
             {
-                _departureCutsceneController.PlayDepartureCutscene(ShowChapterCompleteScreen);
+                _departureCutsceneController.PlayDepartureCutscene(() => ShowChapterCompleteScreen(completedChapter, nextChapter));
                 return;
             }
 
-            ShowChapterCompleteScreen();
+            ShowChapterCompleteScreen(completedChapter, nextChapter);
         }
 
-        public void ShowChapterCompleteScreen()
+        public void ShowChapterCompleteScreen(ChapterDefinition completedChapter, ChapterDefinition nextChapter)
         {
+            if (completedChapter == null) return;
+
             _hasShown = true;
-
-            CampaignDefinition campaign = _campaignProgressionComponent != null ? _campaignProgressionComponent.Campaign : null;
-            int completedChapterIndex = Mathf.Max(0, _nextChapterIndex - 1);
-            ChapterProgressSave.MarkChapterCompletedInCampaign(campaign, completedChapterIndex);
-
-            if (_nextChapterIndex >= 0)
-            {
-                ChapterProgressSave.UnlockChapterInCampaign(campaign, _nextChapterIndex);
-            }
-
             if (_chapterCompletePanel != null) _chapterCompletePanel.SetActive(true);
 
-            if (_chapterBannerTitle != null) _chapterBannerTitle.text = "CHAPTER 1 COMPLETE";
-            if (_chapterBannerSubtitle != null) _chapterBannerSubtitle.text = "THE PRINCE OF AYODHYA";
+            if (_chapterBannerTitle != null)
+            {
+                _chapterBannerTitle.text = "CHAPTER " + completedChapter.ChapterNumber.ToString("00") + " COMPLETE";
+            }
+
+            if (_chapterBannerSubtitle != null)
+            {
+                _chapterBannerSubtitle.text = completedChapter.Title.ToUpperInvariant();
+            }
+
             if (_chapterBannerBody != null)
             {
-                _chapterBannerBody.text =
-                    "Having honored the royal court and proved his mastery of the Kodanda bow, Lord Rama accepts Sage Vishvamitra's call to depart Ayodhya.";
+                _chapterBannerBody.text = completedChapter.CompletionSummary;
+                _chapterBannerBody.textWrappingMode = TextWrappingModes.Normal;
+                _chapterBannerBody.overflowMode = TextOverflowModes.Ellipsis;
+                _chapterBannerBody.maxVisibleLines = 3;
+            }
+
+            if (_continueNextChapterButton != null)
+            {
+                _continueNextChapterButton.interactable = nextChapter != null;
+                TMP_Text continueLabel = _continueNextChapterButton.GetComponentInChildren<TMP_Text>(true);
+                if (continueLabel != null)
+                {
+                    continueLabel.text = nextChapter != null
+                        ? "CONTINUE TO CHAPTER " + nextChapter.ChapterNumber.ToString("00")
+                        : "CAMPAIGN COMPLETE";
+                }
             }
 
             GameObject player = GameObject.FindWithTag("Player");
             if (player != null)
             {
-                PlayerController pc = player.GetComponent<PlayerController>();
-                PlayerCombat combat = player.GetComponent<PlayerCombat>();
-                if (pc != null) pc.enabled = false;
-                if (combat != null) combat.enabled = false;
+                PlayerController playerControllerComponent = player.GetComponent<PlayerController>();
+                PlayerCombat playerCombatComponent = player.GetComponent<PlayerCombat>();
+                if (playerControllerComponent != null) playerControllerComponent.enabled = false;
+                if (playerCombatComponent != null) playerCombatComponent.enabled = false;
             }
 
-            CameraController cam = FindAnyObjectByType<CameraController>();
-            if (cam != null) cam.enabled = false;
+            CameraController cameraControllerComponent = FindAnyObjectByType<CameraController>();
+            if (cameraControllerComponent != null) cameraControllerComponent.enabled = false;
 
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
@@ -160,15 +163,13 @@ namespace Source.UI
 
         private void OnContinuePressed()
         {
-            if (_campaignProgressionComponent != null && _campaignProgressionComponent.Campaign != null)
+            if (_campaignProgressionComponent != null)
             {
-                CampaignProgressionManager.RequestChapterStart(_campaignProgressionComponent.Campaign, _nextChapterIndex);
+                _campaignProgressionComponent.ContinueAfterChapterComplete();
+                return;
             }
 
-            if (!string.IsNullOrWhiteSpace(_nextChapterSceneName))
-            {
-                SceneManager.LoadScene(_nextChapterSceneName);
-            }
+            Debug.LogWarning("Chapter completion has no CampaignProgressionManager to continue the campaign.", this);
         }
 
         private void OnMainMenuPressed()
