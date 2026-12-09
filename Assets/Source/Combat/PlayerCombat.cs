@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using Source.Player;
 
@@ -112,7 +113,13 @@ namespace Source.Combat
 
         private void OnAttackPerformed(InputAction.CallbackContext context)
         {
-            if (!IsAiming) return;
+            if (Cursor.lockState != CursorLockMode.Locked &&
+                EventSystem.current != null &&
+                EventSystem.current.IsPointerOverGameObject())
+            {
+                return;
+            }
+
             if (Time.time < _nextFireTime) return;
 
             FireArrow();
@@ -125,7 +132,6 @@ namespace Source.Combat
 
         private void OnMobileFireRequested()
         {
-            if (!IsAiming) return;
             if (Time.time < _nextFireTime) return;
 
             FireArrow();
@@ -143,10 +149,20 @@ namespace Source.Combat
             RaiseAimStateChanged(aiming);
         }
 
-        private void FireArrow()
+        public void FireArrow()
         {
             if (_arrowSpawnPoint == null) return;
             if (_projectilePool == null) return;
+
+            if (!IsAiming && _mainCameraComponent != null)
+            {
+                Vector3 flatCamForward = _mainCameraComponent.transform.forward;
+                flatCamForward.y = 0f;
+                if (flatCamForward.sqrMagnitude > 0.001f)
+                {
+                    transform.rotation = Quaternion.LookRotation(flatCamForward.normalized);
+                }
+            }
 
             _nextFireTime = Time.time + _fireCooldown;
 
@@ -163,19 +179,35 @@ namespace Source.Combat
             RaiseArrowFired();
         }
 
-        private Vector3 GetAimDirection()
+        public Vector3 GetAimDirection()
         {
             if (_mainCameraComponent == null)
             {
                 return transform.forward;
             }
 
+            Vector3 spawnPos = _arrowSpawnPoint != null ? _arrowSpawnPoint.position : transform.position + Vector3.up * 1.42f;
             Ray ray = _mainCameraComponent.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            Vector3 targetPoint = Physics.Raycast(ray, out RaycastHit hit, _maxAimDistance, _aimMask, QueryTriggerInteraction.Ignore)
-                ? hit.point
-                : ray.GetPoint(_maxAimDistance);
 
-            return (targetPoint - _arrowSpawnPoint.position).normalized;
+            RaycastHit[] hits = Physics.RaycastAll(ray, _maxAimDistance, _aimMask, QueryTriggerInteraction.Ignore);
+            float bestDist = float.MaxValue;
+            Vector3 targetPoint = ray.GetPoint(_maxAimDistance);
+
+            for (int i = 0; i < hits.Length; i++)
+            {
+                RaycastHit hit = hits[i];
+                if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
+                if (Vector3.Dot(hit.point - spawnPos, ray.direction) < 1.25f) continue;
+
+                if (hit.distance < bestDist)
+                {
+                    bestDist = hit.distance;
+                    targetPoint = hit.point;
+                }
+            }
+
+            Vector3 dir = targetPoint - spawnPos;
+            return dir.sqrMagnitude > 0.0001f ? dir.normalized : ray.direction;
         }
     }
 }

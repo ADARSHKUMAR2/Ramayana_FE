@@ -35,6 +35,7 @@ namespace Source.Combat
                 : CreateProjectile();
 
             _pooledProjectiles.Remove(projectileComponent);
+            projectileComponent.transform.SetParent(null, true);
             projectileComponent.transform.SetPositionAndRotation(position, rotation);
             projectileComponent.gameObject.SetActive(true);
             projectileComponent.Initialize(ownerTransform);

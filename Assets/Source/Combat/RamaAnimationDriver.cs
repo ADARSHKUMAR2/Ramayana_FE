@@ -126,7 +126,7 @@ namespace Source.Combat
                 }
             }
 
-            if (CurrentAimState != RamaAimState.Relaxed)
+            if (CurrentAimState == RamaAimState.Aiming)
             {
                 RotateTowardAimDirection();
             }
