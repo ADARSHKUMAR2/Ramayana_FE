@@ -35,6 +35,7 @@ namespace Source.UI
         [SerializeField] private InteractionController _interactionControllerComponent;
         [SerializeField] private PlayerCombat _playerCombatComponent;
 
+        private AnimatedHealthBarEffect _healthBarAnimator;
         private bool _isDialogueOpen;
         private string _cachedPrompt = string.Empty;
         private string _cachedDescription = string.Empty;
@@ -43,7 +44,26 @@ namespace Source.UI
         {
             ResolveHudVisualReferences();
             ResolveSceneReferences();
+            _healthBarAnimator = new AnimatedHealthBarEffect(
+                _healthFillImage,
+                _healthText,
+                _healthPanel != null ? _healthPanel.transform : null,
+                Color.white,
+                new Color(1.0f, 0.55f, 0.50f, 1f));
             InitializeHud();
+        }
+
+        private void Start()
+        {
+            if (_playerHealthComponent != null)
+            {
+                UpdateHealth(_playerHealthComponent.CurrentHealth, _playerHealthComponent.MaximumHealth, snapImmediately: true);
+            }
+        }
+
+        private void Update()
+        {
+            _healthBarAnimator?.Tick(Time.deltaTime);
         }
 
         private void OnEnable()
@@ -131,7 +151,10 @@ namespace Source.UI
 
             if (_playerHealthComponent != null)
             {
-                UpdateHealth(_playerHealthComponent.CurrentHealth, _playerHealthComponent.MaximumHealth);
+                float initHealth = _playerHealthComponent.IsInitialized
+                    ? _playerHealthComponent.CurrentHealth
+                    : _playerHealthComponent.MaximumHealth;
+                UpdateHealth(initHealth, _playerHealthComponent.MaximumHealth, snapImmediately: true);
             }
 
             if (_questManagerComponent != null)
@@ -164,7 +187,8 @@ namespace Source.UI
         private void OnHealthChanged(Health healthComponent, float currentHealth, float maximumHealth)
         {
             if (healthComponent != _playerHealthComponent) return;
-            UpdateHealth(currentHealth, maximumHealth);
+            bool isInitialRestore = !_playerHealthComponent.IsInitialized;
+            UpdateHealth(currentHealth, maximumHealth, snapImmediately: isInitialRestore);
         }
 
         private void OnQuestStarted(QuestManager questManager)
@@ -242,8 +266,14 @@ namespace Source.UI
             }
         }
 
-        private void UpdateHealth(float currentHealth, float maximumHealth)
+        private void UpdateHealth(float currentHealth, float maximumHealth, bool snapImmediately = false)
         {
+            if (_healthBarAnimator != null)
+            {
+                _healthBarAnimator.SetTarget(currentHealth, maximumHealth, snapImmediately);
+                return;
+            }
+
             float normalizedHealth = maximumHealth > 0f ? Mathf.Clamp01(currentHealth / maximumHealth) : 0f;
             if (_healthFillImage != null)
             {

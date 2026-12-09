@@ -3,7 +3,9 @@
     "rootNamespace": "Source.Combat",
     "references": [
         "Source.Player",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.ugui",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

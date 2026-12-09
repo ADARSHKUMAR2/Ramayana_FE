@@ -38,10 +38,12 @@ namespace Source.Combat
         public float MaximumHealth => _maximumHealth;
         public bool IsDefeated { get; private set; }
         public bool IsInvulnerable { get; set; }
+        public bool IsInitialized { get; private set; }
 
         private void Awake()
         {
             RestoreFullHealth();
+            IsInitialized = true;
         }
 
         private void OnEnable()

@@ -34,6 +34,9 @@ namespace Source.Player
         private float _pitch = 15f;
         private float _currentDistance;
         private Vector3 _currentShoulderOffset;
+        private float _shakeAmplitude;
+        private float _shakeDuration;
+        private float _shakeTimer;
 
         private void Awake()
         {
@@ -79,6 +82,14 @@ namespace Source.Player
             if (_target == null) return;
 
             UpdatePosition();
+            ApplyShakeOffset();
+        }
+
+        public void AddShake(float amplitude, float duration)
+        {
+            _shakeAmplitude = Mathf.Max(_shakeAmplitude, amplitude);
+            _shakeDuration = Mathf.Max(0.01f, duration);
+            _shakeTimer = Mathf.Max(_shakeTimer, _shakeDuration);
         }
 
         public void SetAiming(bool aiming)
@@ -157,6 +168,21 @@ namespace Source.Player
 
             transform.position = desiredPosition;
             transform.rotation = rotation;
+        }
+
+        private void ApplyShakeOffset()
+        {
+            if (_shakeTimer <= 0f) return;
+
+            _shakeTimer -= Time.deltaTime;
+            float normalizedRemaining = Mathf.Clamp01(_shakeTimer / Mathf.Max(0.01f, _shakeDuration));
+            float strength = _shakeAmplitude * normalizedRemaining * normalizedRemaining;
+            transform.position += Random.insideUnitSphere * strength;
+
+            if (_shakeTimer <= 0f)
+            {
+                _shakeAmplitude = 0f;
+            }
         }
     }
 }
