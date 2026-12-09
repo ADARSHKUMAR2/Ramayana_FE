@@ -2633,3 +2633,55 @@
 [2026-12-08T16:34:31.516Z] INFO  [SessionSync] [trace=3e31d1de4a953a4cbcd6c5072065315e] session sync: not uploading — no API key configured
 [2026-12-08T16:34:32.421Z] INFO  [PrePushHook] [trace=302d8e62f2252284713072d0b0cb6c06] pre-push hook: remote=origin budget=3000ms
 [2026-12-08T16:34:32.423Z] INFO  [RepoProfile] [trace=302d8e62f2252284713072d0b0cb6c06] manual-disable read → false (by=manuallyDisabled, pid=64134, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-09T05:28:16.050Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook started (source: message) ===
+[2026-12-09T05:28:16.056Z] INFO  [RepoProfile] manual-disable read → false (by=manuallyDisabled, pid=70852, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-09T05:28:16.069Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook finished ===
+[2026-12-09T05:28:16.318Z] INFO  [RepoProfile] [trace=d83893e39421808d7d301addf9e3df7e] manual-disable read → false (by=manuallyDisabled, pid=70874, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-09T05:28:16.326Z] INFO  [PostCommitHook] [trace=d83893e39421808d7d301addf9e3df7e] Detected operation: commit
+[2026-12-09T05:28:16.337Z] INFO  [PostCommitHook] [trace=d83893e39421808d7d301addf9e3df7e] Enqueued: type=commit hash=20f704a6
+[2026-12-09T05:28:16.337Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Launching background worker
+[2026-12-09T05:28:16.338Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Background worker spawned (PID: 70879)
+[2026-12-09T05:28:16.338Z] INFO  [EnsureGlobalDaemon] [trace=d83893e39421808d7d301addf9e3df7e] spawned global daemon ensure helper (pid 70880)
+[2026-12-09T05:28:16.435Z] INFO  [RepoProfile] [trace=d83893e39421808d7d301addf9e3df7e] manual-disable read → false (by=manuallyDisabled, pid=70879, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-09T05:28:16.460Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] === Queue worker started === node=24.13.0 kind=vscode-plugin source=vscode pkgVer=0.99.18 cliVer=0.99.18 dist=/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist
+[2026-12-09T05:28:16.464Z] INFO  [StorageFactory] [trace=d83893e39421808d7d301addf9e3df7e] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-09T05:28:16.556Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Processing queue entry: type=commit hash=20f704a6
+[2026-12-09T05:28:16.570Z] INFO  [GitOps] [trace=d83893e39421808d7d301addf9e3df7e] Commit 20f704a6: lakshmana prefab
+[2026-12-09T05:28:16.571Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Commit: 20f704a6 - lakshmana prefab (12ms)
+[2026-12-09T05:28:16.705Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Discovered 1 Cline CLI session(s)
+[2026-12-09T05:28:16.733Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Discovered 1 Antigravity session(s)
+[2026-12-09T05:28:16.785Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Transcript source: session=6dfa6439-e244-482b-b187-955393e923aa, lines=1732→1864, entries=4
+[2026-12-09T05:28:16.880Z] WARN  [GitOps] [trace=d83893e39421808d7d301addf9e3df7e] Diff exceeds 150000-char budget (4164920 chars) — prepending --stat file list and truncating body
+[2026-12-09T05:28:16.918Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Git diff: 93 files changed, +65803 -21 (133ms)
+[2026-12-09T05:28:17.038Z] WARN  [GitOps] [trace=d83893e39421808d7d301addf9e3df7e] Diff exceeds 60000-char budget (4164920 chars) — prepending --stat file list and truncating body
+[2026-12-09T05:28:17.041Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Prompt blocks: plans=0 notes=0 references=0 (+0 track-only archived, not prompted) (AI soft-excluded 0)
+[2026-12-09T05:28:17.041Z] INFO  [Summarizer] [trace=d83893e39421808d7d301addf9e3df7e] Generating summary for commit 20f704a6
+[2026-12-09T05:28:17.041Z] INFO  [Summarizer] [trace=d83893e39421808d7d301addf9e3df7e] Context: transcript=4, files=93, lines=65803+21
+[2026-12-09T05:28:17.041Z] WARN  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] First API attempt failed: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).. Retrying in 2000ms...
+[2026-12-09T05:28:19.042Z] INFO  [Summarizer] [trace=d83893e39421808d7d301addf9e3df7e] Generating summary for commit 20f704a6
+[2026-12-09T05:28:19.042Z] INFO  [Summarizer] [trace=d83893e39421808d7d301addf9e3df7e] Context: transcript=4, files=93, lines=65803+21
+[2026-12-09T05:28:19.043Z] ERROR [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] API call failed after retry: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).
+[2026-12-09T05:28:19.043Z] WARN  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Saving summary with empty topics + llm-failed marker for commit 20f704a6
+[2026-12-09T05:28:19.043Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] API summary generated (2.0s)
+[2026-12-09T05:28:19.044Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Plan registry scan: found 0 uncommitted slug(s) on main: []
+[2026-12-09T05:28:19.044Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Plan association: detected 0 slug(s) from transcripts: []
+[2026-12-09T05:28:19.044Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Note registry scan: found 0 uncommitted note(s) on main: []
+[2026-12-09T05:28:19.044Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Note association: detected 0 note(s): []
+[2026-12-09T05:28:19.044Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Reference association: detected 0 ref(s) for branch main
+[2026-12-09T05:28:19.047Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Summary built for 20f704a6: recap=no, topics=0, plans=absent, notes=absent, references=absent
+[2026-12-09T05:28:19.106Z] INFO  [MetadataManager] [trace=d83893e39421808d7d301addf9e3df7e] Manifest updated: main/lakshmana-prefab-20f704a6.md (commit)
+[2026-12-09T05:28:19.106Z] INFO  [FolderStorage] [trace=d83893e39421808d7d301addf9e3df7e] Markdown generated: main/lakshmana-prefab-20f704a6.md
+[2026-12-09T05:28:19.107Z] INFO  [FolderStorage] [trace=d83893e39421808d7d301addf9e3df7e] Wrote 4 files, deleted 0 (Add summary for 20f704a6: lakshmana prefab)
+[2026-12-09T05:28:19.107Z] INFO  [SummaryStore] [trace=d83893e39421808d7d301addf9e3df7e] Summary stored successfully for commit 20f704a6
+[2026-12-09T05:28:19.109Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Summary stored successfully for commit 20f704a6 (62ms, 0 plans, 0 notes, 0 references)
+[2026-12-09T05:28:19.109Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] === Pipeline completed in 2.6s ===
+[2026-12-09T05:28:19.109Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] === Summary content (0 topics) ===
+[2026-12-09T05:28:19.111Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] Processed 1 queue entries
+[2026-12-09T05:28:19.112Z] INFO  [PushExecutor] [trace=d83893e39421808d7d301addf9e3df7e] Post-queue push trigger: scheduling drain for 1 newly generated summar(ies)
+[2026-12-09T05:28:19.164Z] INFO  [GitOps] [trace=d83893e39421808d7d301addf9e3df7e] Commit 20f704a6: lakshmana prefab
+[2026-12-09T05:28:19.222Z] INFO  [StorageFactory] [trace=d83893e39421808d7d301addf9e3df7e] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-09T05:28:19.269Z] INFO  [QueueWorker] [trace=d83893e39421808d7d301addf9e3df7e] === Queue worker finished ===
+[2026-12-09T05:28:19.270Z] INFO  [SessionStartHook] [trace=d83893e39421808d7d301addf9e3df7e] Briefing cache not warmed — nothing to brief on this branch
+[2026-12-09T05:28:19.288Z] INFO  [SessionSync] [trace=d83893e39421808d7d301addf9e3df7e] session sync: not uploading — no API key configured
+[2026-12-09T05:28:20.076Z] INFO  [PrePushHook] [trace=dce2d02cfa0d825ee681b03d82fa78d3] pre-push hook: remote=origin budget=3000ms
+[2026-12-09T05:28:20.078Z] INFO  [RepoProfile] [trace=dce2d02cfa0d825ee681b03d82fa78d3] manual-disable read → false (by=manuallyDisabled, pid=71002, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)

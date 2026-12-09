@@ -25,6 +25,7 @@ namespace Source.UI
 
         private CampaignProgressionManager _campaignProgressionComponent;
         private QuestManager _questManagerComponent;
+        private AyodhyaDepartureCutsceneController _departureCutsceneController;
         private bool _hasShown;
 
         private void Awake()
@@ -93,6 +94,7 @@ namespace Source.UI
 
             _campaignProgressionComponent = FindAnyObjectByType<CampaignProgressionManager>();
             _questManagerComponent = FindAnyObjectByType<QuestManager>();
+            _departureCutsceneController = FindAnyObjectByType<AyodhyaDepartureCutsceneController>();
         }
 
         private void OnQuestCompleted(QuestManager questManager)
@@ -106,6 +108,13 @@ namespace Source.UI
                 && _campaignProgressionComponent.CurrentChapter.ChapterNumber == 1;
 
             if (!isChapterOneScene && !isChapterOneActive) return;
+
+            _hasShown = true;
+            if (_departureCutsceneController != null)
+            {
+                _departureCutsceneController.PlayDepartureCutscene(ShowChapterCompleteScreen);
+                return;
+            }
 
             ShowChapterCompleteScreen();
         }

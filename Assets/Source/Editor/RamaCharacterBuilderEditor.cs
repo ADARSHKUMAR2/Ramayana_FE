@@ -517,6 +517,7 @@ namespace Source.Editor
             controller.AddParameter("Shoot", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("Defeat", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("IsNamaste", AnimatorControllerParameterType.Bool);
 
             AnimatorStateMachine rootSm = controller.layers[0].stateMachine;
 
@@ -544,6 +545,22 @@ namespace Source.Editor
 
             AnimatorState defeatState = rootSm.AddState("Defeat");
             defeatState.motion = clips["Rama_Defeat"];
+
+            if (clips.ContainsKey("Rama_Namaste"))
+            {
+                AnimatorState namasteState = rootSm.AddState("Namaste");
+                namasteState.motion = clips["Rama_Namaste"];
+
+                AnimatorStateTransition toNamaste = locomotionState.AddTransition(namasteState);
+                toNamaste.AddCondition(AnimatorConditionMode.If, 0f, "IsNamaste");
+                toNamaste.hasExitTime = false;
+                toNamaste.duration = 0.22f;
+
+                AnimatorStateTransition namasteToLoco = namasteState.AddTransition(locomotionState);
+                namasteToLoco.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsNamaste");
+                namasteToLoco.hasExitTime = false;
+                namasteToLoco.duration = 0.22f;
+            }
 
             // Locomotion <-> Aim
             AnimatorStateTransition toAim = locomotionState.AddTransition(aimState);

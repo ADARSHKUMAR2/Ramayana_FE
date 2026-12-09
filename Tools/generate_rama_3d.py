@@ -1627,6 +1627,35 @@ def build_animations(rama_bones: List[Dict], bow_bones: List[Dict]) -> List[Dict
         }
         return rot, {"Hips": hip_p, "Bow_StringMid": (0.0, 0.0, 0.0)}
 
+    # --- 9. NAMASTE (2.0s loop — Respectful Anjali Mudra joined palms before King Dasharatha) ---
+    def pose_namaste(u, _t):
+        s = math.sin(u * 2.0 * math.pi)
+        rot = {
+            "Hips": (0.0, 0.0, 0.0),
+            "Spine": (4.0 + s * 0.8, 0.0, 0.0),
+            "Chest": (4.0 + s * 0.8, 0.0, 0.0),
+            "UpperChest": (2.0 + s * 0.6, 0.0, 0.0),
+            "Head": (10.0 + s * 1.2, 0.0, 0.0),
+            "LeftShoulder": (0.0, 14.0, 4.0),
+            "LeftUpperArm": (-28.0, 14.0, 46.0),
+            "LeftLowerArm": (0.0, 96.0, 26.0),
+            "LeftHand": (-76.0, 12.0, 10.0),
+            "RightShoulder": (0.0, -14.0, -4.0),
+            "RightUpperArm": (-28.0, -14.0, -46.0),
+            "RightLowerArm": (0.0, -96.0, -26.0),
+            "RightHand": (-76.0, -12.0, -10.0),
+            "LeftUpperLeg": (-1.5, -4.0, -2.5),
+            "LeftLowerLeg": (3.0, 0.0, 0.0),
+            "RightUpperLeg": (1.5, 4.0, 2.5),
+            "RightLowerLeg": (3.0, 0.0, 0.0),
+            "CapeUpper": (6.0 + s * 1.5, 0.0, 0.0),
+            "CapeMid": (4.0 + s * 1.5, 0.0, 0.0),
+            "CapeLower": (3.0 - s * 1.5, 0.0, 0.0),
+            "Bow_UpperLimb": (0.0, 0.0, 0.0),
+            "Bow_LowerLimb": (0.0, 0.0, 0.0),
+        }
+        return rot, {"Hips": (0.0, -0.008, 0.0), "Bow_StringMid": (0.0, 0.0, 0.0)}
+
     return [
         make_clip("Rama_Idle", 2.40, True, 24, pose_idle),
         make_clip("Rama_Walk", 1.00, True, 30, pose_walk),
@@ -1636,6 +1665,7 @@ def build_animations(rama_bones: List[Dict], bow_bones: List[Dict]) -> List[Dict
         make_clip("Rama_Shoot", 0.45, False, 30, pose_shoot),
         make_clip("Rama_Hit", 0.45, False, 30, pose_hit),
         make_clip("Rama_Defeat", 1.40, False, 24, pose_defeat),
+        make_clip("Rama_Namaste", 2.00, True, 24, pose_namaste),
     ]
 
 
