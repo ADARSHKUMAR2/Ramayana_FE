@@ -227,8 +227,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4547451e0d8294ce2b20ee546aec5e98, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Source.Player::Source.Player.PlayerController
-  _walkSpeed: 4.5
-  _sprintSpeed: 7.5
+  _walkSpeed: 3
+  _sprintSpeed: 6
   _rotationSpeed: 12
   _jumpHeight: 1.6
   _gravity: -20
