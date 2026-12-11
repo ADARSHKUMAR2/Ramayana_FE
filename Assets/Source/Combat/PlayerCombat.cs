@@ -151,18 +151,9 @@ namespace Source.Combat
 
         public void FireArrow()
         {
+            if (!IsAiming) return;
             if (_arrowSpawnPoint == null) return;
             if (_projectilePool == null) return;
-
-            if (!IsAiming && _mainCameraComponent != null)
-            {
-                Vector3 flatCamForward = _mainCameraComponent.transform.forward;
-                flatCamForward.y = 0f;
-                if (flatCamForward.sqrMagnitude > 0.001f)
-                {
-                    transform.rotation = Quaternion.LookRotation(flatCamForward.normalized);
-                }
-            }
 
             _nextFireTime = Time.time + _fireCooldown;
 
