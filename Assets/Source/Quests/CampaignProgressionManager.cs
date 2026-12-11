@@ -73,6 +73,13 @@ namespace Source.Quests
             _pendingChapterIndex = chapterIndex;
         }
 
+        public void PrepareReplayCurrentChapter()
+        {
+            if (_campaignDefinition == null || CurrentChapterIndex < 0) return;
+
+            RequestChapterStart(_campaignDefinition, CurrentChapterIndex);
+        }
+
         public void StartCampaign()
         {
             if (_campaignDefinition == null)

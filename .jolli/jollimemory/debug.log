@@ -3362,3 +3362,60 @@
 [2026-12-11T06:24:12.227Z] INFO  [McpServer] [trace=236182fdc8c2d706b610488e901f1167] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
 [2026-12-11T06:24:12.227Z] INFO  [McpProxy] [trace=9105af41df2ec06d53929bc6f933f1d8] Attached to MCP daemon 48322 (v0.99.18) for /Users/adarsh/Ramayana_FE
 [2026-12-11T06:24:12.229Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-11T06:24:16.701Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook started (source: message) ===
+[2026-12-11T06:24:16.704Z] INFO  [RepoProfile] manual-disable read → false (by=manuallyDisabled, pid=48473, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-11T06:24:16.713Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook finished ===
+[2026-12-11T06:24:16.976Z] INFO  [RepoProfile] [trace=4ba854ed074f591a0179f7e44a04b923] manual-disable read → false (by=manuallyDisabled, pid=48494, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-11T06:24:16.985Z] INFO  [PostCommitHook] [trace=4ba854ed074f591a0179f7e44a04b923] Detected operation: commit
+[2026-12-11T06:24:16.996Z] INFO  [PostCommitHook] [trace=4ba854ed074f591a0179f7e44a04b923] Enqueued: type=commit hash=c0f9f150
+[2026-12-11T06:24:16.996Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Launching background worker
+[2026-12-11T06:24:16.996Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Background worker spawned (PID: 48499)
+[2026-12-11T06:24:16.998Z] INFO  [EnsureGlobalDaemon] [trace=4ba854ed074f591a0179f7e44a04b923] spawned global daemon ensure helper (pid 48500)
+[2026-12-11T06:24:17.091Z] INFO  [RepoProfile] [trace=4ba854ed074f591a0179f7e44a04b923] manual-disable read → false (by=manuallyDisabled, pid=48499, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-11T06:24:17.138Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] === Queue worker started === node=24.13.0 kind=vscode-plugin source=vscode pkgVer=0.99.18 cliVer=0.99.18 dist=/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist
+[2026-12-11T06:24:17.166Z] INFO  [StorageFactory] [trace=4ba854ed074f591a0179f7e44a04b923] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-11T06:24:17.595Z] INFO  [CodexDiscovery] [trace=4ba854ed074f591a0179f7e44a04b923] Codex discovery pass: 3 session(s) scanned, 3 advanced
+[2026-12-11T06:24:17.596Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Processing queue entry: type=commit hash=c0f9f150
+[2026-12-11T06:24:17.608Z] INFO  [GitOps] [trace=4ba854ed074f591a0179f7e44a04b923] Commit c0f9f150: vanar sena
+[2026-12-11T06:24:17.608Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Commit: c0f9f150 - vanar sena (11ms)
+[2026-12-11T06:24:17.611Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Discovered 3 Codex session(s)
+[2026-12-11T06:24:17.651Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Discovered 1 Cline CLI session(s)
+[2026-12-11T06:24:17.662Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Discovered 1 Antigravity session(s)
+[2026-12-11T06:24:17.747Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Transcript source: session=01a263a0-f8ed-7c21-a1e6-873567840344, lines=0→1143, entries=8
+[2026-12-11T06:24:17.758Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Transcript source: session=01a263aa-2028-7350-8a95-81f5f4955f12, lines=0→51, entries=8
+[2026-12-11T06:24:17.792Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Transcript source: session=01a263af-32ac-7cc3-a128-92f13c574d99, lines=0→662, entries=118
+[2026-12-11T06:24:17.980Z] WARN  [GitOps] [trace=4ba854ed074f591a0179f7e44a04b923] Diff exceeds 150000-char budget (347228 chars) — prepending --stat file list and truncating body
+[2026-12-11T06:24:17.998Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Git diff: 101 files changed, +9128 -87 (74ms)
+[2026-12-11T06:24:18.031Z] INFO  [TranscriptReader] [trace=4ba854ed074f591a0179f7e44a04b923] Conversation budget reached: kept 51/134 transcript entries (~149572/150000 chars); older turns dropped
+[2026-12-11T06:24:18.085Z] WARN  [GitOps] [trace=4ba854ed074f591a0179f7e44a04b923] Diff exceeds 60000-char budget (347228 chars) — prepending --stat file list and truncating body
+[2026-12-11T06:24:18.088Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Prompt blocks: plans=0 notes=0 references=0 (+0 track-only archived, not prompted) (AI soft-excluded 0)
+[2026-12-11T06:24:18.088Z] INFO  [Summarizer] [trace=4ba854ed074f591a0179f7e44a04b923] Generating summary for commit c0f9f150
+[2026-12-11T06:24:18.088Z] INFO  [Summarizer] [trace=4ba854ed074f591a0179f7e44a04b923] Context: transcript=134, files=101, lines=9128+87
+[2026-12-11T06:24:18.088Z] WARN  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] First API attempt failed: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).. Retrying in 2000ms...
+[2026-12-11T06:24:20.089Z] INFO  [Summarizer] [trace=4ba854ed074f591a0179f7e44a04b923] Generating summary for commit c0f9f150
+[2026-12-11T06:24:20.089Z] INFO  [Summarizer] [trace=4ba854ed074f591a0179f7e44a04b923] Context: transcript=134, files=101, lines=9128+87
+[2026-12-11T06:24:20.089Z] ERROR [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] API call failed after retry: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).
+[2026-12-11T06:24:20.090Z] WARN  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Saving summary with empty topics + llm-failed marker for commit c0f9f150
+[2026-12-11T06:24:20.090Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] API summary generated (2.0s)
+[2026-12-11T06:24:20.091Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Plan registry scan: found 0 uncommitted slug(s) on main: []
+[2026-12-11T06:24:20.091Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Plan association: detected 0 slug(s) from transcripts: []
+[2026-12-11T06:24:20.091Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Note registry scan: found 0 uncommitted note(s) on main: []
+[2026-12-11T06:24:20.091Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Note association: detected 0 note(s): []
+[2026-12-11T06:24:20.092Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Reference association: detected 0 ref(s) for branch main
+[2026-12-11T06:24:20.099Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Summary built for c0f9f150: recap=no, topics=0, plans=absent, notes=absent, references=absent
+[2026-12-11T06:24:20.217Z] INFO  [MetadataManager] [trace=4ba854ed074f591a0179f7e44a04b923] Manifest updated: main/vanar-sena-c0f9f150.md (commit)
+[2026-12-11T06:24:20.217Z] INFO  [FolderStorage] [trace=4ba854ed074f591a0179f7e44a04b923] Markdown generated: main/vanar-sena-c0f9f150.md
+[2026-12-11T06:24:20.221Z] INFO  [FolderStorage] [trace=4ba854ed074f591a0179f7e44a04b923] Wrote 4 files, deleted 0 (Add summary for c0f9f150: vanar sena)
+[2026-12-11T06:24:20.221Z] INFO  [SummaryStore] [trace=4ba854ed074f591a0179f7e44a04b923] Summary stored successfully for commit c0f9f150
+[2026-12-11T06:24:20.227Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Summary stored successfully for commit c0f9f150 (128ms, 0 plans, 0 notes, 0 references)
+[2026-12-11T06:24:20.227Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] === Pipeline completed in 2.6s ===
+[2026-12-11T06:24:20.227Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] === Summary content (0 topics) ===
+[2026-12-11T06:24:20.232Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] Processed 1 queue entries
+[2026-12-11T06:24:20.232Z] INFO  [PushExecutor] [trace=4ba854ed074f591a0179f7e44a04b923] Post-queue push trigger: scheduling drain for 1 newly generated summar(ies)
+[2026-12-11T06:24:20.311Z] INFO  [GitOps] [trace=4ba854ed074f591a0179f7e44a04b923] Commit c0f9f150: vanar sena
+[2026-12-11T06:24:20.406Z] INFO  [StorageFactory] [trace=4ba854ed074f591a0179f7e44a04b923] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-11T06:24:20.483Z] INFO  [QueueWorker] [trace=4ba854ed074f591a0179f7e44a04b923] === Queue worker finished ===
+[2026-12-11T06:24:20.484Z] INFO  [SessionStartHook] [trace=4ba854ed074f591a0179f7e44a04b923] Briefing cache not warmed — nothing to brief on this branch
+[2026-12-11T06:24:20.509Z] INFO  [SessionSync] [trace=4ba854ed074f591a0179f7e44a04b923] session sync: not uploading — no API key configured
+[2026-12-11T06:24:20.950Z] INFO  [PrePushHook] [trace=a0910bd828bbeb48ca81cf72626ecced] pre-push hook: remote=origin budget=3000ms
+[2026-12-11T06:24:20.955Z] INFO  [RepoProfile] [trace=a0910bd828bbeb48ca81cf72626ecced] manual-disable read → false (by=manuallyDisabled, pid=48604, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)

@@ -6,6 +6,7 @@ using UnityEngine.UI;
 using Source.Combat;
 using Source.Interaction;
 using Source.Player;
+using Source.Quests;
 
 namespace Source.UI
 {
@@ -142,6 +143,13 @@ namespace Source.UI
         private void OnReplayPressed()
         {
             Time.timeScale = 1f;
+
+            CampaignProgressionManager campaignProgressionManager = FindAnyObjectByType<CampaignProgressionManager>();
+            if (campaignProgressionManager != null)
+            {
+                campaignProgressionManager.PrepareReplayCurrentChapter();
+            }
+
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 

@@ -6149,67 +6149,6 @@ MonoBehaviour:
   _activatedSpinSpeed: 320
   _activatedLiftHeight: 0.45
   _feedbackMessage: "Ancient Surya Seal awakened \u2014 a Rakshasa Guardian emerges!"
---- !u!1001 &466476456
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1933643029128028721, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1933643029128028721, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1933643029128028721, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -13
-      objectReference: {fileID: 0}
-    - target: {fileID: 1933643029128028721, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1933643029128028721, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1933643029128028721, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1933643029128028721, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1933643029128028721, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1933643029128028721, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1933643029128028721, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5723999091938488205, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
-      propertyPath: m_Name
-      value: Rama_Placeholder
-      objectReference: {fileID: 0}
-    - target: {fileID: 5723999091938488205, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: b23967b4f05ee4f689a90beeb2e5888b, type: 3}
 --- !u!1 &467029909
 GameObject:
   m_ObjectHideFlags: 0
@@ -26155,7 +26094,6 @@ SceneRoots:
   m_Roots:
   - {fileID: 610054766}
   - {fileID: 25056572}
-  - {fileID: 466476456}
   - {fileID: 561971079}
   - {fileID: 1568423029}
   - {fileID: 1176399563}

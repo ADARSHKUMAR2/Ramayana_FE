@@ -4,7 +4,7 @@
 		"/Users/adarsh/.cline/data/sessions/1796106164907_he02d/1796106164907_he02d.messages.json": {
 			"transcriptPath": "/Users/adarsh/.cline/data/sessions/1796106164907_he02d/1796106164907_he02d.messages.json",
 			"lineNumber": 1418,
-			"updatedAt": "2026-12-10T17:05:39.006Z"
+			"updatedAt": "2026-12-11T06:24:17.860Z"
 		},
 		"/Users/adarsh/.cline/data/sessions/1796117802460_98vtn/1796117802460_98vtn.messages.json": {
 			"transcriptPath": "/Users/adarsh/.cline/data/sessions/1796117802460_98vtn/1796117802460_98vtn.messages.json",
@@ -20,6 +20,21 @@
 			"transcriptPath": "/Users/adarsh/.gemini/antigravity/brain/6dfa6439-e244-482b-b187-955393e923aa/.system_generated/logs/transcript_full.jsonl",
 			"lineNumber": 2395,
 			"updatedAt": "2026-12-09T08:59:00Z"
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl",
+			"lineNumber": 1143,
+			"updatedAt": "2026-12-11T06:24:17.747Z"
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-23-43-01a263aa-2028-7350-8a95-81f5f4955f12.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-23-43-01a263aa-2028-7350-8a95-81f5f4955f12.jsonl",
+			"lineNumber": 51,
+			"updatedAt": "2026-12-11T06:24:17.758Z"
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-29-16-01a263af-32ac-7cc3-a128-92f13c574d99.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-29-16-01a263af-32ac-7cc3-a128-92f13c574d99.jsonl",
+			"lineNumber": 662,
+			"updatedAt": "2026-12-11T06:24:17.792Z"
 		}
 	}
 }
