@@ -14,6 +14,7 @@ namespace Source.UI
     /// <summary>
     /// Plays the Chapter 2 encounter reveal when the Rakshasa objective becomes active.
     /// The guardian enters the clearing, exchanges lines with Rama, then combat resumes.
+    /// A short defeat scene plays after the guardian is killed before gameplay resumes.
     /// </summary>
     public class ForestRakshasaIntroCutsceneController : MonoBehaviour
     {
@@ -43,6 +44,7 @@ namespace Source.UI
         private Animator _ramaAnimator;
         private RakshasaCombatAI _rakshasaAi;
         private EnemyAnimationDriver _rakshasaAnimationDriver;
+        private Health _rakshasaHealth;
         private CanvasGroup _hudCanvasGroup;
 
         private GameObject _overlayCanvas;
@@ -62,6 +64,7 @@ namespace Source.UI
         private bool _wasCameraControllerEnabled;
         private bool _wasRakshasaAiEnabled;
         private bool _hasStarted;
+        private bool _hasDefeatCutsceneStarted;
         private bool _skipRequested;
         private float _cutsceneElapsed;
 
@@ -74,14 +77,17 @@ namespace Source.UI
 
         private void OnEnable()
         {
+            ResolveReferences();
             QuestManager.OnObjectiveProgressChanged += OnObjectiveProgressChanged;
             Interactable.OnInteracted += OnInteractableInteracted;
+            Health.OnDefeated += OnHealthDefeated;
         }
 
         private void OnDisable()
         {
             QuestManager.OnObjectiveProgressChanged -= OnObjectiveProgressChanged;
             Interactable.OnInteracted -= OnInteractableInteracted;
+            Health.OnDefeated -= OnHealthDefeated;
         }
 
         private void Start()
@@ -179,6 +185,7 @@ namespace Source.UI
             {
                 if (_rakshasaAi == null) _rakshasaAi = _rakshasaTransform.GetComponent<RakshasaCombatAI>();
                 if (_rakshasaAnimationDriver == null) _rakshasaAnimationDriver = _rakshasaTransform.GetComponent<EnemyAnimationDriver>();
+                if (_rakshasaHealth == null) _rakshasaHealth = _rakshasaTransform.GetComponent<Health>();
             }
 
             if (_hudCanvasGroup == null)
@@ -324,6 +331,155 @@ namespace Source.UI
             }
 
             IsPlaying = false;
+        }
+
+        private void OnHealthDefeated(Health defeatedHealth)
+        {
+            if (_hasDefeatCutsceneStarted || defeatedHealth == null || defeatedHealth != _rakshasaHealth) return;
+
+            _hasDefeatCutsceneStarted = true;
+            StartCoroutine(PlayDefeatCutscene());
+        }
+
+        private IEnumerator PlayDefeatCutscene()
+        {
+            IsPlaying = true;
+            _skipRequested = false;
+            _cutsceneElapsed = 0f;
+            ResolveReferences();
+
+            if (_ramaTransform == null || _rakshasaTransform == null)
+            {
+                Debug.LogWarning("Forest Rakshasa defeat cutscene could not resolve Rama or NPC_RakshasaGuardian; continuing without the cutscene.");
+                IsPlaying = false;
+                yield break;
+            }
+
+            _wasPlayerControllerEnabled = _playerController != null && _playerController.enabled;
+            _wasPlayerCombatEnabled = _playerCombat != null && _playerCombat.enabled;
+            _wasInteractionControllerEnabled = _interactionController != null && _interactionController.enabled;
+            _wasAnimationDriverEnabled = _ramaAnimationDriver != null && _ramaAnimationDriver.enabled;
+            _wasCharacterControllerEnabled = _ramaCharacterController != null && _ramaCharacterController.enabled;
+            _wasCameraControllerEnabled = _cameraController != null && _cameraController.enabled;
+            _wasRakshasaAiEnabled = _rakshasaAi != null && _rakshasaAi.enabled;
+
+            if (_rakshasaAi != null) _rakshasaAi.enabled = false;
+            if (_playerController != null) _playerController.enabled = false;
+            if (_playerCombat != null) _playerCombat.enabled = false;
+            if (_interactionController != null) _interactionController.enabled = false;
+            if (_ramaAnimationDriver != null) _ramaAnimationDriver.enabled = false;
+            if (_ramaCharacterController != null) _ramaCharacterController.enabled = false;
+            if (_cameraController != null) _cameraController.enabled = false;
+            if (_ramaAnimator != null)
+            {
+                _ramaAnimator.SetFloat(MoveSpeedHash, 0f);
+                _ramaAnimator.SetBool(IsAimingHash, false);
+            }
+
+            SetHudVisibility(0f, false);
+            CreateOverlayUi();
+
+            // Let all Health.OnDefeated listeners run so the Rakshasa's death animation starts first.
+            yield return null;
+
+            Vector3 playerPosition = _ramaTransform.position;
+            Vector3 rakshasaPosition = _rakshasaTransform.position;
+            Vector3 betweenActors = rakshasaPosition - playerPosition;
+            betweenActors.y = 0f;
+            if (betweenActors.sqrMagnitude < 0.01f) betweenActors = _ramaTransform.forward;
+            Vector3 encounterDirection = betweenActors.normalized;
+
+            Vector3 midpoint = (playerPosition + rakshasaPosition) * 0.5f;
+            Vector3 cameraSide = _cameraTransform != null
+                ? Vector3.ProjectOnPlane(_cameraTransform.position - midpoint, Vector3.up).normalized
+                : Vector3.zero;
+            if (cameraSide.sqrMagnitude < 0.01f)
+            {
+                cameraSide = Vector3.Cross(encounterDirection, Vector3.up).normalized;
+            }
+
+            Vector3 lookTarget = midpoint + Vector3.up * 1.35f;
+            Transform cameraTransform = _cameraTransform != null
+                ? _cameraTransform
+                : (_cameraController != null ? _cameraController.transform : null);
+            Vector3 cameraStartPosition = cameraTransform != null ? cameraTransform.position : Vector3.zero;
+            Quaternion cameraStartRotation = cameraTransform != null ? cameraTransform.rotation : Quaternion.identity;
+            Vector3 cameraEndPosition = midpoint + cameraSide * 5.8f - encounterDirection * 0.7f + Vector3.up * 2.8f;
+            Quaternion cameraEndRotation = cameraTransform != null
+                ? Quaternion.LookRotation((lookTarget - cameraEndPosition).normalized, Vector3.up)
+                : Quaternion.identity;
+
+            SetCaption("THE GUARDIAN FALLS", "The Rakshasa collapses, and the forest falls quiet.");
+            yield return FadeCaption(0f, 1f, 0.25f);
+
+            float elapsed = 0f;
+            const float cameraMoveDuration = 0.9f;
+            while (elapsed < cameraMoveDuration && !_skipRequested)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / cameraMoveDuration));
+                if (cameraTransform != null)
+                {
+                    cameraTransform.position = Vector3.Lerp(cameraStartPosition, cameraEndPosition, t);
+                    cameraTransform.rotation = Quaternion.Slerp(cameraStartRotation, cameraEndRotation, t);
+                }
+
+                yield return null;
+            }
+
+            if (cameraTransform != null)
+            {
+                cameraTransform.position = cameraEndPosition;
+                cameraTransform.rotation = cameraEndRotation;
+            }
+
+            if (!_skipRequested)
+            {
+                yield return HoldCutscene(1.05f);
+                yield return ShowDialogueLine("LORD RAMA",
+                    "The sages may pray in peace. I must continue to the shrine.", _lineDuration);
+            }
+
+            if (!_skipRequested)
+            {
+                SetCaption("THE PATH AHEAD", "The ancient shrine waits beyond the clearing.");
+                yield return FadeCaption(0f, 1f, 0.22f);
+                yield return HoldCutscene(1.35f);
+            }
+
+            if (_captionGroup != null) _captionGroup.alpha = 0f;
+            yield return OpenLetterboxAndRestoreHud(0.55f);
+
+            if (_cameraController != null)
+            {
+                _cameraController.SnapBehindTarget(_ramaTransform.eulerAngles.y, _gameplayCameraPitch);
+                _cameraController.enabled = _wasCameraControllerEnabled;
+            }
+
+            if (_ramaCharacterController != null) _ramaCharacterController.enabled = _wasCharacterControllerEnabled;
+            if (_playerController != null) _playerController.enabled = _wasPlayerControllerEnabled;
+            if (_playerCombat != null) _playerCombat.enabled = _wasPlayerCombatEnabled;
+            if (_interactionController != null) _interactionController.enabled = _wasInteractionControllerEnabled;
+            if (_ramaAnimationDriver != null) _ramaAnimationDriver.enabled = _wasAnimationDriverEnabled;
+            if (_rakshasaAi != null) _rakshasaAi.enabled = _wasRakshasaAiEnabled;
+
+            if (_overlayCanvas != null)
+            {
+                Destroy(_overlayCanvas);
+                _overlayCanvas = null;
+            }
+
+            IsPlaying = false;
+        }
+
+        private IEnumerator HoldCutscene(float duration)
+        {
+            float elapsed = 0f;
+            while (elapsed < duration && !_skipRequested)
+            {
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
         }
 
         private IEnumerator ShowDialogueLine(string speaker, string line, float duration)
