@@ -4,6 +4,7 @@
     "references": [
         "Source.Quests",
         "Source.Combat",
+        "Source.Enemies",
         "Source.Interaction",
         "Source.Player",
         "Unity.InputSystem",

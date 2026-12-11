@@ -1,0 +1,479 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using Source.Combat;
+using Source.Enemies;
+using Source.Interaction;
+using Source.Player;
+using Source.Quests;
+
+namespace Source.UI
+{
+    /// <summary>
+    /// Plays the Chapter 2 encounter reveal when the Rakshasa objective becomes active.
+    /// The guardian enters the clearing, exchanges lines with Rama, then combat resumes.
+    /// </summary>
+    public class ForestRakshasaIntroCutsceneController : MonoBehaviour
+    {
+        [Header("Encounter")]
+        [SerializeField] private QuestObjectiveId _encounterObjectiveId = QuestObjectiveId.DefeatForestHostile;
+        [SerializeField, Min(1f)] private float _entryDistance = 7f;
+        [SerializeField, Min(0.5f)] private float _entryDuration = 2.6f;
+        [SerializeField, Min(1f)] private float _lineDuration = 3.1f;
+        [SerializeField] private bool _allowSkip = true;
+
+        [Header("Cinematic")]
+        [SerializeField, Min(0f)] private float _letterboxHeight = 82f;
+        [SerializeField, Min(1f)] private float _gameplayCameraPitch = 15f;
+
+        private static readonly int MoveSpeedHash = Animator.StringToHash("MoveSpeed");
+        private static readonly int IsAimingHash = Animator.StringToHash("IsAiming");
+
+        private Transform _ramaTransform;
+        private Transform _rakshasaTransform;
+        private CameraController _cameraController;
+        private Transform _cameraTransform;
+        private PlayerController _playerController;
+        private PlayerCombat _playerCombat;
+        private InteractionController _interactionController;
+        private RamaAnimationDriver _ramaAnimationDriver;
+        private CharacterController _ramaCharacterController;
+        private Animator _ramaAnimator;
+        private RakshasaCombatAI _rakshasaAi;
+        private EnemyAnimationDriver _rakshasaAnimationDriver;
+        private CanvasGroup _hudCanvasGroup;
+
+        private GameObject _overlayCanvas;
+        private RectTransform _topBar;
+        private RectTransform _bottomBar;
+        private CanvasGroup _captionGroup;
+        private TMP_Text _speakerText;
+        private TMP_Text _dialogueText;
+        private CanvasGroup _skipGroup;
+
+        private Vector3 _rakshasaHomePosition;
+        private bool _wasPlayerControllerEnabled;
+        private bool _wasPlayerCombatEnabled;
+        private bool _wasInteractionControllerEnabled;
+        private bool _wasAnimationDriverEnabled;
+        private bool _wasCharacterControllerEnabled;
+        private bool _wasCameraControllerEnabled;
+        private bool _wasRakshasaAiEnabled;
+        private bool _hasStarted;
+        private bool _skipRequested;
+        private float _cutsceneElapsed;
+
+        public bool IsPlaying { get; private set; }
+
+        private void Awake()
+        {
+            ResolveReferences();
+        }
+
+        private void OnEnable()
+        {
+            QuestManager.OnObjectiveProgressChanged += OnObjectiveProgressChanged;
+            Interactable.OnInteracted += OnInteractableInteracted;
+        }
+
+        private void OnDisable()
+        {
+            QuestManager.OnObjectiveProgressChanged -= OnObjectiveProgressChanged;
+            Interactable.OnInteracted -= OnInteractableInteracted;
+        }
+
+        private void Start()
+        {
+            ResolveReferences();
+
+            if (_rakshasaTransform != null)
+            {
+                _rakshasaHomePosition = _rakshasaTransform.position;
+                if (_rakshasaTransform.gameObject.activeSelf)
+                {
+                    _rakshasaTransform.gameObject.SetActive(false);
+                }
+            }
+        }
+
+        private void Update()
+        {
+            if (!IsPlaying) return;
+
+            _cutsceneElapsed += Time.deltaTime;
+            if (!_allowSkip || _cutsceneElapsed < 0.35f) return;
+
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && (keyboard.spaceKey.wasPressedThisFrame ||
+                                     keyboard.escapeKey.wasPressedThisFrame ||
+                                     keyboard.enterKey.wasPressedThisFrame))
+            {
+                _skipRequested = true;
+            }
+
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                _skipRequested = true;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_overlayCanvas != null)
+            {
+                Destroy(_overlayCanvas);
+            }
+        }
+
+        private void OnObjectiveProgressChanged(QuestManager questManager, int completedCount, int totalCount)
+        {
+            if (_hasStarted || questManager == null) return;
+            if (!questManager.IsObjectiveCurrentlyActive(_encounterObjectiveId)) return;
+
+            BeginEncounterCutscene();
+        }
+
+        private void OnInteractableInteracted(Interactable interactable)
+        {
+            if (interactable == null || interactable.ObjectiveId != QuestObjectiveId.ActivateAncientMechanism) return;
+            BeginEncounterCutscene();
+        }
+
+        private void BeginEncounterCutscene()
+        {
+            if (_hasStarted) return;
+            _hasStarted = true;
+            StartCoroutine(PlayEncounterCutscene());
+        }
+
+        private void ResolveReferences()
+        {
+            if (_ramaTransform == null)
+            {
+                GameObject player = GameObject.FindWithTag("Player");
+                if (player != null) _ramaTransform = player.transform;
+            }
+
+            if (_rakshasaTransform == null)
+            {
+                GameObject rakshasa = GameObject.Find("NPC_RakshasaGuardian");
+                if (rakshasa != null) _rakshasaTransform = rakshasa.transform;
+            }
+
+            if (_cameraController == null) _cameraController = FindAnyObjectByType<CameraController>();
+            if (_cameraTransform == null && Camera.main != null) _cameraTransform = Camera.main.transform;
+
+            if (_ramaTransform != null)
+            {
+                if (_playerController == null) _playerController = _ramaTransform.GetComponent<PlayerController>();
+                if (_playerCombat == null) _playerCombat = _ramaTransform.GetComponent<PlayerCombat>();
+                if (_interactionController == null) _interactionController = _ramaTransform.GetComponent<InteractionController>();
+                if (_ramaAnimationDriver == null) _ramaAnimationDriver = _ramaTransform.GetComponent<RamaAnimationDriver>();
+                if (_ramaCharacterController == null) _ramaCharacterController = _ramaTransform.GetComponent<CharacterController>();
+                if (_ramaAnimator == null) _ramaAnimator = _ramaTransform.GetComponent<Animator>();
+            }
+
+            if (_rakshasaTransform != null)
+            {
+                if (_rakshasaAi == null) _rakshasaAi = _rakshasaTransform.GetComponent<RakshasaCombatAI>();
+                if (_rakshasaAnimationDriver == null) _rakshasaAnimationDriver = _rakshasaTransform.GetComponent<EnemyAnimationDriver>();
+            }
+
+            if (_hudCanvasGroup == null)
+            {
+                GameHudController hud = FindAnyObjectByType<GameHudController>();
+                if (hud != null)
+                {
+                    Transform safeArea = hud.transform.Find("SafeArea");
+                    Transform target = safeArea != null ? safeArea : hud.transform;
+                    _hudCanvasGroup = target.GetComponent<CanvasGroup>();
+                    if (_hudCanvasGroup == null) _hudCanvasGroup = target.gameObject.AddComponent<CanvasGroup>();
+                }
+            }
+        }
+
+        private IEnumerator PlayEncounterCutscene()
+        {
+            IsPlaying = true;
+            _skipRequested = false;
+            _cutsceneElapsed = 0f;
+            ResolveReferences();
+
+            if (_ramaTransform == null || _rakshasaTransform == null)
+            {
+                Debug.LogWarning("Forest Rakshasa cutscene could not resolve Rama or NPC_RakshasaGuardian; encounter continuing without the cutscene.");
+                IsPlaying = false;
+                yield break;
+            }
+
+            _wasPlayerControllerEnabled = _playerController != null && _playerController.enabled;
+            _wasPlayerCombatEnabled = _playerCombat != null && _playerCombat.enabled;
+            _wasInteractionControllerEnabled = _interactionController != null && _interactionController.enabled;
+            _wasAnimationDriverEnabled = _ramaAnimationDriver != null && _ramaAnimationDriver.enabled;
+            _wasCharacterControllerEnabled = _ramaCharacterController != null && _ramaCharacterController.enabled;
+            _wasCameraControllerEnabled = _cameraController != null && _cameraController.enabled;
+            _wasRakshasaAiEnabled = _rakshasaAi != null && _rakshasaAi.enabled;
+
+            if (!_rakshasaTransform.gameObject.activeSelf) _rakshasaTransform.gameObject.SetActive(true);
+            if (_rakshasaAi != null) _rakshasaAi.enabled = false;
+
+            if (_playerController != null) _playerController.enabled = false;
+            if (_playerCombat != null) _playerCombat.enabled = false;
+            if (_interactionController != null) _interactionController.enabled = false;
+            if (_ramaAnimationDriver != null) _ramaAnimationDriver.enabled = false;
+            if (_ramaCharacterController != null) _ramaCharacterController.enabled = false;
+            if (_cameraController != null) _cameraController.enabled = false;
+            if (_ramaAnimator != null)
+            {
+                _ramaAnimator.SetFloat(MoveSpeedHash, 0f);
+                _ramaAnimator.SetBool(IsAimingHash, false);
+            }
+            SetHudVisibility(0f, false);
+            CreateOverlayUi();
+
+            Vector3 playerPosition = _ramaTransform.position;
+            Vector3 toRakshasa = _rakshasaHomePosition - playerPosition;
+            toRakshasa.y = 0f;
+            if (toRakshasa.sqrMagnitude < 0.01f) toRakshasa = _ramaTransform.forward;
+            Vector3 encounterDirection = toRakshasa.normalized;
+            Vector3 sideDirection = Vector3.Cross(encounterDirection, Vector3.up).normalized;
+            Quaternion originalRamaRotation = _ramaTransform.rotation;
+            Quaternion faceRakshasaRotation = Quaternion.LookRotation(encounterDirection, Vector3.up);
+
+            Vector3 rakshasaStart = _rakshasaHomePosition + encounterDirection * _entryDistance;
+            rakshasaStart.y = _rakshasaHomePosition.y;
+            _rakshasaTransform.position = rakshasaStart;
+            _rakshasaTransform.rotation = Quaternion.LookRotation(-encounterDirection, Vector3.up);
+
+            Transform cameraTransform = _cameraTransform != null
+                ? _cameraTransform
+                : (_cameraController != null ? _cameraController.transform : null);
+            Vector3 lookTargetStart = Vector3.Lerp(playerPosition + Vector3.up * 1.45f,
+                rakshasaStart + Vector3.up * 1.6f, 0.54f);
+            Vector3 lookTargetEnd = Vector3.Lerp(playerPosition + Vector3.up * 1.45f,
+                _rakshasaHomePosition + Vector3.up * 1.6f, 0.54f);
+            Vector3 cameraStart = playerPosition + Vector3.up * 3.1f - encounterDirection * 7.4f + sideDirection * 4.5f;
+            Vector3 cameraEnd = playerPosition + Vector3.up * 2.35f - encounterDirection * 5.4f + sideDirection * 1.8f;
+            if (cameraTransform != null)
+            {
+                cameraTransform.position = cameraStart;
+                cameraTransform.LookAt(lookTargetStart);
+            }
+
+            SetCaption("CHAPTER II  •  THE SHADOW IN DANDARANYA",
+                "The ancient seal flares. A roar breaks the forest silence.");
+            yield return FadeCaption(0f, 1f, 0.35f);
+
+            if (_rakshasaAnimationDriver != null) _rakshasaAnimationDriver.SetMoveSpeed(1f);
+            float elapsed = 0f;
+            while (elapsed < _entryDuration && !_skipRequested)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / Mathf.Max(0.01f, _entryDuration)));
+                _rakshasaTransform.position = Vector3.Lerp(rakshasaStart, _rakshasaHomePosition, t);
+                _ramaTransform.rotation = Quaternion.Slerp(originalRamaRotation, faceRakshasaRotation, Mathf.Clamp01(t * 1.4f));
+
+                if (cameraTransform != null)
+                {
+                    cameraTransform.position = Vector3.Lerp(cameraStart, cameraEnd, t);
+                    cameraTransform.LookAt(Vector3.Lerp(lookTargetStart, lookTargetEnd, t));
+                }
+
+                yield return null;
+            }
+
+            _rakshasaTransform.position = _rakshasaHomePosition;
+            _rakshasaTransform.rotation = Quaternion.LookRotation(-encounterDirection, Vector3.up);
+            if (_rakshasaAnimationDriver != null) _rakshasaAnimationDriver.SetMoveSpeed(0f);
+            _ramaTransform.rotation = faceRakshasaRotation;
+            if (cameraTransform != null) cameraTransform.LookAt(lookTargetEnd);
+
+            if (!_skipRequested)
+            {
+                yield return ShowDialogueLine("RAKSHASA GUARDIAN",
+                    "The sages' fires end today. This forest is mine!", _lineDuration);
+                yield return ShowDialogueLine("LORD RAMA",
+                    "Why have you come into my forest? Leave the sages in peace.", _lineDuration);
+                yield return ShowDialogueLine("RAKSHASA GUARDIAN",
+                    "Then face me, prince. No one defies me here!", _lineDuration);
+                yield return new WaitForSeconds(0.35f);
+            }
+
+            if (_captionGroup != null) _captionGroup.alpha = 0f;
+            yield return OpenLetterboxAndRestoreHud(0.55f);
+
+            if (_cameraController != null)
+            {
+                _cameraController.SnapBehindTarget(faceRakshasaRotation.eulerAngles.y, _gameplayCameraPitch);
+                _cameraController.enabled = _wasCameraControllerEnabled;
+            }
+
+            if (_ramaCharacterController != null) _ramaCharacterController.enabled = _wasCharacterControllerEnabled;
+            if (_playerController != null) _playerController.enabled = _wasPlayerControllerEnabled;
+            if (_playerCombat != null) _playerCombat.enabled = _wasPlayerCombatEnabled;
+            if (_interactionController != null) _interactionController.enabled = _wasInteractionControllerEnabled;
+            if (_ramaAnimationDriver != null) _ramaAnimationDriver.enabled = _wasAnimationDriverEnabled;
+            if (_rakshasaAi != null) _rakshasaAi.enabled = _wasRakshasaAiEnabled;
+
+            if (_overlayCanvas != null)
+            {
+                Destroy(_overlayCanvas);
+                _overlayCanvas = null;
+            }
+
+            IsPlaying = false;
+        }
+
+        private IEnumerator ShowDialogueLine(string speaker, string line, float duration)
+        {
+            if (_skipRequested) yield break;
+            SetCaption(speaker, line);
+            yield return FadeCaption(_captionGroup != null ? _captionGroup.alpha : 0f, 1f, 0.22f);
+
+            float elapsed = 0f;
+            while (elapsed < duration && !_skipRequested)
+            {
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            if (!_skipRequested) yield return FadeCaption(1f, 0f, 0.25f);
+        }
+
+        private IEnumerator FadeCaption(float from, float to, float duration)
+        {
+            if (_captionGroup == null) yield break;
+            float elapsed = 0f;
+            while (elapsed < duration && !_skipRequested)
+            {
+                elapsed += Time.deltaTime;
+                _captionGroup.alpha = Mathf.Lerp(from, to, Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration)));
+                yield return null;
+            }
+
+            _captionGroup.alpha = _skipRequested ? 0f : to;
+        }
+
+        private IEnumerator OpenLetterboxAndRestoreHud(float duration)
+        {
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
+                float height = Mathf.Lerp(_letterboxHeight, 0f, t);
+                if (_topBar != null) _topBar.sizeDelta = new Vector2(0f, height);
+                if (_bottomBar != null) _bottomBar.sizeDelta = new Vector2(0f, height);
+                SetHudVisibility(t, t >= 1f);
+                if (_skipGroup != null) _skipGroup.alpha = 0f;
+                yield return null;
+            }
+
+            SetHudVisibility(1f, true);
+        }
+
+        private void SetHudVisibility(float alpha, bool interactable)
+        {
+            if (_hudCanvasGroup == null) return;
+            _hudCanvasGroup.alpha = alpha;
+            _hudCanvasGroup.interactable = interactable;
+            _hudCanvasGroup.blocksRaycasts = interactable;
+        }
+
+        private void SetCaption(string speaker, string line)
+        {
+            if (_speakerText != null) _speakerText.text = speaker;
+            if (_dialogueText != null) _dialogueText.text = line;
+        }
+
+        private void CreateOverlayUi()
+        {
+            if (_overlayCanvas != null) return;
+
+            _overlayCanvas = new GameObject("ForestRakshasaCutsceneOverlay");
+            Canvas canvas = _overlayCanvas.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 150;
+
+            CanvasScaler scaler = _overlayCanvas.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            GameObject top = new GameObject("TopLetterboxBar", typeof(RectTransform), typeof(Image));
+            top.transform.SetParent(_overlayCanvas.transform, false);
+            _topBar = top.GetComponent<RectTransform>();
+            _topBar.anchorMin = new Vector2(0f, 1f);
+            _topBar.anchorMax = new Vector2(1f, 1f);
+            _topBar.pivot = new Vector2(0.5f, 1f);
+            _topBar.sizeDelta = new Vector2(0f, _letterboxHeight);
+            top.GetComponent<Image>().color = new Color(0.025f, 0.018f, 0.016f, 0.94f);
+
+            GameObject bottom = new GameObject("BottomLetterboxBar", typeof(RectTransform), typeof(Image));
+            bottom.transform.SetParent(_overlayCanvas.transform, false);
+            _bottomBar = bottom.GetComponent<RectTransform>();
+            _bottomBar.anchorMin = new Vector2(0f, 0f);
+            _bottomBar.anchorMax = new Vector2(1f, 0f);
+            _bottomBar.pivot = new Vector2(0.5f, 0f);
+            _bottomBar.sizeDelta = new Vector2(0f, _letterboxHeight);
+            bottom.GetComponent<Image>().color = new Color(0.025f, 0.018f, 0.016f, 0.94f);
+
+            GameObject caption = new GameObject("EncounterCaption", typeof(RectTransform), typeof(CanvasGroup));
+            caption.transform.SetParent(_overlayCanvas.transform, false);
+            RectTransform captionRect = caption.GetComponent<RectTransform>();
+            captionRect.anchorMin = new Vector2(0.5f, 0f);
+            captionRect.anchorMax = new Vector2(0.5f, 0f);
+            captionRect.pivot = new Vector2(0.5f, 0f);
+            captionRect.anchoredPosition = new Vector2(0f, _letterboxHeight + 14f);
+            captionRect.sizeDelta = new Vector2(1420f, 130f);
+            _captionGroup = caption.GetComponent<CanvasGroup>();
+            _captionGroup.alpha = 0f;
+
+            GameObject speaker = new GameObject("SpeakerText", typeof(RectTransform), typeof(TextMeshProUGUI));
+            speaker.transform.SetParent(caption.transform, false);
+            RectTransform speakerRect = speaker.GetComponent<RectTransform>();
+            speakerRect.anchorMin = new Vector2(0f, 0.66f);
+            speakerRect.anchorMax = new Vector2(1f, 1f);
+            speakerRect.offsetMin = Vector2.zero;
+            speakerRect.offsetMax = Vector2.zero;
+            _speakerText = speaker.GetComponent<TextMeshProUGUI>();
+            _speakerText.fontSize = 22f;
+            _speakerText.fontStyle = FontStyles.Bold;
+            _speakerText.alignment = TextAlignmentOptions.Center;
+            _speakerText.color = new Color(0.98f, 0.81f, 0.4f, 1f);
+
+            GameObject dialogue = new GameObject("DialogueText", typeof(RectTransform), typeof(TextMeshProUGUI));
+            dialogue.transform.SetParent(caption.transform, false);
+            RectTransform dialogueRect = dialogue.GetComponent<RectTransform>();
+            dialogueRect.anchorMin = new Vector2(0f, 0f);
+            dialogueRect.anchorMax = new Vector2(1f, 0.66f);
+            dialogueRect.offsetMin = Vector2.zero;
+            dialogueRect.offsetMax = Vector2.zero;
+            _dialogueText = dialogue.GetComponent<TextMeshProUGUI>();
+            _dialogueText.fontSize = 28f;
+            _dialogueText.alignment = TextAlignmentOptions.Center;
+            _dialogueText.color = new Color(0.96f, 0.93f, 0.86f, 1f);
+
+            if (_allowSkip)
+            {
+                GameObject skip = new GameObject("SkipHint", typeof(RectTransform), typeof(CanvasGroup), typeof(TextMeshProUGUI));
+                skip.transform.SetParent(_overlayCanvas.transform, false);
+                RectTransform skipRect = skip.GetComponent<RectTransform>();
+                skipRect.anchorMin = new Vector2(1f, 0f);
+                skipRect.anchorMax = new Vector2(1f, 0f);
+                skipRect.pivot = new Vector2(1f, 0f);
+                skipRect.anchoredPosition = new Vector2(-36f, 20f);
+                skipRect.sizeDelta = new Vector2(360f, 38f);
+                _skipGroup = skip.GetComponent<CanvasGroup>();
+                _skipGroup.alpha = 0.78f;
+                TMP_Text skipText = skip.GetComponent<TextMeshProUGUI>();
+                skipText.text = "Press Space or Click to Skip";
+                skipText.fontSize = 18f;
+                skipText.alignment = TextAlignmentOptions.Right;
+                skipText.color = new Color(0.92f, 0.86f, 0.72f, 0.9f);
+            }
+        }
+    }
+}
