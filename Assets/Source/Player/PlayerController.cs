@@ -169,7 +169,9 @@ namespace Source.Player
 
         private void UpdateGroundedState()
         {
-            IsGrounded = _characterControllerComponent.isGrounded;
+            // Ignore floor contact while still rising so jump leave/land don't fight.
+            bool grounded = _characterControllerComponent.isGrounded && _velocity.y <= 0f;
+            IsGrounded = grounded;
 
             if (IsGrounded && _velocity.y < 0f)
             {

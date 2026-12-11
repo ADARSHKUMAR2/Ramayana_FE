@@ -3,10 +3,10 @@
 	"cursors": {
 		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl": {
 			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl",
-			"lineNumber": 3535,
-			"updatedAt": "2026-12-11T08:18:38.292Z",
+			"lineNumber": 4385,
+			"updatedAt": "2026-12-11T09:25:08.324Z",
 			"extractors": {
-				"skills": 3535
+				"skills": 4385
 			}
 		},
 		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-23-43-01a263aa-2028-7350-8a95-81f5f4955f12.jsonl": {
@@ -35,10 +35,35 @@
 		},
 		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T13-08-50-01a2640a-5adc-7862-8e31-86036f549f0f.jsonl": {
 			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T13-08-50-01a2640a-5adc-7862-8e31-86036f549f0f.jsonl",
-			"lineNumber": 901,
-			"updatedAt": "2026-12-11T08:18:38.414Z",
+			"lineNumber": 1279,
+			"updatedAt": "2026-12-11T09:25:08.470Z",
 			"extractors": {
-				"skills": 901
+				"skills": 1279
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T14-06-10-01a2643e-d93e-79b1-93b6-98a5ea3e6086.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T14-06-10-01a2643e-d93e-79b1-93b6-98a5ea3e6086.jsonl",
+			"lineNumber": 232,
+			"updatedAt": "2026-12-11T09:25:08.494Z",
+			"extractors": {
+				"skills": 232
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T14-36-37-01a2645a-b98d-7e63-8687-01ea950d70e8.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T14-36-37-01a2645a-b98d-7e63-8687-01ea950d70e8.jsonl",
+			"lineNumber": 3,
+			"updatedAt": "2026-12-11T09:25:08.497Z",
+			"extractors": {
+				"skills": 3
+			}
+		},
+		"/Users/adarsh/.cursor/projects/Users-adarsh-Ramayana-FE/agent-transcripts/d95057eb-2831-461b-b70e-b0bc1845040f/d95057eb-2831-461b-b70e-b0bc1845040f.jsonl": {
+			"transcriptPath": "/Users/adarsh/.cursor/projects/Users-adarsh-Ramayana-FE/agent-transcripts/d95057eb-2831-461b-b70e-b0bc1845040f/d95057eb-2831-461b-b70e-b0bc1845040f.jsonl",
+			"lineNumber": 13,
+			"updatedAt": "2026-12-11T09:33:44.622Z",
+			"extractors": {
+				"skills": 13,
+				"owners": 13
 			}
 		}
 	}

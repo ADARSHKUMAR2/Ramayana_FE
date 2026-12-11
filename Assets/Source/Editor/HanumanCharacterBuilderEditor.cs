@@ -551,8 +551,7 @@ namespace Source.Editor
 
             AnimatorStateTransition jumpToLoco = jumpState.AddTransition(locomotionState);
             jumpToLoco.AddCondition(AnimatorConditionMode.If, 0f, "IsGrounded");
-            jumpToLoco.hasExitTime = true;
-            jumpToLoco.exitTime = 0.80f;
+            jumpToLoco.hasExitTime = false;
             jumpToLoco.duration = 0.14f;
 
             // Attack (Gada Smash)

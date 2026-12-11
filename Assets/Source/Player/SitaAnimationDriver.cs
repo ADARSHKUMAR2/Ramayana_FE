@@ -121,6 +121,7 @@ namespace Source.Player
         private void OnPlayerJumped()
         {
             if (CurrentPoseState == SitaPoseState.Defeated || _animatorComponent == null) return;
+            _animatorComponent.SetBool(IsGroundedHash, false);
             _animatorComponent.SetTrigger(JumpTriggerHash);
         }
 

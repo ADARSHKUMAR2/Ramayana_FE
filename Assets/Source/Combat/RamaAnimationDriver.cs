@@ -147,6 +147,7 @@ namespace Source.Combat
         private void OnPlayerJumped()
         {
             if (_isDefeated || _animatorComponent == null) return;
+            _animatorComponent.SetBool(IsGroundedHash, false);
             _animatorComponent.SetTrigger(JumpTriggerHash);
         }
 

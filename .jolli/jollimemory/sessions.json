@@ -1,4 +1,11 @@
 {
 	"version": 1,
-	"sessions": {}
+	"sessions": {
+		"d95057eb-2831-461b-b70e-b0bc1845040f": {
+			"sessionId": "d95057eb-2831-461b-b70e-b0bc1845040f",
+			"transcriptPath": "/Users/adarsh/.cursor/projects/Users-adarsh-Ramayana-FE/agent-transcripts/d95057eb-2831-461b-b70e-b0bc1845040f/d95057eb-2831-461b-b70e-b0bc1845040f.jsonl",
+			"updatedAt": "2026-12-11T09:33:44.282Z",
+			"source": "claude"
+		}
+	}
 }

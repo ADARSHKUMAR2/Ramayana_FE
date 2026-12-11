@@ -148,8 +148,8 @@ namespace Source.Player
         private void OnPlayerJumped()
         {
             if (_animatorComponent == null || CurrentPoseState == HanumanPoseState.Defeated) return;
-            _animatorComponent.SetTrigger(JumpTriggerHash);
             _animatorComponent.SetBool(IsGroundedHash, false);
+            _animatorComponent.SetTrigger(JumpTriggerHash);
         }
 
         private void OnPlayerLanded()
