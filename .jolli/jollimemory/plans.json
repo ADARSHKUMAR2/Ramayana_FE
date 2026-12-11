@@ -1,0 +1,30 @@
+{
+	"version": 1,
+	"plans": {},
+	"skills": {
+		"codex:using-unity": {
+			"source": "codex",
+			"skill": "using-unity",
+			"entryPaths": [
+				"tool"
+			],
+			"invocations": [
+				{
+					"at": "2026-12-11T06:36:21.615Z",
+					"ok": true,
+					"entryPath": "tool"
+				}
+			],
+			"invocationCount": 1,
+			"firstUsedAt": "2026-12-11T06:36:21.615Z",
+			"lastUsedAt": "2026-12-11T06:36:21.615Z",
+			"detection": "heuristic",
+			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/using-unity-75558fbf.md",
+			"commitHash": "c05d411fb5b9779c6941edafd204a2ff20eb3682",
+			"contentHashAtCommit": "891a0f85eff1728512798930f710683f58cc99fd727324e044fd6396d67b706c",
+			"archivedTotals": {
+				"invocationCount": 1
+			}
+		}
+	}
+}

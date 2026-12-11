@@ -15,8 +15,9 @@ MonoBehaviour:
   _chapterId: ch2-the-sages-mission
   _chapterNumber: 2
   _title: The Sage's Mission
-  _synopsis: Accompany Sage Vishvamitra into the Dandakaranya forest trail, uncover signs of disturbance, and confront the Rakshasa threat.
-  _completionSummary: "The forest mission is complete. Rama and Lakshmana continue toward Mithila."
+  _synopsis: "Leaving Ayodhya behind, Rama answers Sage Vishvamitra\u2019s call and enters the deep forests of Dandakaranya, where ancient trails wind beneath a dense canopy and forgotten shrines lie hidden among the trees. The sage\u2019s journey has led him far from the safety of the palace\u2014and into a wilderness unsettled by a growing Rakshasa threat.\n\nAlong the forest path, signs of disturbance tell a troubling story: sacred places have been scorched, old relics left behind, and the quiet of the hermitages broken. At an ancient shrine, a sealed mechanism guards a power that may reveal what has taken hold of the forest. Rama must follow the clues, master the mechanism, and face the warrior standing in the way.\n\nTrace the trail through Dandakaranya, investigate the signs of the disturbance, awaken the ancient forest mechanism, defeat the Rakshasa guardian, and reach the shrine."
+  _completionSummary: The forest mission is complete. Rama and Lakshmana continue toward Mithila.
+  _chapterImage: {fileID: 0}
   _mainQuests:
   - {fileID: 11400000, guid: 86e6fdf0a8c104dbb899461c2cd4e254, type: 2}
   _optionalQuests: []
