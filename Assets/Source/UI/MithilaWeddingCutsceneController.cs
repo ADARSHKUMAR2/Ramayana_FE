@@ -53,15 +53,21 @@ namespace Source.UI
             PlayerController pc = _ramaTransform != null ? _ramaTransform.GetComponent<PlayerController>() : null;
             PlayerCombat combat = _ramaTransform != null ? _ramaTransform.GetComponent<PlayerCombat>() : null;
             RamaAnimationDriver driver = _ramaTransform != null ? _ramaTransform.GetComponent<RamaAnimationDriver>() : null;
+            CharacterController ramaCc = _ramaTransform != null ? _ramaTransform.GetComponent<CharacterController>() : null;
+            CharacterController sitaCc = _sitaTransform != null ? _sitaTransform.GetComponent<CharacterController>() : null;
             CameraController camCtrl = FindAnyObjectByType<CameraController>();
 
             if (pc != null) pc.enabled = false;
             if (combat != null) combat.enabled = false;
             if (driver != null) driver.enabled = false;
+            if (ramaCc != null) ramaCc.enabled = false;
+            if (sitaCc != null) sitaCc.enabled = false;
             if (camCtrl != null) camCtrl.enabled = false;
 
             Animator ramaAnim = _ramaTransform != null ? _ramaTransform.GetComponent<Animator>() : null;
             Animator sitaAnim = _sitaTransform != null ? _sitaTransform.GetComponent<Animator>() : null;
+            Transform ramaBowTr = _ramaTransform != null ? _ramaTransform.Find("Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/BowHandSocket/Kodanda_Bow") : null;
+            if (ramaBowTr != null) ramaBowTr.gameObject.SetActive(false);
 
             if (_ramaTransform != null && _sitaTransform != null)
             {
@@ -104,6 +110,7 @@ namespace Source.UI
 
             if (ramaAnim != null) ramaAnim.SetBool(IsNamasteHash, false);
             if (sitaAnim != null) sitaAnim.SetInteger(PoseStateHash, 0);
+            if (ramaBowTr != null) ramaBowTr.gameObject.SetActive(true);
 
             _isPlaying = false;
             onCompleted?.Invoke();

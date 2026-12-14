@@ -80,12 +80,14 @@ namespace Source.Quests
         private void OnEnable()
         {
             Interactable.OnInteracted += OnInteractableInteracted;
+            DialogueSequenceInteractable.OnDialogueSequenceCompleted += OnDialogueSequenceCompleted;
             PinakaBowChallengeController.OnPinakaChallengeCompleted += CompleteObjective;
         }
 
         private void OnDisable()
         {
             Interactable.OnInteracted -= OnInteractableInteracted;
+            DialogueSequenceInteractable.OnDialogueSequenceCompleted -= OnDialogueSequenceCompleted;
             PinakaBowChallengeController.OnPinakaChallengeCompleted -= CompleteObjective;
         }
 
@@ -199,6 +201,12 @@ namespace Source.Quests
         {
             if (interactable == null || !interactable.AutoCompleteObjectiveOnInteract) return;
             CompleteObjective(interactable.ObjectiveId);
+        }
+
+        private void OnDialogueSequenceCompleted(DialogueSequenceInteractable dialogueInteractable)
+        {
+            if (dialogueInteractable == null || !dialogueInteractable.CompleteObjectiveWhenFinished) return;
+            CompleteObjective(dialogueInteractable.ObjectiveId);
         }
 
         private void RefreshInteractableAvailability()

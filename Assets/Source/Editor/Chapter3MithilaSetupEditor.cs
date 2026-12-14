@@ -393,8 +393,8 @@ namespace Source.Editor
 
             SphereCollider trigger = npc.AddComponent<SphereCollider>();
             trigger.isTrigger = true;
-            trigger.center = new Vector3(0f, 1.0f, 0f);
-            trigger.radius = 3.2f;
+            trigger.center = new Vector3(0f, 0.4f, 0f);
+            trigger.radius = objName == "NPC_GoddessSita" ? 4.2f : 3.4f;
 
             DialogueSequenceInteractable dialogue = npc.AddComponent<DialogueSequenceInteractable>();
             SerializedObject so = new SerializedObject(dialogue);
