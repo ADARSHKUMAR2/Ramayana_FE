@@ -84,6 +84,7 @@ namespace Source.Editor
             CreateEventSystem();
             InstantiateAndWireHud(player, questManager);
             CreateIntroCutscene(player.transform, palace.transform, mainCam);
+            CreateDepartureCutscene(envRoot, player.transform, palace.GetComponentInChildren<PalaceGateController>(true));
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, Chapter1ScenePath);
@@ -330,8 +331,8 @@ namespace Source.Editor
                 false,
                 new[]
                 {
-                    "Rama, my son... bound by my ancient vow, my heart breaks before Queen Kaikeyi's stern decree.",
-                    "Hear Queen Kaikeyi beside the throne, seek Guru Vashishtha's counsel, and test your bow at the eastern range."
+                    "Ayodhya rests in peace, Rama, yet word has arrived that Sage Vishvamitra seeks your aid against forest rakshasas.",
+                    "Converse with Queen Kaikeyi if you wish, receive Guru Vashishtha's counsel, and test your bow at the eastern range."
                 });
 
             CreateDialogueNpc(
@@ -352,9 +353,8 @@ namespace Source.Editor
                 false,
                 new[]
                 {
-                    "By the two sacred boons King Dasharatha once swore to me, the crown of Ayodhya belongs to my son Bharata.",
-                    "Hear my royal command, Rama: relinquish the throne and depart into forest exile for fourteen years.",
-                    "Go without delay—honor your father's pledge, seek Guru Vashishtha's blessing, and take up your bow beyond the gates."
+                    "Walk with steady grace, Rama—all of Ayodhya takes pride in your calm restraint and devotion to Dharma.",
+                    "Seek Guru Vashishtha's blessing and sharpen your aim at the eastern range before answering the great sage at our gates."
                 });
 
             CreateDialogueNpc(
@@ -667,6 +667,30 @@ namespace Source.Editor
             so.FindProperty("_ramaTransform").objectReferenceValue = ramaTransform;
             so.FindProperty("_palaceRoot").objectReferenceValue = palaceTransform;
             so.FindProperty("_cameraController").objectReferenceValue = mainCam != null ? mainCam.GetComponent<CameraController>() : null;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void CreateDepartureCutscene(Transform envRoot, Transform ramaTransform, PalaceGateController gateController)
+        {
+            GameObject lakshmanPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Characters/Lakshmana_Character.prefab");
+            Transform lakshTransform = null;
+            if (lakshmanPrefab != null)
+            {
+                GameObject lakshObj = (GameObject)PrefabUtility.InstantiatePrefab(lakshmanPrefab);
+                lakshObj.name = "Cutscene_Lakshmana";
+                lakshObj.SetActive(false);
+                lakshTransform = lakshObj.transform;
+            }
+
+            GameObject departureObj = new GameObject("AyodhyaDepartureCutscene");
+            AyodhyaDepartureCutsceneController departure = departureObj.AddComponent<AyodhyaDepartureCutsceneController>();
+
+            SerializedObject so = new SerializedObject(departure);
+            so.FindProperty("_ramaTransform").objectReferenceValue = ramaTransform;
+            so.FindProperty("_lakshmanaTransform").objectReferenceValue = lakshTransform;
+            so.FindProperty("_kingDasharathaTransform").objectReferenceValue = envRoot != null ? envRoot.Find("NPC_KingDasharatha") : null;
+            so.FindProperty("_vishvamitraTransform").objectReferenceValue = envRoot != null ? envRoot.Find("NPC_SageVishvamitra") : null;
+            so.FindProperty("_palaceGateController").objectReferenceValue = gateController;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

@@ -5205,6 +5205,7 @@ MonoBehaviour:
   _sourceMode: 0
   _requiredCount: 1
   _progressLabelFormat: 
+  _trackedTargets: []
 --- !u!1 &426098371
 GameObject:
   m_ObjectHideFlags: 0
@@ -6090,12 +6091,8 @@ MonoBehaviour:
   _highlightDuration: 0.3
   _speakerName: Queen Kaikeyi
   _dialogueLines:
-  - By the two sacred boons King Dasharatha once swore to me, the crown of Ayodhya
-    belongs to my son Bharata.
-  - 'Hear my royal command, Rama: relinquish the throne and depart into forest exile
-    for fourteen years.'
-  - "Go without delay\u2014honor your father's pledge, seek Guru Vashishtha's blessing,
-    and take up your bow beyond the gates."
+  - "Walk with steady grace, Rama\u2014all of Ayodhya takes pride in your calm restraint and devotion to Dharma."
+  - Seek Guru Vashishtha's blessing and sharpen your aim at the eastern range before answering the great sage at our gates.
   _stepId: RoyalCourt
   _completeObjectiveWhenFinished: 0
   _isOptionalLoreCard: 0
@@ -11524,10 +11521,8 @@ MonoBehaviour:
   _highlightDuration: 0.3
   _speakerName: Solar Dynasty Edict
   _dialogueLines:
-  - 'Carved in sandstone: ''In the lineage of Ikshvaku, a ruler''s word stands unshaken
-    as the mountain peaks.'''
-  - '''May Ayodhya stand as a beacon of truth, courage, and sanctuary across all
-    lands.'''
+  - 'Carved in sandstone: ''In the lineage of Ikshvaku, a ruler''s word stands unshaken as the mountain peaks.'''
+  - '''May Ayodhya stand as a beacon of truth, courage, and sanctuary across all lands.'''
   _stepId: SuryaLore
   _completeObjectiveWhenFinished: 0
   _isOptionalLoreCard: 1
@@ -14394,6 +14389,7 @@ MonoBehaviour:
   _sourceMode: 0
   _requiredCount: 2
   _progressLabelFormat: 'Royal Court Spoken: {0} / {1}'
+  _trackedTargets: []
 --- !u!1 &989475299
 GameObject:
   m_ObjectHideFlags: 0
@@ -17539,72 +17535,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
   m_Asset: {fileID: 574575947}
   m_ActionId: 0489e84a-4833-4c40-bfae-cea84b696689
---- !u!1001 &1269904352
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 2213975228070972295, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -1.05
-      objectReference: {fileID: 0}
-    - target: {fileID: 2213975228070972295, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 1.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 2213975228070972295, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 18
-      objectReference: {fileID: 0}
-    - target: {fileID: 2213975228070972295, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2213975228070972295, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2213975228070972295, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2213975228070972295, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2213975228070972295, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2213975228070972295, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2213975228070972295, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6547685933775982703, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-      propertyPath: m_Name
-      value: Cutscene_Sita
-      objectReference: {fileID: 0}
-    - target: {fileID: 6547685933775982703, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
---- !u!4 &1269904353 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2213975228070972295, guid: 1139ca85ec6794cbfa3a22842b343980, type: 3}
-  m_PrefabInstance: {fileID: 1269904352}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1292975330
 GameObject:
   m_ObjectHideFlags: 0
@@ -18039,15 +17969,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Source.UI::Source.UI.AyodhyaDepartureCutsceneController
   _ramaTransform: {fileID: 1113033905}
-  _sitaTransform: {fileID: 1269904353}
   _lakshmanaTransform: {fileID: 570473838}
   _kingDasharathaTransform: {fileID: 1458563403}
+  _vishvamitraTransform: {fileID: 1736651061}
   _palaceGateController: {fileID: 681273396}
   _namasteDuration: 2.8
   _turnDuration: 0.65
-  _hallWalkDuration: 2.8
-  _gateExitWalkDuration: 3.2
-  _walkSpeed: 2.5
+  _hallWalkDuration: 2.6
+  _gateExitWalkDuration: 4.2
+  _walkSpeed: 2.75
 --- !u!4 &1317128833
 Transform:
   m_ObjectHideFlags: 0
@@ -19710,10 +19640,8 @@ MonoBehaviour:
   _highlightDuration: 0.3
   _speakerName: King Dasharatha
   _dialogueLines:
-  - Rama, my son... bound by my ancient vow, my heart breaks before Queen Kaikeyi's
-    stern decree.
-  - Hear Queen Kaikeyi beside the throne, seek Guru Vashishtha's counsel, and test
-    your bow at the eastern range.
+  - Ayodhya rests in peace, Rama, yet word has arrived that Sage Vishvamitra seeks your aid against forest rakshasas.
+  - Converse with Queen Kaikeyi if you wish, receive Guru Vashishtha's counsel, and test your bow at the eastern range.
   _stepId: RoyalCourt
   _completeObjectiveWhenFinished: 0
   _isOptionalLoreCard: 0
@@ -21571,10 +21499,8 @@ MonoBehaviour:
   _highlightDuration: 0.3
   _speakerName: Guru Vashishtha
   _dialogueLines:
-  - Dharma rests on steady discipline, Rama. Your composure in the palace reflects
-    true restraint.
-  - Step outside the Grand Gate onto the East Royal Archery Range and loose three
-    true arrows.
+  - Dharma rests on steady discipline, Rama. Your composure in the palace reflects true restraint.
+  - Step outside the Grand Gate onto the East Royal Archery Range and loose three true arrows.
   _stepId: GuruVashishtha
   _completeObjectiveWhenFinished: 0
   _isOptionalLoreCard: 0
@@ -22581,8 +22507,7 @@ MonoBehaviour:
   _speakerName: Sage Vishvamitra
   _dialogueLines:
   - Prince Rama! I have journeyed from Siddhashrama seeking your unerring bow.
-  - Dark forces disrupt our sacred forest sacrifices. Your father has entrusted me
-    with your strength.
+  - Dark forces disrupt our sacred forest sacrifices. Your father has entrusted me with your strength.
   - Come, let us depart Ayodhya at once for the forest hermitage.
   _stepId: SageVishvamitra
   _completeObjectiveWhenFinished: 1
@@ -23218,6 +23143,7 @@ MonoBehaviour:
   _sourceMode: 1
   _requiredCount: 3
   _progressLabelFormat: 'Training Targets Hit: {0} / {1}'
+  _trackedTargets: []
 --- !u!1 &1795205324
 GameObject:
   m_ObjectHideFlags: 0
@@ -27738,7 +27664,6 @@ SceneRoots:
   - {fileID: 807291733}
   - {fileID: 195785570}
   - {fileID: 528127310}
-  - {fileID: 1269904352}
   - {fileID: 570473837}
   - {fileID: 260833781}
   - {fileID: 17393903}
