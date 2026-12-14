@@ -1,0 +1,3 @@
+[mcp_servers.jollimemory]
+command = "/Users/adarsh/.jolli/jollimemory/run-cli"
+args = ["mcp"]

@@ -208,24 +208,24 @@ namespace Source.Editor
 
         private static void BuildMithilaFestivalCourtyard(Transform parent)
         {
-            Material sandstone = CreateLitMat("Mithila_PlazaSandstone", new Color(0.82f, 0.68f, 0.50f), 0.18f);
-            Material lawnGrass = CreateLitMat("Mithila_GardenLawn", new Color(0.24f, 0.45f, 0.22f), 0.12f);
+            Material sandstone = CreateLitMat("Mithila_PlazaSandstone", new Color(0.82f, 0.68f, 0.50f), 0.10f);
+            Material lawnGrass = CreateLitMat("Mithila_GardenLawn", new Color(0.24f, 0.45f, 0.22f), 0.06f);
 
             GameObject plaza = GameObject.CreatePrimitive(PrimitiveType.Cube);
             plaza.name = "MithilaPlazaGround";
             plaza.transform.SetParent(parent, false);
-            plaza.transform.position = new Vector3(0f, -0.5f, 0f);
+            plaza.transform.position = new Vector3(0f, -0.52f, 0f);
             plaza.transform.localScale = new Vector3(160f, 1f, 160f);
             plaza.GetComponent<Renderer>().sharedMaterial = sandstone;
 
-            // Festive Royal Gardens flanking the Mithila Palace facade
+            // Festive Royal Gardens flanking outside the Mithila Palace plinth (x = +/-34..58, zero plinth overlap)
             for (int side = -1; side <= 1; side += 2)
             {
                 GameObject garden = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 garden.name = side < 0 ? "WestMithilaGarden" : "EastMithilaGarden";
                 garden.transform.SetParent(parent, false);
-                garden.transform.position = new Vector3(side * 38f, 0.02f, -8f);
-                garden.transform.localScale = new Vector3(26f, 0.06f, 64f);
+                garden.transform.position = new Vector3(side * 46f, -0.01f, 2f);
+                garden.transform.localScale = new Vector3(24f, 0.04f, 54f);
                 garden.GetComponent<Renderer>().sharedMaterial = lawnGrass;
             }
 

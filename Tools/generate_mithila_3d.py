@@ -101,6 +101,8 @@ def add_cylinder_pillar(
     r_bot: float, r_top: float,
     n_seg: int = 12,
     flute_depth: float = 0.0,
+    cap_start: bool = True,
+    cap_end: bool = True,
 ) -> None:
     rings, uvs = [], []
     n_rings = 4
@@ -117,7 +119,7 @@ def add_cylinder_pillar(
             uv_row.append((s / float(n_seg), t * 2.0))
         rings.append(ring)
         uvs.append(uv_row)
-    mb.add_tube(submesh, rings, uvs, W_ROOT, closed_loop=True, cap_start=True, cap_end=True)
+    mb.add_tube(submesh, rings, uvs, W_ROOT, closed_loop=True, cap_start=cap_start, cap_end=cap_end)
 
 
 def add_carved_column(
@@ -130,18 +132,18 @@ def add_carved_column(
     col_name: str = None,
 ) -> None:
     """Reference-accurate square terracotta-trimmed plinth + fluted sandstone shaft + tiered lotus capital."""
-    # Terracotta base step & ivory plinth block
-    add_solid_box(mb, 3, cx - shaft_r * 1.65, cx + shaft_r * 1.65, y_floor, y_floor + 0.14, cz - shaft_r * 1.65, cz + shaft_r * 1.65, 0.4)
-    add_solid_box(mb, 0, cx - shaft_r * 1.45, cx + shaft_r * 1.45, y_floor + 0.14, y_floor + plinth_h, cz - shaft_r * 1.45, cz + shaft_r * 1.45, 0.4)
+    # Terracotta base step & ivory plinth block (no coplanar top faces)
+    add_solid_box(mb, 3, cx - shaft_r * 1.65, cx + shaft_r * 1.65, y_floor - 0.02, y_floor + 0.14, cz - shaft_r * 1.65, cz + shaft_r * 1.65, 0.4)
+    add_solid_box(mb, 0, cx - shaft_r * 1.45, cx + shaft_r * 1.45, y_floor + 0.14, y_floor + plinth_h - 0.08, cz - shaft_r * 1.45, cz + shaft_r * 1.45, 0.4)
     add_solid_box(mb, 3, cx - shaft_r * 1.52, cx + shaft_r * 1.52, y_floor + plinth_h - 0.08, y_floor + plinth_h, cz - shaft_r * 1.52, cz + shaft_r * 1.52, 0.4)
 
-    # Fluted column shaft
+    # Fluted column shaft (uncapped sandwiched ends -> zero coplanar caps)
     shaft_y0 = y_floor + plinth_h
     shaft_y1 = y_top - 0.65
-    add_cylinder_pillar(mb, 2, cx, cz, shaft_y0, shaft_y1, shaft_r, shaft_r * 0.86, n_seg=12, flute_depth=0.018)
+    add_cylinder_pillar(mb, 2, cx, cz, shaft_y0, shaft_y1, shaft_r, shaft_r * 0.86, n_seg=12, flute_depth=0.018, cap_start=False, cap_end=False)
 
     # Ornate flared capital + terracotta collar
-    add_cylinder_pillar(mb, 3, cx, cz, shaft_y1, shaft_y1 + 0.22, shaft_r * 0.90, shaft_r * 1.32, n_seg=12)
+    add_cylinder_pillar(mb, 3, cx, cz, shaft_y1, shaft_y1 + 0.22, shaft_r * 0.90, shaft_r * 1.32, n_seg=12, cap_start=False, cap_end=False)
     add_solid_box(mb, 2, cx - shaft_r * 1.48, cx + shaft_r * 1.48, shaft_y1 + 0.22, y_top, cz - shaft_r * 1.48, cz + shaft_r * 1.48, 0.4)
 
     if colliders is not None and col_name:
@@ -271,11 +273,11 @@ def add_chhatri_kiosk(
     add_solid_box(mb, 0, cx - hs, cx + hs, cy, cy + 0.35, cz - hs, cz + hs, 0.35)
     add_solid_box(mb, 3, cx - hs * 1.06, cx + hs * 1.06, cy + 0.35, cy + 0.50, cz - hs * 1.06, cz + hs * 1.06, 0.35)
 
-    # 4 corner kiosk pillars
+    # 4 corner kiosk pillars (uncapped sandwiched ends -> zero coplanar caps)
     p_off = hs * 0.78
     for sx in (-1, 1):
         for sz in (-1, 1):
-            add_cylinder_pillar(mb, 0, cx + sx * p_off, cz + sz * p_off, cy + 0.50, cy + kiosk_h, 0.14, 0.12, n_seg=8)
+            add_cylinder_pillar(mb, 0, cx + sx * p_off, cz + sz * p_off, cy + 0.50, cy + kiosk_h, 0.14, 0.12, n_seg=8, cap_start=False, cap_end=False)
 
     # Eave cornice & top slab
     add_solid_box(mb, 3, cx - hs * 1.15, cx + hs * 1.15, cy + kiosk_h, cy + kiosk_h + 0.22, cz - hs * 1.15, cz + hs * 1.15, 0.35)
@@ -285,15 +287,15 @@ def add_chhatri_kiosk(
 
     if with_flag:
         pole_y0 = cy + kiosk_h + 0.55 + dome_h
-        add_cylinder_pillar(mb, 5, cx + hs * 0.65, cz, cy + kiosk_h + 0.45, pole_y0 + 1.2, 0.03, 0.02, n_seg=6)
+        add_cylinder_pillar(mb, 5, cx + hs * 0.65, cz, cy + kiosk_h + 0.35, pole_y0 + 1.2, 0.03, 0.02, n_seg=6)
         add_solid_box(mb, 6, cx + hs * 0.68, cx + hs * 0.68 + 1.05, pole_y0 + 0.55, pole_y0 + 1.18, cz - 0.02, cz + 0.02,
                       uv_box=(0.55, 0.05, 0.95, 0.95))
 
 
 def add_brass_lantern(mb: MeshBuilder, pos: Tuple[float, float, float]) -> None:
     cx, cy, cz = pos
-    # Suspension chain rod
-    add_cylinder_pillar(mb, 5, cx, cz, cy + 0.45, cy + 1.65, 0.025, 0.025, n_seg=6)
+    # Suspension chain rod (embeds slightly into ceiling so top cap isn't coplanar)
+    add_cylinder_pillar(mb, 5, cx, cz, cy + 0.45, cy + 1.75, 0.025, 0.025, n_seg=6, cap_start=False, cap_end=False)
     # Lantern cap + glowing brass body + finial
     add_cylinder_pillar(mb, 5, cx, cz, cy + 0.28, cy + 0.48, 0.24, 0.06, n_seg=8)
     add_cylinder_pillar(mb, 5, cx, cz, cy, cy + 0.28, 0.16, 0.22, n_seg=8)
@@ -307,28 +309,28 @@ def build_mithila_palace_mesh() -> Tuple[MeshBuilder, List[Tuple[str, Tuple[floa
     Y_FLOOR = 0.80
 
     # --- 1. MAIN PALACE PLINTH & POLISHED CHECKERED MARBLE INTERIOR FLOOR ---
-    # Solid exterior base plinth + checkered interior floor spanning [-30..+30, -19..+26]
-    add_solid_box(mb, 0, -31.0, 31.0, 0.0, Y_FLOOR - 0.08, -19.5, 26.5, 0.25, colliders=colliders, col_name="Col_MithilaMainPlinth")
-    add_solid_box(mb, 1, -29.5, 29.5, Y_FLOOR - 0.08, Y_FLOOR, -18.5, 25.5, 0.22)
+    # Solid exterior base plinth fully supporting all 4 corner towers & checkered floor (embeds 5cm below plaza ground)
+    add_solid_box(mb, 0, -31.5, 31.5, -0.05, Y_FLOOR - 0.08, -22.5, 27.5, 0.25, colliders=colliders, col_name="Col_MithilaMainPlinth")
+    add_solid_box(mb, 1, -30.0, 30.0, Y_FLOOR - 0.08, Y_FLOOR, -21.0, 26.0, 0.22)
 
-    # Grand South Entry Stairs (z = -24.5 .. -19.5) leading up from plaza to Grand Gate
+    # Grand South Entry Stairs (z = -26.8 .. -22.5) leading cleanly up from plaza to Grand Gate
     for step_i in range(4):
-        sz0 = -23.8 + step_i * 1.10
+        sz0 = -26.8 + step_i * 1.10
         sy1 = (step_i + 1) * (Y_FLOOR / 4.0)
-        add_solid_box(mb, 0, -7.2, 7.2, 0.0, sy1, sz0, sz0 + 1.15, 0.30, colliders=colliders, col_name=f"Col_SouthStep_{step_i}")
-    add_solid_box(mb, 3, -7.6, -7.1, 0.0, 1.35, -24.0, -19.2, 0.35, colliders=colliders, col_name="Col_StairRailL")
-    add_solid_box(mb, 3, 7.1, 7.6, 0.0, 1.35, -24.0, -19.2, 0.35, colliders=colliders, col_name="Col_StairRailR")
+        add_solid_box(mb, 0, -7.2, 7.2, -0.05, sy1, sz0, sz0 + 1.15, 0.30, colliders=colliders, col_name=f"Col_SouthStep_{step_i}")
+    add_solid_box(mb, 3, -7.6, -7.1, -0.05, 1.35, -27.0, -22.2, 0.35, colliders=colliders, col_name="Col_StairRailL")
+    add_solid_box(mb, 3, 7.1, 7.6, -0.05, 1.35, -27.0, -22.2, 0.35, colliders=colliders, col_name="Col_StairRailR")
 
     # --- 2. EXTERIOR JANAKI MANDIR FACADE (South z = -19.0) ---
-    # Central 3-Story Gatehouse Pavilion (x = -6.0 .. +6.0) with WIDE OPEN CENTRAL GATE (x = -3.1 .. +3.1)
-    add_solid_box(mb, 0, -6.2, -3.1, Y_FLOOR, 10.6, -19.5, -16.8, 0.24, colliders=colliders, col_name="Col_GatePierL")
-    add_solid_box(mb, 0, 3.1, 6.2, Y_FLOOR, 10.6, -19.5, -16.8, 0.24, colliders=colliders, col_name="Col_GatePierR")
-    # Upper gatehouse bridge & projecting balcony (above walk clearance y=5.8)
-    add_solid_box(mb, 0, -6.2, 6.2, 5.8, 10.8, -19.5, -16.8, 0.24)
+    # Central 3-Story Gatehouse Pavilion (x = -6.2 .. +6.2) with WIDE OPEN CENTRAL GATE (x = -3.1 .. +3.1)
+    add_solid_box(mb, 0, -6.2, -3.1, Y_FLOOR - 0.02, 5.80, -19.5, -16.8, 0.24, colliders=colliders, col_name="Col_GatePierL")
+    add_solid_box(mb, 0, 3.1, 6.2, Y_FLOOR - 0.02, 5.80, -19.5, -16.8, 0.24, colliders=colliders, col_name="Col_GatePierR")
+    # Upper gatehouse bridge & projecting balcony (above walk clearance y=5.8, no overlap with piers)
+    add_solid_box(mb, 0, -6.2, 6.2, 5.80, 10.40, -19.5, -16.8, 0.24)
     add_solid_box(mb, 3, -6.5, 6.5, 6.1, 6.65, -20.3, -19.4, 0.35)  # Iconic terracotta balcony cornice
-    add_solid_box(mb, 3, -6.4, 6.4, 10.4, 10.85, -20.1, -16.6, 0.35)
+    add_solid_box(mb, 3, -6.4, 6.4, 10.40, 10.85, -20.1, -16.6, 0.35)
     # Gate cusped archway trim
-    add_cusped_arch_span(mb, (0.0, 3.3, -18.8), 6.2, 2.55, 1.4, along_x=True)
+    add_cusped_arch_span(mb, (0.0, 3.3, -18.8), 6.2, 2.50, 1.4, along_x=True)
 
     # Second-floor 3 Jali arched windows on Central Gatehouse
     for wx in (-3.2, 0.0, 3.2):
@@ -336,9 +338,9 @@ def build_mithila_palace_mesh() -> Tuple[MeshBuilder, List[Tuple[str, Tuple[floa
         add_cusped_arch_span(mb, (wx, 8.6, -19.55), 1.9, 1.0, 0.35, along_x=True)
 
     # Central Roofline Crown & Large Ribbed White-Emerald Dome + Parapet Chhatris + Saffron Flags
-    add_solid_box(mb, 0, -5.6, 5.6, 10.85, 12.0, -19.2, -16.9, 0.25)
+    add_solid_box(mb, 0, -3.1, 3.1, 10.85, 12.0, -19.2, -16.9, 0.25)
     add_ribbed_dome(mb, (0.0, 12.2, -18.0), 2.55, 3.2, submesh_dome=4, with_kalash=True)
-    add_cylinder_pillar(mb, 5, 0.0, -18.0, 15.2, 17.8, 0.04, 0.03, n_seg=6)
+    add_cylinder_pillar(mb, 5, 0.0, -18.0, 15.1, 17.8, 0.04, 0.03, n_seg=6)
     add_solid_box(mb, 6, 0.04, 1.65, 16.4, 17.65, -18.02, -17.98, uv_box=(0.55, 0.05, 0.95, 0.95))
     for cx_k in (-4.4, 4.4):
         add_chhatri_kiosk(mb, (cx_k, 10.85, -18.0), 2.1, 2.2, 1.6, with_flag=True)
@@ -348,7 +350,7 @@ def build_mithila_palace_mesh() -> Tuple[MeshBuilder, List[Tuple[str, Tuple[floa
         wx0 = -19.5 if side < 0 else 6.2
         wx1 = -6.2 if side < 0 else 19.5
         w_mid = (wx0 + wx1) * 0.5
-        add_solid_box(mb, 0, wx0, wx1, Y_FLOOR, 7.2, -19.0, -17.0, 0.24, colliders=colliders, col_name=f"Col_FrontWing_{side}")
+        add_solid_box(mb, 0, wx0, wx1, Y_FLOOR - 0.03, 7.2, -19.0, -17.0, 0.24, colliders=colliders, col_name=f"Col_FrontWing_{side}")
         add_solid_box(mb, 3, wx0 - 0.2, wx1 + 0.2, 3.9, 4.25, -19.35, -16.9, 0.35)
         add_solid_box(mb, 3, wx0 - 0.2, wx1 + 0.2, 7.05, 7.45, -19.45, -16.9, 0.35)
         # Jali windows & parapet domelets across wing facade
@@ -367,10 +369,10 @@ def build_mithila_palace_mesh() -> Tuple[MeshBuilder, List[Tuple[str, Tuple[floa
     ]
     for tx, tz, tag in corner_towers:
         tw = 4.6
-        add_solid_box(mb, 0, tx - tw, tx + tw, Y_FLOOR, 10.6, tz - tw, tz + tw, 0.24, colliders=colliders, col_name=f"Col_Tower_{tag}")
+        add_solid_box(mb, 0, tx - tw, tx + tw, Y_FLOOR - 0.05, 10.40, tz - tw, tz + tw, 0.24, colliders=colliders, col_name=f"Col_Tower_{tag}")
         add_solid_box(mb, 3, tx - tw - 0.25, tx + tw + 0.25, 4.2, 4.55, tz - tw - 0.25, tz + tw + 0.25, 0.35)
         add_solid_box(mb, 3, tx - tw - 0.30, tx + tw + 0.30, 7.6, 7.95, tz - tw - 0.30, tz + tw + 0.30, 0.35)
-        add_solid_box(mb, 3, tx - tw - 0.35, tx + tw + 0.35, 10.4, 10.85, tz - tw - 0.35, tz + tw + 0.35, 0.35)
+        add_solid_box(mb, 3, tx - tw - 0.35, tx + tw + 0.35, 10.40, 10.85, tz - tw - 0.35, tz + tw + 0.35, 0.35)
         # Jali lattice panels on front/sides of tower
         for ang_deg in (0, 90, 180, 270):
             rad = math.radians(ang_deg)
@@ -384,29 +386,28 @@ def build_mithila_palace_mesh() -> Tuple[MeshBuilder, List[Tuple[str, Tuple[floa
         add_chhatri_kiosk(mb, (tx, 10.85, tz), 6.4, 3.6, 3.2, with_flag=True)
 
     # --- 4. ENCLOSURE PERIMETER PALACE WALLS (East, West & North Courtyard Bounds) ---
-    # West & East Perimeter Walls (z = -13 .. +18)
+    # West & East Perimeter Walls (tucked cleanly inside FL/FR and BL/BR towers with staggered trims)
     for side in (-1, 1):
-        wx = side * 28.0
-        x0, x1 = (wx - 1.2, wx + 1.2)
-        add_solid_box(mb, 0, x0, x1, Y_FLOOR, 7.8, -13.5, 18.5, 0.24, colliders=colliders, col_name=f"Col_SideWall_{side}")
-        add_solid_box(mb, 3, x0 - 0.2, x1 + 0.2, Y_FLOOR, 2.2, -13.5, 18.5, 0.35)
-        add_solid_box(mb, 3, x0 - 0.25, x1 + 0.25, 7.4, 7.85, -13.5, 18.5, 0.35)
+        wx = side * 27.6
+        x0, x1 = (wx - 1.1, wx + 1.1)
+        add_solid_box(mb, 0, x0, x1, Y_FLOOR - 0.04, 7.45, -13.1, 18.1, 0.24, colliders=colliders, col_name=f"Col_SideWall_{side}")
+        add_solid_box(mb, 3, x0 - 0.18, x1 + 0.18, Y_FLOOR - 0.06, 2.2, -13.0, 18.0, 0.35)
+        add_solid_box(mb, 3, x0 - 0.22, x1 + 0.22, 7.45, 7.85, -13.0, 18.0, 0.35)
         for wz in range(-10, 18, 6):
-            add_ribbed_dome(mb, (wx, 8.15, float(wz)), 0.72, 1.15, submesh_dome=4, with_flag=False) if False else \
-                add_ribbed_dome(mb, (wx, 8.15, float(wz)), 0.72, 1.15, submesh_dome=4, with_kalash=True)
+            add_ribbed_dome(mb, (wx, 8.15, float(wz)), 0.72, 1.15, submesh_dome=4, with_kalash=True)
 
-    # North Swayamvara Shrine Wall (z = 24.5, x = -22 .. +22) with Ornate Vista Archway!
-    add_solid_box(mb, 0, -22.0, 22.0, Y_FLOOR, 8.2, 23.8, 25.4, 0.24, colliders=colliders, col_name="Col_NorthWall")
-    add_solid_box(mb, 3, -22.0, 22.0, Y_FLOOR, 2.3, 23.6, 25.5, 0.35)
-    add_solid_box(mb, 3, -22.2, 22.2, 7.8, 8.3, 23.5, 25.6, 0.35)
-    add_chhatri_kiosk(mb, (0.0, 8.3, 24.2), 5.6, 3.2, 2.6, with_flag=True)
+    # North Swayamvara Shrine Wall (tucked cleanly inside BL/BR towers with distinct X/Y bounds per trim)
+    add_solid_box(mb, 0, -21.7, 21.7, Y_FLOOR - 0.02, 7.80, 23.8, 25.4, 0.24, colliders=colliders, col_name="Col_NorthWall")
+    add_solid_box(mb, 3, -21.5, 21.5, Y_FLOOR - 0.04, 2.3, 23.6, 25.55, 0.35)
+    add_solid_box(mb, 3, -21.55, 21.55, 7.80, 8.30, 23.5, 25.6, 0.35)
+    add_chhatri_kiosk(mb, (0.0, 8.30, 24.2), 5.6, 3.2, 2.6, with_flag=True)
 
     # --- 5. GRAND INTERIOR COLONNADE WITH FLUTED PILLARS, CUSPED ARCHES & HANGING LANTERNS (Ref 2!) ---
     # Leading from Entry Arch (z = -15) cleanly toward Swayamvara Dais (z = -3)
     col_zs = [-15.0, -11.0, -7.0, -3.0]
     col_xs = [-4.2, 4.2]
     Y_ARCH_BASE = 4.6
-    Y_CEIL = 6.95
+    Y_CEIL = 6.85
 
     for idx_z, cz in enumerate(col_zs):
         for sx in col_xs:
@@ -417,30 +418,30 @@ def build_mithila_palace_mesh() -> Tuple[MeshBuilder, List[Tuple[str, Tuple[floa
             add_carved_column(mb, outer_x, cz, Y_FLOOR, Y_ARCH_BASE, shaft_r=0.28, plinth_h=0.48,
                               colliders=colliders, col_name=f"Col_OuterPillar_{idx_z}_{int(sx)}")
 
-        # Transverse Multi-foil Cusped Arch spanning across the center aisle!
-        add_cusped_arch_span(mb, (0.0, Y_ARCH_BASE, cz), 8.2, 2.25, 0.55, along_x=True)
-        # Side transverse arches
-        add_cusped_arch_span(mb, (-6.4, Y_ARCH_BASE, cz), 4.2, 2.25, 0.45, along_x=True)
-        add_cusped_arch_span(mb, (6.4, Y_ARCH_BASE, cz), 4.2, 2.25, 0.45, along_x=True)
+        # Transverse Multi-foil Cusped Arch spanning cleanly between column faces (no arch intersection!)
+        add_cusped_arch_span(mb, (0.0, Y_ARCH_BASE, cz), 7.65, 2.20, 0.52, along_x=True)
+        # Side transverse arches cleanly between inner and outer columns
+        add_cusped_arch_span(mb, (-6.4, Y_ARCH_BASE, cz), 3.65, 2.20, 0.44, along_x=True)
+        add_cusped_arch_span(mb, (6.4, Y_ARCH_BASE, cz), 3.65, 2.20, 0.44, along_x=True)
 
     # Longitudinal Cusped Arches connecting column bays along Z + Hanging Brass Lanterns!
     for i in range(len(col_zs) - 1):
         mid_z = 0.5 * (col_zs[i] + col_zs[i + 1])
         for sx in col_xs:
-            add_cusped_arch_span(mb, (sx, Y_ARCH_BASE, mid_z), 3.9, 2.25, 0.48, along_x=False)
-        add_brass_lantern(mb, (0.0, Y_CEIL - 1.70, mid_z))
+            add_cusped_arch_span(mb, (sx, Y_ARCH_BASE, mid_z), 3.30, 2.20, 0.46, along_x=False)
+        add_brass_lantern(mb, (0.0, Y_CEIL - 1.65, mid_z))
 
-    # Coffered Carved Ceiling over the Covered Entry Colonnade Aisle (z = -16.5 .. -2.5)
-    add_solid_box(mb, 2, -9.2, 9.2, Y_CEIL - 0.15, Y_CEIL + 0.45, -16.5, -2.5, 0.25)
-    add_solid_box(mb, 3, -9.4, 9.4, Y_CEIL + 0.45, Y_CEIL + 0.72, -16.7, -2.3, 0.35)
+    # Coffered Carved Ceiling + Ivory Marble Terrace Roof over Entry Colonnade Aisle (z = -16.5 .. -2.5)
+    add_solid_box(mb, 2, -9.2, 9.2, Y_CEIL, Y_CEIL + 0.45, -16.5, -2.5, 0.25)
+    add_solid_box(mb, 0, -9.35, 9.35, Y_CEIL + 0.45, Y_CEIL + 0.72, -16.65, -2.35, 0.25)
 
-    # Terracotta Inlaid Carpet Runner along Central Colonnade floor leading straight to Swayamvara Dais!
-    add_solid_box(mb, 3, -1.85, 1.85, Y_FLOOR, Y_FLOOR + 0.015, -19.0, 4.5, 0.30)
+    # Terracotta Inlaid Carpet Runner along Central Colonnade floor (2.5cm raised thickness, no coplanar floor overlap)
+    add_solid_box(mb, 3, -1.85, 1.85, Y_FLOOR + 0.002, Y_FLOOR + 0.032, -21.0, 4.5, 0.30)
 
     # --- 6. CENTRAL SWAYAMVARA MANDAP PAVILION (z = +9.5) ---
     dais_z = 9.5
-    # Stepped Marble & Terracotta Platform
-    add_cylinder_pillar(mb, 3, 0.0, dais_z, Y_FLOOR, Y_FLOOR + 0.28, 6.2, 6.0, n_seg=8)
+    # Stepped Marble & Terracotta Platform (starts slightly embedded so no coplanar bottom on floor)
+    add_cylinder_pillar(mb, 3, 0.0, dais_z, Y_FLOOR - 0.02, Y_FLOOR + 0.28, 6.2, 6.0, n_seg=8)
     add_cylinder_pillar(mb, 0, 0.0, dais_z, Y_FLOOR + 0.28, Y_FLOOR + 0.60, 5.5, 5.4, n_seg=8)
     colliders.append(("Col_SwayamvaraDais", (0.0, Y_FLOOR + 0.30, dais_z), (11.2, 0.60, 11.2)))
 
@@ -452,12 +453,12 @@ def build_mithila_palace_mesh() -> Tuple[MeshBuilder, List[Tuple[str, Tuple[floa
         mz = dais_z + math.sin(ang) * mandap_r
         add_carved_column(mb, mx, mz, Y_FLOOR + 0.60, 6.2, shaft_r=0.22, plinth_h=0.38)
 
-    add_cylinder_pillar(mb, 3, 0.0, dais_z, 6.2, 6.75, mandap_r + 0.65, mandap_r + 0.75, n_seg=8)
+    add_cylinder_pillar(mb, 3, 0.0, dais_z, 6.18, 6.75, mandap_r + 0.65, mandap_r + 0.75, n_seg=8)
     add_ribbed_dome(mb, (0.0, 6.95, dais_z), 4.6, 3.8, submesh_dome=4, with_kalash=True)
     add_brass_lantern(mb, (0.0, 5.15, dais_z))
 
     # North Elevated Sita Pavilion Dais (z = 19.5) framed behind Swayamvara with full columns
-    add_solid_box(mb, 3, -3.6, 3.6, Y_FLOOR, Y_FLOOR + 0.35, 17.5, 22.8, 0.35)
+    add_solid_box(mb, 3, -3.6, 3.6, Y_FLOOR - 0.02, Y_FLOOR + 0.35, 17.5, 22.8, 0.35)
     add_solid_box(mb, 0, -3.2, 3.2, Y_FLOOR + 0.35, Y_FLOOR + 0.60, 17.9, 22.4, 0.30)
     add_carved_column(mb, -2.8, 18.2, Y_FLOOR + 0.60, Y_FLOOR + 3.2, shaft_r=0.22, plinth_h=0.36)
     add_carved_column(mb, 2.8, 18.2, Y_FLOOR + 0.60, Y_FLOOR + 3.2, shaft_r=0.22, plinth_h=0.36)

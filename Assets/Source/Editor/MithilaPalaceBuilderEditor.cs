@@ -104,13 +104,13 @@ namespace Source.Editor
         {
             return new[]
             {
-                CreateLitMaterial("Mithila_IvoryMarble", TexturesFolder + "/Mithila_IvoryMarble.png", 0.04f, 0.48f),
-                CreateLitMaterial("Mithila_CheckeredFloor", TexturesFolder + "/Mithila_CheckeredFloor.png", 0.06f, 0.78f),
-                CreateLitMaterial("Mithila_SandstoneCarved", TexturesFolder + "/Mithila_SandstoneCarved.png", 0.04f, 0.34f),
-                CreateLitMaterial("Mithila_TerracottaTrim", TexturesFolder + "/Mithila_TerracottaTrim.png", 0.04f, 0.32f),
-                CreateLitMaterial("Mithila_EmeraldTrim", TexturesFolder + "/Mithila_EmeraldTrim.png", 0.06f, 0.52f),
-                CreateLitMaterial("Mithila_GoldBrass", TexturesFolder + "/Mithila_GoldBrass.png", 0.85f, 0.80f),
-                CreateLitMaterial("Mithila_JaliSaffron", TexturesFolder + "/Mithila_JaliSaffron.png", 0.12f, 0.25f),
+                CreateLitMaterial("Mithila_IvoryMarble", TexturesFolder + "/Mithila_IvoryMarble.png", 0.02f, 0.22f),
+                CreateLitMaterial("Mithila_CheckeredFloor", TexturesFolder + "/Mithila_CheckeredFloor.png", 0.02f, 0.34f),
+                CreateLitMaterial("Mithila_SandstoneCarved", TexturesFolder + "/Mithila_SandstoneCarved.png", 0.0f, 0.16f),
+                CreateLitMaterial("Mithila_TerracottaTrim", TexturesFolder + "/Mithila_TerracottaTrim.png", 0.0f, 0.14f),
+                CreateLitMaterial("Mithila_EmeraldTrim", TexturesFolder + "/Mithila_EmeraldTrim.png", 0.04f, 0.28f),
+                CreateLitMaterial("Mithila_GoldBrass", TexturesFolder + "/Mithila_GoldBrass.png", 0.80f, 0.65f),
+                CreateLitMaterial("Mithila_JaliSaffron", TexturesFolder + "/Mithila_JaliSaffron.png", 0.0f, 0.12f),
             };
         }
 
