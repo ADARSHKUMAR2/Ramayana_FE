@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7805e305f2ec844cb84fa3478c1f477d, type: 3}
+  m_Name: ChapterDefinition_Chapter3
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
+  _chapterId: ch3-the-bow-of-mithila
+  _chapterNumber: 3
+  _title: The Bow of Mithila
+  _synopsis: 'Guided by Sage Vishvamitra, Lord Rama arrives in the radiant festival city of Mithila where King Janaka holds the Swayamvara of Goddess Sita around the mighty Shiva Bow, Pinaka.
+
+
+    Explore the Mithila courtyard, speak with King Janaka and Sage Vishvamitra, lift and string Pinaka on the Swayamvara Dais, and unite with Goddess Sita.'
+  _completionSummary: With effortless grace, Lord Rama lifted and strung the mighty Pinaka, uniting Mithila and Ayodhya in celebration before the fateful return home.
+  _chapterImage: {fileID: 0}
+  _mainQuests:
+  - {fileID: 11400000, guid: f2d4abaccaef547c68050bd2258b6862, type: 2}
+  _optionalQuests: []

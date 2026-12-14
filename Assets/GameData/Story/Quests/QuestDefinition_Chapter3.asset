@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2997b3e6126944b92913e16d8dc0c894, type: 3}
+  m_Name: QuestDefinition_Chapter3
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.QuestDefinition
+  _questId: q3-bow-of-mithila
+  _title: The Bow of Mithila
+  _summary: Enter the festive city of Mithila, converse with King Janaka and Sage Vishvamitra, lift and string Shiva's mighty bow Pinaka, and receive Goddess Sita's garland.
+  _sceneName: Chapter3_Mithila
+  _objectives:
+  - _objectiveId: 14
+    _description: Explore the festival courtyard of Mithila
+    _completionType: 2
+  - _objectiveId: 15
+    _description: Speak with King Janaka and Sage Vishvamitra
+    _completionType: 0
+  - _objectiveId: 16
+    _description: Lift and string the Sacred Shiva Bow (Pinaka)
+    _completionType: 3
+  - _objectiveId: 17
+    _description: Approach Goddess Sita at the Swayamvara Mandap
+    _completionType: 0
+  _prerequisiteQuests: []

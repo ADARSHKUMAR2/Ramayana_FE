@@ -63,6 +63,13 @@ namespace Source.Quests
                     return;
                 }
 
+                int sceneMatchIndex = FindChapterIndexForActiveScene();
+                if (sceneMatchIndex >= 0)
+                {
+                    StartChapter(sceneMatchIndex);
+                    return;
+                }
+
                 StartCampaign();
             }
         }
@@ -315,6 +322,30 @@ namespace Source.Quests
             }
 
             CompleteCampaign();
+        }
+
+        private int FindChapterIndexForActiveScene()
+        {
+            if (_campaignDefinition == null || _campaignDefinition.Chapters == null) return -1;
+            string activeScene = SceneManager.GetActiveScene().name;
+            if (string.IsNullOrWhiteSpace(activeScene)) return -1;
+
+            ChapterDefinition[] chapters = _campaignDefinition.Chapters;
+            for (int i = 0; i < chapters.Length; i++)
+            {
+                ChapterDefinition ch = chapters[i];
+                if (ch == null || ch.MainQuests == null) continue;
+                for (int q = 0; q < ch.MainQuests.Length; q++)
+                {
+                    QuestDefinition quest = ch.MainQuests[q];
+                    if (quest != null && quest.SceneName == activeScene)
+                    {
+                        return i;
+                    }
+                }
+            }
+
+            return -1;
         }
 
         private void CompleteCampaign()

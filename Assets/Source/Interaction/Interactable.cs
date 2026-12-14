@@ -19,7 +19,11 @@ namespace Source.Interaction
         SpeakWithRoyalHousehold,
         CompleteArcheryPractice,
         ReceiveVishvamitraInvitation,
-        InspectOptionalAyodhyaLore
+        InspectOptionalAyodhyaLore,
+        ExploreMithilaCourtyard,
+        SpeakWithMithilaCourt,
+        CompletePinakaBowChallenge,
+        ReceiveSitaBlessingAndUnion
     }
 
     public enum InteractionType

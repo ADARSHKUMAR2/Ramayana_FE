@@ -80,11 +80,13 @@ namespace Source.Quests
         private void OnEnable()
         {
             Interactable.OnInteracted += OnInteractableInteracted;
+            PinakaBowChallengeController.OnPinakaChallengeCompleted += CompleteObjective;
         }
 
         private void OnDisable()
         {
             Interactable.OnInteracted -= OnInteractableInteracted;
+            PinakaBowChallengeController.OnPinakaChallengeCompleted -= CompleteObjective;
         }
 
         public void BeginQuest()

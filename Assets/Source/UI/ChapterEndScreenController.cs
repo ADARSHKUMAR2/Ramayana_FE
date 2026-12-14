@@ -105,6 +105,16 @@ namespace Source.UI
                 return;
             }
 
+            if (completedChapter.ChapterNumber == 3)
+            {
+                MithilaWeddingCutsceneController wedding = FindAnyObjectByType<MithilaWeddingCutsceneController>();
+                if (wedding != null)
+                {
+                    wedding.PlayWeddingCutscene(() => ShowChapterCompleteScreen(completedChapter, nextChapter));
+                    return;
+                }
+            }
+
             ShowChapterCompleteScreen(completedChapter, nextChapter);
         }
 
