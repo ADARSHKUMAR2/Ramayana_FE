@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -30,6 +31,7 @@ namespace Source.Editor
         private const string Chapter3QuestPath = "Assets/GameData/Story/Quests/QuestDefinition_Chapter3.asset";
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
         private const string Chapter3MatFolder = "Assets/Art/Materials/Chapter3Mithila";
+        private const string Ch1NpcAnimFolder = "Assets/Art/Characters/Chapter1NPCs/Animations";
 
         [MenuItem("Project Ayodhya/Build Chapter 3 Mithila Scene")]
         public static void BuildChapter3MithilaScene()
@@ -346,13 +348,14 @@ namespace Source.Editor
             trSo.FindProperty("_progressLabelFormat").stringValue = "Mithila Counsel: {0} / {1}";
             trSo.ApplyModifiedPropertiesWithoutUndo();
 
-            SpawnDialogueNpc("NPC_KingJanaka", envRoot, new Vector3(-4.5f, 0.80f, 2.5f), new Vector3(0f, 145f, 0f),
+            GameObject janaka = SpawnDialogueNpc("NPC_KingJanaka", envRoot, new Vector3(-4.5f, 0.80f, 2.5f), new Vector3(0f, 145f, 0f),
                 JanakaPrefabPath, QuestObjectiveId.SpeakWithMithilaCourt, InteractionAvailability.WhenObjectiveIsActive,
                 "Speak with King Janaka", "King of Mithila", "King Janaka", "Janaka", false,
                 new[] {
                     "Welcome to Mithila, Prince Rama. None among the gathered kings could even stir Lord Shiva's great bow, Pinaka.",
                     "Seek Sage Vishvamitra's blessing and step up to the Swayamvara Dais if you wish to lift Pinaka."
                 });
+            ApplyStandingControllerToJanaka(janaka);
 
             SpawnDialogueNpc("NPC_SageVishvamitra", envRoot, new Vector3(4.5f, 0.80f, 2.5f), new Vector3(0f, -145f, 0f),
                 VishvamitraPrefabPath, QuestObjectiveId.SpeakWithMithilaCourt, InteractionAvailability.WhenObjectiveIsActive,
@@ -379,7 +382,7 @@ namespace Source.Editor
             }
         }
 
-        private static void SpawnDialogueNpc(
+        private static GameObject SpawnDialogueNpc(
             string objName, Transform parent, Vector3 pos, Vector3 rot, string prefabPath,
             QuestObjectiveId objId, InteractionAvailability avail, string prompt, string desc,
             string speaker, string stepId, bool completeObj, string[] lines)
@@ -416,6 +419,131 @@ namespace Source.Editor
                 linesProp.GetArrayElementAtIndex(i).stringValue = lines[i];
             }
             so.ApplyModifiedPropertiesWithoutUndo();
+            return npc;
+        }
+
+        private static void ApplyStandingControllerToJanaka(GameObject janaka)
+        {
+            if (janaka == null) return;
+            Animator animator = janaka.GetComponent<Animator>();
+            if (animator == null) return;
+
+            Transform hips = janaka.transform.Find("Hips");
+            float baseHipsY = hips != null ? hips.localPosition.y : 0.9696f;
+
+            if (!AssetDatabase.IsValidFolder(Ch1NpcAnimFolder))
+            {
+                AssetDatabase.CreateFolder("Assets/Art/Characters/Chapter1NPCs", "Animations");
+            }
+
+            string clipPath = Ch1NpcAnimFolder + "/Janaka_StandingIdle.anim";
+            AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
+            if (clip == null)
+            {
+                clip = new AnimationClip();
+                AssetDatabase.CreateAsset(clip, clipPath);
+            }
+
+            clip.ClearCurves();
+            clip.name = "Janaka_StandingIdle";
+            clip.frameRate = 30f;
+
+            const float duration = 2.8f;
+            const int sampleCount = 21;
+            float[] times = new float[sampleCount];
+            for (int i = 0; i < sampleCount; i++)
+            {
+                times[i] = duration * (i / (float)(sampleCount - 1));
+            }
+
+            AddRotTrack(clip, times, duration, "Hips", _ => new Vector3(1f, 0f, 0f));
+            AddRotTrack(clip, times, duration, "Hips/Spine", br => new Vector3(-1f + 0.8f * br, 0f, 0f));
+            AddRotTrack(clip, times, duration, "Hips/Spine/Chest", br => new Vector3(1.5f + 1.0f * br, 0f, 0f));
+            AddRotTrack(clip, times, duration, "Hips/Spine/Chest/UpperChest", _ => new Vector3(-1f, 0f, 0f));
+            AddRotTrack(clip, times, duration, "Hips/Spine/Chest/UpperChest/Neck", _ => new Vector3(1f, 0f, 0f));
+            AddRotTrack(clip, times, duration, "Hips/Spine/Chest/UpperChest/Neck/Head",
+                br => new Vector3(1.5f - 0.8f * br, 2.0f * br, 0f));
+
+            AddRotTrack(clip, times, duration, "Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm",
+                br => new Vector3(-8f, 10f, 62f + 1.2f * br));
+            AddRotTrack(clip, times, duration, "Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm",
+                _ => new Vector3(0f, 32f, 6f));
+            AddRotTrack(clip, times, duration, "Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand",
+                _ => new Vector3(0f, 4f, -8f));
+
+            AddRotTrack(clip, times, duration, "Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm",
+                br => new Vector3(-8f, -10f, -62f - 1.2f * br));
+            AddRotTrack(clip, times, duration, "Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm",
+                _ => new Vector3(0f, -32f, -6f));
+            AddRotTrack(clip, times, duration, "Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand",
+                _ => new Vector3(0f, -4f, 8f));
+
+            AddRotTrack(clip, times, duration, "Hips/LeftUpperLeg", _ => new Vector3(-1.5f, 2.5f, -1.5f));
+            AddRotTrack(clip, times, duration, "Hips/LeftUpperLeg/LeftLowerLeg", _ => new Vector3(3f, 0f, 0f));
+            AddRotTrack(clip, times, duration, "Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot", _ => new Vector3(-1.5f, 0f, 0f));
+
+            AddRotTrack(clip, times, duration, "Hips/RightUpperLeg", _ => new Vector3(-1.5f, -2.5f, 1.5f));
+            AddRotTrack(clip, times, duration, "Hips/RightUpperLeg/RightLowerLeg", _ => new Vector3(3f, 0f, 0f));
+            AddRotTrack(clip, times, duration, "Hips/RightUpperLeg/RightLowerLeg/RightFoot", _ => new Vector3(-1.5f, 0f, 0f));
+
+            AnimationCurve px = new AnimationCurve();
+            AnimationCurve py = new AnimationCurve();
+            AnimationCurve pz = new AnimationCurve();
+            for (int i = 0; i < times.Length; i++)
+            {
+                float br = Mathf.Sin(2f * Mathf.PI * (times[i] / duration));
+                px.AddKey(times[i], 0f);
+                py.AddKey(times[i], baseHipsY + 0.004f * br);
+                pz.AddKey(times[i], 0f);
+            }
+            clip.SetCurve("Hips", typeof(Transform), "localPosition.x", px);
+            clip.SetCurve("Hips", typeof(Transform), "localPosition.y", py);
+            clip.SetCurve("Hips", typeof(Transform), "localPosition.z", pz);
+
+            clip.EnsureQuaternionContinuity();
+            AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = true;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            EditorUtility.SetDirty(clip);
+
+            string ctrlPath = Ch1NpcAnimFolder + "/Janaka_Controller.controller";
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(ctrlPath) != null)
+            {
+                AssetDatabase.DeleteAsset(ctrlPath);
+            }
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
+            AnimatorStateMachine sm = controller.layers[0].stateMachine;
+            AnimatorState state = sm.AddState("Janaka_StandingIdle");
+            state.motion = clip;
+            sm.defaultState = state;
+            EditorUtility.SetDirty(controller);
+
+            animator.runtimeAnimatorController = controller;
+            EditorUtility.SetDirty(animator);
+        }
+
+        private static void AddRotTrack(
+            AnimationClip clip, float[] times, float duration, string path, System.Func<float, Vector3> eulerAtBreath)
+        {
+            AnimationCurve cx = new AnimationCurve();
+            AnimationCurve cy = new AnimationCurve();
+            AnimationCurve cz = new AnimationCurve();
+            AnimationCurve cw = new AnimationCurve();
+
+            for (int i = 0; i < times.Length; i++)
+            {
+                float br = Mathf.Sin(2f * Mathf.PI * (times[i] / duration));
+                Quaternion q = Quaternion.Euler(eulerAtBreath(br));
+                cx.AddKey(times[i], q.x);
+                cy.AddKey(times[i], q.y);
+                cz.AddKey(times[i], q.z);
+                cw.AddKey(times[i], q.w);
+            }
+
+            clip.SetCurve(path, typeof(Transform), "localRotation.x", cx);
+            clip.SetCurve(path, typeof(Transform), "localRotation.y", cy);
+            clip.SetCurve(path, typeof(Transform), "localRotation.z", cz);
+            clip.SetCurve(path, typeof(Transform), "localRotation.w", cw);
         }
 
         private static void BuildPinakaBowTrial(Transform envRoot, out Transform bowVisualTr, out Transform pedestalRootTr)
