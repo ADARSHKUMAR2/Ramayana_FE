@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using Effekseer;
+using Source.Player;
 using UnityEngine;
 
 namespace Source.Interaction
@@ -18,6 +20,14 @@ namespace Source.Interaction
     {
         public static event Action<string> OnStatusMessage;
 
+        public static void PublishStatusMessage(string message)
+        {
+            if (!string.IsNullOrWhiteSpace(message))
+            {
+                OnStatusMessage?.Invoke(message);
+            }
+        }
+
         [Header("Binding")]
         [SerializeField] private Interactable _interactable;
         [SerializeField] private Transform _visualTransform;
@@ -31,11 +41,22 @@ namespace Source.Interaction
         [SerializeField] private float _activatedLiftHeight = 0.35f;
         [SerializeField] private string _feedbackMessage;
 
+        [Header("Effekseer Optional Overrides")]
+        [SerializeField] private EffekseerEffectAsset _auraEffectOverride;
+        [SerializeField] private EffekseerEffectAsset _burstEffectOverride;
+        [SerializeField] private EffekseerEffectAsset _mechanismEffectOverride;
+
+        private const string AuraEffectName = "InteractableAura";
+        private const string BurstEffectName = "InteractableBurst";
+        private const string MechanismEffectName = "MechanismActivation";
+
         private Light _pointLight;
         private ParticleSystem _burstParticles;
         private ParticleSystem _auraParticles;
         private GameObject _beamObject;
         private Material _visualMaterial;
+        private EffekseerHandle _auraHandle;
+        private bool _usingEffekseerVfx;
 
         private Vector3 _baseVisualLocalPos;
         private bool _hasTriggered;
@@ -70,13 +91,28 @@ namespace Source.Interaction
         private void OnDisable()
         {
             Interactable.OnInteracted -= HandleInteracted;
+            EffekseerEffectHelper.StopGracefully(ref _auraHandle);
+        }
+
+        private void OnDestroy()
+        {
+            EffekseerEffectHelper.StopGracefully(ref _auraHandle);
         }
 
         private void Update()
         {
-            if (_visualTransform == null) return;
+            Vector3 anchorWorld = _visualTransform != null
+                ? _visualTransform.position
+                : transform.TransformPoint(_baseVisualLocalPos + new Vector3(0f, 1.2f, 0f));
 
             bool isAvailable = _interactable == null || _interactable.IsQuestAvailable;
+
+            if (_usingEffekseerVfx)
+            {
+                UpdateEffekseerAura(isAvailable, anchorWorld);
+            }
+
+            if (_visualTransform == null) return;
 
             if (!_hasTriggered)
             {
@@ -121,11 +157,38 @@ namespace Source.Interaction
             TriggerVfx();
         }
 
+        private void UpdateEffekseerAura(bool isAvailable, Vector3 anchorWorld)
+        {
+            bool shouldPlayAura = isAvailable && !_hasTriggered;
+            if (shouldPlayAura)
+            {
+                if (!_auraHandle.exists)
+                {
+                    _auraHandle = EffekseerEffectHelper.Play(
+                        AuraEffectName,
+                        anchorWorld,
+                        uniformScale: 0.95f,
+                        tint: _accentColor,
+                        overrideAsset: _auraEffectOverride);
+                }
+                else
+                {
+                    _auraHandle.SetLocation(anchorWorld);
+                }
+            }
+            else if (_auraHandle.exists)
+            {
+                EffekseerEffectHelper.StopGracefully(ref _auraHandle);
+            }
+        }
+
         public void TriggerVfx()
         {
             if (_hasTriggered) return;
             _hasTriggered = true;
             _activatedTime = Time.time;
+
+            EffekseerEffectHelper.StopGracefully(ref _auraHandle);
 
             if (_visualMaterial != null)
             {
@@ -143,19 +206,39 @@ namespace Source.Interaction
                 _pointLight.range = 11f;
             }
 
-            if (_burstParticles != null)
+            Vector3 burstWorld = _visualTransform != null
+                ? _visualTransform.position
+                : transform.TransformPoint(_baseVisualLocalPos + new Vector3(0f, 1.0f, 0f));
+
+            bool playedEffekseer = false;
+            if (_style == InteractableVfxStyle.MechanismActivate)
             {
-                _burstParticles.Play(true);
+                EffekseerHandle mechHandle = EffekseerEffectHelper.Play(
+                    MechanismEffectName,
+                    burstWorld,
+                    uniformScale: 1.05f,
+                    overrideAsset: _mechanismEffectOverride);
+                playedEffekseer = mechHandle.exists;
+            }
+            else
+            {
+                EffekseerHandle burstHandle = EffekseerEffectHelper.Play(
+                    BurstEffectName,
+                    burstWorld,
+                    uniformScale: 1.0f,
+                    tint: _accentColor,
+                    overrideAsset: _burstEffectOverride);
+                playedEffekseer = burstHandle.exists;
             }
 
-            if (_auraParticles != null)
+            if (!playedEffekseer)
             {
-                _auraParticles.Play(true);
-            }
-
-            if (_beamObject != null && _style == InteractableVfxStyle.MechanismActivate)
-            {
-                StartCoroutine(AnimateBeamRoutine());
+                if (_burstParticles != null) _burstParticles.Play(true);
+                if (_auraParticles != null) _auraParticles.Play(true);
+                if (_beamObject != null && _style == InteractableVfxStyle.MechanismActivate)
+                {
+                    StartCoroutine(AnimateBeamRoutine());
+                }
             }
 
             if (!string.IsNullOrWhiteSpace(_feedbackMessage))
@@ -193,6 +276,15 @@ namespace Source.Interaction
             _pointLight.range = 7.5f;
             _pointLight.intensity = 1.4f;
             _pointLight.shadows = LightShadows.None;
+
+            _usingEffekseerVfx = EffekseerEffectHelper.HasAsset(AuraEffectName, _auraEffectOverride)
+                || EffekseerEffectHelper.HasAsset(BurstEffectName, _burstEffectOverride)
+                || EffekseerEffectHelper.HasAsset(MechanismEffectName, _mechanismEffectOverride);
+
+            if (_usingEffekseerVfx)
+            {
+                return;
+            }
 
             Material particleMat = CreateParticleMaterial();
 

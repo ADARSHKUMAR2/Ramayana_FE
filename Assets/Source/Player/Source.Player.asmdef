@@ -3,7 +3,8 @@
     "rootNamespace": "Source.Player",
     "references": [
         "Unity.InputSystem",
-        "Unity.ugui"
+        "Unity.ugui",
+        "Effekseer"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

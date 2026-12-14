@@ -497,19 +497,28 @@ namespace Source.UI
                 "Thunder echoes across the heavens as Shiva's sacred bow snaps in Lord Rama's hands!");
             PlaySnapThunderSound();
 
-            // Trigger explosive divine flash & shockwave ring!
+            // Trigger explosive divine flash & Effekseer celestial shockwave!
             auraLight.color = new Color(1f, 0.95f, 0.72f, 1f);
             auraLight.intensity = 28f;
             auraLight.range = 28f;
-            StartCoroutine(AnimateShockwaveRing(bowDrawBasePos));
 
-            for (int i = 0; i < 32; i++)
+            bool playedEffekseerSnap = EffekseerEffectHelper.Play(
+                "MechanismActivation",
+                bowDrawBasePos,
+                uniformScale: 1.35f).exists;
+
+            if (!playedEffekseerSnap)
             {
-                Vector3 dir = UnityEngine.Random.onUnitSphere;
-                dir.y = Mathf.Abs(dir.y) * 0.7f + 0.15f;
-                SpawnSpark(bowDrawBasePos, dir * UnityEngine.Random.Range(3.2f, 7.8f),
-                    UnityEngine.Random.Range(0.06f, 0.13f), UnityEngine.Random.Range(0.7f, 1.35f),
-                    i % 2 == 0 ? new Color(1f, 0.88f, 0.30f, 1f) : new Color(1f, 0.48f, 0.12f, 1f));
+                StartCoroutine(AnimateShockwaveRing(bowDrawBasePos));
+
+                for (int i = 0; i < 32; i++)
+                {
+                    Vector3 dir = UnityEngine.Random.onUnitSphere;
+                    dir.y = Mathf.Abs(dir.y) * 0.7f + 0.15f;
+                    SpawnSpark(bowDrawBasePos, dir * UnityEngine.Random.Range(3.2f, 7.8f),
+                        UnityEngine.Random.Range(0.06f, 0.13f), UnityEngine.Random.Range(0.7f, 1.35f),
+                        i % 2 == 0 ? new Color(1f, 0.88f, 0.30f, 1f) : new Color(1f, 0.48f, 0.12f, 1f));
+                }
             }
 
             // Prepare left & right broken halves to launch outward onto the Swayamvara Dais!

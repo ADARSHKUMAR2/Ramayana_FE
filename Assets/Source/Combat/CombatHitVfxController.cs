@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Effekseer;
 using Source.Player;
 
 namespace Source.Combat
@@ -16,6 +17,10 @@ namespace Source.Combat
     /// </summary>
     public class CombatHitVfxController : MonoBehaviour
     {
+        private const string ArrowImpactEffectName = "ArrowImpact";
+        private const string CombatHitSparkEffectName = "CombatHitSpark";
+        private const string CombatDefeatBurstEffectName = "CombatDefeatBurst";
+
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
@@ -98,14 +103,23 @@ namespace Source.Combat
         private void HandleProjectileImpacted(Vector3 impactPosition)
         {
             TriggeredProjectileVfxCount++;
-            SpawnSparkBurst(
+
+            EffekseerHandle handle = EffekseerEffectHelper.Play(
+                ArrowImpactEffectName,
                 impactPosition,
-                new Color(1.0f, 0.82f, 0.30f, 1f),
-                particleCount: 18,
-                speed: 5.5f,
-                size: 0.14f,
-                lifetime: 0.42f,
-                radius: 0.12f);
+                uniformScale: 0.9f);
+
+            if (!handle.exists)
+            {
+                SpawnSparkBurst(
+                    impactPosition,
+                    new Color(1.0f, 0.82f, 0.30f, 1f),
+                    particleCount: 18,
+                    speed: 5.5f,
+                    size: 0.14f,
+                    lifetime: 0.42f,
+                    radius: 0.12f);
+            }
 
             SpawnLightFlash(impactPosition, new Color(1.0f, 0.78f, 0.25f, 1f), intensity: 4.5f, range: 5.5f, duration: 0.16f);
         }
@@ -128,8 +142,18 @@ namespace Source.Combat
                 ? new Color(1.0f, 0.22f, 0.18f, 1f)
                 : new Color(1.0f, 0.38f, 0.22f, 1f);
 
-            SpawnSparkBurst(hitCenter, burstColor, particleCount: 28, speed: 5.2f, size: 0.19f, lifetime: 0.55f, radius: 0.28f);
-            SpawnExpandingRing(hitCenter, burstColor, maxScale: isPlayer ? 1.85f : 2.15f, duration: 0.26f);
+            EffekseerHandle handle = EffekseerEffectHelper.Play(
+                CombatHitSparkEffectName,
+                hitCenter,
+                uniformScale: isPlayer ? 0.95f : 1.1f,
+                tint: isPlayer ? burstColor : Color.white);
+
+            if (!handle.exists)
+            {
+                SpawnSparkBurst(hitCenter, burstColor, particleCount: 28, speed: 5.2f, size: 0.19f, lifetime: 0.55f, radius: 0.28f);
+                SpawnExpandingRing(hitCenter, burstColor, maxScale: isPlayer ? 1.85f : 2.15f, duration: 0.26f);
+            }
+
             SpawnLightFlash(hitCenter, burstColor, intensity: 6.5f, range: 6.5f, duration: 0.22f);
             SpawnFloatingDamageText(hitCenter + Vector3.up * 0.65f, Mathf.CeilToInt(damage), popupColor);
             TriggerRendererHitFlash(targetHealth, flashTint);
@@ -150,8 +174,18 @@ namespace Source.Combat
                 ? new Color(0.95f, 0.25f, 0.18f, 1f)
                 : new Color(1.0f, 0.62f, 0.18f, 1f);
 
-            SpawnSparkBurst(burstPos, color, particleCount: 44, speed: 6.2f, size: 0.24f, lifetime: 0.90f, radius: 0.45f);
-            SpawnExpandingRing(burstPos, color, maxScale: 3.1f, duration: 0.42f);
+            EffekseerHandle handle = EffekseerEffectHelper.Play(
+                CombatDefeatBurstEffectName,
+                burstPos,
+                uniformScale: 1.2f,
+                tint: isPlayer ? color : Color.white);
+
+            if (!handle.exists)
+            {
+                SpawnSparkBurst(burstPos, color, particleCount: 44, speed: 6.2f, size: 0.24f, lifetime: 0.90f, radius: 0.45f);
+                SpawnExpandingRing(burstPos, color, maxScale: 3.1f, duration: 0.42f);
+            }
+
             SpawnLightFlash(burstPos, color, intensity: 8.5f, range: 9f, duration: 0.45f);
         }
 

@@ -9,7 +9,8 @@
         "Source.Player",
         "Unity.InputSystem",
         "Unity.ugui",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Effekseer"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

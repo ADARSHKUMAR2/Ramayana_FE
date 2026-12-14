@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2997b3e6126944b92913e16d8dc0c894, type: 3}
+  m_Name: QuestDefinition_Chapter4
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.QuestDefinition
+  _questId: q4-path-of-exile
+  _title: The Path of Exile
+  _summary: Accept Queen Kaikeyi's succession decree in Ayodhya, counsel Goddess Sita and Lord Lakshmana, gather forest provisions, clear the borderland trail, and cross the Sarayu frontier into exile.
+  _sceneName: Chapter4_Exile
+  _objectives:
+  - _objectiveId: 18
+    _description: Hear Queen Kaikeyi and King Dasharatha's decree at the throne
+    _completionType: 0
+  - _objectiveId: 19
+    _description: Speak with Goddess Sita and Lord Lakshmana in the courtyard
+    _completionType: 0
+  - _objectiveId: 20
+    _description: Gather 3 travel provisions for the forest journey
+    _completionType: 0
+  - _objectiveId: 21
+    _description: Travel beyond the gates and defeat the border trail Rakshasas
+    _completionType: 1
+  - _objectiveId: 22
+    _description: Reach the Sarayu River frontier crossing
+    _completionType: 2
+  _prerequisiteQuests: []

@@ -23,7 +23,12 @@ namespace Source.Interaction
         ExploreMithilaCourtyard,
         SpeakWithMithilaCourt,
         CompletePinakaBowChallenge,
-        ReceiveSitaBlessingAndUnion
+        ReceiveSitaBlessingAndUnion,
+        HearSuccessionDecree,
+        ConsoleSitaAndLakshmana,
+        GatherExileProvisions,
+        ClearExileForestTrail,
+        ReachSarayuBorderCrossing
     }
 
     public enum InteractionType

@@ -1,0 +1,704 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Effekseer;
+using EffekseerTool;
+using EffekseerTool.Data;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using EffData = EffekseerTool.Data;
+using AlphaBlendType = EffekseerTool.Data.AlphaBlendType;
+
+namespace Source.Editor
+{
+    /// <summary>
+    /// Configures EffekseerSettings, registers EffekseerURPRenderPassFeature on active URP Renderers,
+    /// configures procedural VFX textures, and authors Project Ayodhya's multi-layered .efkefc/.asset effects.
+    /// </summary>
+    public static class EffekseerVfxSetupEditor
+    {
+        private const string EffekseerFolder = "Assets/Resources/VFX/Effekseer";
+        private const string TexturesFolder = "Assets/Resources/VFX/Effekseer/Textures";
+        private const string EffekseerSettingsPath = "Assets/Settings/EffekseerSettings.asset";
+        private const string PcRendererPath = "Assets/Settings/PC_Renderer.asset";
+        private const string MobileRendererPath = "Assets/Settings/Mobile_Renderer.asset";
+
+        private const string TexSoftGlow = "Textures/fx_soft_glow.png";
+        private const string TexSparkStreak = "Textures/fx_spark_streak.png";
+        private const string TexShockwaveRing = "Textures/fx_shockwave_ring.png";
+        private const string TexEmberPetal = "Textures/fx_ember_petal.png";
+        private const string TexBeamRay = "Textures/fx_beam_ray.png";
+        private const string SourcesBackupFolder = "Tools/EffekseerSources";
+        private const string AutoSetupSessionKey = "ProjectAyodhya_EffekseerAutoSetupRan_v2";
+
+        [InitializeOnLoadMethod]
+        private static void ScheduleAutoSetupIfMissing()
+        {
+            EditorApplication.delayCall += () =>
+            {
+                if (EditorApplication.isPlayingOrWillChangePlaymode || Application.isBatchMode) return;
+                if (SessionState.GetBool(AutoSetupSessionKey, false)) return;
+
+                bool hasSettings = AssetDatabase.LoadAssetAtPath<EffekseerSettings>(EffekseerSettingsPath) != null;
+                bool hasEffects = AssetDatabase.LoadAssetAtPath<EffekseerEffectAsset>(EffekseerFolder + "/MechanismActivation.asset") != null;
+                bool hasUrpFeature = HasUrpFeature(PcRendererPath) && HasUrpFeature(MobileRendererPath);
+                if (hasSettings && hasEffects && hasUrpFeature) return;
+
+                SessionState.SetBool(AutoSetupSessionKey, true);
+                SetupEffekseerVfxSystem();
+            };
+        }
+
+        [MenuItem("Project Ayodhya/Setup Effekseer VFX System")]
+        public static void SetupEffekseerVfxSystem()
+        {
+            EnsureFolders();
+            ConfigureVfxTextures();
+            EffekseerSettings settings = EnsureEffekseerSettings();
+            EnsureUrpRenderPassFeature(PcRendererPath);
+            EnsureUrpRenderPassFeature(MobileRendererPath);
+            GenerateAllEffekseerEffects();
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            Debug.Log(
+                "[Project Ayodhya] Effekseer VFX system configured cleanly: " +
+                settings.name + " (RendererType=" + settings.RendererType + "), " +
+                "URP Renderer Features updated, and 7 .efkefc/.asset effects generated in " + EffekseerFolder);
+        }
+
+        private static void EnsureFolders()
+        {
+            CreateFolderIfMissing("Assets", "Settings");
+            CreateFolderIfMissing("Assets", "Resources");
+            CreateFolderIfMissing("Assets/Resources", "VFX");
+            CreateFolderIfMissing("Assets/Resources/VFX", "Effekseer");
+            CreateFolderIfMissing("Assets/Resources/VFX/Effekseer", "Textures");
+        }
+
+        private static void CreateFolderIfMissing(string parent, string folderName)
+        {
+            string combined = parent + "/" + folderName;
+            if (!AssetDatabase.IsValidFolder(combined))
+            {
+                AssetDatabase.CreateFolder(parent, folderName);
+            }
+        }
+
+        private static void ConfigureVfxTextures()
+        {
+            if (!Directory.Exists(TexturesFolder)) return;
+
+            string[] files = Directory.GetFiles(TexturesFolder, "*.png");
+            for (int i = 0; i < files.Length; i++)
+            {
+                string assetPath = files[i].Replace('\\', '/');
+                TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+                if (importer == null) continue;
+
+                bool dirty = false;
+                if (importer.textureType != TextureImporterType.Default)
+                {
+                    importer.textureType = TextureImporterType.Default;
+                    dirty = true;
+                }
+                if (!importer.alphaIsTransparency)
+                {
+                    importer.alphaIsTransparency = true;
+                    dirty = true;
+                }
+                if (importer.wrapMode != TextureWrapMode.Clamp)
+                {
+                    importer.wrapMode = TextureWrapMode.Clamp;
+                    dirty = true;
+                }
+                if (importer.filterMode != FilterMode.Bilinear)
+                {
+                    importer.filterMode = FilterMode.Bilinear;
+                    dirty = true;
+                }
+                if (dirty) importer.SaveAndReimport();
+            }
+        }
+
+        private static EffekseerSettings EnsureEffekseerSettings()
+        {
+            EffekseerSettings settings = AssetDatabase.LoadAssetAtPath<EffekseerSettings>(EffekseerSettingsPath);
+            if (settings == null)
+            {
+                settings = ScriptableObject.CreateInstance<EffekseerSettings>();
+                AssetDatabase.CreateAsset(settings, EffekseerSettingsPath);
+            }
+
+            // Unity compute-shader renderer avoids macOS Metal GetNativeTexturePtr issues and pairs cleanly with URP.
+            settings.RendererType = EffekseerRendererType.Unity;
+            settings.drawInSceneView = true;
+            settings.MaintainGammaColorInLinearSpace = true;
+            settings.enableDistortion = true;
+            settings.enableDepth = true;
+            settings.effectInstances = Mathf.Max(settings.effectInstances, 8192);
+            settings.maxSquares = Mathf.Max(settings.maxSquares, 8192);
+            EditorUtility.SetDirty(settings);
+
+            List<UnityEngine.Object> preloaded = PlayerSettings.GetPreloadedAssets().ToList();
+            bool hasSettings = preloaded.Any(o => o == settings);
+            preloaded.RemoveAll(o => o is EffekseerSettings && o != settings);
+            if (!hasSettings)
+            {
+                preloaded.Add(settings);
+                PlayerSettings.SetPreloadedAssets(preloaded.ToArray());
+            }
+
+            return settings;
+        }
+
+        private static bool HasUrpFeature(string rendererAssetPath)
+        {
+            ScriptableRendererData rendererData = AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(rendererAssetPath);
+            if (rendererData == null) return true;
+            for (int i = 0; i < rendererData.rendererFeatures.Count; i++)
+            {
+                if (rendererData.rendererFeatures[i] is EffekseerURPRenderPassFeature) return true;
+            }
+            return false;
+        }
+
+        private static void EnsureUrpRenderPassFeature(string rendererAssetPath)
+        {
+            ScriptableRendererData rendererData = AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(rendererAssetPath);
+            if (rendererData == null)
+            {
+                Debug.LogWarning("[Project Ayodhya] URP Renderer Data not found at " + rendererAssetPath);
+                return;
+            }
+
+            if (HasUrpFeature(rendererAssetPath)) return;
+
+            EffekseerURPRenderPassFeature feature = ScriptableObject.CreateInstance<EffekseerURPRenderPassFeature>();
+            feature.name = nameof(EffekseerURPRenderPassFeature);
+            feature.hideFlags |= HideFlags.HideInHierarchy;
+            feature.LayerMask = ~0;
+
+            AssetDatabase.AddObjectToAsset(feature, rendererData);
+            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(feature, out _, out long localId);
+
+            SerializedObject so = new SerializedObject(rendererData);
+            SerializedProperty featuresProp = so.FindProperty("m_RendererFeatures");
+            SerializedProperty mapProp = so.FindProperty("m_RendererFeatureMap");
+
+            int idx = featuresProp.arraySize;
+            featuresProp.InsertArrayElementAtIndex(idx);
+            featuresProp.GetArrayElementAtIndex(idx).objectReferenceValue = feature;
+
+            if (mapProp != null)
+            {
+                int mapIdx = mapProp.arraySize;
+                mapProp.InsertArrayElementAtIndex(mapIdx);
+                mapProp.GetArrayElementAtIndex(mapIdx).longValue = localId;
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+            rendererData.SetDirty();
+            EditorUtility.SetDirty(feature);
+            EditorUtility.SetDirty(rendererData);
+        }
+
+        private static void GenerateAllEffekseerEffects()
+        {
+            BuildEffect("ArrowTrail", BuildArrowTrailEffect);
+            BuildEffect("ArrowImpact", BuildArrowImpactEffect);
+            BuildEffect("CombatHitSpark", BuildCombatHitSparkEffect);
+            BuildEffect("CombatDefeatBurst", BuildCombatDefeatBurstEffect);
+            BuildEffect("InteractableAura", BuildInteractableAuraEffect);
+            BuildEffect("InteractableBurst", BuildInteractableBurstEffect);
+            BuildEffect("MechanismActivation", BuildMechanismActivationEffect);
+        }
+
+        private static void BuildEffect(string effectName, Action<string> configureNodes)
+        {
+            string relEfkPath = EffekseerFolder + "/" + effectName + ".efk";
+            string relAssetPath = EffekseerFolder + "/" + effectName + ".asset";
+            string fullEfkPath = Path.GetFullPath(relEfkPath);
+            string staleEfkefc = EffekseerFolder + "/" + effectName + ".efkefc";
+            if (File.Exists(staleEfkefc))
+            {
+                AssetDatabase.DeleteAsset(staleEfkefc);
+            }
+
+            Core.New();
+            while (Core.Root.Children.Count > 0)
+            {
+                Core.Root.RemoveChild(Core.Root.Children[0]);
+            }
+
+            configureNodes(fullEfkPath);
+
+            // Sets Core.FullPath cleanly so relative texture paths resolve identically for XML & SKFE binary export.
+            System.Xml.XmlDocument editorXml = Core.SaveAsXmlDocument(fullEfkPath);
+
+            Directory.CreateDirectory(SourcesBackupFolder);
+            string xmlBackupPath = Path.Combine(SourcesBackupFolder, effectName + ".efkproj");
+            editorXml.Save(xmlBackupPath);
+
+            EffekseerTool.Binary.Exporter exporter = new EffekseerTool.Binary.Exporter();
+            byte[] binaryData = exporter.Export(1.0f, EffekseerTool.Binary.ExporterVersion.Latest);
+            if (binaryData == null || binaryData.Length < 8)
+            {
+                Debug.LogError("[Project Ayodhya] Failed to export Effekseer binary bytes for " + effectName);
+                return;
+            }
+
+            File.WriteAllBytes(fullEfkPath, binaryData);
+            AssetDatabase.ImportAsset(relEfkPath, ImportAssetOptions.ForceUpdate);
+
+            if (AssetDatabase.LoadAssetAtPath<EffekseerEffectAsset>(relAssetPath) == null)
+            {
+                EffekseerEffectAsset.CreateAsset(relEfkPath, binaryData);
+            }
+        }
+
+        private static void BuildArrowTrailEffect(string fullPath)
+        {
+            Core.IsLoop = true;
+            Core.StartFrame = 0;
+            Core.EndFrame = 60;
+
+            // Core glowing aura locked onto the arrow shaft
+            EffData.Node core = AddChildNode(Core.Root, "ArrowGlowCore",
+                maxGen: 1, infinite: false, genTime: 1f, life: 40,
+                locType: ParentEffectType.Already, rotType: ParentEffectType.Already, scaleType: ParentEffectType.Already);
+            core.CommonValues.RemoveWhenLifeIsExtinct.Value = false;
+            ConfigureSprite(core, TexSoftGlow, AlphaBlendType.Add,
+                RendererValues.BillboardType.Billboard, fadeIn: 3f, fadeOut: 8f);
+            SetSpriteColor(core, new Color32(255, 232, 145, 190), new Color32(255, 170, 55, 140));
+            SetUniformScaleFixed(core, 0.36f);
+
+            // Trailing golden wind sparks left behind in world space as the arrow flies
+            EffData.Node trail = AddChildNode(Core.Root, "ArrowWindSparks",
+                maxGen: 1, infinite: true, genTime: 1.0f, life: 16,
+                locType: ParentEffectType.WhenCreating, rotType: ParentEffectType.WhenCreating, scaleType: ParentEffectType.WhenCreating);
+            trail.GenerationLocationValues.Type.Value = GenerationLocationValues.ParameterType.Sphere;
+            trail.GenerationLocationValues.Sphere.Radius.Center = 0.04f;
+            trail.GenerationLocationValues.Sphere.Radius.Amplitude = 0.03f;
+
+            trail.LocationValues.Type.Value = LocationValues.ParamaterType.PVA;
+            SetVectorRandom(trail.LocationValues.PVA.Velocity, 0f, 0.008f, 0f, 0.014f, 0.014f, 0.014f);
+
+            trail.RotationValues.Type.Value = RotationValues.ParamaterType.PVA;
+            SetVectorRandom(trail.RotationValues.PVA.Rotation, 0f, 0f, 0f, 0f, 0f, 180f);
+            SetVectorRandom(trail.RotationValues.PVA.Velocity, 0f, 0f, 4f, 0f, 0f, 4f);
+
+            trail.ScalingValues.Type.Value = ScaleValues.ParamaterType.SingleEasing;
+            trail.ScalingValues.SingleEasing.Start.Center = 0.24f;
+            trail.ScalingValues.SingleEasing.Start.Amplitude = 0.06f;
+            trail.ScalingValues.SingleEasing.End.Center = 0.02f;
+
+            ConfigureSprite(trail, TexSparkStreak, AlphaBlendType.Add,
+                RendererValues.BillboardType.RotatedBillboard, fadeIn: 1f, fadeOut: 10f);
+            SetSpriteColor(trail, new Color32(255, 240, 175, 235), new Color32(255, 130, 32, 0));
+        }
+
+        private static void BuildArrowImpactEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 36;
+
+            CreateFlashCoreNode(Core.Root, "ImpactFlash", life: 14, startScale: 0.35f, endScale: 1.45f,
+                startColor: new Color32(255, 248, 210, 255), endColor: new Color32(255, 155, 45, 0));
+
+            CreateRingNode(Core.Root, "ImpactRing", life: 18,
+                billboard: RendererValues.BillboardType.Billboard, tiltX: 0f,
+                startOuter: 0.20f, endOuter: 1.45f, startInner: 0.05f, endInner: 1.25f,
+                startColor: new Color32(255, 225, 120, 235), endColor: new Color32(255, 135, 35, 0));
+
+            CreateSparkBurstNode(Core.Root, "ImpactSparks", count: 20, life: 22, sphereRadius: 0.06f,
+                speed: 0.16f, speedAmp: 0.09f, gravityY: -0.004f,
+                startScale: 0.30f, endScale: 0.04f,
+                startColor: new Color32(255, 240, 165, 255), endColor: new Color32(255, 115, 25, 0));
+        }
+
+        private static void BuildCombatHitSparkEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 42;
+
+            CreateFlashCoreNode(Core.Root, "HitCoreFlash", life: 16, startScale: 0.45f, endScale: 2.0f,
+                startColor: new Color32(255, 245, 220, 255), endColor: new Color32(255, 140, 40, 0));
+
+            CreateRingNode(Core.Root, "HitShockwaveCam", life: 20,
+                billboard: RendererValues.BillboardType.Billboard, tiltX: 0f,
+                startOuter: 0.25f, endOuter: 2.15f, startInner: 0.08f, endInner: 1.90f,
+                startColor: new Color32(255, 215, 110, 240), endColor: new Color32(255, 95, 25, 0));
+
+            CreateRingNode(Core.Root, "HitShockwaveGround", life: 22,
+                billboard: RendererValues.BillboardType.Fixed, tiltX: 90f,
+                startOuter: 0.30f, endOuter: 2.35f, startInner: 0.12f, endInner: 2.10f,
+                startColor: new Color32(255, 185, 75, 200), endColor: new Color32(255, 80, 20, 0));
+
+            CreateSparkBurstNode(Core.Root, "HitSparks", count: 28, life: 26, sphereRadius: 0.14f,
+                speed: 0.22f, speedAmp: 0.11f, gravityY: -0.005f,
+                startScale: 0.38f, endScale: 0.05f,
+                startColor: new Color32(255, 240, 180, 255), endColor: new Color32(255, 90, 20, 0));
+
+            CreateRisingEmberNode(Core.Root, "HitEmbers", count: 14, infinite: false, genTime: 0.001f, life: 32,
+                circleRadius: 0.28f, riseSpeed: 0.045f, sizeStart: 0.24f, sizeEnd: 0.05f,
+                startColor: new Color32(255, 195, 85, 220), endColor: new Color32(220, 60, 18, 0));
+        }
+
+        private static void BuildCombatDefeatBurstEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 65;
+
+            CreateFlashCoreNode(Core.Root, "DefeatFlash", life: 24, startScale: 0.65f, endScale: 3.4f,
+                startColor: new Color32(255, 235, 175, 255), endColor: new Color32(255, 115, 30, 0));
+
+            CreateRingNode(Core.Root, "DefeatRingFloor", life: 32,
+                billboard: RendererValues.BillboardType.Fixed, tiltX: 90f,
+                startOuter: 0.35f, endOuter: 3.8f, startInner: 0.10f, endInner: 3.4f,
+                startColor: new Color32(255, 205, 95, 240), endColor: new Color32(235, 80, 20, 0));
+
+            CreateRingNode(Core.Root, "DefeatRingVertical", life: 28,
+                billboard: RendererValues.BillboardType.Billboard, tiltX: 0f,
+                startOuter: 0.30f, endOuter: 3.1f, startInner: 0.10f, endInner: 2.8f,
+                startColor: new Color32(255, 225, 145, 220), endColor: new Color32(255, 110, 35, 0));
+
+            CreateSparkBurstNode(Core.Root, "DefeatSparks", count: 38, life: 34, sphereRadius: 0.25f,
+                speed: 0.26f, speedAmp: 0.14f, gravityY: -0.004f,
+                startScale: 0.45f, endScale: 0.05f,
+                startColor: new Color32(255, 245, 195, 255), endColor: new Color32(255, 95, 25, 0));
+
+            CreateRisingEmberNode(Core.Root, "DefeatAscendingEmbers", count: 24, infinite: false, genTime: 0.001f, life: 52,
+                circleRadius: 0.55f, riseSpeed: 0.075f, sizeStart: 0.32f, sizeEnd: 0.06f,
+                startColor: new Color32(255, 215, 105, 240), endColor: new Color32(240, 75, 20, 0));
+        }
+
+        private static void BuildInteractableAuraEffect(string fullPath)
+        {
+            Core.IsLoop = true;
+            Core.StartFrame = 0;
+            Core.EndFrame = 90;
+
+            // Breathing golden core glow
+            EffData.Node pulse = AddChildNode(Core.Root, "AuraGlowPulse",
+                maxGen: 1, infinite: true, genTime: 40f, life: 55,
+                locType: ParentEffectType.Already, rotType: ParentEffectType.Already, scaleType: ParentEffectType.Already);
+            pulse.ScalingValues.Type.Value = ScaleValues.ParamaterType.SingleEasing;
+            pulse.ScalingValues.SingleEasing.Start.Center = 0.75f;
+            pulse.ScalingValues.SingleEasing.End.Center = 1.45f;
+            ConfigureSprite(pulse, TexSoftGlow, AlphaBlendType.Add,
+                RendererValues.BillboardType.Billboard, fadeIn: 16f, fadeOut: 22f);
+            SetSpriteColor(pulse, new Color32(255, 220, 120, 140), new Color32(255, 185, 65, 0));
+
+            // Sacred golden embers drifting upwards gently
+            CreateRisingEmberNode(Core.Root, "AuraRisingPetals", count: 1, infinite: true, genTime: 6.5f, life: 60,
+                circleRadius: 0.48f, riseSpeed: 0.028f, sizeStart: 0.22f, sizeEnd: 0.06f,
+                startColor: new Color32(255, 232, 145, 215), endColor: new Color32(255, 165, 45, 0));
+        }
+
+        private static void BuildInteractableBurstEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 60;
+
+            CreateFlashCoreNode(Core.Root, "ClueIlluminatedFlash", life: 24, startScale: 0.45f, endScale: 2.3f,
+                startColor: new Color32(255, 246, 195, 255), endColor: new Color32(255, 180, 55, 0));
+
+            CreateRingNode(Core.Root, "ClueSacredRing", life: 32,
+                billboard: RendererValues.BillboardType.Fixed, tiltX: 90f,
+                startOuter: 0.25f, endOuter: 2.4f, startInner: 0.08f, endInner: 2.15f,
+                startColor: new Color32(255, 225, 115, 240), endColor: new Color32(255, 165, 40, 0));
+
+            CreateRisingEmberNode(Core.Root, "ClueSacredPetals", count: 28, infinite: false, genTime: 0.001f, life: 48,
+                circleRadius: 0.55f, riseSpeed: 0.07f, sizeStart: 0.28f, sizeEnd: 0.05f,
+                startColor: new Color32(255, 242, 170, 255), endColor: new Color32(255, 155, 35, 0));
+        }
+
+        private static void BuildMechanismActivationEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 90;
+
+            CreateFlashCoreNode(Core.Root, "SuryaCoreFlash", life: 30, startScale: 0.6f, endScale: 3.4f,
+                startColor: new Color32(255, 248, 200, 255), endColor: new Color32(255, 175, 45, 0));
+
+            // Celestial ascending Surya beam pillar
+            EffData.Node beam = AddChildNode(Core.Root, "SuryaCelestialBeam",
+                maxGen: 1, infinite: false, genTime: 1f, life: 75,
+                locType: ParentEffectType.Already, rotType: ParentEffectType.Already, scaleType: ParentEffectType.Already);
+            beam.LocationValues.Type.Value = LocationValues.ParamaterType.Fixed;
+            beam.LocationValues.Fixed.Location.Y.Value = 3.2f;
+            beam.ScalingValues.Type.Value = ScaleValues.ParamaterType.Easing;
+            SetVectorRandom(beam.ScalingValues.Easing.Start, 0.4f, 0.8f, 0.4f, 0f, 0f, 0f);
+            SetVectorRandom(beam.ScalingValues.Easing.End, 1.85f, 7.6f, 1.85f, 0f, 0f, 0f);
+            ConfigureSprite(beam, TexBeamRay, AlphaBlendType.Add,
+                RendererValues.BillboardType.YAxisFixed, fadeIn: 10f, fadeOut: 28f);
+            SetSpriteColor(beam, new Color32(255, 232, 130, 235), new Color32(255, 165, 35, 0));
+
+            CreateRingNode(Core.Root, "SuryaShockwaveGround", life: 42,
+                billboard: RendererValues.BillboardType.Fixed, tiltX: 90f,
+                startOuter: 0.3f, endOuter: 4.4f, startInner: 0.1f, endInner: 4.0f,
+                startColor: new Color32(255, 235, 130, 245), endColor: new Color32(255, 145, 25, 0));
+
+            CreateRingNode(Core.Root, "SuryaShockwaveAir", life: 32,
+                billboard: RendererValues.BillboardType.Billboard, tiltX: 0f,
+                startOuter: 0.25f, endOuter: 3.2f, startInner: 0.08f, endInner: 2.9f,
+                startColor: new Color32(255, 245, 175, 225), endColor: new Color32(255, 160, 40, 0));
+
+            CreateSparkBurstNode(Core.Root, "SuryaRadiantSparks", count: 42, life: 45, sphereRadius: 0.35f,
+                speed: 0.22f, speedAmp: 0.12f, gravityY: 0.003f,
+                startScale: 0.42f, endScale: 0.06f,
+                startColor: new Color32(255, 245, 185, 255), endColor: new Color32(255, 165, 40, 0));
+        }
+
+        // ---- Shared Node Builder Helpers ----
+
+        private static EffData.Node AddChildNode(
+            EffData.NodeBase parent,
+            string nodeName,
+            int maxGen,
+            bool infinite,
+            float genTime,
+            int life,
+            ParentEffectType locType = ParentEffectType.Already,
+            ParentEffectType rotType = ParentEffectType.Already,
+            ParentEffectType scaleType = ParentEffectType.Already)
+        {
+            EffData.Node node = parent.AddChild();
+            node.Name.Value = nodeName;
+            node.CommonValues.MaxGeneration.Value.Value = maxGen;
+            node.CommonValues.MaxGeneration.Infinite.Value = infinite;
+            node.CommonValues.GenerationTime.Center = genTime;
+            node.CommonValues.Life.Center = life;
+            node.CommonValues.Life.Amplitude = 0;
+            node.CommonValues.LocationEffectType.Value = locType;
+            node.CommonValues.RotationEffectType.Value = rotType;
+            node.CommonValues.ScaleEffectType.Value = scaleType;
+            node.CommonValues.RemoveWhenLifeIsExtinct.Value = true;
+            return node;
+        }
+
+        private static void CreateFlashCoreNode(
+            EffData.NodeBase parent, string name, int life, float startScale, float endScale, Color32 startColor, Color32 endColor)
+        {
+            EffData.Node node = AddChildNode(parent, name, maxGen: 1, infinite: false, genTime: 0.001f, life: life);
+            node.ScalingValues.Type.Value = ScaleValues.ParamaterType.SingleEasing;
+            node.ScalingValues.SingleEasing.Start.Center = startScale;
+            node.ScalingValues.SingleEasing.End.Center = endScale;
+            ConfigureSprite(node, TexSoftGlow, AlphaBlendType.Add,
+                RendererValues.BillboardType.Billboard, fadeIn: 1f, fadeOut: Mathf.Max(4f, life * 0.65f));
+            SetSpriteColor(node, startColor, endColor);
+        }
+
+        private static void CreateRingNode(
+            EffData.NodeBase parent,
+            string name,
+            int life,
+            RendererValues.BillboardType billboard,
+            float tiltX,
+            float startOuter,
+            float endOuter,
+            float startInner,
+            float endInner,
+            Color32 startColor,
+            Color32 endColor)
+        {
+            EffData.Node node = AddChildNode(parent, name, maxGen: 1, infinite: false, genTime: 0.001f, life: life);
+            if (Mathf.Abs(tiltX) > 0.01f)
+            {
+                node.RotationValues.Type.Value = RotationValues.ParamaterType.Fixed;
+                node.RotationValues.Fixed.Rotation.X.Value = tiltX;
+            }
+
+            node.RendererCommonValues.Material.Value = RendererCommonValues.MaterialType.Default;
+            node.RendererCommonValues.ColorTexture.SetAbsolutePath(Path.GetFullPath(EffekseerFolder + "/" + TexShockwaveRing));
+            node.RendererCommonValues.AlphaBlend.Value = AlphaBlendType.Add;
+            node.RendererCommonValues.ZWrite.Value = false;
+            node.RendererCommonValues.ZTest.Value = true;
+            node.RendererCommonValues.FadeInType.Value = RendererCommonValues.FadeType.Use;
+            node.RendererCommonValues.FadeIn.Frame.Value = 2f;
+            node.RendererCommonValues.FadeOutType.Value = RendererCommonValues.FadeType.Use;
+            node.RendererCommonValues.FadeOut.Frame.Value = Mathf.Max(4f, life * 0.55f);
+
+            node.DrawingValues.Type.Value = RendererValues.ParamaterType.Ring;
+            RendererValues.RingParamater ring = node.DrawingValues.Ring;
+            ring.Billboard.Value = billboard;
+            ring.VertexCount.Value = 32;
+
+            ring.Outer.Value = RendererValues.RingParamater.LocationType.Easing;
+            ring.Outer_Easing.Start.X.Center = startOuter;
+            ring.Outer_Easing.End.X.Center = endOuter;
+
+            ring.Inner.Value = RendererValues.RingParamater.LocationType.Easing;
+            ring.Inner_Easing.Start.X.Center = startInner;
+            ring.Inner_Easing.End.X.Center = endInner;
+
+            ring.OuterColor.Value = RendererValues.RingParamater.ColorType.Easing;
+            SetColorEasing(ring.OuterColor_Easing, startColor, endColor);
+            ring.CenterColor.Value = RendererValues.RingParamater.ColorType.Easing;
+            SetColorEasing(ring.CenterColor_Easing, startColor, endColor);
+            ring.InnerColor.Value = RendererValues.RingParamater.ColorType.Easing;
+            SetColorEasing(ring.InnerColor_Easing, startColor, endColor);
+        }
+
+        private static void CreateSparkBurstNode(
+            EffData.NodeBase parent,
+            string name,
+            int count,
+            int life,
+            float sphereRadius,
+            float speed,
+            float speedAmp,
+            float gravityY,
+            float startScale,
+            float endScale,
+            Color32 startColor,
+            Color32 endColor)
+        {
+            EffData.Node node = AddChildNode(parent, name, maxGen: count, infinite: false, genTime: 0.001f, life: life);
+            node.CommonValues.Life.Amplitude = Mathf.Max(2, life / 4);
+
+            node.GenerationLocationValues.EffectsRotation.Value = true;
+            node.GenerationLocationValues.Type.Value = GenerationLocationValues.ParameterType.Sphere;
+            node.GenerationLocationValues.Sphere.Radius.Center = sphereRadius;
+            node.GenerationLocationValues.Sphere.RotationX.Center = 0f;
+            node.GenerationLocationValues.Sphere.RotationX.Amplitude = 180f;
+            node.GenerationLocationValues.Sphere.RotationY.Center = 0f;
+            node.GenerationLocationValues.Sphere.RotationY.Amplitude = 180f;
+
+            node.LocationValues.Type.Value = LocationValues.ParamaterType.PVA;
+            node.LocationValues.PVA.Velocity.Y.Center = speed;
+            node.LocationValues.PVA.Velocity.Y.Amplitude = speedAmp;
+            node.LocationValues.PVA.Acceleration.Y.Center = -0.0025f;
+
+            if (Mathf.Abs(gravityY) > 0.0001f)
+            {
+                node.LocationAbsValues.Type.Value = LocationAbsValues.ParamaterType.Gravity;
+                node.LocationAbsValues.Gravity.Gravity.Y.Value = gravityY;
+            }
+
+            node.ScalingValues.Type.Value = ScaleValues.ParamaterType.SingleEasing;
+            node.ScalingValues.SingleEasing.Start.Center = startScale;
+            node.ScalingValues.SingleEasing.Start.Amplitude = startScale * 0.25f;
+            node.ScalingValues.SingleEasing.End.Center = endScale;
+
+            ConfigureSprite(node, TexSparkStreak, AlphaBlendType.Add,
+                RendererValues.BillboardType.RotatedBillboard, fadeIn: 1f, fadeOut: Mathf.Max(5f, life * 0.45f));
+            SetSpriteColor(node, startColor, endColor);
+        }
+
+        private static void CreateRisingEmberNode(
+            EffData.NodeBase parent,
+            string name,
+            int count,
+            bool infinite,
+            float genTime,
+            int life,
+            float circleRadius,
+            float riseSpeed,
+            float sizeStart,
+            float sizeEnd,
+            Color32 startColor,
+            Color32 endColor)
+        {
+            EffData.Node node = AddChildNode(parent, name, maxGen: count, infinite: infinite, genTime: genTime, life: life);
+            node.CommonValues.Life.Amplitude = Mathf.Max(4, life / 5);
+
+            node.GenerationLocationValues.Type.Value = GenerationLocationValues.ParameterType.Circle;
+            node.GenerationLocationValues.Circle.AxisDirection.Value = EffData.AxisType.YAxis;
+            node.GenerationLocationValues.Circle.Radius.Center = circleRadius;
+            node.GenerationLocationValues.Circle.Radius.Amplitude = circleRadius * 0.35f;
+
+            node.LocationValues.Type.Value = LocationValues.ParamaterType.PVA;
+            node.LocationValues.PVA.Velocity.X.Amplitude = riseSpeed * 0.45f;
+            node.LocationValues.PVA.Velocity.Y.Center = riseSpeed;
+            node.LocationValues.PVA.Velocity.Y.Amplitude = riseSpeed * 0.35f;
+            node.LocationValues.PVA.Velocity.Z.Amplitude = riseSpeed * 0.45f;
+
+            node.ScalingValues.Type.Value = ScaleValues.ParamaterType.SingleEasing;
+            node.ScalingValues.SingleEasing.Start.Center = sizeStart;
+            node.ScalingValues.SingleEasing.Start.Amplitude = sizeStart * 0.2f;
+            node.ScalingValues.SingleEasing.End.Center = sizeEnd;
+
+            ConfigureSprite(node, TexEmberPetal, AlphaBlendType.Add,
+                RendererValues.BillboardType.Billboard, fadeIn: 8f, fadeOut: Mathf.Max(8f, life * 0.4f));
+            SetSpriteColor(node, startColor, endColor);
+        }
+
+        private static void ConfigureSprite(
+            EffData.Node node,
+            string textureRelPath,
+            AlphaBlendType blend,
+            RendererValues.BillboardType billboard,
+            float fadeIn,
+            float fadeOut)
+        {
+            node.RendererCommonValues.Material.Value = RendererCommonValues.MaterialType.Default;
+            node.RendererCommonValues.ColorTexture.SetAbsolutePath(Path.GetFullPath(EffekseerFolder + "/" + textureRelPath));
+            node.RendererCommonValues.AlphaBlend.Value = blend;
+            node.RendererCommonValues.ZWrite.Value = false;
+            node.RendererCommonValues.ZTest.Value = true;
+
+            if (fadeIn > 0f)
+            {
+                node.RendererCommonValues.FadeInType.Value = RendererCommonValues.FadeType.Use;
+                node.RendererCommonValues.FadeIn.Frame.Value = fadeIn;
+            }
+            if (fadeOut > 0f)
+            {
+                node.RendererCommonValues.FadeOutType.Value = RendererCommonValues.FadeType.Use;
+                node.RendererCommonValues.FadeOut.Frame.Value = fadeOut;
+            }
+
+            node.DrawingValues.Type.Value = RendererValues.ParamaterType.Sprite;
+            node.DrawingValues.Sprite.Billboard.Value = billboard;
+        }
+
+        private static void SetSpriteColor(EffData.Node node, Color32 start, Color32 end)
+        {
+            node.DrawingValues.Sprite.ColorAll.Value = StandardColorType.Easing;
+            SetColorEasing(node.DrawingValues.Sprite.ColorAll_Easing, start, end);
+        }
+
+        private static void SetUniformScaleFixed(EffData.Node node, float s)
+        {
+            node.ScalingValues.Type.Value = ScaleValues.ParamaterType.Fixed;
+            node.ScalingValues.Fixed.Scale.X.Value = s;
+            node.ScalingValues.Fixed.Scale.Y.Value = s;
+            node.ScalingValues.Fixed.Scale.Z.Value = s;
+        }
+
+        private static void SetVectorRandom(
+            EffData.Value.Vector3DWithRandom vec,
+            float x, float y, float z,
+            float xAmp, float yAmp, float zAmp)
+        {
+            vec.X.Center = x;
+            vec.X.Amplitude = xAmp;
+            vec.Y.Center = y;
+            vec.Y.Amplitude = yAmp;
+            vec.Z.Center = z;
+            vec.Z.Amplitude = zAmp;
+        }
+
+        private static void SetColorEasing(ColorEasingParamater easing, Color32 start, Color32 end)
+        {
+            easing.Start.R.Center = start.r;
+            easing.Start.G.Center = start.g;
+            easing.Start.B.Center = start.b;
+            easing.Start.A.Center = start.a;
+            easing.End.R.Center = end.r;
+            easing.End.G.Center = end.g;
+            easing.End.B.Center = end.b;
+            easing.End.A.Center = end.a;
+        }
+    }
+}

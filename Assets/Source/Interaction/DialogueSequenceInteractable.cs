@@ -25,6 +25,16 @@ namespace Source.Interaction
         public bool CompleteObjectiveWhenFinished => _completeObjectiveWhenFinished;
         public bool IsOptionalLoreCard => _isOptionalLoreCard;
 
+        protected void MarkLastInteractor(GameObject interactor)
+        {
+            _lastInteractor = interactor;
+        }
+
+        protected void NotifyDialogueSequenceFinished()
+        {
+            NotifyFinished();
+        }
+
         protected override void OnInteractionPerformed(GameObject interactor)
         {
             base.OnInteractionPerformed(interactor);

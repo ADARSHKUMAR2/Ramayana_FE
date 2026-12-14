@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Chapter3_Mithila.unity
     guid: ff5b3900be28945fd9f8a4d72b957bae
+  - enabled: 1
+    path: Assets/Scenes/Chapter4_Exile.unity
+    guid: 1b2ce8cc9f523443488975bae1b436e9
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

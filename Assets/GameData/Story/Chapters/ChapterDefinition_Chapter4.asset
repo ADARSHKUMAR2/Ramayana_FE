@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7805e305f2ec844cb84fa3478c1f477d, type: 3}
+  m_Name: ChapterDefinition_Chapter4
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
+  _chapterId: ch4-the-path-of-exile
+  _chapterNumber: 4
+  _title: The Path of Exile
+  _synopsis: "On the eve of Lord Rama's coronation, Queen Kaikeyi invokes the two sacred boons granted long ago by King Dasharatha\u2014crowning Bharata and sending Rama into fourteen years of forest exile.\n\nAccept the royal decree with steady dharma, counsel Goddess Sita and Lord Lakshmana as they vow to share your path, gather provisions, and depart beyond Ayodhya's gates toward the Sarayu wilderness."
+  _completionSummary: "Leaving Ayodhya's twilight spires behind, Lord Rama, Goddess Sita, and Lord Lakshmana cross the Sarayu frontier together\u2014stepping steadfastly into fourteen years of forest exile."
+  _chapterImage: {fileID: 21300000, guid: feeb599bc4b79447ea0ea41f90c5ec85, type: 3}
+  _mainQuests:
+  - {fileID: 11400000, guid: bc9fb6673513847899c799b8cbf60d6d, type: 2}
+  _optionalQuests: []

@@ -9,7 +9,9 @@ namespace Source.Quests
     public enum MultiStepSourceMode
     {
         DialogueSequence = 0,
-        ArcheryTargets = 1
+        ArcheryTargets = 1,
+        EnemyDefeat = 2,
+        InteractablePickups = 3
     }
 
     public class MultiStepObjectiveTracker : MonoBehaviour
@@ -23,6 +25,7 @@ namespace Source.Quests
         [SerializeField] private MultiStepSourceMode _sourceMode = MultiStepSourceMode.DialogueSequence;
         [SerializeField, Min(1)] private int _requiredCount = 2;
         [SerializeField] private string _progressLabelFormat = "Royal Court Spoken: {0} / {1}";
+        [SerializeField] private Health[] _trackedTargets;
 
         public int CompletedCount => _completedKeys.Count;
         public int RequiredCount => _requiredCount;
@@ -41,12 +44,16 @@ namespace Source.Quests
         {
             DialogueSequenceInteractable.OnDialogueSequenceCompleted += OnDialogueSequenceCompleted;
             ArcheryTrainingTarget.OnTargetHit += OnArcheryTargetHit;
+            Health.OnDefeated += OnHealthDefeated;
+            Interactable.OnInteracted += OnInteractableCollected;
         }
 
         private void OnDisable()
         {
             DialogueSequenceInteractable.OnDialogueSequenceCompleted -= OnDialogueSequenceCompleted;
             ArcheryTrainingTarget.OnTargetHit -= OnArcheryTargetHit;
+            Health.OnDefeated -= OnHealthDefeated;
+            Interactable.OnInteracted -= OnInteractableCollected;
         }
 
         private void OnDialogueSequenceCompleted(DialogueSequenceInteractable dialogueInteractable)
@@ -76,6 +83,33 @@ namespace Source.Quests
         {
             if (_sourceMode != MultiStepSourceMode.ArcheryTargets || target == null) return;
             RecordStep(target.TargetId);
+        }
+
+        private void OnInteractableCollected(Interactable interactable)
+        {
+            if (_sourceMode != MultiStepSourceMode.InteractablePickups || interactable == null) return;
+            if (interactable.ObjectiveId != _objectiveId || interactable.AutoCompleteObjectiveOnInteract) return;
+            RecordStep(interactable.name + "_" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(interactable));
+        }
+
+        private void OnHealthDefeated(Health defeatedHealth)
+        {
+            if (_sourceMode != MultiStepSourceMode.EnemyDefeat || defeatedHealth == null) return;
+            if (_trackedTargets != null && _trackedTargets.Length > 0)
+            {
+                bool matched = false;
+                for (int i = 0; i < _trackedTargets.Length; i++)
+                {
+                    if (_trackedTargets[i] == defeatedHealth)
+                    {
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) return;
+            }
+
+            RecordStep("enemy_" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(defeatedHealth));
         }
 
         private void RecordStep(string stepKey)

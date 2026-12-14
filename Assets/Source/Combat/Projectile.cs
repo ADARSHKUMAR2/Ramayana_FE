@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.Events;
+using Effekseer;
+using Source.Player;
 
 namespace Source.Combat
 {
@@ -19,12 +21,15 @@ namespace Source.Combat
         [SerializeField, Min(0f)] private float _damage = 25f;
         [SerializeField, Min(0.01f)] private float _lifetime = 5f;
 
+        private const string ArrowTrailEffectName = "ArrowTrail";
+
         private Rigidbody _rigidbodyComponent;
         private ProjectilePool _projectilePoolComponent;
         private Transform _ownerTransform;
         private float _remainingLifetime;
         private bool _isInitialized;
         private bool _hasImpacted;
+        private EffekseerHandle _trailHandle;
 
         private void Awake()
         {
@@ -77,6 +82,17 @@ namespace Source.Combat
             {
                 transform.position = nextPos;
             }
+
+            if (_trailHandle.exists)
+            {
+                _trailHandle.SetLocation(nextPos);
+                _trailHandle.SetRotation(transform.rotation);
+            }
+        }
+
+        private void OnDisable()
+        {
+            EffekseerEffectHelper.StopGracefully(ref _trailHandle);
         }
 
         public void SetPool(ProjectilePool projectilePoolComponent)
@@ -101,10 +117,18 @@ namespace Source.Combat
                 _rigidbodyComponent.rotation = transform.rotation;
                 Physics.SyncTransforms();
             }
+
+            EffekseerEffectHelper.StopGracefully(ref _trailHandle);
+            _trailHandle = EffekseerEffectHelper.Play(
+                ArrowTrailEffectName,
+                transform.position,
+                transform.rotation,
+                uniformScale: 0.9f);
         }
 
         public void ResetForPool()
         {
+            EffekseerEffectHelper.StopGracefully(ref _trailHandle);
             _ownerTransform = null;
             _isInitialized = false;
             _hasImpacted = false;
@@ -166,6 +190,7 @@ namespace Source.Combat
             damageable?.TakeDamage(_damage);
 
             RaiseProjectileImpacted(impactPosition);
+            EffekseerEffectHelper.StopGracefully(ref _trailHandle);
             ReturnToPool();
         }
 

@@ -11,7 +11,11 @@
         "Source.Audio",
         "Unity.InputSystem",
         "Unity.ugui",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Effekseer",
+        "Effekseer.URP",
+        "EffekseerEditor",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

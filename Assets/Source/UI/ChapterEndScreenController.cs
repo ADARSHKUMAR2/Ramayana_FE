@@ -115,6 +115,16 @@ namespace Source.UI
                 }
             }
 
+            if (completedChapter.ChapterNumber == 4)
+            {
+                Chapter4ExileCutsceneController exileFinale = FindAnyObjectByType<Chapter4ExileCutsceneController>();
+                if (exileFinale != null)
+                {
+                    exileFinale.PlayExileFinaleCutscene(() => ShowChapterCompleteScreen(completedChapter, nextChapter));
+                    return;
+                }
+            }
+
             ShowChapterCompleteScreen(completedChapter, nextChapter);
         }
 

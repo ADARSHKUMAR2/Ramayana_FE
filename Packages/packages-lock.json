@@ -275,6 +275,13 @@
       },
       "url": "https://packages.unity.com"
     },
+    "org.effekseer.effekseerforunity": {
+      "version": "https://github.com/effekseer/EffekseerForUnity_Release.git?path=Assets/Effekseer",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "f02f739f5910a4a14aac12a9a4a57022930e163f"
+    },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",
       "depth": 0,
