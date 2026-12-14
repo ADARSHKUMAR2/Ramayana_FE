@@ -65,6 +65,22 @@
 				"skills": 13,
 				"owners": 13
 			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/14/rollout-2026-12-14T17-12-41-01a2745c-b324-7110-8a7b-2be216ad22ca.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/14/rollout-2026-12-14T17-12-41-01a2745c-b324-7110-8a7b-2be216ad22ca.jsonl",
+			"lineNumber": 29,
+			"updatedAt": "2026-12-14T11:53:11.692Z",
+			"extractors": {
+				"skills": 29
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/14/rollout-2026-12-14T17-12-56-01a2745c-ebbe-78f3-8d27-aafa20f2c2c7.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/14/rollout-2026-12-14T17-12-56-01a2745c-ebbe-78f3-8d27-aafa20f2c2c7.jsonl",
+			"lineNumber": 3,
+			"updatedAt": "2026-12-14T11:53:11.698Z",
+			"extractors": {
+				"skills": 3
+			}
 		}
 	}
 }

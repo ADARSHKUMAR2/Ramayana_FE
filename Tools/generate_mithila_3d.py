@@ -468,28 +468,31 @@ def build_mithila_palace_mesh() -> Tuple[MeshBuilder, List[Tuple[str, Tuple[floa
     return mb, colliders
 
 
+def _eval_pinaka_curve(u: float) -> Tuple[Tuple[float, float, float], Tuple[float, float]]:
+    x = u * 1.18
+    y = -0.14 * (u ** 2) + 0.16 * (u ** 4)
+    z = -0.20 * (u ** 2) + 0.12 * (u ** 4)
+    r = 0.082 * (1.0 - 0.55 * abs(u))
+    return (x, y, z), (r, r)
+
+
 def build_pinaka_bow_mesh() -> MeshBuilder:
-    """Sculpted monumental Sacred Shiva Bow (Pinaka) resting cleanly across the Swayamvara pedestal."""
+    """Sculpted monumental Sacred Shiva Bow (Pinaka) centered cleanly at its hand grip (0,0,0)."""
     mb = MeshBuilder("Mithila_PinakaBow", MAT_NAMES)
 
-    # Double-recurved monumental divine bow (total span ~ 2.4m centered at origin)
     n_pts = 24
     bow_pts, bow_rads = [], []
     for i in range(n_pts + 1):
-        u = -1.0 + 2.0 * (i / float(n_pts))  # -1..+1 along X
-        x = u * 1.18
-        # Classic recurved Shiva bow silhouette curving up and back at tips
-        y = 0.24 - 0.14 * (u ** 2) + 0.16 * (u ** 4)
-        z = -0.20 * (u ** 2) + 0.12 * (u ** 4)
-        r = 0.082 * (1.0 - 0.55 * abs(u))
-        bow_pts.append((x, y, z))
-        bow_rads.append((r, r))
+        u = -1.0 + 2.0 * (i / float(n_pts))
+        pt, rad = _eval_pinaka_curve(u)
+        bow_pts.append(pt)
+        bow_rads.append(rad)
 
     mb.add_swept_tube(5, bow_pts, bow_rads, (0.05, 0.05, 0.95, 0.95), W_ROOT, n_seg=10, cap_start=True, cap_end=True)
 
     # Ornate terracotta & gold central grip rings
-    add_solid_box(mb, 3, -0.14, 0.14, 0.15, 0.33, -0.09, 0.09, 0.4)
-    mb.add_ellipsoid(5, (0.0, 0.24, 0.0), (0.095, 0.095, 0.095), (0.1, 0.1, 0.9, 0.9), W_ROOT, lat_segs=6, lon_segs=10)
+    add_solid_box(mb, 3, -0.14, 0.14, -0.09, 0.09, -0.09, 0.09, 0.4)
+    mb.add_ellipsoid(5, (0.0, 0.0, 0.0), (0.095, 0.095, 0.095), (0.1, 0.1, 0.9, 0.9), W_ROOT, lat_segs=6, lon_segs=10)
 
     # Taut bowstring spanning between both curved bow tips
     tip_l = bow_pts[0]
@@ -505,6 +508,51 @@ def build_pinaka_bow_mesh() -> MeshBuilder:
 
     mb.compute_normals()
     return mb
+
+
+def build_pinaka_bow_parts() -> Tuple[MeshBuilder, MeshBuilder, MeshBuilder]:
+    """Splittable Left Limb, Right Limb, and Bowstring meshes so Pinaka bends and snaps cleanly into two halves."""
+    mb_l = MeshBuilder("Mithila_PinakaBow_Left", MAT_NAMES)
+    mb_r = MeshBuilder("Mithila_PinakaBow_Right", MAT_NAMES)
+    mb_s = MeshBuilder("Mithila_PinakaBow_String", MAT_NAMES)
+
+    n_half = 12
+    l_pts, l_rads = [], []
+    for i in range(n_half + 1):
+        u = -1.0 + (i / float(n_half)) * 0.992  # -1.0 .. -0.008
+        pt, rad = _eval_pinaka_curve(u)
+        l_pts.append(pt)
+        l_rads.append(rad)
+    mb_l.add_swept_tube(5, l_pts, l_rads, (0.05, 0.05, 0.95, 0.95), W_ROOT, n_seg=10, cap_start=True, cap_end=True)
+    add_solid_box(mb_l, 3, -0.14, -0.005, -0.09, 0.09, -0.09, 0.09, 0.4)
+    # Fractured divine core tip visible when broken apart
+    mb_l.add_ellipsoid(3, (-0.01, 0.0, 0.0), (0.05, 0.072, 0.072), (0.1, 0.1, 0.9, 0.9), W_ROOT, lat_segs=5, lon_segs=8)
+    mb_l.compute_normals()
+
+    r_pts, r_rads = [], []
+    for i in range(n_half + 1):
+        u = 0.008 + (i / float(n_half)) * 0.992  # +0.008 .. +1.0
+        pt, rad = _eval_pinaka_curve(u)
+        r_pts.append(pt)
+        r_rads.append(rad)
+    mb_r.add_swept_tube(5, r_pts, r_rads, (0.05, 0.05, 0.95, 0.95), W_ROOT, n_seg=10, cap_start=True, cap_end=True)
+    add_solid_box(mb_r, 3, 0.005, 0.14, -0.09, 0.09, -0.09, 0.09, 0.4)
+    mb_r.add_ellipsoid(5, (0.01, 0.0, 0.0), (0.055, 0.088, 0.088), (0.1, 0.1, 0.9, 0.9), W_ROOT, lat_segs=5, lon_segs=8)
+    mb_r.compute_normals()
+
+    tip_l, _ = _eval_pinaka_curve(-1.0)
+    tip_r, _ = _eval_pinaka_curve(1.0)
+    mb_s.add_swept_tube(
+        0,
+        [tip_l, ((tip_l[0] + tip_r[0]) * 0.5, tip_l[1], tip_l[2]), tip_r],
+        [(0.014, 0.014), (0.014, 0.014), (0.014, 0.014)],
+        (0.05, 0.05, 0.95, 0.95),
+        W_ROOT,
+        n_seg=6,
+    )
+    mb_s.compute_normals()
+
+    return mb_l, mb_r, mb_s
 
 
 def write_binary_data(
@@ -554,9 +602,10 @@ def main() -> None:
 
     palace_mb, colliders = build_mithila_palace_mesh()
     pinaka_mb = build_pinaka_bow_mesh()
+    pinaka_l_mb, pinaka_r_mb, pinaka_s_mb = build_pinaka_bow_parts()
 
     bytes_path = os.path.join(DATA_DIR, "MithilaPalace3DData.bytes")
-    write_binary_data(bytes_path, [palace_mb, pinaka_mb], colliders)
+    write_binary_data(bytes_path, [palace_mb, pinaka_mb, pinaka_l_mb, pinaka_r_mb, pinaka_s_mb], colliders)
     print(f"Saved Mithila Palace binary -> {bytes_path} ({os.path.getsize(bytes_path) / 1024:.1f} KB), "
           f"verts={len(palace_mb.positions)}, tris={sum(len(s)//3 for s in palace_mb.submeshes)}, cols={len(colliders)}")
 

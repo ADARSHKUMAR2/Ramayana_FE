@@ -75,9 +75,7 @@ namespace Source.Editor
 
             Material[] materials = BuildMaterials();
             Mesh structMesh = SaveMeshAsset(meshes[0], MeshesFolder + "/MithilaPalace_Structure.asset");
-            Mesh pinakaMesh = SaveMeshAsset(meshes[1], MeshesFolder + "/Mithila_PinakaBow.asset");
-
-            BuildPinakaPrefab(pinakaMesh, materials);
+            BuildPinakaPrefab(meshes, materials);
             GameObject palacePrefab = BuildPalacePrefab(structMesh, materials, colliders);
 
             AssetDatabase.SaveAssets();
@@ -160,15 +158,36 @@ namespace Source.Editor
             return mesh;
         }
 
-        private static void BuildPinakaPrefab(Mesh pinakaMesh, Material[] materials)
+        private static void BuildPinakaPrefab(List<MeshSpec> meshes, Material[] materials)
         {
             GameObject root = new GameObject("Mithila_PinakaBow");
-            MeshFilter mf = root.AddComponent<MeshFilter>();
-            mf.sharedMesh = pinakaMesh;
-            MeshRenderer mr = root.AddComponent<MeshRenderer>();
-            mr.sharedMaterials = materials;
+            if (meshes.Count >= 5)
+            {
+                CreatePinakaPart(root.transform, "Pinaka_LeftLimb",
+                    SaveMeshAsset(meshes[2], MeshesFolder + "/Mithila_PinakaBow_Left.asset"), materials);
+                CreatePinakaPart(root.transform, "Pinaka_RightLimb",
+                    SaveMeshAsset(meshes[3], MeshesFolder + "/Mithila_PinakaBow_Right.asset"), materials);
+                CreatePinakaPart(root.transform, "Pinaka_Bowstring",
+                    SaveMeshAsset(meshes[4], MeshesFolder + "/Mithila_PinakaBow_String.asset"), materials);
+            }
+            else if (meshes.Count >= 2)
+            {
+                CreatePinakaPart(root.transform, "Pinaka_Whole",
+                    SaveMeshAsset(meshes[1], MeshesFolder + "/Mithila_PinakaBow.asset"), materials);
+            }
+
             PrefabUtility.SaveAsPrefabAsset(root, PrefabsFolder + "/Mithila_PinakaBow.prefab");
             Object.DestroyImmediate(root);
+        }
+
+        private static void CreatePinakaPart(Transform parent, string name, Mesh mesh, Material[] materials)
+        {
+            GameObject part = new GameObject(name);
+            part.transform.SetParent(parent, false);
+            MeshFilter mf = part.AddComponent<MeshFilter>();
+            mf.sharedMesh = mesh;
+            MeshRenderer mr = part.AddComponent<MeshRenderer>();
+            mr.sharedMaterials = materials;
         }
 
         private static GameObject BuildPalacePrefab(Mesh structMesh, Material[] materials, List<ColliderSpec> colliders)

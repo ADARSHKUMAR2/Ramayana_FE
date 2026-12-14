@@ -15,11 +15,14 @@ namespace Source.Interaction
     public class PinakaBowChallengeController : MonoBehaviour
     {
         public static event System.Action<QuestObjectiveId> OnPinakaChallengeCompleted;
+        public static event System.Action<PinakaBowChallengeController, System.Action> OnPinakaReadyForBreakCutscene;
 
         [Header("References")]
         [SerializeField] private Interactable _interactable;
         [SerializeField] private Transform _pinakaBowVisual;
         [SerializeField] private QuestObjectiveId _objectiveId = QuestObjectiveId.CompletePinakaBowChallenge;
+
+        public Transform PinakaBowVisual => _pinakaBowVisual;
 
         [Header("Challenge Tuning")]
         [SerializeField] private float _sweepSpeedStage1 = 1.45f;
@@ -161,17 +164,12 @@ namespace Source.Interaction
 
             if (_feedbackText != null)
             {
-                _feedbackText.text = "PINAKA STRUNG! Thunder echoes across Mithila!";
+                _feedbackText.text = "SACRED SEAL UNLOCKED! Lord Rama raises Pinaka!";
                 _feedbackText.color = new Color(0.45f, 1f, 0.65f, 1f);
             }
 
             SpawnDivineBurst();
-            if (_pinakaBowVisual != null)
-            {
-                _pinakaBowVisual.localRotation = Quaternion.Euler(0f, 0f, -24f);
-            }
-
-            yield return new WaitForSeconds(1.05f);
+            yield return new WaitForSeconds(0.45f);
 
             if (_uiCanvasGo != null)
             {
@@ -179,6 +177,22 @@ namespace Source.Interaction
                 _uiCanvasGo = null;
             }
 
+            if (OnPinakaReadyForBreakCutscene != null)
+            {
+                OnPinakaReadyForBreakCutscene.Invoke(this, FinishAfterCutscene);
+            }
+            else
+            {
+                if (_pinakaBowVisual != null)
+                {
+                    _pinakaBowVisual.localRotation = Quaternion.Euler(0f, 0f, -24f);
+                }
+                FinishAfterCutscene();
+            }
+        }
+
+        private void FinishAfterCutscene()
+        {
             IsChallengeActive = false;
             LockPlayer(false);
             OnPinakaChallengeCompleted?.Invoke(_objectiveId);

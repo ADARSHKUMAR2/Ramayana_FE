@@ -63,7 +63,8 @@ namespace Source.Editor
 
             BuildCourtyardZoneTrigger(systemsRoot.transform, questManager);
             BuildMithilaCharacters(envRoot, systemsRoot.transform, questManager);
-            BuildPinakaBowTrial(envRoot);
+            BuildPinakaBowTrial(envRoot, out Transform bowVisualTr, out Transform pedestalTr);
+            BuildPinakaBreakCutsceneController(player.transform, bowVisualTr, pedestalTr);
             BuildWeddingCutsceneController(player.transform);
 
             CreateEventSystem();
@@ -417,25 +418,31 @@ namespace Source.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void BuildPinakaBowTrial(Transform envRoot)
+        private static void BuildPinakaBowTrial(Transform envRoot, out Transform bowVisualTr, out Transform pedestalRootTr)
         {
-            Material stoneMat = CreateLitMat("Mithila_PedestalStone", new Color(0.42f, 0.22f, 0.18f), 0.35f);
+            Material stoneMat = CreateLitMat("Mithila_PedestalStone", new Color(0.42f, 0.22f, 0.18f), 0.18f);
 
-            GameObject pedestal = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            pedestal.name = "PinakaBowPedestal";
+            // Unscaled pedestal root (scale 1,1,1) so SacredPinakaBow never inherits non-uniform scaling!
+            GameObject pedestal = new GameObject("PinakaBowPedestal");
             pedestal.transform.SetParent(envRoot, false);
-            pedestal.transform.position = new Vector3(0f, 1.85f, 9.5f);
-            pedestal.transform.localScale = new Vector3(2.2f, 0.9f, 1.3f);
-            pedestal.GetComponent<Renderer>().sharedMaterial = stoneMat;
+            pedestal.transform.position = new Vector3(0f, 1.40f, 9.5f);
+            pedestalRootTr = pedestal.transform;
+
+            GameObject pedestalVisual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            pedestalVisual.name = "PinakaPedestalStone";
+            pedestalVisual.transform.SetParent(pedestal.transform, false);
+            pedestalVisual.transform.localPosition = new Vector3(0f, 0.45f, 0f);
+            pedestalVisual.transform.localScale = new Vector3(2.2f, 0.9f, 1.3f);
+            pedestalVisual.GetComponent<Renderer>().sharedMaterial = stoneMat;
 
             GameObject bowPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PinakaBowPrefabPath);
-            Transform bowVisualTr;
             if (bowPrefab != null)
             {
                 GameObject bowObj = (GameObject)PrefabUtility.InstantiatePrefab(bowPrefab, pedestal.transform);
                 bowObj.name = "SacredPinakaBow";
-                bowObj.transform.localPosition = new Vector3(0f, 0.65f, 0f);
+                bowObj.transform.localPosition = new Vector3(0f, 1.02f, 0f);
                 bowObj.transform.localRotation = Quaternion.identity;
+                bowObj.transform.localScale = Vector3.one * 1.08f;
                 bowVisualTr = bowObj.transform;
             }
             else
@@ -443,7 +450,7 @@ namespace Source.Editor
                 GameObject bowCyl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 bowCyl.name = "SacredPinakaBow";
                 bowCyl.transform.SetParent(pedestal.transform, false);
-                bowCyl.transform.localPosition = new Vector3(0f, 0.85f, 0f);
+                bowCyl.transform.localPosition = new Vector3(0f, 1.02f, 0f);
                 bowCyl.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
                 bowCyl.transform.localScale = new Vector3(0.16f, 1.35f, 0.16f);
                 bowVisualTr = bowCyl.transform;
@@ -451,6 +458,7 @@ namespace Source.Editor
 
             SphereCollider trigger = pedestal.AddComponent<SphereCollider>();
             trigger.isTrigger = true;
+            trigger.center = new Vector3(0f, 0.7f, 0f);
             trigger.radius = 2.8f;
 
             Interactable inter = pedestal.AddComponent<Interactable>();
@@ -468,6 +476,18 @@ namespace Source.Editor
             chSo.FindProperty("_interactable").objectReferenceValue = inter;
             chSo.FindProperty("_pinakaBowVisual").objectReferenceValue = bowVisualTr;
             chSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildPinakaBreakCutsceneController(
+            Transform ramaTransform, Transform bowVisualTr, Transform pedestalTr)
+        {
+            GameObject go = new GameObject("PinakaBreakCutscene");
+            PinakaBreakCutsceneController ctrl = go.AddComponent<PinakaBreakCutsceneController>();
+            SerializedObject so = new SerializedObject(ctrl);
+            so.FindProperty("_ramaTransform").objectReferenceValue = ramaTransform;
+            so.FindProperty("_pinakaBowTransform").objectReferenceValue = bowVisualTr;
+            so.FindProperty("_pinakaPedestalTransform").objectReferenceValue = pedestalTr;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void BuildWeddingCutsceneController(Transform ramaTransform)
