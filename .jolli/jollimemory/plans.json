@@ -102,6 +102,30 @@
 			"archivedTotals": {
 				"invocationCount": 1
 			}
+		},
+		"codex:unity-animation": {
+			"source": "codex",
+			"skill": "unity-animation",
+			"entryPaths": [
+				"tool"
+			],
+			"invocations": [
+				{
+					"at": "2026-12-15T14:55:34.462Z",
+					"ok": true,
+					"entryPath": "tool"
+				}
+			],
+			"invocationCount": 1,
+			"firstUsedAt": "2026-12-15T14:55:34.462Z",
+			"lastUsedAt": "2026-12-15T14:55:34.462Z",
+			"detection": "heuristic",
+			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/unity-animation-30f7db44.md",
+			"commitHash": "190c846446c444b1bd9cc49de0c80007f553c549",
+			"contentHashAtCommit": "f95a78d6049ef3d058d312af533887eebe3062d83851b784745a7046faee159a",
+			"archivedTotals": {
+				"invocationCount": 1
+			}
 		}
 	}
 }

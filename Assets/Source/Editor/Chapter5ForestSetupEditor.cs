@@ -1178,7 +1178,9 @@ namespace Source.Editor
             List<Health> tracked = new List<Health>(spawnPositions.Length);
             for (int i = 0; i < spawnPositions.Length; i++)
             {
-                Health h = SpawnRakshasaRaider("NPC_JanasthanaRaider_" + (i + 1), envRoot, spawnPositions[i], Quaternion.Euler(0f, 0f, 0f));
+                bool boss = i == 1;
+                Health h = SpawnRakshasaRaider(boss ? "NPC_JanasthanaBoss" : "NPC_JanasthanaRaider_" + (i + 1),
+                    envRoot, spawnPositions[i], Quaternion.identity, boss);
                 if (h != null) tracked.Add(h);
             }
 
@@ -1201,9 +1203,9 @@ namespace Source.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static Health SpawnRakshasaRaider(string name, Transform parent, Vector3 pos, Quaternion rot)
+        private static Health SpawnRakshasaRaider(string name, Transform parent, Vector3 pos, Quaternion rot, bool boss)
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(RakshasaPrefabPath);
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(boss ? JanasthanaBossBuilder.PrefabPath : RakshasaPrefabPath);
             if (prefab == null) return null;
 
             GameObject enemy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
@@ -1211,7 +1213,7 @@ namespace Source.Editor
             enemy.transform.SetPositionAndRotation(pos, rot);
 
             Health health = enemy.GetComponent<Health>();
-            if (health != null)
+            if (health != null && !boss)
             {
                 SerializedObject hSo = new SerializedObject(health);
                 hSo.FindProperty("_maximumHealth").floatValue = 135f;
