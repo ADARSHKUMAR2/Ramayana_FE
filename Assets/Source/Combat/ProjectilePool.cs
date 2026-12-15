@@ -29,7 +29,8 @@ namespace Source.Combat
             float speedOverride = -1f,
             float damageOverride = -1f,
             bool isEnemyBolt = false,
-            bool isEmpoweredAstra = false)
+            bool isEmpoweredAstra = false,
+            bool isSpecialSuryaArrow = false)
         {
             if (_projectilePrefab == null)
             {
@@ -45,7 +46,7 @@ namespace Source.Combat
             projectileComponent.transform.SetParent(null, true);
             projectileComponent.transform.SetPositionAndRotation(position, rotation);
             projectileComponent.gameObject.SetActive(true);
-            projectileComponent.Initialize(ownerTransform, speedOverride, damageOverride, isEnemyBolt, isEmpoweredAstra);
+            projectileComponent.Initialize(ownerTransform, speedOverride, damageOverride, isEnemyBolt, isEmpoweredAstra, isSpecialSuryaArrow);
 
             return projectileComponent;
         }

@@ -312,6 +312,7 @@ namespace Source.Editor
             BuildEffect("DivineAstraImpact", BuildDivineAstraImpactEffect);
             BuildEffect("RakshasaInfernoSlam", BuildRakshasaInfernoSlamEffect);
             BuildEffect("BladeSlashArc", BuildBladeSlashArcEffect);
+            BuildEffect("SuryaArrowExplosion", BuildSuryaArrowExplosionEffect);
         }
 
         private static void BuildEffect(string effectName, Action<string> configureNodes)
@@ -670,6 +671,54 @@ namespace Source.Editor
                 speed: 0.16f, speedAmp: 0.08f, gravityY: -0.003f,
                 startScale: 0.28f, endScale: 0.04f,
                 startColor: new Color32(255, 180, 65, 255), endColor: new Color32(215, 35, 15, 0));
+        }
+
+        private static void BuildSuryaArrowExplosionEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 85;
+
+            // Radiant golden-emerald solar flash bloom
+            CreateFlashCoreNode(Core.Root, "SuryaSolarFlash", life: 26, startScale: 1.0f, endScale: 5.8f,
+                startColor: new Color32(235, 255, 195, 255), endColor: new Color32(65, 235, 130, 0));
+
+            // Spinning sacred ground Mandala imprint on impact
+            EffData.Node mandala = AddChildNode(Core.Root, "SuryaGroundMandala", maxGen: 1, infinite: false, genTime: 0.001f, life: 52);
+            mandala.RotationValues.Type.Value = RotationValues.ParamaterType.PVA;
+            SetVectorRandom(mandala.RotationValues.PVA.Rotation, 90f, 0f, 0f, 0f, 0f, 0f);
+            SetVectorRandom(mandala.RotationValues.PVA.Velocity, 0f, 0f, 4.2f, 0f, 0f, 0f);
+            mandala.ScalingValues.Type.Value = ScaleValues.ParamaterType.SingleEasing;
+            mandala.ScalingValues.SingleEasing.Start.Center = 1.6f;
+            mandala.ScalingValues.SingleEasing.End.Center = 5.4f;
+            ConfigureSprite(mandala, TexArcaneMandala, AlphaBlendType.Add,
+                RendererValues.BillboardType.Fixed, fadeIn: 2f, fadeOut: 22f);
+            SetSpriteColor(mandala, new Color32(255, 240, 110, 255), new Color32(45, 230, 145, 0));
+
+            // Ascending golden-emerald solar pillar
+            EffData.Node pillar = AddChildNode(Core.Root, "SuryaVortexPillar", maxGen: 1, infinite: false, genTime: 0.001f, life: 48);
+            pillar.LocationValues.Type.Value = LocationValues.ParamaterType.Fixed;
+            pillar.LocationValues.Fixed.Location.Y.Value = 3.6f;
+            pillar.ScalingValues.Type.Value = ScaleValues.ParamaterType.Easing;
+            SetVectorRandom(pillar.ScalingValues.Easing.Start, 0.55f, 1.4f, 0.55f, 0f, 0f, 0f);
+            SetVectorRandom(pillar.ScalingValues.Easing.End, 2.4f, 9.2f, 2.4f, 0f, 0f, 0f);
+            ConfigureSprite(pillar, TexBeamRay, AlphaBlendType.Add,
+                RendererValues.BillboardType.YAxisFixed, fadeIn: 2f, fadeOut: 22f);
+            SetSpriteColor(pillar, new Color32(255, 236, 115, 245), new Color32(55, 225, 130, 0));
+
+            CreateRingNode(Core.Root, "SuryaOuterShockwave", life: 38,
+                billboard: RendererValues.BillboardType.Fixed, tiltX: 90f,
+                startOuter: 0.4f, endOuter: 6.4f, startInner: 0.12f, endInner: 5.7f,
+                startColor: new Color32(130, 255, 165, 255), endColor: new Color32(255, 190, 45, 0));
+
+            CreateSparkBurstNode(Core.Root, "SuryaSolarSparks", count: 56, life: 44, sphereRadius: 0.35f,
+                speed: 0.32f, speedAmp: 0.16f, gravityY: -0.003f,
+                startScale: 0.54f, endScale: 0.05f,
+                startColor: new Color32(245, 255, 145, 255), endColor: new Color32(45, 215, 125, 0));
+
+            CreateRisingEmberNode(Core.Root, "SuryaLotusPetals", count: 30, infinite: false, genTime: 0.001f, life: 56,
+                circleRadius: 1.55f, riseSpeed: 0.11f, sizeStart: 0.40f, sizeEnd: 0.06f,
+                startColor: new Color32(255, 235, 110, 255), endColor: new Color32(55, 230, 140, 0));
         }
 
         // ---- Shared Node Builder Helpers ----

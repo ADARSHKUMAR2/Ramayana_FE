@@ -20,6 +20,7 @@ namespace Source.Combat
         private const string InfernoSlamEffectName = "RakshasaInfernoSlam";
         private const string BladeSlashEffectName = "BladeSlashArc";
         private const string AstralSigilEffectName = "AstralChargeSigil";
+        private const string SuryaExplosionEffectName = "SuryaArrowExplosion";
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -188,6 +189,29 @@ namespace Source.Combat
 
             SpawnShockwaveDome(center + Vector3.up * 0.2f, flame, maxRadius: radius * 0.85f, duration: 0.34f);
             SpawnRadialImpactRays(center + Vector3.up * 0.45f, flame, new Color(1f, 0.8f, 0.25f, 1f), rayCount: 8, rayLength: radius * 0.9f, duration: 0.26f);
+        }
+
+        public void SpawnSuryaArrowImpact(Vector3 origin, Vector3 impactCenter, float radius = 4.0f)
+        {
+            EnsureMaterialsReady();
+
+            Color emeraldCore = new Color(0.42f, 1.0f, 0.62f, 1f);
+            Color solarGold = new Color(1.0f, 0.88f, 0.28f, 1f);
+
+            EffekseerEffectHelper.Play(
+                SuryaExplosionEffectName,
+                impactCenter,
+                uniformScale: 1.15f,
+                tint: Color.white);
+
+            // Twin golden-emerald beams & spiraling arcs from bow/sky into the Surya detonation
+            SpawnAnimatedBolt(origin, impactCenter, 0.30f, solarGold, jitter: 0.06f, segments: 12, duration: 0.36f);
+            SpawnAnimatedBolt(origin, impactCenter, 0.18f, emeraldCore, jitter: 0.55f, segments: 16, duration: 0.42f);
+            SpawnAnimatedBolt(impactCenter + Vector3.up * 16f, impactCenter, 0.42f, solarGold, jitter: 0.45f, segments: 14, duration: 0.44f);
+
+            SpawnMandalaPulse(impactCenter, solarGold, maxScale: radius * 1.15f, duration: 0.62f);
+            SpawnShockwaveDome(impactCenter, emeraldCore, maxRadius: radius, duration: 0.38f);
+            SpawnRadialImpactRays(impactCenter, solarGold, emeraldCore, rayCount: 14, rayLength: radius * 1.2f, duration: 0.34f);
         }
 
         public void SpawnMandalaPulse(Vector3 worldPos, Color tint, float maxScale = 3.1f, float duration = 0.65f)

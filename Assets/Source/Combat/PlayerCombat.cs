@@ -12,6 +12,9 @@ namespace Source.Combat
         public static event UnityAction<bool> OnAimStateChanged;
         public static event UnityAction OnArrowFired;
         public static event UnityAction<Vector3, Vector3> OnDivineAstraTriggered;
+        public static event UnityAction OnSpecialArrowUnlocked;
+        public static event UnityAction<float> OnSpecialArrowCharging;
+        public static event UnityAction OnSpecialArrowFired;
 
         public static void RaiseAimStateChanged(bool isAiming) => OnAimStateChanged?.Invoke(isAiming);
         public static void RaiseArrowFired() => OnArrowFired?.Invoke();
@@ -30,6 +33,12 @@ namespace Source.Combat
         [SerializeField] private float _astraDamage = 48f;
         [SerializeField] private float _astraAoERadius = 4.4f;
         [SerializeField] private float _astraAoEDamage = 22f;
+
+        [Header("Agastya Surya Special Arrow (R)")]
+        [SerializeField] private float _specialArrowDamage = 72f;
+        [SerializeField] private float _specialArrowSpeed = 48f;
+        [SerializeField] private float _specialArrowCooldown = 7.5f;
+        [SerializeField] private float _specialArrowDrawTime = 0.38f;
 
         [Header("Divine Guard (G / Left Bumper)")]
         [SerializeField, Min(0.1f)] private float _guardDuration = 0.9f;
@@ -73,6 +82,10 @@ namespace Source.Combat
 
         public bool IsAiming { get; private set; }
         public float AstraCooldownNormalized => Mathf.Clamp01((_nextAstraTime - Time.time) / Mathf.Max(0.1f, _astraCooldown));
+        public bool HasSpecialArrowUnlocked { get; private set; }
+        public bool IsDrawingSpecialArrow { get; private set; }
+        public float SpecialArrowCooldown => _specialArrowCooldown;
+        public float SpecialArrowCooldownRemaining => Mathf.Max(0f, _nextSpecialArrowTime - Time.time);
 
         private InputAction _aimAction;
         private InputAction _attackAction;
@@ -81,6 +94,7 @@ namespace Source.Combat
         private RamaCombatSpectacle _spectacle;
         private float _nextFireTime;
         private float _nextAstraTime;
+        private float _nextSpecialArrowTime;
         private int _comboCount;
         private float _lastShotTime;
         private bool _isExecutingAstra;
@@ -114,6 +128,11 @@ namespace Source.Combat
                 (Keyboard.current.qKey.wasPressedThisFrame || Keyboard.current.fKey.wasPressedThisFrame))
             {
                 TryTriggerDivineAstra();
+            }
+            if (HasSpecialArrowUnlocked &&
+                (Keyboard.current?.rKey.wasPressedThisFrame == true || Gamepad.current?.rightTrigger.wasPressedThisFrame == true))
+            {
+                TryFireSpecialArrow();
             }
         }
 
@@ -222,7 +241,7 @@ namespace Source.Combat
 
         public void FireArrow()
         {
-            if (_isExecutingAstra || IsGuarding) return;
+            if (_isExecutingAstra || IsGuarding || IsDrawingSpecialArrow) return;
             if (_playerHealth != null && _playerHealth.IsDefeated) return;
             if (_arrowSpawnPoint == null) return;
             if (_projectilePool == null) return;
@@ -272,9 +291,82 @@ namespace Source.Combat
             RaiseArrowFired();
         }
 
+        public void UnlockSpecialArrow()
+        {
+            HasSpecialArrowUnlocked = true;
+            _nextSpecialArrowTime = 0f;
+            OnSpecialArrowUnlocked?.Invoke();
+        }
+
+        public void TryFireSpecialArrow()
+        {
+            if (!HasSpecialArrowUnlocked || IsGuarding || _isExecutingAstra || IsDrawingSpecialArrow) return;
+            if (Time.time < _nextSpecialArrowTime) return;
+            if (_playerHealth != null && _playerHealth.IsDefeated) return;
+            if (_arrowSpawnPoint == null || _projectilePool == null) return;
+
+            StartCoroutine(ExecuteSpecialSuryaArrowRoutine());
+        }
+
+        private IEnumerator ExecuteSpecialSuryaArrowRoutine()
+        {
+            IsDrawingSpecialArrow = true;
+            _nextSpecialArrowTime = Time.time + _specialArrowCooldown;
+
+            Vector3 initialDir = IsAiming ? GetAimDirection() : GetQuickFireDirection();
+            Vector3 flatInitial = initialDir;
+            flatInitial.y = 0f;
+            if (flatInitial.sqrMagnitude > 0.001f)
+            {
+                transform.rotation = Quaternion.LookRotation(flatInitial.normalized, Vector3.up);
+            }
+
+            OnSpecialArrowCharging?.Invoke(_specialArrowDrawTime);
+            yield return new WaitForSeconds(_specialArrowDrawTime);
+
+            IsDrawingSpecialArrow = false;
+            if (_playerHealth != null && _playerHealth.IsDefeated) yield break;
+
+            Vector3 aimDirection = IsAiming ? GetAimDirection() : GetQuickFireDirection();
+            if (!IsAiming)
+            {
+                Vector3 flatDir = aimDirection;
+                flatDir.y = 0f;
+                if (flatDir.sqrMagnitude > 0.001f)
+                {
+                    transform.rotation = Quaternion.LookRotation(flatDir.normalized, Vector3.up);
+                }
+            }
+
+            Quaternion spawnRotation = Quaternion.LookRotation(aimDirection);
+            Projectile arrow = _projectilePool.Get(
+                _arrowSpawnPoint.position,
+                spawnRotation,
+                transform,
+                speedOverride: _specialArrowSpeed,
+                damageOverride: _specialArrowDamage,
+                isEnemyBolt: false,
+                isEmpoweredAstra: false,
+                isSpecialSuryaArrow: true);
+
+            if (arrow == null) yield break;
+
+            DivineCombatVfxRuntime.Instance.SpawnRadialImpactRays(
+                _arrowSpawnPoint.position,
+                new Color(0.55f, 1.0f, 0.65f, 1f),
+                new Color(1.0f, 0.85f, 0.22f, 1f),
+                rayCount: 10,
+                rayLength: 2.2f,
+                duration: 0.22f);
+
+            CombatHitVfxController.Instance.TriggerCombatCameraPunch(0.18f, 3.4f, 0.22f);
+            OnSpecialArrowFired?.Invoke();
+            RaiseArrowFired();
+        }
+
         public void TryTriggerDivineAstra()
         {
-            if (IsGuarding || _isExecutingAstra || Time.time < _nextAstraTime) return;
+            if (IsGuarding || _isExecutingAstra || IsDrawingSpecialArrow || Time.time < _nextAstraTime) return;
             if (_playerHealth != null && _playerHealth.IsDefeated) return;
 
             StartCoroutine(ExecuteDivineAstraRoutine());

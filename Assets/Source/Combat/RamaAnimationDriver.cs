@@ -87,6 +87,7 @@ namespace Source.Combat
             PlayerCombat.OnAimStateChanged += OnAimStateChanged;
             PlayerCombat.OnArrowFired += OnArrowFired;
             PlayerCombat.OnDivineAstraTriggered += OnDivineAstraTriggered;
+            PlayerCombat.OnSpecialArrowCharging += OnSpecialArrowCharging;
             Health.OnDamageReceived += OnDamageReceived;
             Health.OnDefeated += OnDefeated;
         }
@@ -98,6 +99,7 @@ namespace Source.Combat
             PlayerCombat.OnAimStateChanged -= OnAimStateChanged;
             PlayerCombat.OnArrowFired -= OnArrowFired;
             PlayerCombat.OnDivineAstraTriggered -= OnDivineAstraTriggered;
+            PlayerCombat.OnSpecialArrowCharging -= OnSpecialArrowCharging;
             Health.OnDamageReceived -= OnDamageReceived;
             Health.OnDefeated -= OnDefeated;
         }
@@ -179,6 +181,16 @@ namespace Source.Combat
             CurrentAimState = RamaAimState.Releasing;
             _renockTimer = _renockDelay;
             UpdateNockedArrowVisibility(false);
+            RaiseRamaAimStateUpdated(CurrentAimState);
+        }
+
+        private void OnSpecialArrowCharging(float duration)
+        {
+            if (_isDefeated || _animatorComponent == null) return;
+
+            _animatorComponent.SetBool(IsAimingHash, true);
+            CurrentAimState = RamaAimState.Aiming;
+            UpdateNockedArrowVisibility(true);
             RaiseRamaAimStateUpdated(CurrentAimState);
         }
 

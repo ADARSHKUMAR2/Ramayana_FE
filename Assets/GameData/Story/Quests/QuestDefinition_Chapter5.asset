@@ -24,7 +24,7 @@ MonoBehaviour:
     _description: Visit Sage Sutikshna and Agastya's hermitages in the forest (2)
     _completionType: 0
   - _objectiveId: 25
-    _description: Cross the Godavari log bridge and activate Agastya's grove altar
+    _description: Cross the Godavari log bridge, collect Agastya's Surya Arrow, and activate the grove altar (2)
     _completionType: 0
   - _objectiveId: 26
     _description: Defend Panchavati against the Janasthana Rakshasas (3)

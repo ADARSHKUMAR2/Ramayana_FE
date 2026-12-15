@@ -38,6 +38,7 @@ namespace Source.Combat
         private bool _hasImpacted;
         private bool _isEnemyBolt;
         private bool _isEmpoweredAstra;
+        private bool _isSpecialSuryaArrow;
         private EffekseerHandle _trailHandle;
         private TrailRenderer _trailRenderer;
 
@@ -118,12 +119,14 @@ namespace Source.Combat
             float speedOverride = -1f,
             float damageOverride = -1f,
             bool isEnemyBolt = false,
-            bool isEmpoweredAstra = false)
+            bool isEmpoweredAstra = false,
+            bool isSpecialSuryaArrow = false)
         {
             LaunchPosition = transform.position;
             _ownerTransform = ownerTransform;
             _isEnemyBolt = isEnemyBolt;
             _isEmpoweredAstra = isEmpoweredAstra;
+            _isSpecialSuryaArrow = isSpecialSuryaArrow;
 
             _speed = speedOverride > 0f ? speedOverride : (_defaultSpeed > 0f ? _defaultSpeed : 35f);
             _damage = damageOverride > 0f ? damageOverride : (_defaultDamage > 0f ? _defaultDamage : 25f);
@@ -139,17 +142,19 @@ namespace Source.Combat
                 Physics.SyncTransforms();
             }
 
-            ConfigureVisualTrail(isEnemyBolt, isEmpoweredAstra);
+            ConfigureVisualTrail(isEnemyBolt, isEmpoweredAstra, isSpecialSuryaArrow);
 
             EffekseerEffectHelper.StopGracefully(ref _trailHandle);
             _trailHandle = EffekseerEffectHelper.Play(
                 ArrowTrailEffectName,
                 transform.position,
                 transform.rotation,
-                uniformScale: isEmpoweredAstra ? 1.55f : (isEnemyBolt ? 1.35f : 1.0f),
+                uniformScale: isSpecialSuryaArrow ? 2.15f : (isEmpoweredAstra ? 1.55f : (isEnemyBolt ? 1.35f : 1.0f)),
                 tint: isEnemyBolt
                     ? new Color(1.0f, 0.30f, 0.08f, 1f)
-                    : (isEmpoweredAstra ? new Color(0.55f, 0.92f, 1.0f, 1f) : (Color?)null));
+                    : (isSpecialSuryaArrow
+                        ? new Color(0.42f, 1.0f, 0.58f, 1f)
+                        : (isEmpoweredAstra ? new Color(0.55f, 0.92f, 1.0f, 1f) : (Color?)null)));
         }
 
         public void ResetForPool()
@@ -161,6 +166,7 @@ namespace Source.Combat
             _hasImpacted = false;
             _isEnemyBolt = false;
             _isEmpoweredAstra = false;
+            _isSpecialSuryaArrow = false;
             _remainingLifetime = _lifetime;
             if (_trailRenderer != null)
             {
@@ -261,7 +267,17 @@ namespace Source.Combat
         {
             damageable?.TakeDamage(_damage);
 
-            if (_isEmpoweredAstra && !cinematic)
+            if (_isSpecialSuryaArrow && !cinematic)
+            {
+                Vector3 strikeOrigin = _ownerTransform != null
+                    ? _ownerTransform.position + Vector3.up * 1.48f
+                    : impactPosition - transform.forward * 8f;
+                DivineCombatVfxRuntime.Instance.SpawnSuryaArrowImpact(strikeOrigin, impactPosition, radius: 4.2f);
+                ApplySuryaSplashDamage(damageable, impactPosition, radius: 3.8f, splashDamage: 26f);
+                CombatHitVfxController.Instance.TriggerHitStop(0.095f, 0.06f);
+                CombatHitVfxController.Instance.TriggerCombatCameraPunch(0.32f, -5.5f, 0.36f);
+            }
+            else if (_isEmpoweredAstra && !cinematic)
             {
                 Vector3 strikeOrigin = _ownerTransform != null
                     ? _ownerTransform.position + Vector3.up * 1.45f
@@ -284,6 +300,21 @@ namespace Source.Combat
             RaiseProjectileImpacted(impactPosition);
             EffekseerEffectHelper.StopGracefully(ref _trailHandle);
             ReturnToPool();
+        }
+
+        private void ApplySuryaSplashDamage(IDamageable primaryTarget, Vector3 impactPosition, float radius, float splashDamage)
+        {
+            Health[] all = FindObjectsByType<Health>(FindObjectsSortMode.None);
+            for (int i = 0; i < all.Length; i++)
+            {
+                Health h = all[i];
+                if (h == null || h == (primaryTarget as Health) || h.CompareTag("Player")) continue;
+                if (IsOwnedByProjectile(h.transform) || h.IsDefeated || h.IsInvulnerable) continue;
+                if (Vector3.Distance(h.transform.position + Vector3.up * 1.0f, impactPosition) <= radius)
+                {
+                    h.TakeDamage(splashDamage);
+                }
+            }
         }
 
         private void EnsureTrailRenderer()
@@ -311,19 +342,24 @@ namespace Source.Combat
             _trailRenderer.emitting = false;
         }
 
-        private void ConfigureVisualTrail(bool isEnemyBolt, bool isEmpoweredAstra)
+        private void ConfigureVisualTrail(bool isEnemyBolt, bool isEmpoweredAstra, bool isSpecialSuryaArrow)
         {
             if (_trailRenderer == null) EnsureTrailRenderer();
             _trailRenderer.Clear();
             _trailRenderer.emitting = true;
-            _trailRenderer.time = isEmpoweredAstra ? 0.28f : (isEnemyBolt ? 0.26f : 0.18f);
-            _trailRenderer.startWidth = isEmpoweredAstra ? 0.26f : (isEnemyBolt ? 0.28f : 0.11f);
+            _trailRenderer.time = isSpecialSuryaArrow ? 0.38f : (isEmpoweredAstra ? 0.28f : (isEnemyBolt ? 0.26f : 0.18f));
+            _trailRenderer.startWidth = isSpecialSuryaArrow ? 0.42f : (isEmpoweredAstra ? 0.26f : (isEnemyBolt ? 0.28f : 0.11f));
             _trailRenderer.endWidth = 0.01f;
 
             if (isEnemyBolt)
             {
                 _trailRenderer.startColor = new Color(1.0f, 0.68f, 0.22f, 0.95f);
                 _trailRenderer.endColor = new Color(0.95f, 0.14f, 0.04f, 0f);
+            }
+            else if (isSpecialSuryaArrow)
+            {
+                _trailRenderer.startColor = new Color(0.60f, 1.0f, 0.68f, 1.0f);
+                _trailRenderer.endColor = new Color(1.0f, 0.85f, 0.18f, 0f);
             }
             else if (isEmpoweredAstra)
             {

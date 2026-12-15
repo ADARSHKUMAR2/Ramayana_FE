@@ -82,7 +82,7 @@ namespace Source.Editor
             Transform sitaTr;
             Transform lakshTr;
             BuildFamilyAndSageCharacters(envRoot, systemsRoot.transform, questManager, out sitaTr, out lakshTr);
-            BuildHiddenGroveAltarAndLore(envRoot);
+            BuildHiddenGroveAltarAndLore(envRoot, systemsRoot.transform, questManager);
             BuildHermitageDefenseRaiders(envRoot, systemsRoot.transform, questManager);
             Transform surpanakhaTr = BuildSurpanakhaConfrontation(envRoot, questManager);
 
@@ -215,7 +215,7 @@ namespace Source.Editor
             SetObjective(objs.GetArrayElementAtIndex(1), QuestObjectiveId.VisitForestSages,
                 "Visit Sage Sutikshna and Agastya's hermitages in the forest (2)", ObjectiveCompletionType.Interact);
             SetObjective(objs.GetArrayElementAtIndex(2), QuestObjectiveId.ExploreHiddenForestPath,
-                "Cross the Godavari log bridge and activate Agastya's grove altar", ObjectiveCompletionType.Interact);
+                "Cross the Godavari log bridge, collect Agastya's Surya Arrow, and activate the grove altar (2)", ObjectiveCompletionType.Interact);
             SetObjective(objs.GetArrayElementAtIndex(3), QuestObjectiveId.DefendPanchavatiHermitage,
                 "Defend Panchavati against the Janasthana Rakshasas (3)", ObjectiveCompletionType.DefeatTarget);
             SetObjective(objs.GetArrayElementAtIndex(4), QuestObjectiveId.ConfrontSurpanakha,
@@ -1080,10 +1080,25 @@ namespace Source.Editor
                 });
         }
 
-        private static void BuildHiddenGroveAltarAndLore(Transform envRoot)
+        private static void BuildHiddenGroveAltarAndLore(Transform envRoot, Transform systemsParent, QuestManager questManager)
         {
             Material pedestalMat = CreateTexturedForestMat("Ch5_AltarStonePedestal", ForestTexFolder + "/Forest_SandstoneRuins.png", new Color(0.84f, 0.78f, 0.68f), 0.24f);
             Material runeMat = CreateLitMat("Ch5_AltarGoldSeal", new Color(0.96f, 0.78f, 0.25f), 0.78f);
+            Material suryaArrowMat = CreateLitMat("Ch5_SuryaArrowRelic", new Color(0.45f, 1.0f, 0.60f), 0.85f);
+
+            // Multi-step tracker requiring BOTH collecting Agastya's Surya Arrow AND activating Agastya's Grove Altar
+            GameObject groveTrackerObj = new GameObject("Tracker_ExploreHiddenGrove");
+            groveTrackerObj.transform.SetParent(systemsParent, false);
+            MultiStepObjectiveTracker groveTracker = groveTrackerObj.AddComponent<MultiStepObjectiveTracker>();
+            SerializedObject gtSo = new SerializedObject(groveTracker);
+            gtSo.FindProperty("_questManagerComponent").objectReferenceValue = questManager;
+            gtSo.FindProperty("_objectiveId").enumValueIndex = (int)QuestObjectiveId.ExploreHiddenForestPath;
+            gtSo.FindProperty("_sourceMode").enumValueIndex = (int)MultiStepSourceMode.InteractablePickups;
+            gtSo.FindProperty("_requiredCount").intValue = 2;
+            gtSo.FindProperty("_progressLabelFormat").stringValue = "Agastya Grove Relic & Altar: {0} / {1}";
+            gtSo.ApplyModifiedPropertiesWithoutUndo();
+
+            BuildSpecialArrowPickupShrine(envRoot, pedestalMat, runeMat, suryaArrowMat);
 
             GameObject altar = new GameObject("SacredAgastyaGroveAltar");
             altar.transform.SetParent(envRoot, false);
@@ -1110,7 +1125,7 @@ namespace Source.Editor
             iSo.FindProperty("_interactionPrompt").stringValue = "Awaken Agastya's Grove Altar";
             iSo.FindProperty("_interactionDescription").stringValue = "Gather Panchavati Offerings & Blessing";
             iSo.FindProperty("_canInteractMultipleTimes").boolValue = false;
-            iSo.FindProperty("_autoCompleteObjectiveOnInteract").boolValue = true;
+            iSo.FindProperty("_autoCompleteObjectiveOnInteract").boolValue = false;
             iSo.ApplyModifiedPropertiesWithoutUndo();
 
             InteractableVfxFeedback vfx = altar.AddComponent<InteractableVfxFeedback>();
@@ -1164,6 +1179,70 @@ namespace Source.Editor
             lvSo.FindProperty("_accentColor").colorValue = new Color(0.55f, 0.92f, 1.0f, 1f);
             lvSo.FindProperty("_feedbackMessage").stringValue = "Optional Lore Discovered: Godavari Rishi Inscription";
             lvSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildSpecialArrowPickupShrine(Transform envRoot, Material pedestalMat, Material goldMat, Material arrowGlowMat)
+        {
+            GameObject pickup = new GameObject("Pickup_AgastyaSpecialArrow");
+            pickup.transform.SetParent(envRoot, false);
+            pickup.transform.position = new Vector3(34.2f, 0f, 9.8f);
+
+            CreateBox("PickupPlinthBase", pickup.transform, new Vector3(0f, 0.16f, 0f), new Vector3(1.5f, 0.32f, 1.5f), pedestalMat);
+            CreateCylinder("PickupPedestal", pickup.transform, new Vector3(0f, 0.56f, 0f), new Vector3(0.68f, 0.38f, 0.68f), pedestalMat);
+
+            GameObject visualRoot = new GameObject("AgastyaSuryaArrowVisual");
+            visualRoot.transform.SetParent(pickup.transform, false);
+            visualRoot.transform.localPosition = new Vector3(0f, 1.38f, 0f);
+            visualRoot.transform.localRotation = Quaternion.Euler(0f, 0f, -22f);
+
+            // Stylized glowing arrow relic (shaft + emerald solar arrowhead + gold fletching fins)
+            CreateCylinder("SuryaArrowShaft", visualRoot.transform, Vector3.zero, new Vector3(0.055f, 0.52f, 0.055f), goldMat, Quaternion.identity, true);
+            CreateBox("SuryaArrowTip", visualRoot.transform, new Vector3(0f, 0.54f, 0f), new Vector3(0.18f, 0.24f, 0.18f), arrowGlowMat, Quaternion.Euler(45f, 45f, 0f), true);
+            CreateBox("SuryaArrowFletchA", visualRoot.transform, new Vector3(0f, -0.44f, 0f), new Vector3(0.24f, 0.22f, 0.03f), arrowGlowMat, Quaternion.identity, true);
+            CreateBox("SuryaArrowFletchB", visualRoot.transform, new Vector3(0f, -0.44f, 0f), new Vector3(0.03f, 0.22f, 0.24f), arrowGlowMat, Quaternion.identity, true);
+
+            GameObject lightObj = new GameObject("SuryaRelicLight");
+            lightObj.transform.SetParent(pickup.transform, false);
+            lightObj.transform.localPosition = new Vector3(0f, 1.55f, 0f);
+            Light relicLight = lightObj.AddComponent<Light>();
+            relicLight.type = LightType.Point;
+            relicLight.color = new Color(0.45f, 1.0f, 0.60f, 1f);
+            relicLight.range = 6.0f;
+            relicLight.intensity = 2.6f;
+            relicLight.shadows = LightShadows.None;
+
+            SphereCollider trig = pickup.AddComponent<SphereCollider>();
+            trig.isTrigger = true;
+            trig.center = new Vector3(0f, 0.9f, 0f);
+            trig.radius = 3.0f;
+
+            Interactable inter = pickup.AddComponent<Interactable>();
+            SerializedObject iSo = new SerializedObject(inter);
+            iSo.FindProperty("_interactionType").enumValueIndex = (int)InteractionType.Collect;
+            iSo.FindProperty("_availability").enumValueIndex = (int)InteractionAvailability.WhenObjectiveIsActive;
+            iSo.FindProperty("_objectiveId").enumValueIndex = (int)QuestObjectiveId.ExploreHiddenForestPath;
+            iSo.FindProperty("_interactionPrompt").stringValue = "Collect Agastya's Surya Arrow";
+            iSo.FindProperty("_interactionDescription").stringValue = "High-Damage Special Arrow [R]  ·  7.5s Cooldown";
+            iSo.FindProperty("_canInteractMultipleTimes").boolValue = false;
+            iSo.FindProperty("_autoCompleteObjectiveOnInteract").boolValue = false;
+            iSo.ApplyModifiedPropertiesWithoutUndo();
+
+            SpecialArrowPickup sap = pickup.AddComponent<SpecialArrowPickup>();
+            SerializedObject sSo = new SerializedObject(sap);
+            sSo.FindProperty("_interactable").objectReferenceValue = inter;
+            sSo.FindProperty("_pickupVisualRoot").objectReferenceValue = visualRoot;
+            sSo.FindProperty("_pickupGlowLight").objectReferenceValue = relicLight;
+            sSo.ApplyModifiedPropertiesWithoutUndo();
+
+            InteractableVfxFeedback vfx = pickup.AddComponent<InteractableVfxFeedback>();
+            SerializedObject vSo = new SerializedObject(vfx);
+            vSo.FindProperty("_interactable").objectReferenceValue = inter;
+            vSo.FindProperty("_visualTransform").objectReferenceValue = visualRoot.transform;
+            vSo.FindProperty("_style").enumValueIndex = (int)InteractableVfxStyle.ClueInspect;
+            vSo.FindProperty("_accentColor").colorValue = new Color(0.45f, 1.0f, 0.60f, 1f);
+            vSo.FindProperty("_idleSpinSpeed").floatValue = 55f;
+            vSo.FindProperty("_feedbackMessage").stringValue = "Collected Agastya's Surya Arrow! Press [R] to fire — high solar damage (7.5s cooldown).";
+            vSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void BuildHermitageDefenseRaiders(Transform envRoot, Transform systemsParent, QuestManager questManager)

@@ -22,10 +22,15 @@ namespace Source.Combat
 
         private GameObject _mandalaObj;
         private Renderer _mandalaRenderer;
+        private GameObject _suryaPortalObj;
+        private Renderer _suryaPortalRenderer;
         private Light _bowGlowLight;
 
         private float _mandalaAlpha;
         private float _mandalaAngle;
+        private float _suryaDrawTimer;
+        private float _suryaDrawDuration;
+        private float _suryaPortalAngle;
         private float _recoilWeight;
         private float _astraPoseTimer;
         private float _hitFlinchWeight;
@@ -42,6 +47,8 @@ namespace Source.Combat
         {
             PlayerCombat.OnArrowFired += HandleArrowFired;
             PlayerCombat.OnDivineAstraTriggered += HandleDivineAstraTriggered;
+            PlayerCombat.OnSpecialArrowCharging += HandleSpecialArrowCharging;
+            PlayerCombat.OnSpecialArrowFired += HandleSpecialArrowFired;
             Health.OnDamageReceived += HandleDamageReceived;
         }
 
@@ -49,6 +56,8 @@ namespace Source.Combat
         {
             PlayerCombat.OnArrowFired -= HandleArrowFired;
             PlayerCombat.OnDivineAstraTriggered -= HandleDivineAstraTriggered;
+            PlayerCombat.OnSpecialArrowCharging -= HandleSpecialArrowCharging;
+            PlayerCombat.OnSpecialArrowFired -= HandleSpecialArrowFired;
             Health.OnDamageReceived -= HandleDamageReceived;
         }
 
@@ -57,10 +66,15 @@ namespace Source.Combat
             bool isDefeated = _health != null && _health.IsDefeated;
             bool isAiming = !isDefeated && _playerCombat != null && _playerCombat.IsAiming;
             bool isAstraActive = !isDefeated && _astraPoseTimer > 0f;
+            bool isSuryaDrawing = !isDefeated && _suryaDrawTimer > 0f;
 
             if (_astraPoseTimer > 0f)
             {
                 _astraPoseTimer = Mathf.Max(0f, _astraPoseTimer - Time.deltaTime);
+            }
+            if (_suryaDrawTimer > 0f)
+            {
+                _suryaDrawTimer = Mathf.Max(0f, _suryaDrawTimer - Time.deltaTime);
             }
             if (_recoilWeight > 0f)
             {
@@ -71,13 +85,25 @@ namespace Source.Combat
                 _hitFlinchWeight = Mathf.Max(0f, _hitFlinchWeight - Time.deltaTime * 5.8f);
             }
 
-            UpdateMandalaVisual(isAiming, isAstraActive);
-            UpdateBowLight(isAiming, isAstraActive);
+            UpdateMandalaVisual(isAiming, isAstraActive, isSuryaDrawing);
+            UpdateSuryaPortalVisual(isSuryaDrawing);
+            UpdateBowLight(isAiming, isAstraActive, isSuryaDrawing);
         }
 
         private void LateUpdate()
         {
             if (_health != null && _health.IsDefeated) return;
+
+            if (_suryaDrawTimer > 0f && _suryaDrawDuration > 0.01f && _spineBone != null)
+            {
+                // Distinct deep heroic archery draw stance for Agastya's Surya Arrow
+                float u = 1f - Mathf.Clamp01(_suryaDrawTimer / _suryaDrawDuration);
+                float drawCurve = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u * 1.25f));
+                _spineBone.Rotate(Vector3.up, 24f * drawCurve, Space.World);
+                if (_upperChestBone != null) _upperChestBone.Rotate(transform.right, -14f * drawCurve, Space.World);
+                if (_rightArmBone != null) _rightArmBone.Rotate(Vector3.up, 34f * drawCurve, Space.World);
+                if (_leftArmBone != null) _leftArmBone.Rotate(transform.right, -18f * drawCurve, Space.World);
+            }
 
             if (_astraPoseTimer > 0f && _upperChestBone != null)
             {
@@ -123,6 +149,23 @@ namespace Source.Combat
             TriggerAstraPoseVisuals(0.55f);
         }
 
+        private void HandleSpecialArrowCharging(float duration)
+        {
+            _suryaDrawDuration = Mathf.Max(0.1f, duration);
+            _suryaDrawTimer = _suryaDrawDuration;
+            DivineCombatVfxRuntime.Instance.SpawnMandalaPulse(
+                transform.position,
+                new Color(0.45f, 1.0f, 0.60f, 1f),
+                maxScale: 2.9f,
+                duration: 0.45f);
+        }
+
+        private void HandleSpecialArrowFired()
+        {
+            _suryaDrawTimer = 0f;
+            _recoilWeight = 1.4f;
+        }
+
         private void HandleDamageReceived(Health targetHealth, float damage)
         {
             if (_health != null && targetHealth == _health)
@@ -158,6 +201,13 @@ namespace Source.Combat
                 if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", mandalaTexture);
             }
 
+            Color suryaColor = new Color(0.55f, 1.0f, 0.62f, 0f);
+            _suryaPortalObj = DivineCombatVfxRuntime.Instance.CreateMandalaRingObject(
+                "RamaSuryaBowPortal", transform, new Vector3(0f, 1.48f, 0.96f), suryaColor, 1.45f);
+            _suryaPortalObj.transform.localRotation = Quaternion.identity;
+            _suryaPortalRenderer = _suryaPortalObj.GetComponent<Renderer>();
+            _suryaPortalObj.SetActive(false);
+
             GameObject lightGo = new GameObject("KodandaBowLight");
             lightGo.transform.SetParent(transform, false);
             lightGo.transform.localPosition = new Vector3(0f, 1.45f, 0.55f);
@@ -169,24 +219,26 @@ namespace Source.Combat
             _bowGlowLight.shadows = LightShadows.None;
         }
 
-        private void UpdateMandalaVisual(bool isAiming, bool isAstraActive)
+        private void UpdateMandalaVisual(bool isAiming, bool isAstraActive, bool isSuryaDrawing)
         {
             if (_mandalaObj == null) return;
 
-            float targetAlpha = isAstraActive ? 0.95f : (isAiming ? 0.58f : (_recoilWeight > 0.05f ? 0.48f : 0f));
+            float targetAlpha = (isAstraActive || isSuryaDrawing) ? 0.95f : (isAiming ? 0.58f : (_recoilWeight > 0.05f ? 0.48f : 0f));
             _mandalaAlpha = Mathf.MoveTowards(_mandalaAlpha, targetAlpha, Time.deltaTime * (targetAlpha > _mandalaAlpha ? 6.5f : 3.2f));
             _mandalaObj.SetActive(_mandalaAlpha > 0.01f);
             if (!_mandalaObj.activeSelf) return;
 
-            float spinRate = isAstraActive ? 240f : 72f;
+            float spinRate = isSuryaDrawing ? -290f : (isAstraActive ? 240f : 72f);
             _mandalaAngle += Time.deltaTime * spinRate;
-            float scale = (isAstraActive ? 3.15f : 2.35f) + Mathf.Sin(Time.time * 4.5f) * 0.08f;
+            float scale = (isAstraActive || isSuryaDrawing ? 3.05f : 2.35f) + Mathf.Sin(Time.time * 4.5f) * 0.08f;
             _mandalaObj.transform.localScale = new Vector3(scale, scale, scale);
             _mandalaObj.transform.localRotation = Quaternion.Euler(90f, _mandalaAngle, 0f);
 
             if (_mandalaRenderer != null && _mandalaRenderer.sharedMaterial != null)
             {
-                Color c = new Color(1.0f, 1.0f, 1.0f, _mandalaAlpha);
+                Color c = isSuryaDrawing
+                    ? new Color(0.55f, 1.0f, 0.62f, _mandalaAlpha)
+                    : new Color(1.0f, 1.0f, 1.0f, _mandalaAlpha);
                 _mandalaRenderer.sharedMaterial.color = c;
                 if (_mandalaRenderer.sharedMaterial.HasProperty(BaseColorId))
                 {
@@ -195,14 +247,40 @@ namespace Source.Combat
             }
         }
 
-        private void UpdateBowLight(bool isAiming, bool isAstraActive)
+        private void UpdateSuryaPortalVisual(bool isSuryaDrawing)
+        {
+            if (_suryaPortalObj == null) return;
+
+            _suryaPortalObj.SetActive(isSuryaDrawing);
+            if (!isSuryaDrawing) return;
+
+            _suryaPortalAngle += Time.deltaTime * 320f;
+            float u = _suryaDrawDuration > 0.01f ? 1f - Mathf.Clamp01(_suryaDrawTimer / _suryaDrawDuration) : 1f;
+            float scale = Mathf.Lerp(0.65f, 1.65f, u);
+            _suryaPortalObj.transform.localScale = new Vector3(scale, scale, scale);
+            _suryaPortalObj.transform.localRotation = Quaternion.Euler(0f, 0f, _suryaPortalAngle);
+
+            if (_suryaPortalRenderer != null && _suryaPortalRenderer.sharedMaterial != null)
+            {
+                Color c = new Color(0.65f, 1.0f, 0.55f, 0.92f);
+                _suryaPortalRenderer.sharedMaterial.color = c;
+                if (_suryaPortalRenderer.sharedMaterial.HasProperty(BaseColorId))
+                {
+                    _suryaPortalRenderer.sharedMaterial.SetColor(BaseColorId, c);
+                }
+            }
+        }
+
+        private void UpdateBowLight(bool isAiming, bool isAstraActive, bool isSuryaDrawing)
         {
             if (_bowGlowLight == null) return;
-            float target = isAstraActive ? 5.5f : (isAiming ? 2.2f : (_recoilWeight * 3.4f));
+            float target = isSuryaDrawing ? 6.5f : (isAstraActive ? 5.5f : (isAiming ? 2.2f : (_recoilWeight * 3.4f)));
             _bowGlowLight.intensity = Mathf.Lerp(_bowGlowLight.intensity, target, Time.deltaTime * 12f);
-            _bowGlowLight.color = isAstraActive
-                ? new Color(0.45f, 0.92f, 1.0f, 1f)
-                : new Color(1.0f, 0.82f, 0.32f, 1f);
+            _bowGlowLight.color = isSuryaDrawing
+                ? new Color(0.45f, 1.0f, 0.55f, 1f)
+                : (isAstraActive
+                    ? new Color(0.45f, 0.92f, 1f, 1f)
+                    : new Color(1.0f, 0.82f, 0.32f, 1f));
         }
     }
 }

@@ -42,6 +42,9 @@ namespace Source.UI
         private RectTransform _guardPanel;
         private Image _guardFill;
         private TMP_Text _guardStatus;
+        private RectTransform _specialArrowPanel;
+        private Image _specialArrowFill;
+        private TMP_Text _specialArrowStatus;
 
         private void Awake()
         {
@@ -68,6 +71,7 @@ namespace Source.UI
         {
             _healthBarAnimator?.Tick(Time.deltaTime);
             UpdateGuardIndicator();
+            UpdateSpecialArrowIndicator();
         }
 
         private void UpdateGuardIndicator()
@@ -100,6 +104,42 @@ namespace Source.UI
             _guardFill.fillAmount = active
                 ? Mathf.Clamp01(_playerCombatComponent.GuardRemaining / Mathf.Max(.01f, _playerCombatComponent.GuardDuration))
                 : recovering ? 1f - Mathf.Clamp01(cooldown / Mathf.Max(.01f, _playerCombatComponent.GuardRecovery)) : 1f;
+        }
+
+        private void UpdateSpecialArrowIndicator()
+        {
+            if (_specialArrowPanel == null)
+            {
+                Transform panel = transform.Find("SafeArea/Special Arrow Status");
+                if (panel == null) return;
+                _specialArrowPanel = panel.GetComponent<RectTransform>();
+                _specialArrowStatus = panel.Find("Special Arrow Text").GetComponent<TMP_Text>();
+                _specialArrowFill = panel.Find("Special Arrow Track/Special Arrow Fill").GetComponent<Image>();
+            }
+
+            if (_playerCombatComponent == null || !_playerCombatComponent.HasSpecialArrowUnlocked)
+            {
+                if (_specialArrowPanel.gameObject.activeSelf) _specialArrowPanel.gameObject.SetActive(false);
+                return;
+            }
+
+            if (!_specialArrowPanel.gameObject.activeSelf) _specialArrowPanel.gameObject.SetActive(true);
+
+            bool drawing = _playerCombatComponent.IsDrawingSpecialArrow;
+            float cd = _playerCombatComponent.SpecialArrowCooldownRemaining;
+            bool cooling = !drawing && cd > 0f;
+
+            _specialArrowStatus.text = drawing
+                ? "DRAWING SURYA ARROW..."
+                : (cooling ? $"SURYA ARROW  {cd:0.0}s" : "SURYA ARROW READY  [R]");
+
+            Color emeraldReady = new Color(.48f, 1f, .62f, 1f);
+            Color solarGold = new Color(1f, .86f, .32f, 1f);
+            _specialArrowStatus.color = drawing ? solarGold : (cooling ? new Color(.62f, .76f, .65f, 1f) : emeraldReady);
+            _specialArrowFill.color = drawing ? solarGold : (cooling ? new Color(.35f, .58f, .42f, 1f) : emeraldReady);
+            _specialArrowFill.fillAmount = drawing
+                ? 1f
+                : (cooling ? 1f - Mathf.Clamp01(cd / Mathf.Max(.01f, _playerCombatComponent.SpecialArrowCooldown)) : 1f);
         }
 
 
