@@ -26,112 +26,6 @@ namespace Source.Editor
             Debug.Log("Ayodhya HUD prefab created: " + HudPrefabPath);
         }
 
-        [MenuItem("Project Ayodhya/Add Guard Panel To HUD Prefab")]
-        public static void AddGuardPanelToPrefab()
-        {
-            GameObject root = PrefabUtility.LoadPrefabContents(HudPrefabPath);
-            try
-            {
-                Transform safeArea = root.transform.Find("SafeArea");
-                if (safeArea == null) throw new System.InvalidOperationException("HUD has no SafeArea.");
-                AddGuardPanel(safeArea);
-                AddAstraPanel(safeArea);
-                AddSpecialArrowPanel(safeArea);
-                PrefabUtility.SaveAsPrefabAsset(root, HudPrefabPath);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(root);
-            }
-        }
-
-        private static void AddGuardPanel(Transform safeArea)
-        {
-            if (safeArea.Find("Guard Status") != null) return;
-            GameObject panel = new GameObject("Guard Status", typeof(RectTransform), typeof(Image));
-            RectTransform rect = panel.GetComponent<RectTransform>();
-            rect.SetParent(safeArea, false);
-            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
-            rect.anchoredPosition = new Vector2(-28f, -28f);
-            rect.sizeDelta = new Vector2(230f, 72f);
-            Image background = panel.GetComponent<Image>();
-            background.color = new Color(.08f, .055f, .025f, .88f);
-            background.raycastTarget = false;
-
-            TMP_Text label = CreateLabel("Guard Text", rect, new Vector2(.5f, 1f), new Vector2(.5f, 1f),
-                new Vector2(-107f, -46f), new Vector2(107f, -8f), 20, new Color(1f, .79f, .35f, 1f), TextAnchor.MiddleCenter);
-            label.text = "GUARD READY  [G]";
-            label.raycastTarget = false;
-            Image track = CreateImage("Guard Track", rect, new Vector2(.5f, 0f), new Vector2(.5f, 0f),
-                new Vector2(-99f, 10f), new Vector2(99f, 18f), new Color(.3f, .23f, .12f, 1f));
-            track.raycastTarget = false;
-            Image fill = CreateImage("Guard Fill", track.transform, Vector2.zero, Vector2.one,
-                Vector2.zero, Vector2.zero, new Color(1f, .79f, .35f, 1f));
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.raycastTarget = false;
-        }
-
-        private static void AddAstraPanel(Transform safeArea)
-        {
-            if (safeArea.Find("Astra Strike Status") != null) return;
-            GameObject panel = new GameObject("Astra Strike Status", typeof(RectTransform), typeof(Image));
-            RectTransform rect = panel.GetComponent<RectTransform>();
-            rect.SetParent(safeArea, false);
-            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
-            rect.anchoredPosition = new Vector2(-28f, -110f);
-            rect.sizeDelta = new Vector2(230f, 72f);
-            Image background = panel.GetComponent<Image>();
-            background.color = new Color(.04f, .08f, .12f, .88f);
-            background.raycastTarget = false;
-
-            TMP_Text label = CreateLabel("Astra Text", rect, new Vector2(.5f, 1f), new Vector2(.5f, 1f),
-                new Vector2(-107f, -46f), new Vector2(107f, -8f), 17, new Color(.45f, .92f, 1f, 1f), TextAnchor.MiddleCenter);
-            label.text = "ASTRA STRIKE READY  [F]";
-            label.raycastTarget = false;
-            Image track = CreateImage("Astra Track", rect, new Vector2(.5f, 0f), new Vector2(.5f, 0f),
-                new Vector2(-99f, 10f), new Vector2(99f, 18f), new Color(.12f, .20f, .28f, 1f));
-            track.raycastTarget = false;
-            Image fill = CreateImage("Astra Fill", track.transform, Vector2.zero, Vector2.one,
-                Vector2.zero, Vector2.zero, new Color(.45f, .92f, 1f, 1f));
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.raycastTarget = false;
-        }
-
-        private static void AddSpecialArrowPanel(Transform safeArea)
-        {
-            Transform existing = safeArea.Find("Special Arrow Status");
-            if (existing != null)
-            {
-                existing.GetComponent<RectTransform>().anchoredPosition = new Vector2(-28f, -192f);
-                return;
-            }
-            GameObject panel = new GameObject("Special Arrow Status", typeof(RectTransform), typeof(Image));
-            RectTransform rect = panel.GetComponent<RectTransform>();
-            rect.SetParent(safeArea, false);
-            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
-            rect.anchoredPosition = new Vector2(-28f, -192f);
-            rect.sizeDelta = new Vector2(230f, 72f);
-            Image background = panel.GetComponent<Image>();
-            background.color = new Color(.06f, .09f, .06f, .88f);
-            background.raycastTarget = false;
-
-            TMP_Text label = CreateLabel("Special Arrow Text", rect, new Vector2(.5f, 1f), new Vector2(.5f, 1f),
-                new Vector2(-107f, -46f), new Vector2(107f, -8f), 17, new Color(.48f, 1f, .62f, 1f), TextAnchor.MiddleCenter);
-            label.text = "SURYA ARROW READY  [R]";
-            label.raycastTarget = false;
-            Image track = CreateImage("Special Arrow Track", rect, new Vector2(.5f, 0f), new Vector2(.5f, 0f),
-                new Vector2(-99f, 10f), new Vector2(99f, 18f), new Color(.14f, .24f, .16f, 1f));
-            track.raycastTarget = false;
-            Image fill = CreateImage("Special Arrow Fill", track.transform, Vector2.zero, Vector2.one,
-                Vector2.zero, Vector2.zero, new Color(.48f, 1f, .62f, 1f));
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.raycastTarget = false;
-            panel.SetActive(false);
-        }
-
         [MenuItem("Project Ayodhya/Wire Selected HUD References")]
         public static void WireSelectedHudReferences()
         {
@@ -516,9 +410,7 @@ namespace Source.Editor
 
             BuildDialogueAndChapterPanels(safeAreaObject.transform, dialogueHudPanel, chapterEndController, defeatScreenController);
 
-            AddGuardPanel(safeAreaObject.transform);
-            AddAstraPanel(safeAreaObject.transform);
-            AddSpecialArrowPanel(safeAreaObject.transform);
+            AbilityHudBuilder.Install(canvasObject);
             return canvasObject;
         }
 

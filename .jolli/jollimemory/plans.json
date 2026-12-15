@@ -126,6 +126,54 @@
 			"archivedTotals": {
 				"invocationCount": 1
 			}
+		},
+		"codex:game-ui-ux": {
+			"source": "codex",
+			"skill": "game-ui-ux",
+			"entryPaths": [
+				"tool"
+			],
+			"invocations": [
+				{
+					"at": "2026-12-15T17:57:02.085Z",
+					"ok": true,
+					"entryPath": "tool"
+				}
+			],
+			"invocationCount": 1,
+			"firstUsedAt": "2026-12-15T17:57:02.085Z",
+			"lastUsedAt": "2026-12-15T17:57:02.085Z",
+			"detection": "heuristic",
+			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/game-ui-ux-df8f2720.md",
+			"commitHash": "5965ee3807a8b805b60d878d1bf224959f9a6358",
+			"contentHashAtCommit": "0eccfc12ab62035cfaf5c7d3c5e9fdd18e8b3fa58a6314cd75d02c43071dd89f",
+			"archivedTotals": {
+				"invocationCount": 1
+			}
+		},
+		"codex:unity-csharp-scripting": {
+			"source": "codex",
+			"skill": "unity-csharp-scripting",
+			"entryPaths": [
+				"tool"
+			],
+			"invocations": [
+				{
+					"at": "2026-12-15T17:57:02.085Z",
+					"ok": true,
+					"entryPath": "tool"
+				}
+			],
+			"invocationCount": 1,
+			"firstUsedAt": "2026-12-15T17:57:02.085Z",
+			"lastUsedAt": "2026-12-15T17:57:02.085Z",
+			"detection": "heuristic",
+			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/unity-csharp-scripting-83697a7f.md",
+			"commitHash": "5965ee3807a8b805b60d878d1bf224959f9a6358",
+			"contentHashAtCommit": "eac2079b1fe3462a3c03518e10ff83cbd8f01f680c310b3dcfec1af9cca865b8",
+			"archivedTotals": {
+				"invocationCount": 1
+			}
 		}
 	}
 }

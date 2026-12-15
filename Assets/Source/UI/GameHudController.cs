@@ -39,15 +39,10 @@ namespace Source.UI
         private bool _isDialogueOpen;
         private string _cachedPrompt = string.Empty;
         private string _cachedDescription = string.Empty;
-        private RectTransform _guardPanel;
-        private Image _guardFill;
-        private TMP_Text _guardStatus;
-        private RectTransform _astraPanel;
-        private Image _astraFill;
-        private TMP_Text _astraStatus;
-        private RectTransform _specialArrowPanel;
-        private Image _specialArrowFill;
-        private TMP_Text _specialArrowStatus;
+        [Header("Combat abilities")]
+        [SerializeField] private AbilitySlotUI _guard;
+        [SerializeField] private AbilitySlotUI _astra;
+        [SerializeField] private AbilitySlotUI _surya;
 
         private void Awake()
         {
@@ -73,116 +68,43 @@ namespace Source.UI
         private void Update()
         {
             _healthBarAnimator?.Tick(Time.deltaTime);
-            UpdateGuardIndicator();
-            UpdateAstraIndicator();
-            UpdateSpecialArrowIndicator();
         }
 
-        private void UpdateGuardIndicator()
+        private void LateUpdate()
         {
-            if (_playerCombatComponent == null)
+            var combat = _playerCombatComponent;
+            bool available = combat && combat.isActiveAndEnabled && (!_playerHealthComponent || !_playerHealthComponent.IsDefeated);
+            if (!available)
             {
-                if (_guardPanel != null) _guardPanel.gameObject.SetActive(false);
+                _guard?.ShowUnavailable();
+                _astra?.ShowUnavailable();
+                _surya?.ShowUnavailable();
                 return;
             }
 
-            if (_guardPanel == null)
-            {
-                Transform panel = transform.Find("SafeArea/Guard Status");
-                if (panel == null) return;
-                _guardPanel = panel.GetComponent<RectTransform>();
-                _guardStatus = panel.Find("Guard Text").GetComponent<TMP_Text>();
-                _guardFill = panel.Find("Guard Track/Guard Fill").GetComponent<Image>();
-            }
-
-            _guardPanel.gameObject.SetActive(true);
-            bool active = _playerCombatComponent.IsGuarding;
-            float cooldown = _playerCombatComponent.GuardCooldownRemaining;
-            bool recovering = !active && cooldown > 0f;
-            _guardStatus.text = active
-                ? $"GUARD ON  {_playerCombatComponent.GuardRemaining:0.0}s"
-                : recovering ? $"GUARD  {cooldown:0.0}s" : "GUARD READY  [G]";
-            Color gold = new Color(1f, .79f, .35f, 1f);
-            _guardStatus.color = recovering ? new Color(.74f, .7f, .62f, 1f) : gold;
-            _guardFill.color = recovering ? new Color(.65f, .52f, .3f, 1f) : gold;
-            _guardFill.fillAmount = active
-                ? Mathf.Clamp01(_playerCombatComponent.GuardRemaining / Mathf.Max(.01f, _playerCombatComponent.GuardDuration))
-                : recovering ? 1f - Mathf.Clamp01(cooldown / Mathf.Max(.01f, _playerCombatComponent.GuardRecovery)) : 1f;
+            bool guarding = combat.IsGuarding;
+            bool casting = combat.IsExecutingAstra;
+            bool drawing = combat.IsDrawingSpecialArrow;
+            _guard?.Display(!casting, guarding, combat.GuardCooldownRemaining, combat.GuardRecovery,
+                combat.GuardRemaining, combat.GuardDuration);
+            _astra?.Display(!guarding && !drawing, casting, combat.AstraCooldownRemaining, combat.AstraCooldown);
+            if (combat.HasSpecialArrowUnlocked)
+                _surya?.Display(!guarding && !casting, drawing, combat.SpecialArrowCooldownRemaining, combat.SpecialArrowCooldown);
+            else
+                _surya?.ShowUnavailable();
         }
 
-        private void UpdateAstraIndicator()
+        private void OnAstraStarted(Vector3 origin, Vector3 target)
         {
-            if (_playerCombatComponent == null)
-            {
-                if (_astraPanel != null) _astraPanel.gameObject.SetActive(false);
-                return;
-            }
-
-            if (_astraPanel == null)
-            {
-                Transform panel = transform.Find("SafeArea/Astra Strike Status");
-                if (panel == null) return;
-                _astraPanel = panel.GetComponent<RectTransform>();
-                _astraStatus = panel.Find("Astra Text").GetComponent<TMP_Text>();
-                _astraFill = panel.Find("Astra Track/Astra Fill").GetComponent<Image>();
-            }
-
-            if (!_astraPanel.gameObject.activeSelf) _astraPanel.gameObject.SetActive(true);
-
-            bool casting = _playerCombatComponent.IsExecutingAstra;
-            float cd = _playerCombatComponent.AstraCooldownRemaining;
-            bool cooling = !casting && cd > 0f;
-
-            _astraStatus.text = casting
-                ? "DIVINE ASTRA..."
-                : (cooling ? $"ASTRA STRIKE  {cd:0.0}s" : "ASTRA STRIKE READY  [F]");
-
-            Color cyanReady = new Color(.45f, .92f, 1f, 1f);
-            Color flashWhite = new Color(.85f, .98f, 1f, 1f);
-            _astraStatus.color = casting ? flashWhite : (cooling ? new Color(.62f, .74f, .82f, 1f) : cyanReady);
-            _astraFill.color = casting ? flashWhite : (cooling ? new Color(.30f, .52f, .68f, 1f) : cyanReady);
-            _astraFill.fillAmount = casting
-                ? 1f
-                : (cooling ? 1f - Mathf.Clamp01(cd / Mathf.Max(.01f, _playerCombatComponent.AstraCooldown)) : 1f);
+            if (_playerCombatComponent && _playerCombatComponent.IsExecutingAstra)
+                _astra?.Activate();
         }
 
-        private void UpdateSpecialArrowIndicator()
+        private void OnSuryaStarted(float drawTime)
         {
-            if (_specialArrowPanel == null)
-            {
-                Transform panel = transform.Find("SafeArea/Special Arrow Status");
-                if (panel == null) return;
-                _specialArrowPanel = panel.GetComponent<RectTransform>();
-                _specialArrowStatus = panel.Find("Special Arrow Text").GetComponent<TMP_Text>();
-                _specialArrowFill = panel.Find("Special Arrow Track/Special Arrow Fill").GetComponent<Image>();
-            }
-
-            if (_playerCombatComponent == null || !_playerCombatComponent.HasSpecialArrowUnlocked)
-            {
-                if (_specialArrowPanel.gameObject.activeSelf) _specialArrowPanel.gameObject.SetActive(false);
-                return;
-            }
-
-            if (!_specialArrowPanel.gameObject.activeSelf) _specialArrowPanel.gameObject.SetActive(true);
-
-            bool drawing = _playerCombatComponent.IsDrawingSpecialArrow;
-            float cd = _playerCombatComponent.SpecialArrowCooldownRemaining;
-            bool cooling = !drawing && cd > 0f;
-
-            _specialArrowStatus.text = drawing
-                ? "DRAWING SURYA ARROW..."
-                : (cooling ? $"SURYA ARROW  {cd:0.0}s" : "SURYA ARROW READY  [R]");
-
-            Color emeraldReady = new Color(.48f, 1f, .62f, 1f);
-            Color solarGold = new Color(1f, .86f, .32f, 1f);
-            _specialArrowStatus.color = drawing ? solarGold : (cooling ? new Color(.62f, .76f, .65f, 1f) : emeraldReady);
-            _specialArrowFill.color = drawing ? solarGold : (cooling ? new Color(.35f, .58f, .42f, 1f) : emeraldReady);
-            _specialArrowFill.fillAmount = drawing
-                ? 1f
-                : (cooling ? 1f - Mathf.Clamp01(cd / Mathf.Max(.01f, _playerCombatComponent.SpecialArrowCooldown)) : 1f);
+            if (_playerCombatComponent && _playerCombatComponent.IsDrawingSpecialArrow)
+                _surya?.Activate();
         }
-
-
 
         private void OnEnable()
         {
@@ -196,6 +118,8 @@ namespace Source.UI
             InteractionController.OnTargetChanged += OnInteractionTargetChanged;
             InteractionController.OnPromptChanged += OnInteractionPromptChanged;
             PlayerCombat.OnAimStateChanged += OnAimStateChanged;
+            PlayerCombat.OnDivineAstraTriggered += OnAstraStarted;
+            PlayerCombat.OnSpecialArrowCharging += OnSuryaStarted;
             ChapterDialogueHudPanel.OnDialogueStateChanged += OnDialogueStateChanged;
         }
 
@@ -211,6 +135,8 @@ namespace Source.UI
             InteractionController.OnTargetChanged -= OnInteractionTargetChanged;
             InteractionController.OnPromptChanged -= OnInteractionPromptChanged;
             PlayerCombat.OnAimStateChanged -= OnAimStateChanged;
+            PlayerCombat.OnDivineAstraTriggered -= OnAstraStarted;
+            PlayerCombat.OnSpecialArrowCharging -= OnSuryaStarted;
             ChapterDialogueHudPanel.OnDialogueStateChanged -= OnDialogueStateChanged;
         }
 

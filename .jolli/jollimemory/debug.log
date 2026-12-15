@@ -5161,3 +5161,79 @@
 [2026-12-15T17:54:01.775Z] INFO  [McpProxy] [trace=ba37fb91b6474ef566d19093ddd414d4] Attached to MCP daemon 1669 (v0.99.18) for /Users/adarsh/Ramayana_FE
 [2026-12-15T17:54:01.862Z] INFO  [McpServer] [trace=215103b0555f56b8a3d62e33f7237493] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
 [2026-12-15T17:54:02.009Z] INFO  [McpServer] MCP client connected: codex-mcp-client/0.178.0-alpha.5 (agent: codex)
+[2026-12-15T17:58:08.978Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook started (source: message) ===
+[2026-12-15T17:58:08.987Z] INFO  [RepoProfile] manual-disable read → false (by=manuallyDisabled, pid=766, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-15T17:58:09.016Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook finished ===
+[2026-12-15T17:58:09.364Z] INFO  [RepoProfile] [trace=d24dfdd2c53017497801675ecf6ed9f6] manual-disable read → false (by=manuallyDisabled, pid=789, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-15T17:58:09.378Z] INFO  [PostCommitHook] [trace=d24dfdd2c53017497801675ecf6ed9f6] Detected operation: commit
+[2026-12-15T17:58:09.395Z] INFO  [PostCommitHook] [trace=d24dfdd2c53017497801675ecf6ed9f6] Enqueued: type=commit hash=5965ee38
+[2026-12-15T17:58:09.395Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Launching background worker
+[2026-12-15T17:58:09.396Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Background worker spawned (PID: 797)
+[2026-12-15T17:58:09.397Z] INFO  [EnsureGlobalDaemon] [trace=d24dfdd2c53017497801675ecf6ed9f6] spawned global daemon ensure helper (pid 798)
+[2026-12-15T17:58:09.536Z] INFO  [RepoProfile] [trace=d24dfdd2c53017497801675ecf6ed9f6] manual-disable read → false (by=manuallyDisabled, pid=797, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-15T17:58:09.585Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] === Queue worker started === node=24.13.0 kind=vscode-plugin source=vscode pkgVer=0.99.18 cliVer=0.99.18 dist=/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist
+[2026-12-15T17:58:09.590Z] INFO  [StorageFactory] [trace=d24dfdd2c53017497801675ecf6ed9f6] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-15T17:58:11.243Z] INFO  [CursorDiscovery] [trace=d24dfdd2c53017497801675ecf6ed9f6] Cursor discovery pass: 1 conversation(s) scanned
+[2026-12-15T17:58:12.668Z] INFO  [SessionTracker] [trace=d24dfdd2c53017497801675ecf6ed9f6] upsertSkillEntry: codex:game-ui-ux (new, ×1)
+[2026-12-15T17:58:12.670Z] INFO  [SessionTracker] [trace=d24dfdd2c53017497801675ecf6ed9f6] upsertSkillEntry: codex:unity-csharp-scripting (new, ×1)
+[2026-12-15T17:58:12.670Z] INFO  [SkillDiscovery] [trace=d24dfdd2c53017497801675ecf6ed9f6] Persisted 2 skill(s) from rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl
+[2026-12-15T17:58:12.858Z] INFO  [CodexDiscovery] [trace=d24dfdd2c53017497801675ecf6ed9f6] Codex discovery pass: 17 session(s) scanned, 1 advanced
+[2026-12-15T17:58:12.860Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Processing queue entry: type=commit hash=5965ee38
+[2026-12-15T17:58:12.910Z] INFO  [GitOps] [trace=d24dfdd2c53017497801675ecf6ed9f6] Commit 5965ee38: fixed HUD
+[2026-12-15T17:58:12.911Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Commit: 5965ee38 - fixed HUD (46ms)
+[2026-12-15T17:58:12.912Z] INFO  [SessionTracker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Pruning stale session d95057eb-2831-461b-b70e-b0bc1845040f (age: 104h)
+[2026-12-15T17:58:12.916Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Discovered 17 Codex session(s)
+[2026-12-15T17:58:13.148Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Discovered 1 Cursor session(s)
+[2026-12-15T17:58:13.362Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Discovered 3 Antigravity session(s)
+[2026-12-15T17:58:13.969Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Transcript source: session=01a263a0-f8ed-7c21-a1e6-873567840344, lines=7429→7493, entries=2
+[2026-12-15T17:58:13.970Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Transcript source read to zero conversation entries: source=codex path=/Users/adarsh/.codex/sessions/2026/12/14/rollout-2026-12-14T17-12-41-01a2745c-b324-7110-8a7b-2be216ad22ca.jsonl lines=29→30 unrecognizedRows=0
+[2026-12-15T17:58:13.970Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Not advancing read cursor: source recognized nothing in consumed lines: source=codex path=/Users/adarsh/.codex/sessions/2026/12/14/rollout-2026-12-14T17-12-41-01a2745c-b324-7110-8a7b-2be216ad22ca.jsonl lines=29→30 unrecognizedRows=0
+[2026-12-15T17:58:13.972Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Transcript source read to zero conversation entries: source=codex path=/Users/adarsh/.codex/sessions/2026/12/14/rollout-2026-12-14T17-12-56-01a2745c-ebbe-78f3-8d27-aafa20f2c2c7.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-15T17:58:13.972Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Not advancing read cursor: unrecognized conversation shape in consumed lines: source=codex path=/Users/adarsh/.codex/sessions/2026/12/14/rollout-2026-12-14T17-12-56-01a2745c-ebbe-78f3-8d27-aafa20f2c2c7.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-15T17:58:13.973Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Transcript source read to zero conversation entries: source=codex path=/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T14-34-59-01a278f2-acfe-7823-9eea-ee4bd2a01e73.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-15T17:58:13.973Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Not advancing read cursor: unrecognized conversation shape in consumed lines: source=codex path=/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T14-34-59-01a278f2-acfe-7823-9eea-ee4bd2a01e73.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-15T17:58:13.975Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Transcript source read to zero conversation entries: source=codex path=/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T14-45-04-01a278fb-e727-7a70-b409-7d64b28b72a8.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-15T17:58:13.975Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Not advancing read cursor: unrecognized conversation shape in consumed lines: source=codex path=/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T14-45-04-01a278fb-e727-7a70-b409-7d64b28b72a8.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-15T17:58:13.991Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Transcript source read to zero conversation entries: source=codex path=/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T17-45-52-01a279a1-6d2f-78b2-9eb0-de8abbc0139b.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-15T17:58:13.991Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Not advancing read cursor: unrecognized conversation shape in consumed lines: source=codex path=/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T17-45-52-01a279a1-6d2f-78b2-9eb0-de8abbc0139b.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-15T17:58:13.993Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Transcript source read to zero conversation entries: source=codex path=/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T18-01-59-01a279b0-3104-7a23-98c5-e9c75244a562.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-15T17:58:13.993Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Not advancing read cursor: unrecognized conversation shape in consumed lines: source=codex path=/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T18-01-59-01a279b0-3104-7a23-98c5-e9c75244a562.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-15T17:58:14.050Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Transcript source: session=6dfa6439-e244-482b-b187-955393e923aa, lines=4372→4446, entries=4
+[2026-12-15T17:58:14.087Z] INFO  [PrePushHook] [trace=2ef5a8db5fbea82aa417ee9ab1bf3694] pre-push hook: remote=origin budget=3000ms
+[2026-12-15T17:58:14.089Z] INFO  [RepoProfile] [trace=2ef5a8db5fbea82aa417ee9ab1bf3694] manual-disable read → false (by=manuallyDisabled, pid=938, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-15T17:58:14.075Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Git diff: 2 files changed, +12 -9 (23ms)
+[2026-12-15T17:58:14.117Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Prompt blocks: plans=0 notes=0 references=0 (+0 track-only archived, not prompted) (AI soft-excluded 0)
+[2026-12-15T17:58:14.117Z] INFO  [Summarizer] [trace=d24dfdd2c53017497801675ecf6ed9f6] Generating summary for commit 5965ee38
+[2026-12-15T17:58:14.117Z] INFO  [Summarizer] [trace=d24dfdd2c53017497801675ecf6ed9f6] Context: transcript=6, files=2, lines=12+9
+[2026-12-15T17:58:14.117Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] First API attempt failed: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).. Retrying in 2000ms...
+[2026-12-15T17:58:16.119Z] INFO  [Summarizer] [trace=d24dfdd2c53017497801675ecf6ed9f6] Generating summary for commit 5965ee38
+[2026-12-15T17:58:16.120Z] INFO  [Summarizer] [trace=d24dfdd2c53017497801675ecf6ed9f6] Context: transcript=6, files=2, lines=12+9
+[2026-12-15T17:58:16.120Z] ERROR [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] API call failed after retry: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).
+[2026-12-15T17:58:16.121Z] WARN  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Saving summary with empty topics + llm-failed marker for commit 5965ee38
+[2026-12-15T17:58:16.121Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] API summary generated (2.0s)
+[2026-12-15T17:58:16.123Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Plan registry scan: found 0 uncommitted slug(s) on main: []
+[2026-12-15T17:58:16.123Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Plan association: detected 0 slug(s) from transcripts: []
+[2026-12-15T17:58:16.123Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Note registry scan: found 0 uncommitted note(s) on main: []
+[2026-12-15T17:58:16.123Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Note association: detected 0 note(s): []
+[2026-12-15T17:58:16.124Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Reference association: detected 0 ref(s) for branch main
+[2026-12-15T17:58:16.126Z] INFO  [SkillArchive] [trace=d24dfdd2c53017497801675ecf6ed9f6] Skill archived: codex:game-ui-ux → codex:game-ui-ux-5965ee38
+[2026-12-15T17:58:16.126Z] INFO  [SkillArchive] [trace=d24dfdd2c53017497801675ecf6ed9f6] Skill archived: codex:unity-csharp-scripting → codex:unity-csharp-scripting-5965ee38
+[2026-12-15T17:58:16.163Z] INFO  [FolderStorage] [trace=d24dfdd2c53017497801675ecf6ed9f6] Wrote 2 files, deleted 0 (Archive 2 skill(s) for commit 5965ee38)
+[2026-12-15T17:58:16.163Z] INFO  [SummaryStore] [trace=d24dfdd2c53017497801675ecf6ed9f6] Stored 2 skill file(s)
+[2026-12-15T17:58:16.164Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Summary built for 5965ee38: recap=no, topics=0, plans=absent, notes=absent, references=absent
+[2026-12-15T17:58:16.244Z] INFO  [MetadataManager] [trace=d24dfdd2c53017497801675ecf6ed9f6] Manifest updated: main/fixed-hud-5965ee38.md (commit)
+[2026-12-15T17:58:16.244Z] INFO  [FolderStorage] [trace=d24dfdd2c53017497801675ecf6ed9f6] Markdown generated: main/fixed-hud-5965ee38.md
+[2026-12-15T17:58:16.245Z] INFO  [MetadataManager] [trace=d24dfdd2c53017497801675ecf6ed9f6] Manifest updated: main/skills--5965ee38.md (skill)
+[2026-12-15T17:58:16.245Z] INFO  [FolderStorage] [trace=d24dfdd2c53017497801675ecf6ed9f6] Skills aggregate generated: main/skills--5965ee38.md
+[2026-12-15T17:58:16.247Z] INFO  [FolderStorage] [trace=d24dfdd2c53017497801675ecf6ed9f6] Wrote 4 files, deleted 0 (Add summary for 5965ee38: fixed HUD)
+[2026-12-15T17:58:16.247Z] INFO  [SummaryStore] [trace=d24dfdd2c53017497801675ecf6ed9f6] Summary stored successfully for commit 5965ee38
+[2026-12-15T17:58:16.270Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Summary stored successfully for commit 5965ee38 (106ms, 0 plans, 0 notes, 0 references)
+[2026-12-15T17:58:16.270Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] === Pipeline completed in 3.4s ===
+[2026-12-15T17:58:16.270Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] === Summary content (0 topics) ===
+[2026-12-15T17:58:16.274Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] Processed 1 queue entries
+[2026-12-15T17:58:16.276Z] INFO  [PushExecutor] [trace=d24dfdd2c53017497801675ecf6ed9f6] Post-queue push trigger: scheduling drain for 1 newly generated summar(ies)
+[2026-12-15T17:58:16.310Z] INFO  [GitOps] [trace=d24dfdd2c53017497801675ecf6ed9f6] Commit 5965ee38: fixed HUD
+[2026-12-15T17:58:16.389Z] INFO  [StorageFactory] [trace=d24dfdd2c53017497801675ecf6ed9f6] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-15T17:58:16.444Z] INFO  [QueueWorker] [trace=d24dfdd2c53017497801675ecf6ed9f6] === Queue worker finished ===
+[2026-12-15T17:58:16.444Z] INFO  [SessionStartHook] [trace=d24dfdd2c53017497801675ecf6ed9f6] Briefing cache not warmed — nothing to brief on this branch
+[2026-12-15T17:58:16.446Z] INFO  [SessionSync] [trace=d24dfdd2c53017497801675ecf6ed9f6] session sync: not uploading — no API key configured
