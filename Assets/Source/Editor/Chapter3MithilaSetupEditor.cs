@@ -365,7 +365,7 @@ namespace Source.Editor
                     "Lift Pinaka and string it cleanly to fulfill King Janaka's sacred vow."
                 });
 
-            SpawnDialogueNpc("NPC_GoddessSita", envRoot, new Vector3(0f, 1.40f, 19.8f), new Vector3(0f, 180f, 0f),
+            SpawnDialogueNpc("NPC_GoddessSita", envRoot, new Vector3(0f, 0.72f, 19.8f), new Vector3(0f, 180f, 0f),
                 SitaPrefabPath, QuestObjectiveId.ReceiveSitaBlessingAndUnion, InteractionAvailability.WhenObjectiveIsActive,
                 "Approach Goddess Sita", "Princess of Mithila", "Goddess Sita", "SitaUnion", true,
                 new[] {
@@ -624,6 +624,10 @@ namespace Source.Editor
             MithilaWeddingCutsceneController ctrl = go.AddComponent<MithilaWeddingCutsceneController>();
             SerializedObject so = new SerializedObject(ctrl);
             so.FindProperty("_ramaTransform").objectReferenceValue = ramaTransform;
+            GameObject sitaObj = GameObject.Find("NPC_GoddessSita");
+            if (sitaObj != null) so.FindProperty("_sitaTransform").objectReferenceValue = sitaObj.transform;
+            GameObject lakshObj = GameObject.Find("NPC_Lakshmana");
+            if (lakshObj != null) so.FindProperty("_lakshmanaTransform").objectReferenceValue = lakshObj.transform;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

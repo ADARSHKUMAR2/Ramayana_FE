@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Source.Combat;
 using Source.Interaction;
@@ -19,6 +20,7 @@ namespace Source.UI
     public class PinakaBreakCutsceneController : MonoBehaviour
     {
         private static readonly int MoveSpeedHash = Animator.StringToHash("MoveSpeed");
+        private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
         private static readonly int IsAimingHash = Animator.StringToHash("IsAiming");
         private static readonly int IsNamasteHash = Animator.StringToHash("IsNamaste");
         private static readonly int PoseStateHash = Animator.StringToHash("PoseState");
@@ -89,7 +91,25 @@ namespace Source.UI
         private Material _emberGlowMaterial;
         private AudioSource _audioSource;
 
+        private static bool _sceneLoadHooked;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void RegisterSceneLoadAutoSpawn()
+        {
+            if (!_sceneLoadHooked)
+            {
+                _sceneLoadHooked = true;
+                SceneManager.sceneLoaded += OnSceneLoaded;
+            }
+
+            EnsureInstanceInPinakaScene();
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            EnsureInstanceInPinakaScene();
+        }
+
         private static void EnsureInstanceInPinakaScene()
         {
             PinakaBowChallengeController challenge = FindAnyObjectByType<PinakaBowChallengeController>();
@@ -280,6 +300,7 @@ namespace Source.UI
             if (ramaAnim != null)
             {
                 ramaAnim.SetFloat(MoveSpeedHash, 0f);
+                ramaAnim.SetBool(IsGroundedHash, true);
                 ramaAnim.SetBool(IsAimingHash, false);
                 ramaAnim.SetBool(IsNamasteHash, false);
             }

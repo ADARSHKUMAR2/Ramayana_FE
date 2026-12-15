@@ -7263,7 +7263,7 @@ MonoBehaviour:
   _objectiveId: 0
   _interactionPrompt: Inspect Royal Boundary Edict
   _interactionDescription: Ancient Pillar at Ayodhya's Southern Gate
-  _canInteractMultipleTimes: 1
+  _canInteractMultipleTimes: 0
   _requiresAim: 0
   _autoCompleteObjectiveOnInteract: 0
   _highlightMaterial: {fileID: 0}

@@ -6128,7 +6128,7 @@ Transform:
   m_GameObject: {fileID: 441880894}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.2, y: 6.45, z: 107.2}
+  m_LocalPosition: {x: -5.73, y: 5.19, z: 103.723}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6157,6 +6157,9 @@ MonoBehaviour:
   _activatedSpinSpeed: 320
   _activatedLiftHeight: 0.45
   _feedbackMessage: "Ancient Surya Seal awakened \u2014 a Rakshasa Guardian emerges!"
+  _auraEffectOverride: {fileID: 0}
+  _burstEffectOverride: {fileID: 0}
+  _mechanismEffectOverride: {fileID: 0}
 --- !u!1 &467029909
 GameObject:
   m_ObjectHideFlags: 0
@@ -10638,7 +10641,7 @@ Transform:
   m_GameObject: {fileID: 792579540}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -11.2, y: 6.45, z: 106.5}
+  m_LocalPosition: {x: -16.506, y: 2.161, z: 19.298}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -10667,6 +10670,9 @@ MonoBehaviour:
   _activatedSpinSpeed: 220
   _activatedLiftHeight: 0.25
   _feedbackMessage: "Rakshasa taint discovered \u2014 awaken the Ancient Surya Seal nearby!"
+  _auraEffectOverride: {fileID: 0}
+  _burstEffectOverride: {fileID: 0}
+  _mechanismEffectOverride: {fileID: 0}
 --- !u!1 &801142810
 GameObject:
   m_ObjectHideFlags: 0
@@ -14232,7 +14238,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1137775417}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -17923,7 +17929,7 @@ Transform:
   m_GameObject: {fileID: 1464805352}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.28277, y: 7.88, z: 106.83598}
+  m_LocalPosition: {x: -16.506, y: 3.03, z: 17.56}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
