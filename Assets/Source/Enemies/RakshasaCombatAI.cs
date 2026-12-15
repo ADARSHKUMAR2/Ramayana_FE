@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using Source.Combat;
 using Source.Interaction;
@@ -11,14 +12,20 @@ namespace Source.Enemies
     {
         [Header("Combat & Movement")]
         [SerializeField] private float _aggroRadius = 18f;
-        [SerializeField] private float _attackRange = 2.4f;
-        [SerializeField] private float _hitReach = 3.1f;
-        [SerializeField] private float _chaseSpeed = 4.2f;
-        [SerializeField] private float _turnSpeed = 8.0f;
+        [SerializeField] private float _attackRange = 2.6f;
+        [SerializeField] private float _hitReach = 3.3f;
+        [SerializeField] private float _chaseSpeed = 4.4f;
+        [SerializeField] private float _turnSpeed = 9.0f;
         [SerializeField] private float _attackDamage = 12f;
         [SerializeField] private float _attackCooldown = 1.65f;
         [SerializeField] private float _strikeDelay = 0.42f;
         [SerializeField] private float _gravity = -18f;
+
+        [Header("Special Evil Attacks")]
+        [SerializeField] private float _rangedBoltCooldown = 4.2f;
+        [SerializeField] private float _rangedBoltDamage = 10f;
+        [SerializeField] private float _leapSlamDamage = 16f;
+        [SerializeField] private float _leapSlamRadius = 3.6f;
 
         [Header("Quest Gating")]
         [SerializeField] private bool _waitForObjectiveActivation = true;
@@ -27,6 +34,7 @@ namespace Source.Enemies
         private CharacterController _controller;
         private Health _health;
         private EnemyAnimationDriver _animDriver;
+        private RakshasaCombatSpectacle _spectacle;
         private QuestManager _questManager;
         private Transform _playerTransform;
         private Health _playerHealth;
@@ -34,15 +42,21 @@ namespace Source.Enemies
         private bool _isAggroed;
         private bool _isDefeated;
         private bool _pendingStrike;
+        private bool _isLeapSlamming;
+        private bool _isCastingBolt;
+        private int _meleeAttackCounter;
         private float _nextAttackTime;
+        private float _nextRangedBoltTime;
         private float _strikeTime;
         private float _verticalVelocity;
+        private Vector3 _lungeVelocity;
 
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
             _health = GetComponent<Health>();
             _animDriver = GetComponent<EnemyAnimationDriver>();
+            _spectacle = GetComponent<RakshasaCombatSpectacle>() ?? gameObject.AddComponent<RakshasaCombatSpectacle>();
             _questManager = FindAnyObjectByType<QuestManager>();
             ResolvePlayer();
         }
@@ -88,11 +102,13 @@ namespace Source.Enemies
             if (_pendingStrike && Time.time >= _strikeTime)
             {
                 _pendingStrike = false;
-                float hitDist = Vector3.Distance(transform.position, _playerTransform.position);
-                if (hitDist <= _hitReach && _playerHealth != null && !_playerHealth.IsDefeated)
-                {
-                    _playerHealth.TakeDamage(_attackDamage);
-                }
+                ExecuteMeleeCleaveImpact();
+            }
+
+            if (_lungeVelocity.sqrMagnitude > 0.01f)
+            {
+                _controller.Move(_lungeVelocity * Time.deltaTime);
+                _lungeVelocity = Vector3.Lerp(_lungeVelocity, Vector3.zero, Time.deltaTime * 8.5f);
             }
 
             Vector3 toPlayer = _playerTransform.position - transform.position;
@@ -102,6 +118,7 @@ namespace Source.Enemies
             if (!_isAggroed && dist <= _aggroRadius)
             {
                 _isAggroed = true;
+                _nextRangedBoltTime = Time.time + 1.4f;
             }
 
             ApplyGravity();
@@ -118,8 +135,21 @@ namespace Source.Enemies
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, _turnSpeed * Time.deltaTime);
             }
 
+            if (_isLeapSlamming || _isCastingBolt)
+            {
+                _controller.Move(new Vector3(0f, _verticalVelocity, 0f) * Time.deltaTime);
+                _animDriver?.SetMoveSpeed(0f);
+                return;
+            }
+
             if (dist > _attackRange)
             {
+                if (dist >= 6.2f && dist <= 16.5f && Time.time >= _nextRangedBoltTime && Time.time >= _nextAttackTime)
+                {
+                    StartCoroutine(ExecuteRangedAgniBoltRoutine());
+                    return;
+                }
+
                 Vector3 move = toPlayer.normalized * _chaseSpeed;
                 move.y = _verticalVelocity;
                 _controller.Move(move * Time.deltaTime);
@@ -132,11 +162,177 @@ namespace Source.Enemies
 
                 if (Time.time >= _nextAttackTime)
                 {
-                    _nextAttackTime = Time.time + _attackCooldown;
-                    _strikeTime = Time.time + _strikeDelay;
-                    _pendingStrike = true;
-                    _animDriver?.PlayAttack();
+                    _meleeAttackCounter++;
+                    if (_meleeAttackCounter % 3 == 0)
+                    {
+                        StartCoroutine(ExecuteLeapInfernoSlamRoutine());
+                    }
+                    else
+                    {
+                        _nextAttackTime = Time.time + _attackCooldown;
+                        _strikeTime = Time.time + _strikeDelay;
+                        _pendingStrike = true;
+                        _lungeVelocity = toPlayer.normalized * 6.4f;
+                        _spectacle?.PlayPose(RakshasaCombatPose.Windup, _strikeDelay);
+                        _animDriver?.PlayAttack();
+                    }
                 }
+            }
+        }
+
+        private void ExecuteMeleeCleaveImpact()
+        {
+            Vector3 forward = transform.forward;
+            Vector3 strikeCenter = transform.position + Vector3.up * 1.2f + forward * 0.45f;
+            Quaternion strikeRot = Quaternion.LookRotation(forward, Vector3.up);
+
+            _spectacle?.PlayPose(RakshasaCombatPose.SlashFollowThrough, 0.28f);
+            DivineCombatVfxRuntime.Instance.SpawnSlashArc(
+                strikeCenter,
+                strikeRot,
+                new Color(1.0f, 0.34f, 0.10f, 1f),
+                radius: 2.35f,
+                duration: 0.24f);
+
+            float hitDist = Vector3.Distance(transform.position, _playerTransform.position);
+            if (hitDist <= _hitReach && _playerHealth != null && !_playerHealth.IsDefeated)
+            {
+                _playerHealth.TakeDamage(_attackDamage);
+            }
+        }
+
+        private IEnumerator ExecuteLeapInfernoSlamRoutine()
+        {
+            _isLeapSlamming = true;
+            _nextAttackTime = Time.time + _attackCooldown + 0.55f;
+
+            _spectacle?.PlayPose(RakshasaCombatPose.LeapApex, 0.52f);
+            _animDriver?.PlayAttack();
+            _verticalVelocity = 7.4f;
+
+            Vector3 targetDir = _playerTransform != null
+                ? (_playerTransform.position - transform.position)
+                : transform.forward;
+            targetDir.y = 0f;
+            if (targetDir.sqrMagnitude > 0.01f) targetDir.Normalize();
+            _lungeVelocity = targetDir * 7.2f;
+
+            yield return new WaitForSeconds(0.52f);
+
+            _isLeapSlamming = false;
+            if (_isDefeated) yield break;
+
+            Vector3 slamCenter = transform.position;
+            _spectacle?.PlayPose(RakshasaCombatPose.InfernoSlam, 0.32f);
+            DivineCombatVfxRuntime.Instance.SpawnInfernoBurst(slamCenter, _leapSlamRadius);
+            CombatHitVfxController.Instance.TriggerCombatCameraPunch(0.24f, 4.2f, 0.28f);
+
+            if (_playerTransform != null && _playerHealth != null && !_playerHealth.IsDefeated)
+            {
+                float dist = Vector3.Distance(_playerTransform.position, slamCenter);
+                bool playerDodgedHigh = _playerTransform.position.y - slamCenter.y > 1.35f;
+                if (dist <= _leapSlamRadius && !playerDodgedHigh)
+                {
+                    _playerHealth.TakeDamage(_leapSlamDamage);
+                }
+            }
+        }
+
+        private IEnumerator ExecuteRangedAgniBoltRoutine()
+        {
+            _isCastingBolt = true;
+            _nextRangedBoltTime = Time.time + _rangedBoltCooldown;
+            _nextAttackTime = Time.time + 1.15f;
+
+            _spectacle?.PlayPose(RakshasaCombatPose.CastBolt, 0.42f);
+            _animDriver?.PlayAttack();
+
+            yield return new WaitForSeconds(0.36f);
+
+            _isCastingBolt = false;
+            if (_isDefeated || _playerTransform == null) yield break;
+
+            Vector3 spawnPos = transform.position + Vector3.up * 1.45f + transform.forward * 0.75f;
+            Vector3 targetPos = _playerTransform.position + Vector3.up * 1.10f;
+            Vector3 dir = (targetPos - spawnPos).normalized;
+
+            SpawnDemonFireBolt(spawnPos, dir, targetPos);
+        }
+
+        private void SpawnDemonFireBolt(Vector3 spawnPos, Vector3 dir, Vector3 targetPos)
+        {
+            DivineCombatVfxRuntime.Instance.SpawnLightningBeamStrike(
+                spawnPos,
+                spawnPos + dir * 2.1f,
+                new Color(1.0f, 0.42f, 0.12f, 1f),
+                new Color(1.0f, 0.78f, 0.25f, 1f),
+                beamWidth: 0.16f,
+                duration: 0.18f,
+                withSkyBolt: false,
+                heavyExplosion: false);
+
+            GameObject bolt = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            bolt.name = "DemonAgniBolt";
+            bolt.transform.position = spawnPos;
+            bolt.transform.localScale = Vector3.one * 0.42f;
+
+            Collider col = bolt.GetComponent<Collider>();
+            if (col != null) Destroy(col);
+
+            Renderer rend = bolt.GetComponent<Renderer>();
+            if (rend != null)
+            {
+                Shader sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
+                Material mat = new Material(sh);
+                mat.color = new Color(1.0f, 0.32f, 0.08f, 1f);
+                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", new Color(1.0f, 0.36f, 0.08f, 1f));
+                rend.sharedMaterial = mat;
+                rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+
+            TrailRenderer tr = bolt.AddComponent<TrailRenderer>();
+            tr.time = 0.26f;
+            tr.startWidth = 0.34f;
+            tr.endWidth = 0.02f;
+            tr.startColor = new Color(1.0f, 0.65f, 0.18f, 1f);
+            tr.endColor = new Color(0.95f, 0.12f, 0.02f, 0f);
+            Shader trailShader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
+            Material trailMat = new Material(trailShader);
+            if (trailMat.HasProperty("_Surface")) trailMat.SetFloat("_Surface", 1f);
+            if (trailMat.HasProperty("_Blend")) trailMat.SetFloat("_Blend", 2f);
+            tr.sharedMaterial = trailMat;
+
+            StartCoroutine(MoveDemonBoltRoutine(bolt, dir, speed: 18f, maxLife: 1.4f));
+        }
+
+        private IEnumerator MoveDemonBoltRoutine(GameObject bolt, Vector3 dir, float speed, float maxLife)
+        {
+            float elapsed = 0f;
+            while (elapsed < maxLife && bolt != null)
+            {
+                float dt = Time.deltaTime;
+                elapsed += dt;
+                bolt.transform.position += dir * (speed * dt);
+
+                if (_playerTransform != null && _playerHealth != null && !_playerHealth.IsDefeated)
+                {
+                    Vector3 playerCenter = _playerTransform.position + Vector3.up * 1.05f;
+                    if (Vector3.Distance(bolt.transform.position, playerCenter) <= 1.15f)
+                    {
+                        DivineCombatVfxRuntime.Instance.SpawnInfernoBurst(bolt.transform.position, 2.4f);
+                        _playerHealth.TakeDamage(_rangedBoltDamage);
+                        Destroy(bolt);
+                        yield break;
+                    }
+                }
+
+                yield return null;
+            }
+
+            if (bolt != null)
+            {
+                DivineCombatVfxRuntime.Instance.SpawnInfernoBurst(bolt.transform.position, 1.8f);
+                Destroy(bolt);
             }
         }
 
@@ -168,6 +364,16 @@ namespace Source.Enemies
         {
             if (_isDefeated || damagedHealth != _health || !IsCombatUnlocked()) return;
             _isAggroed = true;
+
+            if (_playerTransform != null && !_isLeapSlamming)
+            {
+                Vector3 pushDir = transform.position - _playerTransform.position;
+                pushDir.y = 0f;
+                if (pushDir.sqrMagnitude > 0.001f)
+                {
+                    _lungeVelocity = pushDir.normalized * (damage >= 35f ? 5.2f : 2.8f);
+                }
+            }
         }
 
         private void OnAnyDefeated(Health defeatedHealth)
@@ -175,6 +381,8 @@ namespace Source.Enemies
             if (defeatedHealth != _health || _isDefeated) return;
             _isDefeated = true;
             _pendingStrike = false;
+            _isLeapSlamming = false;
+            _isCastingBolt = false;
             if (_controller != null) _controller.enabled = false;
         }
 

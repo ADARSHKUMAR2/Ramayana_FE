@@ -22,7 +22,14 @@ namespace Source.Combat
             Prewarm();
         }
 
-        public Projectile Get(Vector3 position, Quaternion rotation, Transform ownerTransform)
+        public Projectile Get(
+            Vector3 position,
+            Quaternion rotation,
+            Transform ownerTransform,
+            float speedOverride = -1f,
+            float damageOverride = -1f,
+            bool isEnemyBolt = false,
+            bool isEmpoweredAstra = false)
         {
             if (_projectilePrefab == null)
             {
@@ -38,7 +45,7 @@ namespace Source.Combat
             projectileComponent.transform.SetParent(null, true);
             projectileComponent.transform.SetPositionAndRotation(position, rotation);
             projectileComponent.gameObject.SetActive(true);
-            projectileComponent.Initialize(ownerTransform);
+            projectileComponent.Initialize(ownerTransform, speedOverride, damageOverride, isEnemyBolt, isEmpoweredAstra);
 
             return projectileComponent;
         }

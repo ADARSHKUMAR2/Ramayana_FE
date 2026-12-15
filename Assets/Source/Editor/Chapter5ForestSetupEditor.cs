@@ -25,7 +25,6 @@ namespace Source.Editor
         private const string VishvamitraPrefabPath = "Assets/Prefabs/Characters/SageVishvamitra_Character.prefab";
         private const string SurpanakhaPrefabPath = "Assets/Prefabs/Characters/Surpanakha_Character.prefab";
         private const string RakshasaPrefabPath = "Assets/Prefabs/Enemies/Rakshasa_Enemy.prefab";
-        private const string LandmarkPrefabPath = "Assets/Prefabs/Environment/AncientLandmark.prefab";
         private const string HudPrefabPath = "Assets/Prefabs/UI/Ayodhya_GameHUD.prefab";
 
         private const string CampaignAssetPath = "Assets/GameData/Story/Campaigns/RamayanaCampaign.asset";
@@ -34,7 +33,9 @@ namespace Source.Editor
         private const string Chapter5ArtPath = "Assets/Art/Props/Chapter5_ForestLife.png";
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
         private const string Chapter5MatFolder = "Assets/Art/Materials/Chapter5Forest";
+        private const string Chapter5MeshFolder = "Assets/Art/Environment/Chapter5Forest/Meshes";
         private const string ForestPrefabsFolder = "Assets/Prefabs/Environment/Forest";
+        private const string ForestTexFolder = "Assets/Art/Environment/Forest/Textures";
 
         [MenuItem("Project Ayodhya/Build Chapter 5 Forest Scene")]
         public static void BuildChapter5ForestScene()
@@ -63,11 +64,13 @@ namespace Source.Editor
             SetupForestLightingAndAtmosphere();
 
             Transform envRoot = new GameObject("Panchavati_Environment").transform;
-            BuildPanchavatiTerrainAndWater(envRoot);
+            BuildSculptedValleyAndRiver(envRoot);
+            BuildEarthenFootpathsAndLanterns(envRoot);
             BuildPanchavatiHermitage(envRoot);
+            BuildSageAshramAlcoves(envRoot);
             BuildGodavariLogBridge(envRoot);
             BuildHiddenWaterfallGrove(envRoot);
-            PlaceCenteredForestCanopy(envRoot);
+            PopulateDenseForestValley(envRoot);
 
             GameObject player = InstantiatePlayer(ramaPrefab, new Vector3(0f, 0.1f, 3.5f));
             Camera mainCam = CreateFollowCamera(player.transform);
@@ -78,11 +81,10 @@ namespace Source.Editor
 
             Transform sitaTr;
             Transform lakshTr;
-            Transform surpanakhaTr;
             BuildFamilyAndSageCharacters(envRoot, systemsRoot.transform, questManager, out sitaTr, out lakshTr);
             BuildHiddenGroveAltarAndLore(envRoot);
             BuildHermitageDefenseRaiders(envRoot, systemsRoot.transform, questManager);
-            surpanakhaTr = BuildSurpanakhaConfrontation(envRoot, questManager);
+            Transform surpanakhaTr = BuildSurpanakhaConfrontation(envRoot, questManager);
 
             CreateEventSystem();
             InstantiateAndWireHud(player, questManager);
@@ -93,17 +95,20 @@ namespace Source.Editor
             RegisterSceneInBuildSettings(Chapter5ScenePath);
             AssetDatabase.SaveAssets();
 
-            Debug.Log("[Project Ayodhya] Built Chapter 5 (Life in the Forest) at " + Chapter5ScenePath);
+            Debug.Log("[Project Ayodhya] Built dense Chapter 5 (Life in the Forest) at " + Chapter5ScenePath);
         }
 
         private static void EnsureFolders()
         {
             if (!AssetDatabase.IsValidFolder("Assets/Scenes")) AssetDatabase.CreateFolder("Assets", "Scenes");
             if (!AssetDatabase.IsValidFolder("Assets/Art")) AssetDatabase.CreateFolder("Assets", "Art");
-            if (!AssetDatabase.IsValidFolder("Assets/Art/Materials")) AssetDatabase.CreateFolder("Assets/Art", "Materials");
+            if (!AssetDatabase.IsValidFolder("Assets/Art/Materials")) AssetDatabase.CreateFolder("Assets", "Art");
             if (!AssetDatabase.IsValidFolder(Chapter5MatFolder)) AssetDatabase.CreateFolder("Assets/Art/Materials", "Chapter5Forest");
+            if (!AssetDatabase.IsValidFolder("Assets/Art/Environment")) AssetDatabase.CreateFolder("Assets/Art", "Environment");
+            if (!AssetDatabase.IsValidFolder("Assets/Art/Environment/Chapter5Forest")) AssetDatabase.CreateFolder("Assets/Art/Environment", "Chapter5Forest");
+            if (!AssetDatabase.IsValidFolder(Chapter5MeshFolder)) AssetDatabase.CreateFolder("Assets/Art/Environment/Chapter5Forest", "Meshes");
             if (!AssetDatabase.IsValidFolder("Assets/GameData")) AssetDatabase.CreateFolder("Assets", "GameData");
-            if (!AssetDatabase.IsValidFolder("Assets/GameData/Story")) AssetDatabase.CreateFolder("Assets/GameData", "Story");
+            if (!AssetDatabase.IsValidFolder("Assets/GameData/Story")) AssetDatabase.CreateFolder("Assets", "GameData");
             if (!AssetDatabase.IsValidFolder("Assets/GameData/Story/Chapters")) AssetDatabase.CreateFolder("Assets/GameData/Story", "Chapters");
             if (!AssetDatabase.IsValidFolder("Assets/GameData/Story/Quests")) AssetDatabase.CreateFolder("Assets/GameData/Story", "Quests");
         }
@@ -136,6 +141,52 @@ namespace Source.Editor
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
             mat.color = color;
             if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Material CreateTexturedForestMat(
+            string matName, string texPath, Color tint, float smoothness, bool transparentWater = false)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            string path = Chapter5MatFolder + "/" + matName + ".mat";
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader) { name = matName };
+                AssetDatabase.CreateAsset(mat, path);
+            }
+
+            mat.shader = shader;
+            Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (tex != null)
+            {
+                if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
+                mat.mainTexture = tex;
+            }
+
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", tint);
+            mat.color = tint;
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
+
+            if (transparentWater)
+            {
+                if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+                if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 0f);
+                if (mat.HasProperty("_Cull")) mat.SetFloat("_Cull", 0f);
+                if (mat.HasProperty("_SrcBlend")) mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                if (mat.HasProperty("_DstBlend")) mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                if (mat.HasProperty("_ZWrite")) mat.SetInt("_ZWrite", 0);
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
+            else
+            {
+                if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 0f);
+                mat.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry;
+            }
+
             EditorUtility.SetDirty(mat);
             return mat;
         }
@@ -235,67 +286,271 @@ namespace Source.Editor
 
         private static void SetupForestLightingAndAtmosphere()
         {
-            GameObject sunObj = new GameObject("Panchavati Morning Sun");
+            // Match Forest.unity's golden morning light and atmospheric valley mist
+            GameObject sunObj = new GameObject("Forest Sun Light");
             Light sun = sunObj.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.transform.rotation = Quaternion.Euler(34f, -38f, 0f);
-            sun.color = new Color(1.0f, 0.91f, 0.72f);
-            sun.intensity = 1.85f;
+            sun.transform.rotation = Quaternion.Euler(34f, 38f, 0f);
+            sun.color = new Color(1.0f, 0.90f, 0.72f);
+            sun.intensity = 2.0f;
             sun.shadows = LightShadows.Soft;
 
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.56f, 0.76f, 0.68f);
-            RenderSettings.ambientEquatorColor = new Color(0.64f, 0.66f, 0.44f);
-            RenderSettings.ambientGroundColor = new Color(0.24f, 0.25f, 0.17f);
+            RenderSettings.ambientSkyColor = new Color(0.54f, 0.72f, 0.76f);
+            RenderSettings.ambientEquatorColor = new Color(0.38f, 0.50f, 0.34f);
+            RenderSettings.ambientGroundColor = new Color(0.16f, 0.22f, 0.14f);
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.76f, 0.85f, 0.76f);
-            RenderSettings.fogDensity = 0.0036f;
+            RenderSettings.fogColor = new Color(0.76f, 0.84f, 0.74f);
+            RenderSettings.fogDensity = 0.0085f;
         }
 
-        private static void BuildPanchavatiTerrainAndWater(Transform parent)
+        // =====================================================================
+        // TERRAIN HEIGHT FUNCTION (flat clearings/trails + carved river + hills)
+        // =====================================================================
+        private static float GetRiverCenterX(float z)
         {
-            Material lushGrass = CreateLitMat("Ch5_LushGrass", new Color(0.21f, 0.40f, 0.17f), 0.10f);
-            Material warmEarth = CreateLitMat("Ch5_ForestEarth", new Color(0.42f, 0.32f, 0.21f), 0.08f);
-            Material clearingSand = CreateLitMat("Ch5_ClearingSand", new Color(0.58f, 0.48f, 0.32f), 0.12f);
-            Material waterMat = CreateLitMat("Ch5_GodavariWater", new Color(0.16f, 0.48f, 0.54f), 0.78f);
-            Material riverBedMat = CreateLitMat("Ch5_RiverBed", new Color(0.28f, 0.25f, 0.21f), 0.12f);
+            // Gentle winding curve keeping x == 22.0f near the log bridge (z == 6.0f)
+            return 22.0f + Mathf.Sin((z - 6.0f) * 0.045f) * 3.2f;
+        }
 
-            // West main Panchavati & Sages ground (x = -80 .. +18, z = -70 .. +70)
-            CreateBox("WestPanchavatiGround", parent, new Vector3(-31f, -0.50f, 0f), new Vector3(98f, 1.0f, 140f), lushGrass);
+        private static float SampleValleyHeight(float x, float z)
+        {
+            // 1. Riverbed channel carving along Godavari stream
+            float riverX = GetRiverCenterX(z);
+            float distRiver = Mathf.Abs(x - riverX);
+            float riverCarve = 0f;
+            if (distRiver < 6.2f)
+            {
+                float t = Mathf.Clamp01((6.2f - distRiver) / 2.6f);
+                riverCarve = -1.15f * Mathf.SmoothStep(0f, 1f, t);
+            }
 
-            // East Hidden Grove bank across the Godavari stream (x = +26 .. +80, z = -70 .. +70)
-            CreateBox("EastGroveGround", parent, new Vector3(53f, -0.50f, 0f), new Vector3(54f, 1.0f, 140f), lushGrass);
+            // 2. Compute smooth flatness mask (0 = completely flat playable zone, 1 = hilly forest perimeter)
+            float clearDist = DistanceOutsidePlayableZones(x, z);
+            float hillFactor = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(clearDist / 18f));
 
-            // Riverbed + Godavari stream along x = +22 (x = 18 .. +26) -> zero Z-fighting against split ground
-            CreateBox("GodavariRiverBed", parent, new Vector3(22f, -0.85f, 0f), new Vector3(9.5f, 0.50f, 140f), riverBedMat);
-            CreateBox("GodavariWaterStream", parent, new Vector3(22f, -0.10f, 0f), new Vector3(8.4f, 0.08f, 140f), waterMat);
+            // Multi-octave gentle ridges + outer valley amphitheater walls so horizon feels enclosed & deep
+            float undulation =
+                (Mathf.Sin(x * 0.085f) * Mathf.Cos(z * 0.075f) * 2.4f +
+                 Mathf.Sin((x + z) * 0.14f) * 1.1f + 1.8f);
 
-            // Panchavati Clearing Stone & Packed Earth Court (around (0, 0, 7.5))
-            CreateBox("PanchavatiClearingEarth", parent, new Vector3(0f, 0.005f, 7.5f), new Vector3(16f, 0.02f, 16f), clearingSand);
+            float radialDist = Mathf.Sqrt(x * x * 0.65f + (z - 6f) * (z - 6f) * 0.75f);
+            float rimLift = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((radialDist - 42f) / 34f)) * 12.5f;
 
-            // Earthen Footpaths connecting Panchavati cleanly to every destination
-            CreateFootpath("Trail_ToWestSage", parent, new Vector3(0f, 0.01f, 12f), new Vector3(-22f, 0.01f, 24f), 3.4f, warmEarth);
-            CreateFootpath("Trail_ToNorthSage", parent, new Vector3(0f, 0.01f, 12f), new Vector3(6f, 0.01f, 36f), 3.4f, warmEarth);
-            CreateFootpath("Trail_ToLogBridge", parent, new Vector3(4f, 0.01f, 6f), new Vector3(18f, 0.01f, 6f), 3.2f, warmEarth);
-            CreateFootpath("Trail_ToWaterfallAltar", parent, new Vector3(26f, 0.01f, 6f), new Vector3(39f, 0.01f, 8f), 3.4f, warmEarth);
-            CreateFootpath("Trail_ToSouthClearing", parent, new Vector3(0f, 0.01f, 2f), new Vector3(0f, 0.01f, -26f), 4.4f, warmEarth);
+            // Extra cliff backdrop directly east of the hidden waterfall pool
+            float waterfallRidge = 0f;
+            if (x > 46f && z > -4f && z < 24f)
+            {
+                float wx = Mathf.Clamp01((x - 46f) / 14f);
+                float wz = 1f - Mathf.Clamp01(Mathf.Abs(z - 10f) / 14f);
+                waterfallRidge = wx * wz * 8.5f;
+            }
 
-            // Subtle lantern posts along the West & North sage paths
+            float rawHill = Mathf.Max(0f, undulation) * hillFactor + rimLift + waterfallRidge;
+            return rawHill + riverCarve;
+        }
+
+        private static float DistanceOutsidePlayableZones(float x, float z)
+        {
+            float d = 999f;
+            d = Mathf.Min(d, DistRect(x, z, -14f, 15f, -34f, 22f));  // Panchavati + South raiders clearing
+            d = Mathf.Min(d, DistRect(x, z, -28f, -15f, 17f, 30f)); // West Sage Sutikshna alcove
+            d = Mathf.Min(d, DistRect(x, z, 0f, 13f, 28f, 42f));    // North Sage Agastya alcove
+            d = Mathf.Min(d, DistRect(x, z, 28f, 46f, 0f, 20f));    // East Waterfall Grove clearing
+            d = Mathf.Min(d, DistSegment(x, z, new Vector2(0f, 12f), new Vector2(-22f, 24f)) - 4.0f);
+            d = Mathf.Min(d, DistSegment(x, z, new Vector2(0f, 12f), new Vector2(6f, 36f)) - 4.0f);
+            d = Mathf.Min(d, DistSegment(x, z, new Vector2(6f, 6f), new Vector2(39f, 8f)) - 4.2f);
+            return Mathf.Max(0f, d);
+        }
+
+        private static float DistRect(float x, float z, float minX, float maxX, float minZ, float maxZ)
+        {
+            float dx = Mathf.Max(0f, Mathf.Max(minX - x, x - maxX));
+            float dz = Mathf.Max(0f, Mathf.Max(minZ - z, z - maxZ));
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+
+        private static float DistSegment(float px, float pz, Vector2 a, Vector2 b)
+        {
+            Vector2 p = new Vector2(px, pz);
+            Vector2 ab = b - a;
+            float lenSq = ab.sqrMagnitude;
+            if (lenSq < 1e-4f) return Vector2.Distance(p, a);
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq);
+            return Vector2.Distance(p, a + ab * t);
+        }
+
+        private static void BuildSculptedValleyAndRiver(Transform parent)
+        {
+            Material terrainMat = CreateTexturedForestMat(
+                "Ch5_ForestTerrain", ForestTexFolder + "/Forest_TerrainAlbedo.png",
+                new Color(0.95f, 0.98f, 0.92f), 0.14f, transparentWater: false);
+            Material waterMat = CreateTexturedForestMat(
+                "Ch5_GodavariWater", ForestTexFolder + "/Forest_WaterfallWater.png",
+                new Color(0.76f, 0.94f, 0.98f, 0.84f), 0.85f, transparentWater: true);
+
+            const int segX = 110;
+            const int segZ = 100;
+            const float sizeX = 180f;
+            const float sizeZ = 160f;
+            float startX = -82f;
+            float startZ = -74f;
+
+            Mesh terrainMesh = BuildTerrainGridMesh(
+                "Panchavati_Terrain", startX, startZ, sizeX, sizeZ, segX, segZ, 0.12f,
+                (vx, vz) => SampleValleyHeight(vx, vz));
+            terrainMesh = SaveMeshAsset(terrainMesh, Chapter5MeshFolder + "/Panchavati_Terrain.asset");
+
+            GameObject terrainObj = new GameObject("PanchavatiValleyTerrain");
+            terrainObj.transform.SetParent(parent, false);
+            terrainObj.AddComponent<MeshFilter>().sharedMesh = terrainMesh;
+            terrainObj.AddComponent<MeshRenderer>().sharedMaterial = terrainMat;
+            terrainObj.AddComponent<MeshCollider>().sharedMesh = terrainMesh;
+
+            // Curved Godavari river surface ribbon sitting flush in the carved channel (y = -0.18f)
+            Mesh riverMesh = BuildRiverRibbonMesh("Godavari_RiverSurface", -74f, 86f, 64, 11.2f, -0.18f);
+            riverMesh = SaveMeshAsset(riverMesh, Chapter5MeshFolder + "/Godavari_River.asset");
+
+            GameObject riverObj = new GameObject("GodavariWaterStream");
+            riverObj.transform.SetParent(parent, false);
+            riverObj.AddComponent<MeshFilter>().sharedMesh = riverMesh;
+            riverObj.AddComponent<MeshRenderer>().sharedMaterial = waterMat;
+        }
+
+        private static Mesh BuildTerrainGridMesh(
+            string meshName, float startX, float startZ, float sizeX, float sizeZ,
+            int segX, int segZ, float uvScale, System.Func<float, float, float> heightFn)
+        {
+            int cols = segX + 1;
+            int rows = segZ + 1;
+            Vector3[] verts = new Vector3[cols * rows];
+            Vector2[] uvs = new Vector2[cols * rows];
+            int[] tris = new int[segX * segZ * 6];
+
+            for (int iz = 0; iz < rows; iz++)
+            {
+                float vz = startZ + (iz / (float)segZ) * sizeZ;
+                for (int ix = 0; ix < cols; ix++)
+                {
+                    float vx = startX + (ix / (float)segX) * sizeX;
+                    int idx = iz * cols + ix;
+                    float vy = heightFn(vx, vz);
+                    verts[idx] = new Vector3(vx, vy, vz);
+                    uvs[idx] = new Vector2(vx * uvScale, vz * uvScale);
+                }
+            }
+
+            int ti = 0;
+            for (int iz = 0; iz < segZ; iz++)
+            {
+                for (int ix = 0; ix < segX; ix++)
+                {
+                    int bl = iz * cols + ix;
+                    int br = bl + 1;
+                    int tl = bl + cols;
+                    int tr = tl + 1;
+                    tris[ti++] = bl; tris[ti++] = tl; tris[ti++] = tr;
+                    tris[ti++] = bl; tris[ti++] = tr; tris[ti++] = br;
+                }
+            }
+
+            Mesh mesh = new Mesh { name = meshName };
+            mesh.indexFormat = verts.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+            mesh.vertices = verts;
+            mesh.uv = uvs;
+            mesh.triangles = tris;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        private static Mesh BuildRiverRibbonMesh(string meshName, float minZ, float maxZ, int steps, float width, float y)
+        {
+            Vector3[] verts = new Vector3[(steps + 1) * 2];
+            Vector2[] uvs = new Vector2[(steps + 1) * 2];
+            int[] tris = new int[steps * 6];
+            float halfW = width * 0.5f;
+
+            for (int i = 0; i <= steps; i++)
+            {
+                float u = i / (float)steps;
+                float z = Mathf.Lerp(minZ, maxZ, u);
+                float cx = GetRiverCenterX(z);
+                verts[i * 2] = new Vector3(cx - halfW, y, z);
+                verts[i * 2 + 1] = new Vector3(cx + halfW, y, z);
+                uvs[i * 2] = new Vector2(0f, u * 12f);
+                uvs[i * 2 + 1] = new Vector2(1.4f, u * 12f);
+            }
+
+            int ti = 0;
+            for (int i = 0; i < steps; i++)
+            {
+                int a = i * 2;
+                int b = a + 1;
+                int c = a + 2;
+                int d = a + 3;
+                tris[ti++] = a; tris[ti++] = c; tris[ti++] = d;
+                tris[ti++] = a; tris[ti++] = d; tris[ti++] = b;
+            }
+
+            Mesh m = new Mesh { name = meshName };
+            m.vertices = verts;
+            m.uv = uvs;
+            m.triangles = tris;
+            m.RecalculateNormals();
+            m.RecalculateBounds();
+            return m;
+        }
+
+        private static Mesh SaveMeshAsset(Mesh mesh, string assetPath)
+        {
+            Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(assetPath);
+            if (existing != null)
+            {
+                EditorUtility.CopySerialized(mesh, existing);
+                EditorUtility.SetDirty(existing);
+                Object.DestroyImmediate(mesh);
+                return existing;
+            }
+
+            AssetDatabase.CreateAsset(mesh, assetPath);
+            return mesh;
+        }
+
+        private static void BuildEarthenFootpathsAndLanterns(Transform parent)
+        {
+            Material warmEarth = CreateTexturedForestMat(
+                "Ch5_TrailEarth", ForestTexFolder + "/Forest_SandstoneRuins.png",
+                new Color(0.62f, 0.50f, 0.36f), 0.10f);
+            Material clearingEarth = CreateTexturedForestMat(
+                "Ch5_ClearingEarth", ForestTexFolder + "/Forest_SandstoneRuins.png",
+                new Color(0.74f, 0.62f, 0.45f), 0.14f);
+
+            // Subtle Panchavati earth apron around the hermitage hut & Havan Kund
+            CreateBox("PanchavatiClearingEarth", parent, new Vector3(0f, 0.008f, 8.2f), new Vector3(13.5f, 0.02f, 13.5f), clearingEarth, removeCollider: true);
+
+            // Organic earth trail segments connecting Panchavati to sages, bridge, waterfall, and raiders
+            CreateFootpath("Trail_ToWestSage", parent, new Vector3(-2f, 0.012f, 11f), new Vector3(-22f, 0.012f, 24f), 2.8f, warmEarth);
+            CreateFootpath("Trail_ToNorthSage", parent, new Vector3(1f, 0.012f, 12f), new Vector3(6f, 0.012f, 36f), 2.8f, warmEarth);
+            CreateFootpath("Trail_ToLogBridge", parent, new Vector3(5f, 0.012f, 6f), new Vector3(17.5f, 0.012f, 6f), 2.8f, warmEarth);
+            CreateFootpath("Trail_ToWaterfallAltar", parent, new Vector3(26.5f, 0.012f, 6f), new Vector3(39f, 0.012f, 8f), 2.8f, warmEarth);
+            CreateFootpath("Trail_ToSouthClearing", parent, new Vector3(0f, 0.012f, 2f), new Vector3(0f, 0.012f, -26f), 3.4f, warmEarth);
+
             PlacePathLantern("Lantern_WestPath", parent, new Vector3(-11f, 0f, 19.5f));
             PlacePathLantern("Lantern_NorthPath", parent, new Vector3(4.5f, 0f, 25.5f));
-            PlacePathLantern("Lantern_BridgeWest", parent, new Vector3(16.8f, 0f, 3.8f));
-            PlacePathLantern("Lantern_BridgeEast", parent, new Vector3(27.2f, 0f, 3.8f));
+            PlacePathLantern("Lantern_BridgeWest", parent, new Vector3(16.6f, 0f, 3.8f));
+            PlacePathLantern("Lantern_BridgeEast", parent, new Vector3(27.4f, 0f, 3.8f));
         }
 
         private static void BuildPanchavatiHermitage(Transform envRoot)
         {
-            Material woodMat = CreateLitMat("Ch5_SalTimber", new Color(0.36f, 0.22f, 0.12f), 0.18f);
+            Material woodMat = CreateTexturedForestMat("Ch5_SalTimber", ForestTexFolder + "/Forest_BarkMoss.png", new Color(0.76f, 0.54f, 0.36f), 0.18f);
             Material bambooMat = CreateLitMat("Ch5_BambooWall", new Color(0.68f, 0.56f, 0.34f), 0.14f);
             Material thatchMat = CreateLitMat("Ch5_ThatchRoof", new Color(0.58f, 0.45f, 0.22f), 0.08f);
             Material clayMat = CreateLitMat("Ch5_Terracotta", new Color(0.68f, 0.34f, 0.20f), 0.22f);
-            Material stoneMat = CreateLitMat("Ch5_AltarStone", new Color(0.50f, 0.46f, 0.40f), 0.16f);
+            Material stoneMat = CreateTexturedForestMat("Ch5_AltarStone", ForestTexFolder + "/Forest_SandstoneRuins.png", new Color(0.84f, 0.78f, 0.68f), 0.16f);
             Material emberMat = CreateLitMat("Ch5_HavanEmbers", new Color(1.0f, 0.46f, 0.10f), 0.40f);
             Material garlandMat = CreateLitMat("Ch5_FlowerGarland", new Color(0.95f, 0.52f, 0.18f), 0.22f);
 
@@ -303,11 +558,9 @@ namespace Source.Editor
             hut.SetParent(envRoot, false);
             hut.position = new Vector3(0f, 0f, 14.5f);
 
-            // Earthen floor plinth & front entry step
             CreateBox("Hut_Plinth", hut, new Vector3(0f, 0.11f, 0f), new Vector3(7.2f, 0.22f, 5.8f), clayMat);
             CreateBox("Hut_Step", hut, new Vector3(0f, 0.055f, -3.2f), new Vector3(2.8f, 0.11f, 0.75f), stoneMat);
 
-            // Six corner & porch sal-wood columns
             Vector3[] posts =
             {
                 new Vector3(-3.2f, 1.55f, -2.5f), new Vector3(3.2f, 1.55f, -2.5f),
@@ -319,22 +572,18 @@ namespace Source.Editor
                 CreateCylinder("Hut_Post_" + i, hut, posts[i], new Vector3(0.24f, 1.45f, 0.24f), woodMat);
             }
 
-            // Woven bamboo rear and side walls (front remains welcoming & open)
             CreateBox("Hut_BackWall", hut, new Vector3(0f, 1.45f, 2.5f), new Vector3(6.4f, 2.5f, 0.20f), bambooMat);
             CreateBox("Hut_LeftWall", hut, new Vector3(-3.2f, 1.45f, 0f), new Vector3(0.20f, 2.5f, 5.0f), bambooMat);
             CreateBox("Hut_RightWall", hut, new Vector3(3.2f, 1.45f, 0f), new Vector3(0.20f, 2.5f, 5.0f), bambooMat);
 
-            // Pitched thatched roof slopes + ridge beam + floral lintel garland
             CreateBox("Hut_RoofSlope_L", hut, new Vector3(-1.95f, 3.25f, 0f), new Vector3(4.5f, 0.26f, 6.4f), thatchMat, Quaternion.Euler(0f, 0f, 24f));
             CreateBox("Hut_RoofSlope_R", hut, new Vector3(1.95f, 3.25f, 0f), new Vector3(4.5f, 0.26f, 6.4f), thatchMat, Quaternion.Euler(0f, 0f, -24f));
             CreateBox("Hut_RoofRidge", hut, new Vector3(0f, 4.10f, 0f), new Vector3(0.32f, 0.28f, 6.6f), woodMat);
             CreateBox("Hut_PorchGarland", hut, new Vector3(0f, 2.55f, -2.55f), new Vector3(2.8f, 0.14f, 0.14f), garlandMat);
 
-            // Clay water vessels beside porch
             CreateCylinder("PorchJar_L", hut, new Vector3(-2.15f, 0.48f, -2.85f), new Vector3(0.36f, 0.28f, 0.36f), clayMat);
             CreateCylinder("PorchJar_R", hut, new Vector3(2.15f, 0.48f, -2.85f), new Vector3(0.32f, 0.24f, 0.32f), clayMat);
 
-            // Sacred Havan Kund Fire Altar in front courtyard
             Transform kund = new GameObject("Panchavati_HavanKund").transform;
             kund.SetParent(envRoot, false);
             kund.position = new Vector3(0f, 0f, 6.8f);
@@ -351,7 +600,6 @@ namespace Source.Editor
             fl.range = 14f;
             fl.intensity = 3.2f;
 
-            // Warm interior hut lantern light
             GameObject hutLightGo = new GameObject("HutInteriorLight");
             hutLightGo.transform.SetParent(hut, false);
             hutLightGo.transform.localPosition = new Vector3(0f, 2.2f, -0.5f);
@@ -362,72 +610,161 @@ namespace Source.Editor
             hl.intensity = 2.6f;
         }
 
+        private static void BuildSageAshramAlcoves(Transform envRoot)
+        {
+            Material stoneMat = CreateTexturedForestMat("Ch5_AshramStone", ForestTexFolder + "/Forest_SandstoneRuins.png", new Color(0.84f, 0.78f, 0.68f), 0.16f);
+            Material woodMat = CreateTexturedForestMat("Ch5_SalTimber", ForestTexFolder + "/Forest_BarkMoss.png", new Color(0.76f, 0.54f, 0.36f), 0.18f);
+            Material emberMat = CreateLitMat("Ch5_HavanEmbers", new Color(1.0f, 0.46f, 0.10f), 0.40f);
+
+            BuildSingleAshram("WestSageAshram", envRoot, new Vector3(-23.5f, 0f, 25.5f), stoneMat, woodMat, emberMat);
+            BuildSingleAshram("NorthSageAshram", envRoot, new Vector3(6.8f, 0f, 38.2f), stoneMat, woodMat, emberMat);
+        }
+
+        private static void BuildSingleAshram(string name, Transform parent, Vector3 pos, Material stone, Material wood, Material ember)
+        {
+            Transform ashram = new GameObject(name).transform;
+            ashram.SetParent(parent, false);
+            ashram.position = pos;
+
+            CreateCylinder("StonePlatform", ashram, new Vector3(0f, 0.05f, 0f), new Vector3(5.6f, 0.10f, 5.6f), stone, removeCollider: true);
+            CreateBox("PrayerAltar", ashram, new Vector3(0f, 0.25f, 1.4f), new Vector3(1.2f, 0.5f, 1.2f), stone);
+            CreateBox("AltarFlame", ashram, new Vector3(0f, 0.52f, 1.4f), new Vector3(0.45f, 0.08f, 0.45f), ember, removeCollider: true);
+            CreateCylinder("SacredStaffPillar_L", ashram, new Vector3(-2.1f, 0.9f, 1.8f), new Vector3(0.22f, 0.9f, 0.22f), wood);
+            CreateCylinder("SacredStaffPillar_R", ashram, new Vector3(2.1f, 0.9f, 1.8f), new Vector3(0.22f, 0.9f, 0.22f), wood);
+
+            GameObject lightGo = new GameObject("AshramLight");
+            lightGo.transform.SetParent(ashram, false);
+            lightGo.transform.localPosition = new Vector3(0f, 1.6f, 1.4f);
+            Light l = lightGo.AddComponent<Light>();
+            l.type = LightType.Point;
+            l.color = new Color(1.0f, 0.72f, 0.34f);
+            l.range = 12f;
+            l.intensity = 2.4f;
+        }
+
         private static void BuildGodavariLogBridge(Transform envRoot)
         {
-            Material timberMat = CreateLitMat("Ch5_BridgeLogWood", new Color(0.32f, 0.20f, 0.11f), 0.12f);
+            Material timberMat = CreateTexturedForestMat("Ch5_BridgeBark", ForestTexFolder + "/Forest_BarkMoss.png", new Color(0.86f, 0.72f, 0.58f), 0.14f);
             Material mossMat = CreateLitMat("Ch5_BridgeMoss", new Color(0.24f, 0.39f, 0.18f), 0.10f);
 
             Transform bridge = new GameObject("Godavari_LogBridge").transform;
             bridge.SetParent(envRoot, false);
             bridge.position = new Vector3(22f, 0f, 6f);
 
-            // Walkable invisible slab ensuring CharacterController never snags on curved cylinders
+            // Continuous walkable slab (x = 16.5..27.5, y top = +0.11) ensuring smooth bridge crossing
             GameObject deckCollider = new GameObject("WalkableBridgeCollider");
             deckCollider.transform.SetParent(bridge, false);
             deckCollider.transform.localPosition = new Vector3(0f, -0.02f, 0f);
             BoxCollider bc = deckCollider.AddComponent<BoxCollider>();
-            bc.size = new Vector3(11.0f, 0.26f, 3.2f);
+            bc.size = new Vector3(11.4f, 0.26f, 3.2f);
 
-            // Dual felled tree trunks spanning East-West across the Godavari stream
-            CreateCylinder("LogTrunk_N", bridge, new Vector3(0f, 0.01f, 0.72f), new Vector3(0.95f, 5.4f, 0.95f), timberMat, Quaternion.Euler(0f, 0f, 90f), removeCollider: true);
-            CreateCylinder("LogTrunk_S", bridge, new Vector3(0f, 0.01f, -0.72f), new Vector3(0.95f, 5.4f, 0.95f), timberMat, Quaternion.Euler(0f, 0f, 90f), removeCollider: true);
+            CreateCylinder("LogTrunk_N", bridge, new Vector3(0f, 0.01f, 0.72f), new Vector3(0.95f, 5.6f, 0.95f), timberMat, Quaternion.Euler(0f, 0f, 90f), removeCollider: true);
+            CreateCylinder("LogTrunk_S", bridge, new Vector3(0f, 0.01f, -0.72f), new Vector3(0.95f, 5.6f, 0.95f), timberMat, Quaternion.Euler(0f, 0f, 90f), removeCollider: true);
 
-            // Plank deck and moss patches
             for (int i = -5; i <= 5; i++)
             {
-                CreateBox("BridgePlank_" + i, bridge, new Vector3(i * 0.92f, 0.10f, 0f), new Vector3(0.76f, 0.10f, 2.7f), i % 3 == 0 ? mossMat : timberMat, null, removeCollider: true);
+                CreateBox("BridgePlank_" + i, bridge, new Vector3(i * 0.94f, 0.10f, 0f), new Vector3(0.76f, 0.10f, 2.7f), i % 3 == 0 ? mossMat : timberMat, null, removeCollider: true);
             }
 
-            // Wooden handrail posts & rails
             for (int side = -1; side <= 1; side += 2)
             {
                 for (float px = -4.2f; px <= 4.3f; px += 4.2f)
                 {
                     CreateCylinder("BridgePost", bridge, new Vector3(px, 0.55f, side * 1.38f), new Vector3(0.16f, 0.55f, 0.16f), timberMat, removeCollider: true);
                 }
-                CreateBox("BridgeRail", bridge, new Vector3(0f, 0.98f, side * 1.38f), new Vector3(9.4f, 0.10f, 0.12f), timberMat);
+                CreateBox("BridgeRail", bridge, new Vector3(0f, 0.98f, side * 1.38f), new Vector3(9.8f, 0.10f, 0.12f), timberMat);
             }
         }
 
         private static void BuildHiddenWaterfallGrove(Transform envRoot)
         {
-            Material cliffMat = CreateLitMat("Ch5_CliffRock", new Color(0.36f, 0.34f, 0.30f), 0.12f);
-            Material waterMat = CreateLitMat("Ch5_CascadeWater", new Color(0.36f, 0.74f, 0.82f), 0.82f);
+            Material waterMat = CreateTexturedForestMat(
+                "Ch5_CascadeWater", ForestTexFolder + "/Forest_WaterfallWater.png",
+                new Color(0.84f, 0.96f, 1.0f, 0.88f), 0.86f, transparentWater: true);
+            Material rockMat = CreateTexturedForestMat(
+                "Ch5_CliffSandstone", ForestTexFolder + "/Forest_SandstoneRuins.png",
+                new Color(0.56f, 0.54f, 0.48f), 0.16f);
+
+            GameObject boulderPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ForestPrefabsFolder + "/Forest_MossyBoulder.prefab");
+            GameObject fernPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ForestPrefabsFolder + "/Forest_FernCluster.prefab");
 
             Transform grove = new GameObject("HiddenWaterfallGrove").transform;
             grove.SetParent(envRoot, false);
-            grove.position = new Vector3(46f, 0f, 10f);
+            grove.position = new Vector3(45f, 0f, 10f);
 
-            // Stepped cliff rocks framing the hidden cascade
-            CreateBox("WaterfallCliff_Center", grove, new Vector3(5.5f, 4.2f, 0f), new Vector3(5.0f, 8.8f, 10.5f), cliffMat);
-            CreateBox("WaterfallCliff_North", grove, new Vector3(4.5f, 3.2f, 6.2f), new Vector3(5.2f, 6.6f, 4.5f), cliffMat);
-            CreateBox("WaterfallCliff_South", grove, new Vector3(4.5f, 2.8f, -6.2f), new Vector3(5.2f, 5.8f, 4.5f), cliffMat);
+            // Organic sculpted cliff cluster built from tiered MossyBoulders + textured sandstone shelves (replacing blocky gray cubes)
+            if (boulderPrefab != null)
+            {
+                Vector4[] cliffBoulders =
+                {
+                    new Vector4(3.8f, 0.6f, -5.2f, 2.4f),
+                    new Vector4(4.4f, 2.2f, -4.4f, 2.2f),
+                    new Vector4(3.8f, 0.6f,  5.2f, 2.4f),
+                    new Vector4(4.4f, 2.2f,  4.4f, 2.2f),
+                    new Vector4(5.2f, 1.2f,  0.0f, 3.0f),
+                    new Vector4(5.4f, 3.8f, -2.5f, 2.8f),
+                    new Vector4(5.4f, 3.8f,  2.5f, 2.8f),
+                    new Vector4(5.8f, 6.0f,  0.0f, 3.2f),
+                    new Vector4(4.8f, 6.8f, -1.8f, 2.2f),
+                    new Vector4(4.8f, 6.8f,  1.8f, 2.2f),
+                    new Vector4(1.4f, 0.1f, -4.8f, 1.3f),
+                    new Vector4(1.2f, 0.1f,  4.8f, 1.4f),
+                    new Vector4(-1.8f, 0.0f, -4.2f, 1.1f),
+                    new Vector4(-1.6f, 0.0f,  4.4f, 1.1f),
+                };
+                for (int i = 0; i < cliffBoulders.Length; i++)
+                {
+                    GameObject b = (GameObject)PrefabUtility.InstantiatePrefab(boulderPrefab, grove);
+                    b.name = "CliffBoulder_" + i;
+                    b.transform.localPosition = new Vector3(cliffBoulders[i].x, cliffBoulders[i].y, cliffBoulders[i].z);
+                    b.transform.localRotation = Quaternion.Euler((i * 17) % 35, (i * 71) % 360, (i * 13) % 25);
+                    b.transform.localScale = Vector3.one * cliffBoulders[i].w;
+                }
+            }
+            else
+            {
+                CreateBox("CliffBacking", grove, new Vector3(5.4f, 3.8f, 0f), new Vector3(4.2f, 7.6f, 9.6f), rockMat);
+            }
 
-            // Luminous cascade ribbon & mist plunge pool
-            CreateBox("CascadeWaterFall", grove, new Vector3(2.8f, 3.8f, 0f), new Vector3(0.45f, 7.6f, 3.8f), waterMat, removeCollider: true);
-            CreateCylinder("CascadePool", grove, new Vector3(-0.2f, 0.02f, 0f), new Vector3(7.2f, 0.08f, 7.2f), waterMat, removeCollider: true);
+            // Textured sandstone ruin pillar beside the sanctuary
+            CreateBox("RuinArchBase", grove, new Vector3(-5.2f, 1.2f, 4.6f), new Vector3(1.1f, 2.4f, 1.1f), rockMat);
+            CreateBox("RuinArchStep", grove, new Vector3(-5.2f, 0.25f, 4.6f), new Vector3(1.9f, 0.5f, 1.9f), rockMat);
+
+            // Textured flowing waterfall ribbons + organic plunge pool
+            CreateBox("CascadeWater_Main", grove, new Vector3(3.15f, 3.4f, 0f), new Vector3(0.28f, 6.8f, 3.4f), waterMat, Quaternion.Euler(0f, 0f, 6f), removeCollider: true);
+            CreateBox("CascadeWater_Foam", grove, new Vector3(2.85f, 2.2f, 0.1f), new Vector3(0.22f, 4.4f, 2.1f), waterMat, Quaternion.Euler(0f, 0f, 10f), removeCollider: true);
+            CreateCylinder("CascadePool", grove, new Vector3(0.4f, 0.02f, 0f), new Vector3(7.4f, 0.08f, 8.2f), waterMat, removeCollider: true);
+
+            if (fernPrefab != null)
+            {
+                Vector3[] groveFerns =
+                {
+                    new Vector3(-1.5f, 0f, -3.5f), new Vector3(1.8f, 0f, -3.9f),
+                    new Vector3(-1.2f, 0f,  3.8f), new Vector3(2.0f, 0f,  3.7f),
+                    new Vector3(-3.8f, 0f,  4.2f), new Vector3(-4.2f, 0f, -3.2f)
+                };
+                for (int i = 0; i < groveFerns.Length; i++)
+                {
+                    GameObject f = (GameObject)PrefabUtility.InstantiatePrefab(fernPrefab, grove);
+                    f.transform.localPosition = groveFerns[i];
+                    f.transform.localRotation = Quaternion.Euler(0f, i * 64f, 0f);
+                }
+            }
 
             GameObject poolLightGo = new GameObject("WaterfallGlowLight");
             poolLightGo.transform.SetParent(grove, false);
-            poolLightGo.transform.localPosition = new Vector3(-1.5f, 2.8f, 0f);
+            poolLightGo.transform.localPosition = new Vector3(0f, 3.2f, 0f);
             Light pl = poolLightGo.AddComponent<Light>();
             pl.type = LightType.Point;
-            pl.color = new Color(0.65f, 0.92f, 1.0f);
-            pl.range = 16f;
-            pl.intensity = 2.8f;
+            pl.color = new Color(0.72f, 0.94f, 1.0f);
+            pl.range = 18f;
+            pl.intensity = 3.2f;
         }
 
-        private static void PlaceCenteredForestCanopy(Transform envRoot)
+        // =====================================================================
+        // DENSE MULTI-LAYER FOREST VALLEY CANOPY (~340 TREES + ~180 UNDERGROWTH)
+        // =====================================================================
+        private static void PopulateDenseForestValley(Transform envRoot)
         {
             GameObject banyan = AssetDatabase.LoadAssetAtPath<GameObject>(ForestPrefabsFolder + "/Forest_Tree_BanyanGiant.prefab");
             GameObject sal = AssetDatabase.LoadAssetAtPath<GameObject>(ForestPrefabsFolder + "/Forest_Tree_SalCanopy.prefab");
@@ -436,83 +773,150 @@ namespace Source.Editor
             GameObject fern = AssetDatabase.LoadAssetAtPath<GameObject>(ForestPrefabsFolder + "/Forest_FernCluster.prefab");
             GameObject boulder = AssetDatabase.LoadAssetAtPath<GameObject>(ForestPrefabsFolder + "/Forest_MossyBoulder.prefab");
 
-            Transform forest = new GameObject("Panchavati_ForestCanopy").transform;
+            GameObject[] canopyPool = { banyan, sal, mossy ?? sal, sal, banyan, treeFern ?? sal };
+            Transform forest = new GameObject("Panchavati_DenseForestCanopy").transform;
             forest.SetParent(envRoot, false);
 
-            Vector3[] banyanSpots =
-            {
-                new Vector3(-11f, 0f, 16f),
-                new Vector3(-28f, 0f, 28f),
-                new Vector3(11f, 0f, 40f),
-                new Vector3(34f, 0f, 24f),
-                new Vector3(-14f, 0f, -26f),
-                new Vector3(13f, 0f, -26f),
-                new Vector3(-2f, 0f, -38f)
-            };
-            SpawnPropGroup(banyan, forest, banyanSpots, 1.0f);
+            System.Random rng = new System.Random(505);
+            List<Vector2> placedTreeCoords = new List<Vector2>(360);
 
-            Vector3[] salSpots =
+            // 1. Hero trees framing Panchavati clearing, bridge & trails cleanly
+            Vector3[] heroFramingTrees =
             {
-                new Vector3(-15f, 0f, 4f),
-                new Vector3(-20f, 0f, 14f),
-                new Vector3(12f, 0f, 19f),
-                new Vector3(-6f, 0f, 34f),
-                new Vector3(15f, 0f, 30f),
-                new Vector3(31f, 0f, -4f),
-                new Vector3(44f, 0f, -6f),
-                new Vector3(-12f, 0f, -12f),
-                new Vector3(12f, 0f, -12f)
+                new Vector3(-11.2f, 0f, 15.5f),
+                new Vector3( 11.4f, 0f, 15.8f),
+                new Vector3(-11.8f, 0f,  2.5f),
+                new Vector3( 11.6f, 0f,  1.2f),
+                new Vector3( 15.5f, 0f, 11.2f),
+                new Vector3( 28.5f, 0f, 11.5f),
+                new Vector3( 29.2f, 0f,  1.0f),
+                new Vector3(-26.5f, 0f, 29.5f),
+                new Vector3( 11.2f, 0f, 40.5f),
             };
-            SpawnPropGroup(sal, forest, salSpots, 1.0f);
+            for (int i = 0; i < heroFramingTrees.Length; i++)
+            {
+                Vector3 p = heroFramingTrees[i];
+                GameObject src = i % 2 == 0 ? banyan : sal;
+                if (src != null)
+                {
+                    float y = SampleValleyHeight(p.x, p.z);
+                    GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(src, forest);
+                    go.name = src.name + "_Hero_" + i;
+                    go.transform.SetPositionAndRotation(new Vector3(p.x, y, p.z), Quaternion.Euler(0f, (float)(rng.NextDouble() * 360.0), 0f));
+                    go.transform.localScale = Vector3.one * (0.95f + (float)rng.NextDouble() * 0.25f);
+                    placedTreeCoords.Add(new Vector2(p.x, p.z));
+                }
+            }
 
-            Vector3[] mossySpots =
+            // 2. Dense procedural valley scatter (~330 trees filling mid-forest & hillside perimeter)
+            int targetTrees = 330;
+            int attempts = 0;
+            int spawnedTrees = 0;
+            while (spawnedTrees < targetTrees && attempts < 4500)
             {
-                new Vector3(-32f, 0f, 18f),
-                new Vector3(-16f, 0f, 42f),
-                new Vector3(0f, 0f, 48f),
-                new Vector3(37f, 0f, 29f),
-                new Vector3(-22f, 0f, -32f),
-                new Vector3(16f, 0f, -34f)
-            };
-            SpawnPropGroup(mossy ?? sal, forest, mossySpots, 1.0f);
+                attempts++;
+                float x = Mathf.Lerp(-76f, 76f, (float)rng.NextDouble());
+                float z = Mathf.Lerp(-66f, 66f, (float)rng.NextDouble());
 
-            Vector3[] boulderSpots =
-            {
-                new Vector3(-8.5f, 0f, -15f),
-                new Vector3(8.5f, 0f, -15f),
-                new Vector3(-9.5f, 0f, -25f),
-                new Vector3(9.5f, 0f, -25f),
-                new Vector3(-17f, 0f, 22f),
-                new Vector3(34f, 0f, 12f),
-                new Vector3(42f, 0f, 2f)
-            };
-            SpawnPropGroup(boulder, forest, boulderSpots, 1.15f);
+                if (IsInsideRestrictedTreeZone(x, z)) continue;
 
-            Vector3[] fernSpots =
+                // Ensure trunks don't stack on top of each other
+                bool tooClose = false;
+                float minSpacing = (Mathf.Abs(x) > 40f || Mathf.Abs(z) > 38f) ? 4.4f : 5.2f;
+                float minSq = minSpacing * minSpacing;
+                for (int j = 0; j < placedTreeCoords.Count; j++)
+                {
+                    float dx = placedTreeCoords[j].x - x;
+                    float dz = placedTreeCoords[j].y - z;
+                    if (dx * dx + dz * dz < minSq)
+                    {
+                        tooClose = true;
+                        break;
+                    }
+                }
+                if (tooClose) continue;
+
+                GameObject prefab = canopyPool[rng.Next(canopyPool.Length)];
+                if (prefab == null) continue;
+
+                float groundY = SampleValleyHeight(x, z);
+                float scale = 0.88f + (float)rng.NextDouble() * 0.56f;
+                GameObject tree = (GameObject)PrefabUtility.InstantiatePrefab(prefab, forest);
+                tree.name = prefab.name + "_" + spawnedTrees;
+                tree.transform.SetPositionAndRotation(
+                    new Vector3(x, groundY, z),
+                    Quaternion.Euler(0f, (float)(rng.NextDouble() * 360.0), 0f));
+                tree.transform.localScale = Vector3.one * scale;
+
+                placedTreeCoords.Add(new Vector2(x, z));
+                spawnedTrees++;
+            }
+
+            // 3. Undergrowth ferns & mossy boulders lining paths, riverbanks, and tree bases
+            Transform detailRoot = new GameObject("Panchavati_ForestUndergrowth").transform;
+            detailRoot.SetParent(envRoot, false);
+
+            int propAttempts = 0;
+            int spawnedProps = 0;
+            while (spawnedProps < 185 && propAttempts < 2400)
             {
-                new Vector3(-6.2f, 0f, 12f),
-                new Vector3(6.2f, 0f, 12f),
-                new Vector3(16.5f, 0f, 9f),
-                new Vector3(27.5f, 0f, 9f),
-                new Vector3(37f, 0f, 4f),
-                new Vector3(-19f, 0f, 25f),
-                new Vector3(9f, 0f, 33f),
-                new Vector3(-4.5f, 0f, -8f),
-                new Vector3(4.5f, 0f, -8f)
-            };
-            SpawnPropGroup(fern ?? treeFern, forest, fernSpots, 1.0f);
+                propAttempts++;
+                float x = Mathf.Lerp(-58f, 60f, (float)rng.NextDouble());
+                float z = Mathf.Lerp(-52f, 52f, (float)rng.NextDouble());
+
+                if (IsOnTrailOrInsideHutOrAltar(x, z)) continue;
+
+                float riverDist = Mathf.Abs(x - GetRiverCenterX(z));
+                if (riverDist < 4.4f) continue;
+
+                bool isBoulder = rng.NextDouble() < 0.28;
+                GameObject src = isBoulder ? boulder : (rng.NextDouble() < 0.18 && treeFern != null ? treeFern : fern);
+                if (src == null) continue;
+
+                float y = SampleValleyHeight(x, z) - (isBoulder ? 0.12f : 0f);
+                float scale = isBoulder ? (0.75f + (float)rng.NextDouble() * 0.70f) : (0.85f + (float)rng.NextDouble() * 0.55f);
+
+                GameObject prop = (GameObject)PrefabUtility.InstantiatePrefab(src, detailRoot);
+                prop.name = src.name + "_" + spawnedProps;
+                prop.transform.SetPositionAndRotation(
+                    new Vector3(x, y, z),
+                    Quaternion.Euler(0f, (float)(rng.NextDouble() * 360.0), 0f));
+                prop.transform.localScale = Vector3.one * scale;
+                spawnedProps++;
+            }
         }
 
-        private static void SpawnPropGroup(GameObject prefab, Transform parent, Vector3[] positions, float scaleMult)
+        private static bool IsInsideRestrictedTreeZone(float x, float z)
         {
-            if (prefab == null || positions == null) return;
-            for (int i = 0; i < positions.Length; i++)
-            {
-                GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
-                go.transform.position = positions[i];
-                go.transform.rotation = Quaternion.Euler(0f, (i * 53) % 360, 0f);
-                go.transform.localScale = Vector3.one * scaleMult;
-            }
+            // Keep Panchavati clearing, Havan Kund, hut, Sita/Lakshmana, Surpanakha, and player spawn clear
+            if (x > -10.5f && x < 10.5f && z > -2f && z < 20f) return true;
+            // Keep southern raiders clearing & approach clear
+            if (x > -10.0f && x < 10.0f && z > -30f && z < 2f) return true;
+            // Keep Sage ashram alcoves clear
+            if (DistRect(x, z, -26.5f, -18.5f, 20f, 29f) < 1.5f) return true;
+            if (DistRect(x, z, 2f, 10.5f, 32f, 41f) < 1.5f) return true;
+            // Keep hidden waterfall pool, cliff & Agastya altar clear
+            if (x > 33f && x < 54f && z > 2f && z < 19f) return true;
+            // Keep Godavari riverbed & bridge entry clear
+            if (Mathf.Abs(x - GetRiverCenterX(z)) < 6.4f) return true;
+            // Keep walkable earthen paths unobstructed
+            if (DistSegment(x, z, new Vector2(0f, 12f), new Vector2(-22f, 24f)) < 3.6f) return true;
+            if (DistSegment(x, z, new Vector2(0f, 12f), new Vector2(6f, 36f)) < 3.6f) return true;
+            if (DistSegment(x, z, new Vector2(4f, 6f), new Vector2(39f, 8f)) < 3.8f) return true;
+            return false;
+        }
+
+        private static bool IsOnTrailOrInsideHutOrAltar(float x, float z)
+        {
+            if (x > -5.5f && x < 5.5f && z > 4.5f && z < 18.5f) return true;
+            if (DistSegment(x, z, new Vector2(0f, 12f), new Vector2(-22f, 24f)) < 2.2f) return true;
+            if (DistSegment(x, z, new Vector2(0f, 12f), new Vector2(6f, 36f)) < 2.2f) return true;
+            if (DistSegment(x, z, new Vector2(4f, 6f), new Vector2(39f, 8f)) < 2.4f) return true;
+            if (DistSegment(x, z, new Vector2(0f, 2f), new Vector2(0f, -26f)) < 2.8f) return true;
+            if (Vector2.Distance(new Vector2(x, z), new Vector2(39f, 8f)) < 3.5f) return true;
+            if (Vector2.Distance(new Vector2(x, z), new Vector2(-22f, 24f)) < 4.5f) return true;
+            if (Vector2.Distance(new Vector2(x, z), new Vector2(6f, 36f)) < 4.5f) return true;
+            return false;
         }
 
         private static GameObject InstantiatePlayer(GameObject ramaPrefab, Vector3 spawnPos)
@@ -590,7 +994,6 @@ namespace Source.Editor
             Transform envRoot, Transform systemsParent, QuestManager questManager,
             out Transform sitaTr, out Transform lakshTr)
         {
-            // Objective 1 Tracker: Speak with Sita & Lakshmana (2 / 2)
             CreateDialogueTracker("Tracker_SettlePanchavati", systemsParent, questManager,
                 QuestObjectiveId.SettleInPanchavati, 2, "Panchavati Counsel: {0} / {1}");
 
@@ -651,7 +1054,6 @@ namespace Source.Editor
             sitaTr = sita.transform;
             lakshTr = laksh.transform;
 
-            // Objective 2 Tracker: Visit Forest Sages (2 / 2)
             CreateDialogueTracker("Tracker_VisitForestSages", systemsParent, questManager,
                 QuestObjectiveId.VisitForestSages, 2, "Forest Sages Visited: {0} / {1}");
 
@@ -680,7 +1082,7 @@ namespace Source.Editor
 
         private static void BuildHiddenGroveAltarAndLore(Transform envRoot)
         {
-            Material pedestalMat = CreateLitMat("Ch5_AltarStonePedestal", new Color(0.56f, 0.48f, 0.36f), 0.24f);
+            Material pedestalMat = CreateTexturedForestMat("Ch5_AltarStonePedestal", ForestTexFolder + "/Forest_SandstoneRuins.png", new Color(0.84f, 0.78f, 0.68f), 0.24f);
             Material runeMat = CreateLitMat("Ch5_AltarGoldSeal", new Color(0.96f, 0.78f, 0.25f), 0.78f);
 
             GameObject altar = new GameObject("SacredAgastyaGroveAltar");
@@ -689,24 +1091,11 @@ namespace Source.Editor
 
             CreateBox("AltarBaseStep", altar.transform, new Vector3(0f, 0.20f, 0f), new Vector3(2.4f, 0.40f, 2.4f), pedestalMat);
             CreateCylinder("AltarPedestal", altar.transform, new Vector3(0f, 0.72f, 0f), new Vector3(0.95f, 0.50f, 0.95f), pedestalMat);
+            CreateCylinder("AltarCapstone", altar.transform, new Vector3(0f, 1.18f, 0f), new Vector3(1.15f, 0.14f, 1.15f), pedestalMat);
 
-            GameObject landmarkPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(LandmarkPrefabPath);
-            Transform orbVisual;
-            if (landmarkPrefab != null)
-            {
-                GameObject lm = (GameObject)PrefabUtility.InstantiatePrefab(landmarkPrefab, altar.transform);
-                lm.name = "AgastyaSanctuarySeal";
-                lm.transform.localPosition = new Vector3(0f, 1.55f, 0f);
-                lm.transform.localScale = Vector3.one * 0.65f;
-                Collider col = lm.GetComponent<Collider>();
-                if (col != null) Object.DestroyImmediate(col);
-                orbVisual = lm.transform;
-            }
-            else
-            {
-                GameObject orb = CreateBox("AgastyaSanctuarySeal", altar.transform, new Vector3(0f, 1.55f, 0f), new Vector3(0.45f, 0.45f, 0.45f), runeMat, Quaternion.Euler(45f, 45f, 0f), true);
-                orbVisual = orb.transform;
-            }
+            // Centered sacred golden relic seal on top of the altar (kept static so nothing orbits the forest)
+            GameObject orb = CreateBox("AgastyaSanctuarySeal", altar.transform, new Vector3(0f, 1.62f, 0f), new Vector3(0.42f, 0.42f, 0.42f), runeMat, Quaternion.Euler(45f, 45f, 0f), true);
+            Transform orbVisual = orb.transform;
 
             SphereCollider trigger = altar.AddComponent<SphereCollider>();
             trigger.isTrigger = true;
@@ -730,10 +1119,11 @@ namespace Source.Editor
             vSo.FindProperty("_visualTransform").objectReferenceValue = orbVisual;
             vSo.FindProperty("_style").enumValueIndex = (int)InteractableVfxStyle.MechanismActivate;
             vSo.FindProperty("_accentColor").colorValue = new Color(0.98f, 0.78f, 0.25f, 1f);
+            vSo.FindProperty("_idleSpinSpeed").floatValue = 0f;
+            vSo.FindProperty("_activatedSpinSpeed").floatValue = 0f;
             vSo.FindProperty("_feedbackMessage").stringValue = "Agastya's blessing awakens! Return to Panchavati—raiders approach from the south!";
             vSo.ApplyModifiedPropertiesWithoutUndo();
 
-            // Optional Lore Shrine overlooking the waterfall pool
             GameObject lorePillar = GameObject.CreatePrimitive(PrimitiveType.Cube);
             lorePillar.name = "OptionalLore_GodavariRishiEdict";
             lorePillar.transform.SetParent(envRoot, false);

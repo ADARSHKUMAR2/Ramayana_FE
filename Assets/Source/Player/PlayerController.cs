@@ -37,6 +37,7 @@ namespace Source.Player
 
         private Vector3 _velocity;
         private bool _wasGrounded;
+        private float _hoverTimer;
 
         private void Awake()
         {
@@ -210,9 +211,26 @@ namespace Source.Player
             }
         }
 
+        public void ApplyCombatLeap(float verticalBoost, float hoverTime = 0.22f)
+        {
+            if (_characterControllerComponent == null || !_characterControllerComponent.enabled) return;
+            _velocity.y = Mathf.Max(_velocity.y, verticalBoost);
+            _hoverTimer = Mathf.Max(_hoverTimer, hoverTime);
+            IsGrounded = false;
+            RaisePlayerJumped();
+        }
+
         private void ApplyGravity()
         {
-            _velocity.y += _gravity * Time.deltaTime;
+            if (_hoverTimer > 0f && _velocity.y <= 1.2f)
+            {
+                _hoverTimer = Mathf.Max(0f, _hoverTimer - Time.deltaTime);
+                _velocity.y = Mathf.Lerp(_velocity.y, 0.25f, Time.deltaTime * 14f);
+            }
+            else
+            {
+                _velocity.y += _gravity * Time.deltaTime;
+            }
             _characterControllerComponent.Move(_velocity * Time.deltaTime);
         }
     }

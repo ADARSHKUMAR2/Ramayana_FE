@@ -27,17 +27,25 @@ namespace Source.Combat
         private ProjectilePool _projectilePoolComponent;
         private Transform _ownerTransform;
         private float _remainingLifetime;
+        private float _defaultSpeed;
+        private float _defaultDamage;
         private bool _isInitialized;
         private bool _hasImpacted;
+        private bool _isEnemyBolt;
+        private bool _isEmpoweredAstra;
         private EffekseerHandle _trailHandle;
+        private TrailRenderer _trailRenderer;
 
         private void Awake()
         {
+            _defaultSpeed = _speed;
+            _defaultDamage = _damage;
             _rigidbodyComponent = GetComponent<Rigidbody>();
             if (_rigidbodyComponent != null)
             {
                 _rigidbodyComponent.interpolation = RigidbodyInterpolation.Interpolate;
             }
+            EnsureTrailRenderer();
         }
 
         private void OnEnable()
@@ -100,12 +108,19 @@ namespace Source.Combat
             _projectilePoolComponent = projectilePoolComponent;
         }
 
-        public void Initialize(Transform ownerTransform, float speedOverride = -1f, float damageOverride = -1f)
+        public void Initialize(
+            Transform ownerTransform,
+            float speedOverride = -1f,
+            float damageOverride = -1f,
+            bool isEnemyBolt = false,
+            bool isEmpoweredAstra = false)
         {
             _ownerTransform = ownerTransform;
+            _isEnemyBolt = isEnemyBolt;
+            _isEmpoweredAstra = isEmpoweredAstra;
 
-            if (speedOverride > 0f) _speed = speedOverride;
-            if (damageOverride > 0f) _damage = damageOverride;
+            _speed = speedOverride > 0f ? speedOverride : (_defaultSpeed > 0f ? _defaultSpeed : 35f);
+            _damage = damageOverride > 0f ? damageOverride : (_defaultDamage > 0f ? _defaultDamage : 25f);
 
             _remainingLifetime = _lifetime;
             _hasImpacted = false;
@@ -118,12 +133,17 @@ namespace Source.Combat
                 Physics.SyncTransforms();
             }
 
+            ConfigureVisualTrail(isEnemyBolt, isEmpoweredAstra);
+
             EffekseerEffectHelper.StopGracefully(ref _trailHandle);
             _trailHandle = EffekseerEffectHelper.Play(
                 ArrowTrailEffectName,
                 transform.position,
                 transform.rotation,
-                uniformScale: 0.9f);
+                uniformScale: isEmpoweredAstra ? 1.55f : (isEnemyBolt ? 1.35f : 1.0f),
+                tint: isEnemyBolt
+                    ? new Color(1.0f, 0.30f, 0.08f, 1f)
+                    : (isEmpoweredAstra ? new Color(0.55f, 0.92f, 1.0f, 1f) : (Color?)null));
         }
 
         public void ResetForPool()
@@ -132,7 +152,14 @@ namespace Source.Combat
             _ownerTransform = null;
             _isInitialized = false;
             _hasImpacted = false;
+            _isEnemyBolt = false;
+            _isEmpoweredAstra = false;
             _remainingLifetime = _lifetime;
+            if (_trailRenderer != null)
+            {
+                _trailRenderer.Clear();
+                _trailRenderer.emitting = false;
+            }
 
             if (_rigidbodyComponent == null || _rigidbodyComponent.isKinematic) return;
 
@@ -178,6 +205,13 @@ namespace Source.Combat
             IDamageable damageable = other.GetComponentInParent<IDamageable>();
             if (other.isTrigger && damageable == null) return false;
 
+            if (_isEnemyBolt && damageable != null)
+            {
+                // Enemy projectiles only strike non-enemy (player) damageables so allies don't friendly-fire.
+                Component dmgComp = damageable as Component;
+                if (dmgComp != null && !dmgComp.CompareTag("Player")) return false;
+            }
+
             return true;
         }
 
@@ -189,9 +223,80 @@ namespace Source.Combat
             IDamageable damageable = other != null ? other.GetComponentInParent<IDamageable>() : null;
             damageable?.TakeDamage(_damage);
 
+            if (_isEmpoweredAstra)
+            {
+                Vector3 strikeOrigin = _ownerTransform != null
+                    ? _ownerTransform.position + Vector3.up * 1.45f
+                    : impactPosition - transform.forward * 6f;
+                DivineCombatVfxRuntime.Instance.SpawnLightningBeamStrike(
+                    strikeOrigin,
+                    impactPosition,
+                    new Color(0.45f, 0.90f, 1.0f, 1f),
+                    new Color(1.0f, 0.86f, 0.35f, 1f),
+                    beamWidth: 0.24f,
+                    duration: 0.32f,
+                    withSkyBolt: true,
+                    heavyExplosion: false);
+            }
+            else if (_isEnemyBolt)
+            {
+                DivineCombatVfxRuntime.Instance.SpawnInfernoBurst(impactPosition, radius: 2.5f);
+            }
+
             RaiseProjectileImpacted(impactPosition);
             EffekseerEffectHelper.StopGracefully(ref _trailHandle);
             ReturnToPool();
+        }
+
+        private void EnsureTrailRenderer()
+        {
+            _trailRenderer = GetComponent<TrailRenderer>();
+            if (_trailRenderer == null)
+            {
+                _trailRenderer = gameObject.AddComponent<TrailRenderer>();
+            }
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit")
+                ?? Shader.Find("Particles/Standard Unlit")
+                ?? Shader.Find("Sprites/Default");
+            Material mat = new Material(shader);
+            if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+            if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 2f);
+            if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
+            mat.renderQueue = 3150;
+            _trailRenderer.sharedMaterial = mat;
+            _trailRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _trailRenderer.receiveShadows = false;
+            _trailRenderer.minVertexDistance = 0.08f;
+            _trailRenderer.emitting = false;
+        }
+
+        private void ConfigureVisualTrail(bool isEnemyBolt, bool isEmpoweredAstra)
+        {
+            if (_trailRenderer == null) EnsureTrailRenderer();
+            _trailRenderer.Clear();
+            _trailRenderer.emitting = true;
+            _trailRenderer.time = isEmpoweredAstra ? 0.28f : (isEnemyBolt ? 0.26f : 0.18f);
+            _trailRenderer.startWidth = isEmpoweredAstra ? 0.26f : (isEnemyBolt ? 0.28f : 0.11f);
+            _trailRenderer.endWidth = 0.01f;
+
+            if (isEnemyBolt)
+            {
+                _trailRenderer.startColor = new Color(1.0f, 0.68f, 0.22f, 0.95f);
+                _trailRenderer.endColor = new Color(0.95f, 0.14f, 0.04f, 0f);
+            }
+            else if (isEmpoweredAstra)
+            {
+                _trailRenderer.startColor = new Color(0.85f, 0.98f, 1.0f, 1.0f);
+                _trailRenderer.endColor = new Color(0.28f, 0.72f, 1.0f, 0f);
+            }
+            else
+            {
+                _trailRenderer.startColor = new Color(1.0f, 0.92f, 0.45f, 0.88f);
+                _trailRenderer.endColor = new Color(0.45f, 0.88f, 1.0f, 0f);
+            }
         }
 
         private bool IsOwnedByProjectile(Transform targetTransform)

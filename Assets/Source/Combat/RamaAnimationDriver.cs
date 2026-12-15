@@ -86,6 +86,7 @@ namespace Source.Combat
             PlayerController.OnPlayerLanded += OnPlayerLanded;
             PlayerCombat.OnAimStateChanged += OnAimStateChanged;
             PlayerCombat.OnArrowFired += OnArrowFired;
+            PlayerCombat.OnDivineAstraTriggered += OnDivineAstraTriggered;
             Health.OnDamageReceived += OnDamageReceived;
             Health.OnDefeated += OnDefeated;
         }
@@ -96,6 +97,7 @@ namespace Source.Combat
             PlayerController.OnPlayerLanded -= OnPlayerLanded;
             PlayerCombat.OnAimStateChanged -= OnAimStateChanged;
             PlayerCombat.OnArrowFired -= OnArrowFired;
+            PlayerCombat.OnDivineAstraTriggered -= OnDivineAstraTriggered;
             Health.OnDamageReceived -= OnDamageReceived;
             Health.OnDefeated -= OnDefeated;
         }
@@ -120,6 +122,7 @@ namespace Source.Combat
                 if (_renockTimer <= 0f)
                 {
                     bool stillAiming = _playerCombatComponent != null && _playerCombatComponent.IsAiming;
+                    _animatorComponent.SetBool(IsAimingHash, stillAiming);
                     CurrentAimState = stillAiming ? RamaAimState.Aiming : RamaAimState.Relaxed;
                     UpdateNockedArrowVisibility(stillAiming);
                     RaiseRamaAimStateUpdated(CurrentAimState);
@@ -171,10 +174,23 @@ namespace Source.Combat
         {
             if (_isDefeated || _animatorComponent == null) return;
 
+            _animatorComponent.SetBool(IsAimingHash, true);
             _animatorComponent.SetTrigger(ShootTriggerHash);
             CurrentAimState = RamaAimState.Releasing;
             _renockTimer = _renockDelay;
             UpdateNockedArrowVisibility(false);
+            RaiseRamaAimStateUpdated(CurrentAimState);
+        }
+
+        private void OnDivineAstraTriggered(Vector3 origin, Vector3 target)
+        {
+            if (_isDefeated || _animatorComponent == null) return;
+
+            _animatorComponent.SetBool(IsAimingHash, true);
+            _animatorComponent.SetTrigger(ShootTriggerHash);
+            CurrentAimState = RamaAimState.Releasing;
+            _renockTimer = 0.50f;
+            UpdateNockedArrowVisibility(true);
             RaiseRamaAimStateUpdated(CurrentAimState);
         }
 

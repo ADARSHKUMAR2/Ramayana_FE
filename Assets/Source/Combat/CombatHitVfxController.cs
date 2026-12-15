@@ -36,6 +36,7 @@ namespace Source.Combat
         private CanvasGroup _vignetteGroup;
         private Coroutine _vignetteCoroutine;
         private CameraController _cachedCameraController;
+        private int _hitStopToken;
 
         public int TriggeredDamageVfxCount { get; private set; }
         public int TriggeredProjectileVfxCount { get; private set; }
@@ -86,18 +87,64 @@ namespace Source.Combat
             Health.OnDefeated -= HandleDefeated;
             Projectile.OnProjectileImpacted -= HandleProjectileImpacted;
             SceneManager.sceneLoaded -= HandleSceneLoaded;
+            RestoreTimeScaleImmediately();
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             _cachedCameraController = null;
             _activeFlashes.Clear();
+            RestoreTimeScaleImmediately();
             if (_vignetteCoroutine != null)
             {
                 StopCoroutine(_vignetteCoroutine);
                 _vignetteCoroutine = null;
             }
             if (_vignetteGroup != null) _vignetteGroup.alpha = 0f;
+        }
+
+        public void TriggerHitStop(float duration = 0.045f, float slowScale = 0.08f)
+        {
+            if (duration <= 0.005f) return;
+            StartCoroutine(HitStopRoutine(Mathf.Clamp(duration, 0.01f, 0.14f), Mathf.Clamp(slowScale, 0.03f, 0.5f)));
+        }
+
+        public void TriggerCombatCameraPunch(float shakeAmplitude = 0.16f, float fovDelta = 3.2f, float duration = 0.24f)
+        {
+            CameraController cam = GetCameraController();
+            if (cam != null && cam.enabled)
+            {
+                cam.AddCombatPunch(shakeAmplitude, fovDelta, duration);
+            }
+        }
+
+        private IEnumerator HitStopRoutine(float duration, float slowScale)
+        {
+            int token = ++_hitStopToken;
+            Time.timeScale = slowScale;
+            yield return new WaitForSecondsRealtime(duration);
+            if (token == _hitStopToken)
+            {
+                Time.timeScale = 1f;
+            }
+        }
+
+        private void RestoreTimeScaleImmediately()
+        {
+            _hitStopToken++;
+            if (!Mathf.Approximately(Time.timeScale, 1f))
+            {
+                Time.timeScale = 1f;
+            }
+        }
+
+        private CameraController GetCameraController()
+        {
+            if (_cachedCameraController == null)
+            {
+                _cachedCameraController = FindAnyObjectByType<CameraController>();
+            }
+            return _cachedCameraController;
         }
 
         private void HandleProjectileImpacted(Vector3 impactPosition)
@@ -145,7 +192,7 @@ namespace Source.Combat
             EffekseerHandle handle = EffekseerEffectHelper.Play(
                 CombatHitSparkEffectName,
                 hitCenter,
-                uniformScale: isPlayer ? 0.95f : 1.1f,
+                uniformScale: isPlayer ? 0.95f : (damage >= 35f ? 1.45f : 1.15f),
                 tint: isPlayer ? burstColor : Color.white);
 
             if (!handle.exists)
@@ -154,8 +201,27 @@ namespace Source.Combat
                 SpawnExpandingRing(hitCenter, burstColor, maxScale: isPlayer ? 1.85f : 2.15f, duration: 0.26f);
             }
 
-            SpawnLightFlash(hitCenter, burstColor, intensity: 6.5f, range: 6.5f, duration: 0.22f);
-            SpawnFloatingDamageText(hitCenter + Vector3.up * 0.65f, Mathf.CeilToInt(damage), popupColor);
+            if (!isPlayer)
+            {
+                bool isHeavy = damage >= 35f;
+                DivineCombatVfxRuntime.Instance.SpawnRadialImpactRays(
+                    hitCenter,
+                    isHeavy ? new Color(0.75f, 0.96f, 1.0f, 1f) : new Color(1.0f, 0.88f, 0.42f, 1f),
+                    isHeavy ? new Color(0.28f, 0.72f, 1.0f, 1f) : burstColor,
+                    rayCount: isHeavy ? 10 : 6,
+                    rayLength: isHeavy ? 3.8f : 2.1f,
+                    duration: isHeavy ? 0.28f : 0.18f);
+
+                TriggerHitStop(isHeavy ? 0.075f : 0.030f, isHeavy ? 0.06f : 0.18f);
+                TriggerCombatCameraPunch(isHeavy ? 0.26f : 0.11f, isHeavy ? 4.8f : 1.6f, isHeavy ? 0.30f : 0.18f);
+            }
+            else
+            {
+                TriggerHitStop(0.035f, 0.16f);
+            }
+
+            SpawnLightFlash(hitCenter, burstColor, intensity: damage >= 35f ? 9.5f : 6.5f, range: 7.5f, duration: 0.24f);
+            SpawnFloatingDamageText(hitCenter + Vector3.up * 0.65f, Mathf.CeilToInt(damage), popupColor, damage >= 35f ? 1.35f : 1.0f);
             TriggerRendererHitFlash(targetHealth, flashTint);
 
             if (isPlayer)
@@ -177,7 +243,7 @@ namespace Source.Combat
             EffekseerHandle handle = EffekseerEffectHelper.Play(
                 CombatDefeatBurstEffectName,
                 burstPos,
-                uniformScale: 1.2f,
+                uniformScale: 1.35f,
                 tint: isPlayer ? color : Color.white);
 
             if (!handle.exists)
@@ -186,18 +252,28 @@ namespace Source.Combat
                 SpawnExpandingRing(burstPos, color, maxScale: 3.1f, duration: 0.42f);
             }
 
-            SpawnLightFlash(burstPos, color, intensity: 8.5f, range: 9f, duration: 0.45f);
+            if (!isPlayer)
+            {
+                DivineCombatVfxRuntime.Instance.SpawnRadialImpactRays(
+                    burstPos,
+                    new Color(1.0f, 0.92f, 0.55f, 1f),
+                    new Color(1.0f, 0.45f, 0.12f, 1f),
+                    rayCount: 12,
+                    rayLength: 4.5f,
+                    duration: 0.36f);
+                TriggerHitStop(0.085f, 0.06f);
+                TriggerCombatCameraPunch(0.28f, 5.2f, 0.34f);
+            }
+
+            SpawnLightFlash(burstPos, color, intensity: 9.0f, range: 10f, duration: 0.45f);
         }
 
         private void TriggerPlayerScreenFeedback()
         {
-            if (_cachedCameraController == null)
+            CameraController cam = GetCameraController();
+            if (cam != null && cam.enabled)
             {
-                _cachedCameraController = FindAnyObjectByType<CameraController>();
-            }
-            if (_cachedCameraController != null && _cachedCameraController.enabled)
-            {
-                _cachedCameraController.AddShake(0.18f, 0.24f);
+                cam.AddCombatPunch(0.20f, -2.6f, 0.24f);
             }
 
             if (_vignetteGroup != null)
@@ -422,24 +498,24 @@ namespace Source.Combat
             if (go != null) Destroy(go);
         }
 
-        private void SpawnFloatingDamageText(Vector3 worldPos, int damageAmount, Color color)
+        private void SpawnFloatingDamageText(Vector3 worldPos, int damageAmount, Color color, float scaleMultiplier = 1f)
         {
             GameObject go = new GameObject("VfxDamagePopup");
             go.transform.position = worldPos + new Vector3(Random.Range(-0.22f, 0.22f), 0f, Random.Range(-0.15f, 0.15f));
 
             TextMeshPro tmp = go.AddComponent<TextMeshPro>();
-            tmp.text = "-" + damageAmount;
-            tmp.fontSize = 5.5f;
+            tmp.text = scaleMultiplier > 1.15f ? "-" + damageAmount + "!" : "-" + damageAmount;
+            tmp.fontSize = 5.5f * scaleMultiplier;
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = color;
             tmp.textWrappingMode = TextWrappingModes.NoWrap;
             tmp.sortingOrder = 60;
 
-            StartCoroutine(AnimatePopupRoutine(go, tmp, color));
+            StartCoroutine(AnimatePopupRoutine(go, tmp, color, scaleMultiplier));
         }
 
-        private static IEnumerator AnimatePopupRoutine(GameObject go, TextMeshPro tmp, Color baseColor)
+        private static IEnumerator AnimatePopupRoutine(GameObject go, TextMeshPro tmp, Color baseColor, float scaleMultiplier)
         {
             Vector3 startPos = go.transform.position;
             const float duration = 0.72f;
@@ -447,16 +523,16 @@ namespace Source.Combat
 
             while (elapsed < duration && go != null)
             {
-                elapsed += Time.deltaTime;
+                elapsed += Time.unscaledDeltaTime;
                 float u = Mathf.Clamp01(elapsed / duration);
 
-                float lift = Mathf.Lerp(0f, 1.15f, 1f - Mathf.Pow(1f - u, 2f));
+                float lift = Mathf.Lerp(0f, 1.25f * scaleMultiplier, 1f - Mathf.Pow(1f - u, 2f));
                 go.transform.position = startPos + Vector3.up * lift;
 
                 float popScale = u < 0.18f
-                    ? Mathf.Lerp(0.6f, 1.25f, u / 0.18f)
-                    : Mathf.Lerp(1.25f, 0.9f, (u - 0.18f) / 0.82f);
-                go.transform.localScale = Vector3.one * popScale;
+                    ? Mathf.Lerp(0.6f, 1.35f, u / 0.18f)
+                    : Mathf.Lerp(1.35f, 0.9f, (u - 0.18f) / 0.82f);
+                go.transform.localScale = Vector3.one * (popScale * scaleMultiplier);
 
                 Camera cam = Camera.main;
                 if (cam != null)

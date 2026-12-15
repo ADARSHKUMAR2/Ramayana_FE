@@ -30,6 +30,8 @@ namespace Source.Player
         public bool IsAiming { get; private set; }
 
         private InputAction _lookAction;
+        private Camera _cameraComponent;
+        private float _baseFov = 60f;
         private float _yaw;
         private float _pitch = 15f;
         private float _currentDistance;
@@ -37,9 +39,18 @@ namespace Source.Player
         private float _shakeAmplitude;
         private float _shakeDuration;
         private float _shakeTimer;
+        private float _shakePhase;
+        private float _fovKickPeak;
+        private float _fovKickDuration;
+        private float _fovKickTimer;
 
         private void Awake()
         {
+            _cameraComponent = GetComponent<Camera>();
+            if (_cameraComponent != null)
+            {
+                _baseFov = _cameraComponent.fieldOfView;
+            }
             _currentDistance = _defaultDistance;
 
             if (_inputActions != null)
@@ -69,6 +80,13 @@ namespace Source.Player
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
+            if (_cameraComponent != null)
+            {
+                _cameraComponent.fieldOfView = _baseFov;
+            }
+            _fovKickTimer = 0f;
+            _shakeTimer = 0f;
+
             if (_lookAction != null)
             {
                 _lookAction.performed -= OnLookPerformed;
@@ -83,6 +101,7 @@ namespace Source.Player
 
             UpdatePosition();
             ApplyShakeOffset();
+            ApplyFovKick();
         }
 
         public void AddShake(float amplitude, float duration)
@@ -90,6 +109,22 @@ namespace Source.Player
             _shakeAmplitude = Mathf.Max(_shakeAmplitude, amplitude);
             _shakeDuration = Mathf.Max(0.01f, duration);
             _shakeTimer = Mathf.Max(_shakeTimer, _shakeDuration);
+        }
+
+        public void AddFovKick(float fovDelta, float duration = 0.28f)
+        {
+            if (_cameraComponent == null) _cameraComponent = GetComponent<Camera>();
+            if (_cameraComponent == null) return;
+
+            _fovKickPeak = Mathf.Clamp(fovDelta, -14f, 16f);
+            _fovKickDuration = Mathf.Max(0.05f, duration);
+            _fovKickTimer = _fovKickDuration;
+        }
+
+        public void AddCombatPunch(float shakeAmplitude, float fovDelta, float duration = 0.28f)
+        {
+            AddShake(shakeAmplitude, duration);
+            AddFovKick(fovDelta, duration);
         }
 
         public void SetAiming(bool aiming)
@@ -174,15 +209,45 @@ namespace Source.Player
         {
             if (_shakeTimer <= 0f) return;
 
-            _shakeTimer -= Time.deltaTime;
+            // Use unscaled time so camera shake continues smoothly through brief hit-stop freezes.
+            float dt = Time.unscaledDeltaTime;
+            _shakeTimer = Mathf.Max(0f, _shakeTimer - dt);
+            _shakePhase += dt * 36f;
+
             float normalizedRemaining = Mathf.Clamp01(_shakeTimer / Mathf.Max(0.01f, _shakeDuration));
             float strength = _shakeAmplitude * normalizedRemaining * normalizedRemaining;
-            transform.position += Random.insideUnitSphere * strength;
+            Vector3 offset = new Vector3(
+                Mathf.Sin(_shakePhase * 1.7f) * 0.85f,
+                Mathf.Sin(_shakePhase * 2.3f) * 0.70f,
+                Mathf.Cos(_shakePhase * 1.3f) * 0.45f) * strength;
+            transform.position += offset;
+            transform.rotation *= Quaternion.Euler(
+                Mathf.Sin(_shakePhase * 1.9f) * strength * 4.5f,
+                0f,
+                Mathf.Sin(_shakePhase * 1.1f) * strength * 7.5f);
 
             if (_shakeTimer <= 0f)
             {
                 _shakeAmplitude = 0f;
             }
+        }
+
+        private void ApplyFovKick()
+        {
+            if (_cameraComponent == null) return;
+            if (_fovKickTimer <= 0f)
+            {
+                if (!Mathf.Approximately(_cameraComponent.fieldOfView, _baseFov))
+                {
+                    _cameraComponent.fieldOfView = _baseFov;
+                }
+                return;
+            }
+
+            _fovKickTimer = Mathf.Max(0f, _fovKickTimer - Time.unscaledDeltaTime);
+            float u = Mathf.Clamp01(_fovKickTimer / Mathf.Max(0.01f, _fovKickDuration));
+            float curve = u < 0.75f ? u / 0.75f : 1f - ((u - 0.75f) / 0.25f) * 0.25f;
+            _cameraComponent.fieldOfView = _baseFov + _fovKickPeak * curve;
         }
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -10,17 +11,25 @@ namespace Source.Combat
     {
         public static event UnityAction<bool> OnAimStateChanged;
         public static event UnityAction OnArrowFired;
+        public static event UnityAction<Vector3, Vector3> OnDivineAstraTriggered;
 
         public static void RaiseAimStateChanged(bool isAiming) => OnAimStateChanged?.Invoke(isAiming);
         public static void RaiseArrowFired() => OnArrowFired?.Invoke();
+        public static void RaiseDivineAstraTriggered(Vector3 origin, Vector3 target) => OnDivineAstraTriggered?.Invoke(origin, target);
 
         [Header("Archery")]
         [SerializeField] private ProjectilePool _projectilePool;
         [SerializeField] private Projectile _arrowPrefab;
         [SerializeField] private Transform _arrowSpawnPoint;
-        [SerializeField] private float _fireCooldown = 0.4f;
+        [SerializeField] private float _fireCooldown = 0.35f;
         [SerializeField] private float _maxAimDistance = 100f;
         [SerializeField] private LayerMask _aimMask = ~0;
+
+        [Header("Divine Astra Strike (Q / F)")]
+        [SerializeField] private float _astraCooldown = 2.4f;
+        [SerializeField] private float _astraDamage = 48f;
+        [SerializeField] private float _astraAoERadius = 4.4f;
+        [SerializeField] private float _astraAoEDamage = 22f;
 
         [Header("References")]
         [SerializeField] private InputActionAsset _inputActions;
@@ -28,13 +37,25 @@ namespace Source.Combat
         [SerializeField] private Camera _mainCameraComponent;
 
         public bool IsAiming { get; private set; }
+        public float AstraCooldownNormalized => Mathf.Clamp01((_nextAstraTime - Time.time) / Mathf.Max(0.1f, _astraCooldown));
 
         private InputAction _aimAction;
         private InputAction _attackAction;
+        private PlayerController _playerController;
+        private Health _playerHealth;
+        private RamaCombatSpectacle _spectacle;
         private float _nextFireTime;
+        private float _nextAstraTime;
+        private int _comboCount;
+        private float _lastShotTime;
+        private bool _isExecutingAstra;
 
         private void Awake()
         {
+            _playerController = GetComponent<PlayerController>();
+            _playerHealth = GetComponent<Health>();
+            _spectacle = GetComponent<RamaCombatSpectacle>() ?? gameObject.AddComponent<RamaCombatSpectacle>();
+
             if (_mainCameraComponent == null)
             {
                 _mainCameraComponent = Camera.main;
@@ -46,6 +67,16 @@ namespace Source.Combat
             }
 
             SetupInputActions();
+        }
+
+        private void Update()
+        {
+            if (_playerHealth != null && _playerHealth.IsDefeated) return;
+            if (Keyboard.current != null &&
+                (Keyboard.current.qKey.wasPressedThisFrame || Keyboard.current.fKey.wasPressedThisFrame))
+            {
+                TryTriggerDivineAstra();
+            }
         }
 
         private void OnEnable()
@@ -151,23 +182,176 @@ namespace Source.Combat
 
         public void FireArrow()
         {
-            if (!IsAiming) return;
+            if (_isExecutingAstra) return;
+            if (_playerHealth != null && _playerHealth.IsDefeated) return;
             if (_arrowSpawnPoint == null) return;
             if (_projectilePool == null) return;
 
             _nextFireTime = Time.time + _fireCooldown;
 
-            Vector3 aimDirection = GetAimDirection();
-            Quaternion spawnRotation = Quaternion.LookRotation(aimDirection);
+            if (Time.time - _lastShotTime > 1.8f)
+            {
+                _comboCount = 0;
+            }
+            _comboCount++;
+            _lastShotTime = Time.time;
+            bool isEmpoweredThirdShot = (_comboCount % 3) == 0;
 
+            Vector3 aimDirection = IsAiming ? GetAimDirection() : GetQuickFireDirection();
+            if (!IsAiming)
+            {
+                Vector3 flatDir = aimDirection;
+                flatDir.y = 0f;
+                if (flatDir.sqrMagnitude > 0.001f)
+                {
+                    transform.rotation = Quaternion.LookRotation(flatDir.normalized, Vector3.up);
+                }
+            }
+
+            Quaternion spawnRotation = Quaternion.LookRotation(aimDirection);
             Projectile arrow = _projectilePool.Get(
                 _arrowSpawnPoint.position,
                 spawnRotation,
-                transform);
+                transform,
+                speedOverride: isEmpoweredThirdShot ? 44f : -1f,
+                damageOverride: isEmpoweredThirdShot ? 36f : -1f,
+                isEnemyBolt: false,
+                isEmpoweredAstra: isEmpoweredThirdShot);
 
             if (arrow == null) return;
 
+            // Muzzle flare on Kodanda bow
+            DivineCombatVfxRuntime.Instance.SpawnRadialImpactRays(
+                _arrowSpawnPoint.position,
+                isEmpoweredThirdShot ? new Color(0.55f, 0.95f, 1.0f, 1f) : new Color(1.0f, 0.90f, 0.45f, 1f),
+                isEmpoweredThirdShot ? new Color(0.25f, 0.70f, 1.0f, 1f) : new Color(1.0f, 0.55f, 0.12f, 1f),
+                rayCount: isEmpoweredThirdShot ? 6 : 4,
+                rayLength: isEmpoweredThirdShot ? 1.35f : 0.75f,
+                duration: 0.14f);
+
             RaiseArrowFired();
+        }
+
+        public void TryTriggerDivineAstra()
+        {
+            if (_isExecutingAstra || Time.time < _nextAstraTime) return;
+            if (_playerHealth != null && _playerHealth.IsDefeated) return;
+
+            StartCoroutine(ExecuteDivineAstraRoutine());
+        }
+
+        private IEnumerator ExecuteDivineAstraRoutine()
+        {
+            _isExecutingAstra = true;
+            _nextAstraTime = Time.time + _astraCooldown;
+
+            Health primaryTarget = FindNearestActiveEnemy(34f);
+            Vector3 targetPoint = primaryTarget != null
+                ? primaryTarget.transform.position + Vector3.up * 1.15f
+                : transform.position + transform.forward * 14f + Vector3.up * 1.0f;
+
+            Vector3 flatToTarget = targetPoint - transform.position;
+            flatToTarget.y = 0f;
+            if (flatToTarget.sqrMagnitude > 0.01f)
+            {
+                transform.rotation = Quaternion.LookRotation(flatToTarget.normalized, Vector3.up);
+            }
+
+            _playerController?.ApplyCombatLeap(7.2f, 0.28f);
+            Vector3 originEstimate = _arrowSpawnPoint != null
+                ? _arrowSpawnPoint.position
+                : transform.position + Vector3.up * 1.6f;
+
+            RaiseDivineAstraTriggered(originEstimate, targetPoint);
+            _spectacle?.TriggerAstraPoseVisuals(0.52f);
+
+            // Dramatic airborne suspension / charge window matching the video's leap-to-beam flow
+            yield return new WaitForSeconds(0.21f);
+
+            if (_playerHealth != null && _playerHealth.IsDefeated)
+            {
+                _isExecutingAstra = false;
+                yield break;
+            }
+
+            if (primaryTarget != null && !primaryTarget.IsDefeated && !primaryTarget.IsInvulnerable)
+            {
+                targetPoint = primaryTarget.transform.position + Vector3.up * 1.15f;
+            }
+
+            Vector3 beamOrigin = _arrowSpawnPoint != null
+                ? _arrowSpawnPoint.position
+                : transform.position + Vector3.up * 1.55f;
+
+            DivineCombatVfxRuntime.Instance.SpawnLightningBeamStrike(
+                beamOrigin,
+                targetPoint,
+                new Color(0.45f, 0.92f, 1.0f, 1f),
+                new Color(1.0f, 0.88f, 0.32f, 1f),
+                beamWidth: 0.36f,
+                duration: 0.42f,
+                withSkyBolt: true,
+                heavyExplosion: true);
+
+            if (primaryTarget != null && !primaryTarget.IsDefeated && !primaryTarget.IsInvulnerable)
+            {
+                primaryTarget.TakeDamage(_astraDamage);
+            }
+
+            // AoE celestial shockwave damage to surrounding evil characters
+            Health[] allHealths = FindObjectsByType<Health>(FindObjectsSortMode.None);
+            for (int i = 0; i < allHealths.Length; i++)
+            {
+                Health h = allHealths[i];
+                if (h == null || h == primaryTarget || h == _playerHealth) continue;
+                if (h.CompareTag("Player") || h.IsDefeated || h.IsInvulnerable) continue;
+                if (Vector3.Distance(h.transform.position + Vector3.up * 1.0f, targetPoint) <= _astraAoERadius)
+                {
+                    h.TakeDamage(_astraAoEDamage);
+                }
+            }
+
+            CombatHitVfxController.Instance.TriggerHitStop(0.085f, 0.06f);
+            CombatHitVfxController.Instance.TriggerCombatCameraPunch(0.30f, 6.2f, 0.34f);
+
+            yield return new WaitForSeconds(0.18f);
+            _isExecutingAstra = false;
+        }
+
+        private Vector3 GetQuickFireDirection()
+        {
+            Health nearest = FindNearestActiveEnemy(28f);
+            Vector3 spawnPos = _arrowSpawnPoint != null ? _arrowSpawnPoint.position : transform.position + Vector3.up * 1.42f;
+            if (nearest != null)
+            {
+                Vector3 targetCenter = nearest.transform.position + Vector3.up * 1.22f;
+                Vector3 toEnemy = targetCenter - spawnPos;
+                if (toEnemy.sqrMagnitude > 0.01f) return toEnemy.normalized;
+            }
+            return GetAimDirection();
+        }
+
+        private Health FindNearestActiveEnemy(float maxRange)
+        {
+            Health[] all = FindObjectsByType<Health>(FindObjectsSortMode.None);
+            Health best = null;
+            float bestDist = maxRange * maxRange;
+            Vector3 myPos = transform.position;
+
+            for (int i = 0; i < all.Length; i++)
+            {
+                Health h = all[i];
+                if (h == null || h == _playerHealth || h.CompareTag("Player")) continue;
+                if (!h.gameObject.activeInHierarchy || h.IsDefeated || h.IsInvulnerable) continue;
+                float sq = (h.transform.position - myPos).sqrMagnitude;
+                if (sq < bestDist)
+                {
+                    bestDist = sq;
+                    best = h;
+                }
+            }
+
+            return best;
         }
 
         public Vector3 GetAimDirection()

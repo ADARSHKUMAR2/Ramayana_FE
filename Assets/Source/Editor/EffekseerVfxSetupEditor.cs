@@ -30,8 +30,10 @@ namespace Source.Editor
         private const string TexShockwaveRing = "Textures/fx_shockwave_ring.png";
         private const string TexEmberPetal = "Textures/fx_ember_petal.png";
         private const string TexBeamRay = "Textures/fx_beam_ray.png";
+        private const string TexArcaneMandala = "Textures/fx_arcane_mandala.png";
+        private const string TexSlashArc = "Textures/fx_slash_arc.png";
         private const string SourcesBackupFolder = "Tools/EffekseerSources";
-        private const string AutoSetupSessionKey = "ProjectAyodhya_EffekseerAutoSetupRan_v2";
+        private const string AutoSetupSessionKey = "ProjectAyodhya_EffekseerAutoSetupRan_v3";
 
         [InitializeOnLoadMethod]
         private static void ScheduleAutoSetupIfMissing()
@@ -42,7 +44,7 @@ namespace Source.Editor
                 if (SessionState.GetBool(AutoSetupSessionKey, false)) return;
 
                 bool hasSettings = AssetDatabase.LoadAssetAtPath<EffekseerSettings>(EffekseerSettingsPath) != null;
-                bool hasEffects = AssetDatabase.LoadAssetAtPath<EffekseerEffectAsset>(EffekseerFolder + "/MechanismActivation.asset") != null;
+                bool hasEffects = AssetDatabase.LoadAssetAtPath<EffekseerEffectAsset>(EffekseerFolder + "/DivineAstraImpact.asset") != null;
                 bool hasUrpFeature = HasUrpFeature(PcRendererPath) && HasUrpFeature(MobileRendererPath);
                 if (hasSettings && hasEffects && hasUrpFeature) return;
 
@@ -55,6 +57,7 @@ namespace Source.Editor
         public static void SetupEffekseerVfxSystem()
         {
             EnsureFolders();
+            GenerateCombatVfxTexturesIfMissing();
             ConfigureVfxTextures();
             EffekseerSettings settings = EnsureEffekseerSettings();
             EnsureUrpRenderPassFeature(PcRendererPath);
@@ -67,7 +70,7 @@ namespace Source.Editor
             Debug.Log(
                 "[Project Ayodhya] Effekseer VFX system configured cleanly: " +
                 settings.name + " (RendererType=" + settings.RendererType + "), " +
-                "URP Renderer Features updated, and 7 .efkefc/.asset effects generated in " + EffekseerFolder);
+                "URP Renderer Features updated, and 11 .efk/.asset effects generated in " + EffekseerFolder);
         }
 
         private static void EnsureFolders()
@@ -206,6 +209,96 @@ namespace Source.Editor
             EditorUtility.SetDirty(rendererData);
         }
 
+        private static void GenerateCombatVfxTexturesIfMissing()
+        {
+            string mandalaPath = Path.Combine(TexturesFolder, "fx_arcane_mandala.png");
+            if (!File.Exists(mandalaPath))
+            {
+                Texture2D mandala = GenerateMandalaTexture(256);
+                File.WriteAllBytes(mandalaPath, mandala.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(mandala);
+            }
+
+            string slashPath = Path.Combine(TexturesFolder, "fx_slash_arc.png");
+            if (!File.Exists(slashPath))
+            {
+                Texture2D slash = GenerateSlashArcTexture(256);
+                File.WriteAllBytes(slashPath, slash.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(slash);
+            }
+
+            AssetDatabase.Refresh();
+        }
+
+        private static Texture2D GenerateMandalaTexture(int size)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color[] pixels = new Color[size * size];
+            float half = (size - 1) * 0.5f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x - half) / half;
+                    float dy = (y - half) / half;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Atan2(dy, dx);
+
+                    float outerRing = Mathf.Exp(-Mathf.Pow((r - 0.86f) / 0.045f, 2f));
+                    float midRing = Mathf.Exp(-Mathf.Pow((r - 0.64f) / 0.035f, 2f));
+                    float innerRing = Mathf.Exp(-Mathf.Pow((r - 0.40f) / 0.032f, 2f));
+
+                    // 8-petal lotus + 12 rune spokes between outer & mid rings
+                    float spokes = Mathf.Pow(Mathf.Abs(Mathf.Cos(a * 6f)), 10f) *
+                                   Mathf.SmoothStep(0.38f, 0.45f, r) * (1f - Mathf.SmoothStep(0.84f, 0.90f, r));
+                    float diamond = Mathf.Exp(-Mathf.Pow((Mathf.Abs(dx) + Mathf.Abs(dy) - 0.72f) / 0.045f, 2f));
+                    float squareRot = Mathf.Exp(-Mathf.Pow((Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) - 0.52f) / 0.04f, 2f));
+                    float coreGlow = Mathf.Exp(-r * r * 14f) * 0.65f;
+
+                    float intensity = Mathf.Clamp01(outerRing * 1.15f + midRing * 0.9f + innerRing * 0.95f +
+                                                    spokes * 0.85f + diamond * 0.8f + squareRot * 0.75f + coreGlow);
+                    intensity *= Mathf.Clamp01(1f - Mathf.SmoothStep(0.92f, 1.0f, r));
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, intensity);
+                }
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return tex;
+        }
+
+        private static Texture2D GenerateSlashArcTexture(int size)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color[] pixels = new Color[size * size];
+            float half = (size - 1) * 0.5f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x - half) / half;
+                    float dy = (y - half) / half;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float ang = Mathf.Atan2(dy, dx);
+
+                    // Sharp crescent spanning top/front (-115 deg to +115 deg, tapering at ends)
+                    float arcEnvelope = Mathf.Clamp01(1f - Mathf.Abs(ang) / 2.15f);
+                    float targetRadius = 0.74f;
+                    float thickness = Mathf.Lerp(0.03f, 0.14f, arcEnvelope);
+                    float radial = Mathf.Exp(-Mathf.Pow((r - targetRadius) / thickness, 2f));
+                    float edgeStreak = Mathf.Exp(-Mathf.Pow((r - 0.82f) / 0.025f, 2f)) * 0.7f;
+                    float intensity = Mathf.Clamp01((radial + edgeStreak) * Mathf.Pow(arcEnvelope, 0.65f));
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, intensity);
+                }
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return tex;
+        }
+
         private static void GenerateAllEffekseerEffects()
         {
             BuildEffect("ArrowTrail", BuildArrowTrailEffect);
@@ -215,6 +308,10 @@ namespace Source.Editor
             BuildEffect("InteractableAura", BuildInteractableAuraEffect);
             BuildEffect("InteractableBurst", BuildInteractableBurstEffect);
             BuildEffect("MechanismActivation", BuildMechanismActivationEffect);
+            BuildEffect("AstralChargeSigil", BuildAstralChargeSigilEffect);
+            BuildEffect("DivineAstraImpact", BuildDivineAstraImpactEffect);
+            BuildEffect("RakshasaInfernoSlam", BuildRakshasaInfernoSlamEffect);
+            BuildEffect("BladeSlashArc", BuildBladeSlashArcEffect);
         }
 
         private static void BuildEffect(string effectName, Action<string> configureNodes)
@@ -457,6 +554,122 @@ namespace Source.Editor
                 speed: 0.22f, speedAmp: 0.12f, gravityY: 0.003f,
                 startScale: 0.42f, endScale: 0.06f,
                 startColor: new Color32(255, 245, 185, 255), endColor: new Color32(255, 165, 40, 0));
+        }
+
+        private static void BuildAstralChargeSigilEffect(string fullPath)
+        {
+            Core.IsLoop = true;
+            Core.StartFrame = 0;
+            Core.EndFrame = 60;
+
+            // Spinning sacred cyan-gold mandala ring flat on the ground/air
+            EffData.Node mandala = AddChildNode(Core.Root, "AstralMandalaRing",
+                maxGen: 1, infinite: false, genTime: 1f, life: 60,
+                locType: ParentEffectType.Already, rotType: ParentEffectType.Already, scaleType: ParentEffectType.Already);
+            mandala.CommonValues.RemoveWhenLifeIsExtinct.Value = false;
+            mandala.RotationValues.Type.Value = RotationValues.ParamaterType.PVA;
+            SetVectorRandom(mandala.RotationValues.PVA.Rotation, 90f, 0f, 0f, 0f, 0f, 0f);
+            SetVectorRandom(mandala.RotationValues.PVA.Velocity, 0f, 0f, 2.8f, 0f, 0f, 0f);
+            mandala.ScalingValues.Type.Value = ScaleValues.ParamaterType.SingleEasing;
+            mandala.ScalingValues.SingleEasing.Start.Center = 2.6f;
+            mandala.ScalingValues.SingleEasing.End.Center = 3.1f;
+            ConfigureSprite(mandala, TexArcaneMandala, AlphaBlendType.Add,
+                RendererValues.BillboardType.Fixed, fadeIn: 6f, fadeOut: 8f);
+            SetSpriteColor(mandala, new Color32(130, 225, 255, 235), new Color32(255, 205, 95, 210));
+
+            // Swirling ascending lightning embers around the caster
+            CreateRisingEmberNode(Core.Root, "AstralChargeSparks", count: 2, infinite: true, genTime: 2.5f, life: 36,
+                circleRadius: 1.05f, riseSpeed: 0.085f, sizeStart: 0.34f, sizeEnd: 0.05f,
+                startColor: new Color32(165, 240, 255, 255), endColor: new Color32(255, 195, 70, 0));
+        }
+
+        private static void BuildDivineAstraImpactEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 75;
+
+            // Blinding central white-cyan flash bloom
+            CreateFlashCoreNode(Core.Root, "AstraCoreBloom", life: 22, startScale: 0.9f, endScale: 5.2f,
+                startColor: new Color32(235, 250, 255, 255), endColor: new Color32(95, 195, 255, 0));
+
+            // Dramatic vertical & tilted astral light ray starbursts
+            for (int i = 0; i < 6; i++)
+            {
+                float tiltZ = i * 30f;
+                EffData.Node ray = AddChildNode(Core.Root, "AstraStarRay_" + i,
+                    maxGen: 1, infinite: false, genTime: 0.001f, life: 26);
+                ray.RotationValues.Type.Value = RotationValues.ParamaterType.Fixed;
+                ray.RotationValues.Fixed.Rotation.Z.Value = tiltZ;
+                ray.ScalingValues.Type.Value = ScaleValues.ParamaterType.Easing;
+                SetVectorRandom(ray.ScalingValues.Easing.Start, 0.25f, 1.2f, 0.25f, 0f, 0f, 0f);
+                SetVectorRandom(ray.ScalingValues.Easing.End, 0.55f, 6.2f, 0.55f, 0f, 0f, 0f);
+                ConfigureSprite(ray, TexBeamRay, AlphaBlendType.Add,
+                    RendererValues.BillboardType.YAxisFixed, fadeIn: 1f, fadeOut: 14f);
+                SetSpriteColor(ray, new Color32(205, 245, 255, 255), new Color32(115, 190, 255, 0));
+            }
+
+            CreateRingNode(Core.Root, "AstraGroundShockwave", life: 36,
+                billboard: RendererValues.BillboardType.Fixed, tiltX: 90f,
+                startOuter: 0.45f, endOuter: 5.8f, startInner: 0.15f, endInner: 5.2f,
+                startColor: new Color32(170, 238, 255, 255), endColor: new Color32(255, 185, 60, 0));
+
+            CreateRingNode(Core.Root, "AstraCamShockwave", life: 28,
+                billboard: RendererValues.BillboardType.Billboard, tiltX: 0f,
+                startOuter: 0.35f, endOuter: 4.5f, startInner: 0.10f, endInner: 4.0f,
+                startColor: new Color32(255, 248, 220, 255), endColor: new Color32(95, 185, 255, 0));
+
+            CreateSparkBurstNode(Core.Root, "AstraLightningSparks", count: 52, life: 42, sphereRadius: 0.30f,
+                speed: 0.34f, speedAmp: 0.16f, gravityY: -0.004f,
+                startScale: 0.56f, endScale: 0.06f,
+                startColor: new Color32(220, 248, 255, 255), endColor: new Color32(255, 165, 45, 0));
+        }
+
+        private static void BuildRakshasaInfernoSlamEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 60;
+
+            CreateFlashCoreNode(Core.Root, "InfernoCoreFlash", life: 20, startScale: 0.65f, endScale: 3.2f,
+                startColor: new Color32(255, 175, 70, 255), endColor: new Color32(215, 30, 12, 0));
+
+            CreateRingNode(Core.Root, "InfernoGroundWave", life: 32,
+                billboard: RendererValues.BillboardType.Fixed, tiltX: 90f,
+                startOuter: 0.35f, endOuter: 4.2f, startInner: 0.12f, endInner: 3.6f,
+                startColor: new Color32(255, 135, 35, 250), endColor: new Color32(185, 18, 12, 0));
+
+            CreateSparkBurstNode(Core.Root, "InfernoBurstSparks", count: 38, life: 34, sphereRadius: 0.25f,
+                speed: 0.25f, speedAmp: 0.12f, gravityY: -0.003f,
+                startScale: 0.44f, endScale: 0.05f,
+                startColor: new Color32(255, 185, 65, 255), endColor: new Color32(195, 25, 15, 0));
+
+            CreateRisingEmberNode(Core.Root, "InfernoFlamePlume", count: 24, infinite: false, genTime: 0.001f, life: 42,
+                circleRadius: 1.25f, riseSpeed: 0.095f, sizeStart: 0.42f, sizeEnd: 0.08f,
+                startColor: new Color32(255, 140, 38, 245), endColor: new Color32(150, 15, 8, 0));
+        }
+
+        private static void BuildBladeSlashArcEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 28;
+
+            EffData.Node arc = AddChildNode(Core.Root, "SlashCrescent", maxGen: 1, infinite: false, genTime: 0.001f, life: 18);
+            arc.RotationValues.Type.Value = RotationValues.ParamaterType.PVA;
+            SetVectorRandom(arc.RotationValues.PVA.Rotation, 90f, 0f, -55f, 0f, 0f, 0f);
+            SetVectorRandom(arc.RotationValues.PVA.Velocity, 0f, 0f, 11f, 0f, 0f, 0f);
+            arc.ScalingValues.Type.Value = ScaleValues.ParamaterType.SingleEasing;
+            arc.ScalingValues.SingleEasing.Start.Center = 2.0f;
+            arc.ScalingValues.SingleEasing.End.Center = 3.2f;
+            ConfigureSprite(arc, TexSlashArc, AlphaBlendType.Add,
+                RendererValues.BillboardType.Fixed, fadeIn: 1f, fadeOut: 10f);
+            SetSpriteColor(arc, new Color32(255, 195, 95, 255), new Color32(255, 45, 18, 0));
+
+            CreateSparkBurstNode(Core.Root, "SlashTrailSparks", count: 16, life: 18, sphereRadius: 0.35f,
+                speed: 0.16f, speedAmp: 0.08f, gravityY: -0.003f,
+                startScale: 0.28f, endScale: 0.04f,
+                startColor: new Color32(255, 180, 65, 255), endColor: new Color32(215, 35, 15, 0));
         }
 
         // ---- Shared Node Builder Helpers ----
