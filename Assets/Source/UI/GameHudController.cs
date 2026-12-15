@@ -121,29 +121,10 @@ namespace Source.UI
             if (_astraPanel == null)
             {
                 Transform panel = transform.Find("SafeArea/Astra Strike Status");
-                if (panel != null)
-                {
-                    _astraPanel = panel.GetComponent<RectTransform>();
-                    _astraStatus = panel.Find("Astra Text").GetComponent<TMP_Text>();
-                    _astraFill = panel.Find("Astra Track/Astra Fill").GetComponent<Image>();
-                }
-                else if (_guardPanel != null)
-                {
-                    // Runtime fallback for scenes whose HUD prefab has not been regenerated yet.
-                    GameObject clone = Instantiate(_guardPanel.gameObject, _guardPanel.parent);
-                    clone.name = "Astra Strike Status";
-                    _astraPanel = clone.GetComponent<RectTransform>();
-                    _astraPanel.anchoredPosition = new Vector2(-28f, -110f);
-                    Image bg = clone.GetComponent<Image>();
-                    if (bg != null) bg.color = new Color(.04f, .08f, .12f, .88f);
-                    _astraStatus = clone.transform.Find("Guard Text").GetComponent<TMP_Text>();
-                    _astraStatus.fontSize = 17f;
-                    _astraFill = clone.transform.Find("Guard Track/Guard Fill").GetComponent<Image>();
-                }
-                else
-                {
-                    return;
-                }
+                if (panel == null) return;
+                _astraPanel = panel.GetComponent<RectTransform>();
+                _astraStatus = panel.Find("Astra Text").GetComponent<TMP_Text>();
+                _astraFill = panel.Find("Astra Track/Astra Fill").GetComponent<Image>();
             }
 
             if (!_astraPanel.gameObject.activeSelf) _astraPanel.gameObject.SetActive(true);

@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 using Source.Combat;
 using Source.Interaction;
 using Source.Quests;
@@ -10,6 +11,9 @@ namespace Source.Enemies
     [RequireComponent(typeof(Health))]
     public class RakshasaCombatAI : MonoBehaviour
     {
+        public static event UnityAction<RakshasaCombatAI, Transform> OnRakshasaChargeStarted;
+        public static event UnityAction<RakshasaCombatAI, Transform> OnRakshasaBoltFired;
+
         [Header("Combat & Movement")]
         [SerializeField] private float _aggroRadius = 18f;
         [SerializeField] private float _attackRange = 2.6f;
@@ -140,6 +144,10 @@ namespace Source.Enemies
             {
                 _isAggroed = true;
                 _nextRangedBoltTime = Time.time + 1.4f;
+                if (dist > _attackRange)
+                {
+                    OnRakshasaChargeStarted?.Invoke(this, _playerTransform);
+                }
             }
 
             ApplyGravity();
@@ -336,6 +344,7 @@ namespace Source.Enemies
             tr.sharedMaterial = trailMat;
 
             StartCoroutine(MoveDemonBoltRoutine(bolt, dir, speed: 18f, maxLife: 1.4f));
+            OnRakshasaBoltFired?.Invoke(this, bolt.transform);
         }
 
         private IEnumerator MoveDemonBoltRoutine(GameObject bolt, Vector3 dir, float speed, float maxLife)
