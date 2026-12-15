@@ -31,6 +31,7 @@ namespace Source.Editor
         private const string TexEmberPetal = "Textures/fx_ember_petal.png";
         private const string TexBeamRay = "Textures/fx_beam_ray.png";
         private const string TexArcaneMandala = "Textures/fx_arcane_mandala.png";
+        private const string TexSuryaGroundMandala = "Textures/SuryaGroundMandala.png";
         private const string TexSlashArc = "Textures/fx_slash_arc.png";
         private const string SourcesBackupFolder = "Tools/EffekseerSources";
         private const string AutoSetupSessionKey = "ProjectAyodhya_EffekseerAutoSetupRan_v3";
@@ -691,9 +692,9 @@ namespace Source.Editor
             mandala.ScalingValues.Type.Value = ScaleValues.ParamaterType.SingleEasing;
             mandala.ScalingValues.SingleEasing.Start.Center = 1.6f;
             mandala.ScalingValues.SingleEasing.End.Center = 5.4f;
-            ConfigureSprite(mandala, TexArcaneMandala, AlphaBlendType.Add,
+            ConfigureSprite(mandala, TexSuryaGroundMandala, AlphaBlendType.Add,
                 RendererValues.BillboardType.Fixed, fadeIn: 2f, fadeOut: 22f);
-            SetSpriteColor(mandala, new Color32(255, 240, 110, 255), new Color32(45, 230, 145, 0));
+            SetSpriteColor(mandala, new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 0));
 
             // Ascending golden-emerald solar pillar
             EffData.Node pillar = AddChildNode(Core.Root, "SuryaVortexPillar", maxGen: 1, infinite: false, genTime: 0.001f, life: 48);

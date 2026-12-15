@@ -22,6 +22,8 @@ namespace Source.Combat
 
         private GameObject _mandalaObj;
         private Renderer _mandalaRenderer;
+        private Texture2D _defaultMandalaTex;
+        private Texture2D _suryaGroundMandalaTex;
         private GameObject _suryaPortalObj;
         private Renderer _suryaPortalRenderer;
         private Light _bowGlowLight;
@@ -193,19 +195,23 @@ namespace Source.Combat
             _mandalaObj = DivineCombatVfxRuntime.Instance.CreateMandalaRingObject(
                 "RamaAstralMandala", transform, new Vector3(0f, 0.08f, 0f), sigilColor, 2.35f);
             _mandalaRenderer = _mandalaObj.GetComponent<Renderer>();
-            Texture2D mandalaTexture = Resources.Load<Texture2D>("VFX/Effekseer/Textures/RamaAstralMandala");
-            if (mandalaTexture != null && _mandalaRenderer != null)
+            _defaultMandalaTex = Resources.Load<Texture2D>("VFX/Effekseer/Textures/RamaAstralMandala");
+            _suryaGroundMandalaTex = Resources.Load<Texture2D>("VFX/Effekseer/Textures/SuryaGroundMandala");
+            if (_defaultMandalaTex != null && _mandalaRenderer != null)
             {
-                Material material = _mandalaRenderer.sharedMaterial;
-                if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", mandalaTexture);
-                if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", mandalaTexture);
+                AssignTexture(_mandalaRenderer.sharedMaterial, _defaultMandalaTex);
             }
 
-            Color suryaColor = new Color(0.55f, 1.0f, 0.62f, 0f);
+            Color suryaColor = new Color(1.0f, 1.0f, 1.0f, 0f);
             _suryaPortalObj = DivineCombatVfxRuntime.Instance.CreateMandalaRingObject(
                 "RamaSuryaBowPortal", transform, new Vector3(0f, 1.48f, 0.96f), suryaColor, 1.45f);
             _suryaPortalObj.transform.localRotation = Quaternion.identity;
             _suryaPortalRenderer = _suryaPortalObj.GetComponent<Renderer>();
+            Texture2D bowPortalTex = Resources.Load<Texture2D>("VFX/Effekseer/Textures/SuryaBowPortal");
+            if (bowPortalTex != null && _suryaPortalRenderer != null)
+            {
+                AssignTexture(_suryaPortalRenderer.sharedMaterial, bowPortalTex);
+            }
             _suryaPortalObj.SetActive(false);
 
             GameObject lightGo = new GameObject("KodandaBowLight");
@@ -217,6 +223,13 @@ namespace Source.Combat
             _bowGlowLight.range = 4.5f;
             _bowGlowLight.intensity = 0f;
             _bowGlowLight.shadows = LightShadows.None;
+        }
+
+        private static void AssignTexture(Material material, Texture2D tex)
+        {
+            if (material == null || tex == null) return;
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", tex);
+            if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", tex);
         }
 
         private void UpdateMandalaVisual(bool isAiming, bool isAstraActive, bool isSuryaDrawing)
@@ -236,9 +249,12 @@ namespace Source.Combat
 
             if (_mandalaRenderer != null && _mandalaRenderer.sharedMaterial != null)
             {
-                Color c = isSuryaDrawing
-                    ? new Color(0.55f, 1.0f, 0.62f, _mandalaAlpha)
-                    : new Color(1.0f, 1.0f, 1.0f, _mandalaAlpha);
+                Texture2D targetTex = isSuryaDrawing && _suryaGroundMandalaTex != null
+                    ? _suryaGroundMandalaTex
+                    : _defaultMandalaTex;
+                AssignTexture(_mandalaRenderer.sharedMaterial, targetTex);
+
+                Color c = new Color(1.0f, 1.0f, 1.0f, _mandalaAlpha);
                 _mandalaRenderer.sharedMaterial.color = c;
                 if (_mandalaRenderer.sharedMaterial.HasProperty(BaseColorId))
                 {
@@ -256,13 +272,13 @@ namespace Source.Combat
 
             _suryaPortalAngle += Time.deltaTime * 320f;
             float u = _suryaDrawDuration > 0.01f ? 1f - Mathf.Clamp01(_suryaDrawTimer / _suryaDrawDuration) : 1f;
-            float scale = Mathf.Lerp(0.65f, 1.65f, u);
+            float scale = Mathf.Lerp(0.75f, 1.75f, u);
             _suryaPortalObj.transform.localScale = new Vector3(scale, scale, scale);
             _suryaPortalObj.transform.localRotation = Quaternion.Euler(0f, 0f, _suryaPortalAngle);
 
             if (_suryaPortalRenderer != null && _suryaPortalRenderer.sharedMaterial != null)
             {
-                Color c = new Color(0.65f, 1.0f, 0.55f, 0.92f);
+                Color c = new Color(1.0f, 1.0f, 1.0f, 0.96f);
                 _suryaPortalRenderer.sharedMaterial.color = c;
                 if (_suryaPortalRenderer.sharedMaterial.HasProperty(BaseColorId))
                 {

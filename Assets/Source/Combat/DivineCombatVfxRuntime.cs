@@ -14,7 +14,7 @@ namespace Source.Combat
     /// </summary>
     public class DivineCombatVfxRuntime : MonoBehaviour
     {
-        private const string MandalaResourcePath = "VFX/Effekseer/Textures/fx_arcane_mandala";
+        private const string MandalaResourcePath = "VFX/Effekseer/Textures/SuryaGroundMandala";
         private const string BeamRayResourcePath = "VFX/Effekseer/Textures/fx_beam_ray";
         private const string DivineAstraEffectName = "DivineAstraImpact";
         private const string InfernoSlamEffectName = "RakshasaInfernoSlam";
@@ -525,6 +525,8 @@ namespace Source.Combat
         private static Material CreateAdditiveMaterial(Shader shader, Color tint)
         {
             Material mat = new Material(shader);
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
             if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 2f); // Additive on URP Particles/Unlit
             if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
