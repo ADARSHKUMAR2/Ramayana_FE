@@ -1227,11 +1227,6 @@ namespace Source.Editor
                 aiSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            if (enemy.GetComponent<EnemyWorldHealthBar>() == null)
-            {
-                enemy.AddComponent<EnemyWorldHealthBar>();
-            }
-
             return health;
         }
 

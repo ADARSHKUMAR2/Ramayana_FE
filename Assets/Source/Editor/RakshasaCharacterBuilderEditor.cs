@@ -431,10 +431,44 @@ namespace Source.Editor
                     EditorUtility.SetDirty(clip);
                 }
 
+                if (anim.Name == "Rakshasa_Run") ApplyRamaRun(clip);
                 result[anim.Name] = clip;
             }
 
             return result;
+        }
+
+        [MenuItem("Project Ayodhya/Sync Rakshasa Run With Rama")]
+        public static void SyncRun()
+        {
+            var run = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimationFolder + "/Rakshasa_Run.anim");
+            Undo.RecordObject(run, "Sync Rakshasa run");
+            ApplyRamaRun(run);
+            AssetDatabase.SaveAssetIfDirty(run);
+        }
+
+        private static void ApplyRamaRun(AnimationClip run)
+        {
+            var source = AssetDatabase.LoadAssetAtPath<AnimationClip>(
+                "Assets/Art/Characters/Rama/Animations/Rama_Run.anim");
+            if (!source || !run) throw new InvalidDataException("Missing run clip.");
+            // Both generic rigs share body paths. Keep the enemy's sash and skip Rama's accessories.
+            foreach (var binding in AnimationUtility.GetCurveBindings(source))
+            {
+                if (binding.type != typeof(Transform) || binding.path.Contains("/Cape") ||
+                    binding.path.Contains("/Bow")) continue;
+                var curve = AnimationUtility.GetEditorCurve(source, binding);
+                if (binding.path == "Hips" && binding.propertyName == "m_LocalPosition.y")
+                {
+                    // Preserve the bind height difference between the two skeletons.
+                    var keys = curve.keys;
+                    for (int i = 0; i < keys.Length; i++) keys[i].value += 1.08f - 0.94f;
+                    curve.keys = keys;
+                }
+                AnimationUtility.SetEditorCurve(run, binding, curve);
+            }
+            run.EnsureQuaternionContinuity();
+            EditorUtility.SetDirty(run);
         }
 
         private static AnimatorController BuildAnimatorController(Dictionary<string, AnimationClip> clips)

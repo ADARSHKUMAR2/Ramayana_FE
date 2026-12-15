@@ -16147,10 +16147,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 535814547}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3b167560289354535817098fdc80859f, type: 3}
 --- !u!4 &535814544 stripped
 Transform:
@@ -16173,22 +16170,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}
   m_PrefabInstance: {fileID: 535814543}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &535814547
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 535814546}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7694659c7e1754407b6c451941a85e43, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Source.Enemies::Source.Enemies.EnemyWorldHealthBar
-  _healthComponent: {fileID: 0}
-  _fillImage: {fileID: 0}
-  _valueText: {fileID: 0}
-  _visualRoot: {fileID: 0}
 --- !u!1001 &537617903
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21633,10 +21614,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 754263760}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3b167560289354535817098fdc80859f, type: 3}
 --- !u!4 &754263757 stripped
 Transform:
@@ -21659,22 +21637,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}
   m_PrefabInstance: {fileID: 754263756}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &754263760
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 754263759}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7694659c7e1754407b6c451941a85e43, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Source.Enemies::Source.Enemies.EnemyWorldHealthBar
-  _healthComponent: {fileID: 0}
-  _fillImage: {fileID: 0}
-  _valueText: {fileID: 0}
-  _visualRoot: {fileID: 0}
 --- !u!1 &755795781
 GameObject:
   m_ObjectHideFlags: 0
@@ -42480,10 +42442,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1676123721}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3b167560289354535817098fdc80859f, type: 3}
 --- !u!4 &1676123718 stripped
 Transform:
@@ -42506,22 +42465,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}
   m_PrefabInstance: {fileID: 1676123717}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1676123721
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1676123720}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7694659c7e1754407b6c451941a85e43, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Source.Enemies::Source.Enemies.EnemyWorldHealthBar
-  _healthComponent: {fileID: 0}
-  _fillImage: {fileID: 0}
-  _valueText: {fileID: 0}
-  _visualRoot: {fileID: 0}
 --- !u!1 &1680878446
 GameObject:
   m_ObjectHideFlags: 0

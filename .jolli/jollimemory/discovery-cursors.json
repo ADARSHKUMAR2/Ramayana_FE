@@ -3,10 +3,10 @@
 	"cursors": {
 		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl": {
 			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl",
-			"lineNumber": 5815,
-			"updatedAt": "2026-12-15T11:27:17.432Z",
+			"lineNumber": 6210,
+			"updatedAt": "2026-12-15T14:42:24.719Z",
 			"extractors": {
-				"skills": 5815
+				"skills": 6210
 			}
 		},
 		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-23-43-01a263aa-2028-7350-8a95-81f5f4955f12.jsonl": {
@@ -128,6 +128,38 @@
 			"updatedAt": "2026-12-15T11:27:17.478Z",
 			"extractors": {
 				"skills": 77
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T17-45-52-01a279a1-6d2f-78b2-9eb0-de8abbc0139b.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T17-45-52-01a279a1-6d2f-78b2-9eb0-de8abbc0139b.jsonl",
+			"lineNumber": 3,
+			"updatedAt": "2026-12-15T14:42:24.761Z",
+			"extractors": {
+				"skills": 3
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T18-01-59-01a279b0-3104-7a23-98c5-e9c75244a562.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T18-01-59-01a279b0-3104-7a23-98c5-e9c75244a562.jsonl",
+			"lineNumber": 3,
+			"updatedAt": "2026-12-15T14:42:24.764Z",
+			"extractors": {
+				"skills": 3
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T19-51-56-01a27a14-d9e5-7731-b43f-7a9789f9d5f1.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T19-51-56-01a27a14-d9e5-7731-b43f-7a9789f9d5f1.jsonl",
+			"lineNumber": 370,
+			"updatedAt": "2026-12-15T14:42:24.785Z",
+			"extractors": {
+				"skills": 370
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T20-07-48-01a27a23-61d7-77f2-b42b-4e281e6e3518.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T20-07-48-01a27a23-61d7-77f2-b42b-4e281e6e3518.jsonl",
+			"lineNumber": 85,
+			"updatedAt": "2026-12-15T14:42:24.798Z",
+			"extractors": {
+				"skills": 85
 			}
 		}
 	}

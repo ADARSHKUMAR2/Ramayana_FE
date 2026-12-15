@@ -40,6 +40,7 @@ namespace Source.Enemies
         private Health _playerHealth;
 
         private bool _isAggroed;
+        private bool _isChasing;
         private bool _isDefeated;
         private bool _pendingStrike;
         private bool _isLeapSlamming;
@@ -50,6 +51,8 @@ namespace Source.Enemies
         private float _strikeTime;
         private float _verticalVelocity;
         private Vector3 _lungeVelocity;
+        private Vector3 _knockbackVelocity;
+        private float _knockbackUntil;
 
         private void Awake()
         {
@@ -86,6 +89,7 @@ namespace Source.Enemies
             if (!combatUnlocked)
             {
                 _isAggroed = false;
+                _isChasing = false;
                 _pendingStrike = false;
                 ApplyGravity();
                 _controller.Move(new Vector3(0f, _verticalVelocity, 0f) * Time.deltaTime);
@@ -105,9 +109,26 @@ namespace Source.Enemies
                 ExecuteMeleeCleaveImpact();
             }
 
+            if (Time.time < _knockbackUntil)
+            {
+                ApplyGravity();
+                Vector3 recoil = _knockbackVelocity;
+                recoil.y = _verticalVelocity;
+                _controller.Move(recoil * Time.deltaTime);
+                _knockbackVelocity = Vector3.Lerp(_knockbackVelocity, Vector3.zero, Time.deltaTime * 12f);
+                _animDriver?.SetMoveSpeed(0f);
+                return;
+            }
+
             if (_lungeVelocity.sqrMagnitude > 0.01f)
             {
-                _controller.Move(_lungeVelocity * Time.deltaTime);
+                // Stop the lunge before it carries the enemy past the target.
+                Vector3 remaining = _playerTransform.position - transform.position;
+                remaining.y = 0f;
+                if (Vector3.Dot(_lungeVelocity, remaining) > 0f)
+                    _controller.Move(Vector3.ClampMagnitude(_lungeVelocity * Time.deltaTime, remaining.magnitude));
+                else
+                    _lungeVelocity = Vector3.zero;
                 _lungeVelocity = Vector3.Lerp(_lungeVelocity, Vector3.zero, Time.deltaTime * 8.5f);
             }
 
@@ -132,7 +153,11 @@ namespace Source.Enemies
             if (dist > 0.05f)
             {
                 Quaternion targetRot = Quaternion.LookRotation(toPlayer.normalized, Vector3.up);
-                transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, _turnSpeed * Time.deltaTime);
+                // The chase moves directly toward Rama. Match the facing to that
+                // direction so a running pose never travels sideways or backward.
+                transform.rotation = dist > _attackRange
+                    ? targetRot
+                    : Quaternion.Slerp(transform.rotation, targetRot, _turnSpeed * Time.deltaTime);
             }
 
             if (_isLeapSlamming || _isCastingBolt)
@@ -142,15 +167,23 @@ namespace Source.Enemies
                 return;
             }
 
-            if (dist > _attackRange)
+            // Separate stopping and restarting distances to avoid alternating
+            // between running and standing at the edge of the stopping radius.
+            if (dist <= _attackRange) _isChasing = false;
+            else if (dist > _attackRange + 0.35f) _isChasing = true;
+
+            if (_isChasing)
             {
+                _lungeVelocity = Vector3.zero;
                 if (dist >= 6.2f && dist <= 16.5f && Time.time >= _nextRangedBoltTime && Time.time >= _nextAttackTime)
                 {
                     StartCoroutine(ExecuteRangedAgniBoltRoutine());
                     return;
                 }
 
-                Vector3 move = toPlayer.normalized * _chaseSpeed;
+                float stepSpeed = Mathf.Min(_chaseSpeed,
+                    Mathf.Max(0f, dist - _attackRange + 0.01f) / Mathf.Max(Time.deltaTime, 0.001f));
+                Vector3 move = toPlayer.normalized * stepSpeed;
                 move.y = _verticalVelocity;
                 _controller.Move(move * Time.deltaTime);
                 _animDriver?.SetMoveSpeed(1f);
@@ -160,7 +193,7 @@ namespace Source.Enemies
                 _controller.Move(new Vector3(0f, _verticalVelocity, 0f) * Time.deltaTime);
                 _animDriver?.SetMoveSpeed(0f);
 
-                if (Time.time >= _nextAttackTime)
+                if (dist <= _attackRange && Time.time >= _nextAttackTime)
                 {
                     _meleeAttackCounter++;
                     if (_meleeAttackCounter % 3 == 0)
@@ -371,7 +404,9 @@ namespace Source.Enemies
                 pushDir.y = 0f;
                 if (pushDir.sqrMagnitude > 0.001f)
                 {
-                    _lungeVelocity = pushDir.normalized * (damage >= 35f ? 5.2f : 2.8f);
+                    _lungeVelocity = Vector3.zero;
+                    _knockbackVelocity = pushDir.normalized * (damage >= 35f ? 5.2f : 2.8f);
+                    _knockbackUntil = Time.time + 0.18f;
                 }
             }
         }

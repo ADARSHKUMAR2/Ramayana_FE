@@ -22,6 +22,13 @@ namespace Source.Enemies
                 _healthComponent = GetComponentInParent<Health>();
             }
 
+            // A misplaced bar must never billboard, scale or hide the actor.
+            if (GetComponent<Health>() != null)
+            {
+                enabled = false;
+                return;
+            }
+
             if (_visualRoot == null)
             {
                 _visualRoot = gameObject;
