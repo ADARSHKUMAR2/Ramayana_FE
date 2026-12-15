@@ -150,6 +150,13 @@ namespace Source.Combat
             _mandalaObj = DivineCombatVfxRuntime.Instance.CreateMandalaRingObject(
                 "RamaAstralMandala", transform, new Vector3(0f, 0.08f, 0f), sigilColor, 2.35f);
             _mandalaRenderer = _mandalaObj.GetComponent<Renderer>();
+            Texture2D mandalaTexture = Resources.Load<Texture2D>("VFX/Effekseer/Textures/RamaAstralMandala");
+            if (mandalaTexture != null && _mandalaRenderer != null)
+            {
+                Material material = _mandalaRenderer.sharedMaterial;
+                if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", mandalaTexture);
+                if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", mandalaTexture);
+            }
 
             GameObject lightGo = new GameObject("KodandaBowLight");
             lightGo.transform.SetParent(transform, false);
@@ -179,9 +186,7 @@ namespace Source.Combat
 
             if (_mandalaRenderer != null && _mandalaRenderer.sharedMaterial != null)
             {
-                Color c = isAstraActive
-                    ? new Color(0.60f, 0.94f, 1.0f, _mandalaAlpha)
-                    : new Color(1.0f, 0.84f, 0.35f, _mandalaAlpha);
+                Color c = new Color(1.0f, 1.0f, 1.0f, _mandalaAlpha);
                 _mandalaRenderer.sharedMaterial.color = c;
                 if (_mandalaRenderer.sharedMaterial.HasProperty(BaseColorId))
                 {

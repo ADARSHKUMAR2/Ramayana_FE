@@ -10,18 +10,95 @@
 			],
 			"invocations": [
 				{
+					"at": "2026-12-15T09:47:51.622Z",
+					"ok": true,
+					"entryPath": "tool"
+				},
+				{
 					"at": "2026-12-11T06:36:21.615Z",
+					"entryPath": "tool",
+					"ok": true
+				}
+			],
+			"invocationCount": 2,
+			"firstUsedAt": "2026-12-11T06:36:21.615Z",
+			"lastUsedAt": "2026-12-15T09:47:51.622Z",
+			"detection": "heuristic",
+			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/using-unity-75558fbf.md",
+			"commitHash": "2a846dc24d0a62c2c3d1d3a43c8c48840543c139",
+			"contentHashAtCommit": "0e87b9e5df56b811641cd6ceea42f011be1da06998b4d83a472d53650d1acab4",
+			"archivedTotals": {
+				"invocationCount": 2
+			}
+		},
+		"codex:create-game-assets": {
+			"source": "codex",
+			"skill": "create-game-assets",
+			"entryPaths": [
+				"tool"
+			],
+			"invocations": [
+				{
+					"at": "2026-12-15T09:47:51.622Z",
 					"ok": true,
 					"entryPath": "tool"
 				}
 			],
 			"invocationCount": 1,
-			"firstUsedAt": "2026-12-11T06:36:21.615Z",
-			"lastUsedAt": "2026-12-11T06:36:21.615Z",
+			"firstUsedAt": "2026-12-15T09:47:51.622Z",
+			"lastUsedAt": "2026-12-15T09:47:51.622Z",
 			"detection": "heuristic",
-			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/using-unity-75558fbf.md",
-			"commitHash": "c05d411fb5b9779c6941edafd204a2ff20eb3682",
-			"contentHashAtCommit": "891a0f85eff1728512798930f710683f58cc99fd727324e044fd6396d67b706c",
+			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/create-game-assets-0de0d29f.md",
+			"commitHash": "2a846dc24d0a62c2c3d1d3a43c8c48840543c139",
+			"contentHashAtCommit": "871fa2418a69b617b178ab47dc4f9bdd3ef759418e305d7e1730d3806aa9e86a",
+			"archivedTotals": {
+				"invocationCount": 1
+			}
+		},
+		"codex:visualize": {
+			"source": "codex",
+			"skill": "visualize",
+			"entryPaths": [
+				"tool"
+			],
+			"invocations": [
+				{
+					"at": "2026-12-15T09:48:51.197Z",
+					"ok": true,
+					"entryPath": "tool"
+				}
+			],
+			"invocationCount": 1,
+			"firstUsedAt": "2026-12-15T09:48:51.197Z",
+			"lastUsedAt": "2026-12-15T09:48:51.197Z",
+			"detection": "heuristic",
+			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/visualize-66b82458.md",
+			"commitHash": "2a846dc24d0a62c2c3d1d3a43c8c48840543c139",
+			"contentHashAtCommit": "4249578e4b99e3ee4a54346246d47f6cf41e740720efc04b8fc585507e070b6c",
+			"archivedTotals": {
+				"invocationCount": 1
+			}
+		},
+		"codex:level-design": {
+			"source": "codex",
+			"skill": "level-design",
+			"entryPaths": [
+				"tool"
+			],
+			"invocations": [
+				{
+					"at": "2026-12-15T10:05:48.797Z",
+					"ok": true,
+					"entryPath": "tool"
+				}
+			],
+			"invocationCount": 1,
+			"firstUsedAt": "2026-12-15T10:05:48.797Z",
+			"lastUsedAt": "2026-12-15T10:05:48.797Z",
+			"detection": "heuristic",
+			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/level-design-1230d1b5.md",
+			"commitHash": "2a846dc24d0a62c2c3d1d3a43c8c48840543c139",
+			"contentHashAtCommit": "1f4d589adb0882d2a20945b5578e30a5fd4b3d3e840a776904ed18fd3f2abc16",
 			"archivedTotals": {
 				"invocationCount": 1
 			}
