@@ -30,6 +30,18 @@ namespace Source.Quests
         public int CompletedCount => _completedKeys.Count;
         public int RequiredCount => _requiredCount;
 
+        public bool IsFinalEnemy(Health target)
+        {
+            if (_sourceMode != MultiStepSourceMode.EnemyDefeat ||
+                target == null || _trackedTargets == null || _completedKeys.Count != _requiredCount - 1)
+                return false;
+            EnsureQuestManager();
+            if (_questManagerComponent == null || !_questManagerComponent.IsObjectiveCurrentlyActive(_objectiveId))
+                return false;
+            return System.Array.IndexOf(_trackedTargets, target) >= 0 &&
+                !_completedKeys.Contains("enemy_" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(target));
+        }
+
         private readonly HashSet<string> _completedKeys = new HashSet<string>();
 
         private void Awake()

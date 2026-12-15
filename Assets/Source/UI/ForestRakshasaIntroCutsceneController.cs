@@ -65,6 +65,11 @@ namespace Source.UI
         private bool _wasRakshasaAiEnabled;
         private bool _hasStarted;
         private bool _hasDefeatCutsceneStarted;
+        private Projectile _finalArrow;
+        private Vector3 _strikePoint;
+        private float _previousScale;
+        private bool _replaying;
+        [SerializeField, Min(.2f)] private float _arrowFlightSeconds = 1.45f;
         private bool _skipRequested;
         private float _cutsceneElapsed;
 
@@ -81,6 +86,7 @@ namespace Source.UI
             QuestManager.OnObjectiveProgressChanged += OnObjectiveProgressChanged;
             Interactable.OnInteracted += OnInteractableInteracted;
             Health.OnDefeated += OnHealthDefeated;
+            Projectile.OnLethalArrow += OnLethalArrow;
         }
 
         private void OnDisable()
@@ -88,6 +94,8 @@ namespace Source.UI
             QuestManager.OnObjectiveProgressChanged -= OnObjectiveProgressChanged;
             Interactable.OnInteracted -= OnInteractableInteracted;
             Health.OnDefeated -= OnHealthDefeated;
+            Projectile.OnLethalArrow -= OnLethalArrow;
+            if (_replaying) EndArrowReplay();
         }
 
         private void Start()
@@ -108,7 +116,7 @@ namespace Source.UI
         {
             if (!IsPlaying) return;
 
-            _cutsceneElapsed += Time.deltaTime;
+            _cutsceneElapsed += Time.unscaledDeltaTime;
             if (!_allowSkip || _cutsceneElapsed < 0.35f) return;
 
             Keyboard keyboard = Keyboard.current;
@@ -333,6 +341,78 @@ namespace Source.UI
             IsPlaying = false;
         }
 
+        private void OnLethalArrow(Projectile arrow, Health target, Vector3 point)
+        {
+            if (_hasDefeatCutsceneStarted || IsPlaying || target != _rakshasaHealth ||
+                _ramaTransform == null || arrow.Owner != _ramaTransform || _cameraTransform == null ||
+                Time.timeScale <= 0f) return;
+
+            _hasDefeatCutsceneStarted = true;
+            _strikePoint = point;
+            _finalArrow = arrow;
+            arrow.HoldForFinisher(target, point);
+            _previousScale = Time.timeScale;
+            _replaying = true;
+            CombatHitVfxController.Instance.BeginArrowReplay();
+            StartCoroutine(PlayDefeatCutscene());
+        }
+
+        private void EndArrowReplay()
+        {
+            if (!_replaying) return;
+            _replaying = false;
+            Time.timeScale = _previousScale;
+            Projectile arrow = _finalArrow;
+            _finalArrow = null;
+            if (arrow != null) arrow.FinishArrow();
+        }
+
+        private IEnumerator FollowFinalArrow()
+        {
+            Vector3 flight = _strikePoint - _finalArrow.LaunchPosition;
+            Vector3 forward = flight.sqrMagnitude > .001f ? flight.normalized : _finalArrow.transform.forward;
+            Vector3 side = Vector3.Cross(Vector3.up, forward).normalized;
+            if (side.sqrMagnitude < .01f) side = _ramaTransform.right;
+            Vector3 start = _strikePoint - forward * Mathf.Min(12f, flight.magnitude);
+            float duration = Mathf.Clamp(flight.magnitude / 5f, .45f, _arrowFlightSeconds);
+            Vector3 chest = _rakshasaTransform.position + Vector3.up * 1.35f;
+            // Track alongside the shaft, then arc behind it to reveal the guardian.
+            for (float elapsed = 0; elapsed < duration && !_skipRequested; elapsed += Mathf.Min(Time.unscaledDeltaTime, .05f))
+            {
+                if (_finalArrow == null || _cameraTransform == null) break;
+                float t = elapsed / duration;
+                float pan = Mathf.SmoothStep(0f, 1f, t);
+                Vector3 arrowPosition = Vector3.Lerp(start, _strikePoint, t);
+                _finalArrow.transform.position = arrowPosition;
+                Vector3 focus = Vector3.Lerp(arrowPosition, chest, pan * pan * .55f);
+                Vector3 offset = side * Mathf.Lerp(1.3f, 1.85f, pan)
+                    - forward * Mathf.Lerp(.35f, 2.65f, pan)
+                    + Vector3.up * Mathf.Lerp(.18f, .68f, pan);
+                if (Physics.SphereCast(focus, .09f, offset.normalized, out RaycastHit hit,
+                    offset.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    && !hit.transform.IsChildOf(_rakshasaTransform) && !hit.transform.IsChildOf(_ramaTransform))
+                    offset = offset.normalized * Mathf.Max(.35f, hit.distance - .12f);
+                _cameraTransform.SetPositionAndRotation(focus + offset, Quaternion.LookRotation(-offset));
+                yield return null;
+            }
+
+            EndArrowReplay();
+            if (_skipRequested || _cameraTransform == null) yield break;
+            DivineCombatVfxRuntime.Instance.SpawnLightningBeamStrike(
+                _strikePoint + Vector3.up * 12f + side * 1.6f, _strikePoint,
+                new Color(.65f, .9f, 1f), new Color(1f, .78f, .32f), .22f, .48f, true, true);
+            AudioClip thunder = Resources.Load<AudioClip>("VFX/GuardianThunder");
+            if (thunder != null) AudioSource.PlayClipAtPoint(thunder, _cameraTransform.position, .85f);
+            Vector3 impactView = _cameraTransform.position;
+            for (float elapsed = 0; elapsed < .48f && !_skipRequested; elapsed += Mathf.Min(Time.unscaledDeltaTime, .05f))
+            {
+                float t = Mathf.SmoothStep(0f, 1f, elapsed / .48f);
+                _cameraTransform.position = impactView + (side * .75f - forward * .8f + Vector3.up * .25f) * t;
+                _cameraTransform.LookAt(Vector3.Lerp(_strikePoint, chest, .55f + .45f * t));
+                yield return null;
+            }
+        }
+
         private void OnHealthDefeated(Health defeatedHealth)
         {
             if (_hasDefeatCutsceneStarted || defeatedHealth == null || defeatedHealth != _rakshasaHealth) return;
@@ -378,6 +458,12 @@ namespace Source.UI
 
             SetHudVisibility(0f, false);
             CreateOverlayUi();
+
+            if (_replaying)
+            {
+                try { yield return FollowFinalArrow(); }
+                finally { EndArrowReplay(); }
+            }
 
             // Let all Health.OnDefeated listeners run so the Rakshasa's death animation starts first.
             yield return null;

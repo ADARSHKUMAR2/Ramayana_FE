@@ -26,6 +26,11 @@ namespace Source.Combat
         private Rigidbody _rigidbodyComponent;
         private ProjectilePool _projectilePoolComponent;
         private Transform _ownerTransform;
+        public Transform Owner => _ownerTransform;
+        public Vector3 LaunchPosition { get; private set; }
+        public static event UnityAction<Projectile, Health, Vector3> OnLethalArrow;
+        private Health _pendingTarget;
+        private Vector3 _pendingPoint;
         private float _remainingLifetime;
         private float _defaultSpeed;
         private float _defaultDamage;
@@ -115,6 +120,7 @@ namespace Source.Combat
             bool isEnemyBolt = false,
             bool isEmpoweredAstra = false)
         {
+            LaunchPosition = transform.position;
             _ownerTransform = ownerTransform;
             _isEnemyBolt = isEnemyBolt;
             _isEmpoweredAstra = isEmpoweredAstra;
@@ -149,6 +155,7 @@ namespace Source.Combat
         public void ResetForPool()
         {
             EffekseerEffectHelper.StopGracefully(ref _trailHandle);
+            _pendingTarget = null;
             _ownerTransform = null;
             _isInitialized = false;
             _hasImpacted = false;
@@ -221,9 +228,40 @@ namespace Source.Combat
             _hasImpacted = true;
 
             IDamageable damageable = other != null ? other.GetComponentInParent<IDamageable>() : null;
+            if (!_isEnemyBolt && damageable is Health target && !target.IsDefeated &&
+                !target.IsInvulnerable && target.CurrentHealth <= _damage && _ownerTransform != null &&
+                _ownerTransform.TryGetComponent<PlayerCombat>(out _))
+            {
+                OnLethalArrow?.Invoke(this, target, impactPosition);
+                if (_pendingTarget != null) return;
+            }
+
+            ResolveImpact(damageable, impactPosition, false);
+        }
+
+        public void HoldForFinisher(Health target, Vector3 point)
+        {
+            _pendingTarget = target;
+            _pendingPoint = point;
+            EffekseerEffectHelper.StopGracefully(ref _trailHandle);
+            _trailRenderer.Clear();
+            _rigidbodyComponent.interpolation = RigidbodyInterpolation.None;
+        }
+
+        public void FinishArrow()
+        {
+            Health target = _pendingTarget;
+            _pendingTarget = null;
+            transform.position = _pendingPoint;
+            _rigidbodyComponent.interpolation = RigidbodyInterpolation.Interpolate;
+            ResolveImpact(target, _pendingPoint, true);
+        }
+
+        private void ResolveImpact(IDamageable damageable, Vector3 impactPosition, bool cinematic)
+        {
             damageable?.TakeDamage(_damage);
 
-            if (_isEmpoweredAstra)
+            if (_isEmpoweredAstra && !cinematic)
             {
                 Vector3 strikeOrigin = _ownerTransform != null
                     ? _ownerTransform.position + Vector3.up * 1.45f

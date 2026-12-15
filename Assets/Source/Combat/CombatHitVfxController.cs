@@ -103,9 +103,16 @@ namespace Source.Combat
             if (_vignetteGroup != null) _vignetteGroup.alpha = 0f;
         }
 
+        public void BeginArrowReplay()
+        {
+            // Cancel any outstanding hit stop before the cinematic takes the clock.
+            _hitStopToken++;
+            Time.timeScale = 0f;
+        }
+
         public void TriggerHitStop(float duration = 0.045f, float slowScale = 0.08f)
         {
-            if (duration <= 0.005f) return;
+            if (Time.timeScale == 0f || duration <= 0.005f) return;
             StartCoroutine(HitStopRoutine(Mathf.Clamp(duration, 0.01f, 0.14f), Mathf.Clamp(slowScale, 0.03f, 0.5f)));
         }
 
