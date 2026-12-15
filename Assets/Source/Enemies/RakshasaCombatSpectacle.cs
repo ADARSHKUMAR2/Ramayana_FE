@@ -173,6 +173,13 @@ namespace Source.Enemies
             _demonMandalaObj = DivineCombatVfxRuntime.Instance.CreateMandalaRingObject(
                 "RakshasaDemonMandala", transform, new Vector3(0f, 0.07f, 0f), demonRed, 2.7f);
             _demonMandalaRenderer = _demonMandalaObj.GetComponent<Renderer>();
+            Texture2D mandalaTexture = Resources.Load<Texture2D>("VFX/Effekseer/Textures/RakshasaDemonMandala");
+            if (mandalaTexture != null && _demonMandalaRenderer != null)
+            {
+                Material material = _demonMandalaRenderer.sharedMaterial;
+                if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", mandalaTexture);
+                if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", mandalaTexture);
+            }
 
             Transform lightHost = _weaponSocket != null ? _weaponSocket : transform;
             GameObject lightGo = new GameObject("DemonTrishulLight");
@@ -207,7 +214,7 @@ namespace Source.Enemies
 
             if (_demonMandalaRenderer != null && _demonMandalaRenderer.sharedMaterial != null)
             {
-                Color c = new Color(1.0f, 0.28f, 0.08f, _mandalaAlpha);
+                Color c = new Color(1.0f, 1.0f, 1.0f, _mandalaAlpha);
                 _demonMandalaRenderer.sharedMaterial.color = c;
                 if (_demonMandalaRenderer.sharedMaterial.HasProperty(BaseColorId))
                 {

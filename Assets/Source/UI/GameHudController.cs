@@ -39,6 +39,9 @@ namespace Source.UI
         private bool _isDialogueOpen;
         private string _cachedPrompt = string.Empty;
         private string _cachedDescription = string.Empty;
+        private RectTransform _guardPanel;
+        private Image _guardFill;
+        private TMP_Text _guardStatus;
 
         private void Awake()
         {
@@ -64,7 +67,42 @@ namespace Source.UI
         private void Update()
         {
             _healthBarAnimator?.Tick(Time.deltaTime);
+            UpdateGuardIndicator();
         }
+
+        private void UpdateGuardIndicator()
+        {
+            if (_playerCombatComponent == null)
+            {
+                if (_guardPanel != null) _guardPanel.gameObject.SetActive(false);
+                return;
+            }
+
+            if (_guardPanel == null)
+            {
+                Transform panel = transform.Find("SafeArea/Guard Status");
+                if (panel == null) return;
+                _guardPanel = panel.GetComponent<RectTransform>();
+                _guardStatus = panel.Find("Guard Text").GetComponent<TMP_Text>();
+                _guardFill = panel.Find("Guard Track/Guard Fill").GetComponent<Image>();
+            }
+
+            _guardPanel.gameObject.SetActive(true);
+            bool active = _playerCombatComponent.IsGuarding;
+            float cooldown = _playerCombatComponent.GuardCooldownRemaining;
+            bool recovering = !active && cooldown > 0f;
+            _guardStatus.text = active
+                ? $"GUARD ON  {_playerCombatComponent.GuardRemaining:0.0}s"
+                : recovering ? $"GUARD  {cooldown:0.0}s" : "GUARD READY  [G]";
+            Color gold = new Color(1f, .79f, .35f, 1f);
+            _guardStatus.color = recovering ? new Color(.74f, .7f, .62f, 1f) : gold;
+            _guardFill.color = recovering ? new Color(.65f, .52f, .3f, 1f) : gold;
+            _guardFill.fillAmount = active
+                ? Mathf.Clamp01(_playerCombatComponent.GuardRemaining / Mathf.Max(.01f, _playerCombatComponent.GuardDuration))
+                : recovering ? 1f - Mathf.Clamp01(cooldown / Mathf.Max(.01f, _playerCombatComponent.GuardRecovery)) : 1f;
+        }
+
+
 
         private void OnEnable()
         {

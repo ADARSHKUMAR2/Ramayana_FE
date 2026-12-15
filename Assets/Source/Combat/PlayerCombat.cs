@@ -31,6 +31,41 @@ namespace Source.Combat
         [SerializeField] private float _astraAoERadius = 4.4f;
         [SerializeField] private float _astraAoEDamage = 22f;
 
+        [Header("Divine Guard (G / Left Bumper)")]
+        [SerializeField, Min(0.1f)] private float _guardDuration = 0.9f;
+        [SerializeField, Min(0f)] private float _guardRecovery = 2f;
+        private float _guardUntil;
+        private float _nextGuardTime;
+        private GameObject _guardDisc;
+        public bool IsGuarding => isActiveAndEnabled && Time.time < _guardUntil;
+        public float GuardRemaining => IsGuarding ? Mathf.Max(0f, _guardUntil - Time.time) : 0f;
+        public float GuardCooldownRemaining => Mathf.Max(0f, _nextGuardTime - Mathf.Max(Time.time, _guardUntil));
+        public float GuardDuration => _guardDuration;
+        public float GuardRecovery => _guardRecovery;
+
+        public void TryGuard()
+        {
+            if (!isActiveAndEnabled || Time.timeScale <= 0f || _isExecutingAstra ||
+                Time.time < _nextGuardTime || _playerHealth == null || _playerHealth.IsDefeated) return;
+
+            if (_guardDisc == null)
+            {
+                _guardDisc = DivineCombatVfxRuntime.Instance.CreateMandalaRingObject(
+                    "Divine Guard", transform, new Vector3(0f, 1.05f, .65f), Color.white, 1.9f);
+                _guardDisc.transform.localRotation = Quaternion.identity;
+                var texture = Resources.Load<Texture2D>("VFX/Effekseer/Textures/RamaDivineGuard");
+                if (texture != null)
+                {
+                    Material material = _guardDisc.GetComponent<Renderer>().sharedMaterial;
+                    if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", texture);
+                    if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", texture);
+                }
+            }
+            _guardUntil = Time.time + _guardDuration;
+            _nextGuardTime = _guardUntil + _guardRecovery;
+            _guardDisc.SetActive(true);
+        }
+
         [Header("References")]
         [SerializeField] private InputActionAsset _inputActions;
         [SerializeField] private CameraController _cameraControllerComponent;
@@ -72,6 +107,9 @@ namespace Source.Combat
         private void Update()
         {
             if (_playerHealth != null && _playerHealth.IsDefeated) return;
+            if (_guardDisc != null && _guardDisc.activeSelf && !IsGuarding) _guardDisc.SetActive(false);
+            if (Keyboard.current?.gKey.wasPressedThisFrame == true ||
+                Gamepad.current?.leftShoulder.wasPressedThisFrame == true) TryGuard();
             if (Keyboard.current != null &&
                 (Keyboard.current.qKey.wasPressedThisFrame || Keyboard.current.fKey.wasPressedThisFrame))
             {
@@ -100,6 +138,8 @@ namespace Source.Combat
 
         private void OnDisable()
         {
+            _guardUntil = _nextGuardTime = 0f;
+            if (_guardDisc != null) _guardDisc.SetActive(false);
             MobileInputController.OnAimStateChanged -= OnMobileAimStateChanged;
             MobileInputController.OnFireRequested -= OnMobileFireRequested;
 
@@ -182,7 +222,7 @@ namespace Source.Combat
 
         public void FireArrow()
         {
-            if (_isExecutingAstra) return;
+            if (_isExecutingAstra || IsGuarding) return;
             if (_playerHealth != null && _playerHealth.IsDefeated) return;
             if (_arrowSpawnPoint == null) return;
             if (_projectilePool == null) return;
@@ -234,7 +274,7 @@ namespace Source.Combat
 
         public void TryTriggerDivineAstra()
         {
-            if (_isExecutingAstra || Time.time < _nextAstraTime) return;
+            if (IsGuarding || _isExecutingAstra || Time.time < _nextAstraTime) return;
             if (_playerHealth != null && _playerHealth.IsDefeated) return;
 
             StartCoroutine(ExecuteDivineAstraRoutine());

@@ -58,6 +58,7 @@ namespace Source.Combat
         {
             if (IsDefeated || IsInvulnerable) return;
             if (damage <= 0f) return;
+            if (TryGetComponent<PlayerCombat>(out var player) && player.IsGuarding) return;
 
             CurrentHealth = Mathf.Max(CurrentHealth - damage, 0f);
             RaiseDamageReceived(this, damage);
