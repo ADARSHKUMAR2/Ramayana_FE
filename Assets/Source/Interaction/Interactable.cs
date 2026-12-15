@@ -28,7 +28,13 @@ namespace Source.Interaction
         ConsoleSitaAndLakshmana,
         GatherExileProvisions,
         ClearExileForestTrail,
-        ReachSarayuBorderCrossing
+        ReachSarayuBorderCrossing,
+        SettleInPanchavati,
+        VisitForestSages,
+        ExploreHiddenForestPath,
+        DefendPanchavatiHermitage,
+        ConfrontSurpanakha,
+        InspectOptionalForestLore
     }
 
     public enum InteractionType

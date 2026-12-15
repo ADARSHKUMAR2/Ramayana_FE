@@ -125,6 +125,16 @@ namespace Source.UI
                 }
             }
 
+            if (completedChapter.ChapterNumber == 5)
+            {
+                Chapter5ForestCutsceneController ch5Finale = FindAnyObjectByType<Chapter5ForestCutsceneController>();
+                if (ch5Finale != null)
+                {
+                    ch5Finale.PlaySurpanakhaFinaleCutscene(() => ShowChapterCompleteScreen(completedChapter, nextChapter));
+                    return;
+                }
+            }
+
             ShowChapterCompleteScreen(completedChapter, nextChapter);
         }
 

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7805e305f2ec844cb84fa3478c1f477d, type: 3}
+  m_Name: ChapterDefinition_Chapter5
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
+  _chapterId: ch5-life-in-the-forest
+  _chapterNumber: 5
+  _title: Life in the Forest
+  _synopsis: 'Beside the sunlit waters of the Godavari in Panchavati, Lord Rama, Goddess Sita, and Lord Lakshmana weave a serene forest life inside a humble thatched parnakuti.
+
+
+    Deepen your bond in the clearing, seek blessings from the sages of Dandakaranya, uncover a hidden waterfall sanctuary across the river, repel encroaching Rakshasas, and face the sudden arrival of Surpanakha.'
+  _completionSummary: "Thwarted at Panchavati, Surpanakha flees into the shadows vowing Ravana's wrath\u2014shattering the forest peace and heralding the deception ahead."
+  _chapterImage: {fileID: 21300000, guid: 9a56a39bd15d64829b0f95faece3e81b, type: 3}
+  _mainQuests:
+  - {fileID: 11400000, guid: a3d4eec80d26241dab22363b98537774, type: 2}
+  _optionalQuests: []
