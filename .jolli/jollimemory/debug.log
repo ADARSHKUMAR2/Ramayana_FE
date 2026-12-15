@@ -5158,3 +5158,6 @@
 [2026-12-15T17:02:10.661Z] INFO  [QueueWorker] [trace=b2584eb31f259bde7c4395df28ff7a07] === Queue worker finished ===
 [2026-12-15T17:02:10.663Z] INFO  [SessionStartHook] [trace=b2584eb31f259bde7c4395df28ff7a07] Briefing cache not warmed — nothing to brief on this branch
 [2026-12-15T17:02:10.665Z] INFO  [SessionSync] [trace=b2584eb31f259bde7c4395df28ff7a07] session sync: not uploading — no API key configured
+[2026-12-15T17:54:01.775Z] INFO  [McpProxy] [trace=ba37fb91b6474ef566d19093ddd414d4] Attached to MCP daemon 1669 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-15T17:54:01.862Z] INFO  [McpServer] [trace=215103b0555f56b8a3d62e33f7237493] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-15T17:54:02.009Z] INFO  [McpServer] MCP client connected: codex-mcp-client/0.178.0-alpha.5 (agent: codex)
