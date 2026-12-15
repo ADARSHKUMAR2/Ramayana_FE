@@ -42,6 +42,9 @@ namespace Source.UI
         private RectTransform _guardPanel;
         private Image _guardFill;
         private TMP_Text _guardStatus;
+        private RectTransform _astraPanel;
+        private Image _astraFill;
+        private TMP_Text _astraStatus;
         private RectTransform _specialArrowPanel;
         private Image _specialArrowFill;
         private TMP_Text _specialArrowStatus;
@@ -71,6 +74,7 @@ namespace Source.UI
         {
             _healthBarAnimator?.Tick(Time.deltaTime);
             UpdateGuardIndicator();
+            UpdateAstraIndicator();
             UpdateSpecialArrowIndicator();
         }
 
@@ -104,6 +108,61 @@ namespace Source.UI
             _guardFill.fillAmount = active
                 ? Mathf.Clamp01(_playerCombatComponent.GuardRemaining / Mathf.Max(.01f, _playerCombatComponent.GuardDuration))
                 : recovering ? 1f - Mathf.Clamp01(cooldown / Mathf.Max(.01f, _playerCombatComponent.GuardRecovery)) : 1f;
+        }
+
+        private void UpdateAstraIndicator()
+        {
+            if (_playerCombatComponent == null)
+            {
+                if (_astraPanel != null) _astraPanel.gameObject.SetActive(false);
+                return;
+            }
+
+            if (_astraPanel == null)
+            {
+                Transform panel = transform.Find("SafeArea/Astra Strike Status");
+                if (panel != null)
+                {
+                    _astraPanel = panel.GetComponent<RectTransform>();
+                    _astraStatus = panel.Find("Astra Text").GetComponent<TMP_Text>();
+                    _astraFill = panel.Find("Astra Track/Astra Fill").GetComponent<Image>();
+                }
+                else if (_guardPanel != null)
+                {
+                    // Runtime fallback for scenes whose HUD prefab has not been regenerated yet.
+                    GameObject clone = Instantiate(_guardPanel.gameObject, _guardPanel.parent);
+                    clone.name = "Astra Strike Status";
+                    _astraPanel = clone.GetComponent<RectTransform>();
+                    _astraPanel.anchoredPosition = new Vector2(-28f, -110f);
+                    Image bg = clone.GetComponent<Image>();
+                    if (bg != null) bg.color = new Color(.04f, .08f, .12f, .88f);
+                    _astraStatus = clone.transform.Find("Guard Text").GetComponent<TMP_Text>();
+                    _astraStatus.fontSize = 17f;
+                    _astraFill = clone.transform.Find("Guard Track/Guard Fill").GetComponent<Image>();
+                }
+                else
+                {
+                    return;
+                }
+            }
+
+            if (!_astraPanel.gameObject.activeSelf) _astraPanel.gameObject.SetActive(true);
+
+            bool casting = _playerCombatComponent.IsExecutingAstra;
+            float cd = _playerCombatComponent.AstraCooldownRemaining;
+            bool cooling = !casting && cd > 0f;
+
+            _astraStatus.text = casting
+                ? "DIVINE ASTRA..."
+                : (cooling ? $"ASTRA STRIKE  {cd:0.0}s" : "ASTRA STRIKE READY  [F]");
+
+            Color cyanReady = new Color(.45f, .92f, 1f, 1f);
+            Color flashWhite = new Color(.85f, .98f, 1f, 1f);
+            _astraStatus.color = casting ? flashWhite : (cooling ? new Color(.62f, .74f, .82f, 1f) : cyanReady);
+            _astraFill.color = casting ? flashWhite : (cooling ? new Color(.30f, .52f, .68f, 1f) : cyanReady);
+            _astraFill.fillAmount = casting
+                ? 1f
+                : (cooling ? 1f - Mathf.Clamp01(cd / Mathf.Max(.01f, _playerCombatComponent.AstraCooldown)) : 1f);
         }
 
         private void UpdateSpecialArrowIndicator()

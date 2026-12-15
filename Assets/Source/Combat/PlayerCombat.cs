@@ -81,6 +81,9 @@ namespace Source.Combat
         [SerializeField] private Camera _mainCameraComponent;
 
         public bool IsAiming { get; private set; }
+        public bool IsExecutingAstra => _isExecutingAstra;
+        public float AstraCooldown => _astraCooldown;
+        public float AstraCooldownRemaining => Mathf.Max(0f, _nextAstraTime - Time.time);
         public float AstraCooldownNormalized => Mathf.Clamp01((_nextAstraTime - Time.time) / Mathf.Max(0.1f, _astraCooldown));
         public bool HasSpecialArrowUnlocked { get; private set; }
         public bool IsDrawingSpecialArrow { get; private set; }
