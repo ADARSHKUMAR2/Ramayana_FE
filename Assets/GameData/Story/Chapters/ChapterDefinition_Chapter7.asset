@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7805e305f2ec844cb84fa3478c1f477d, type: 3}
+  m_Name: ChapterDefinition_Chapter7
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
+  _chapterId: ch7-rise-of-dashanan
+  _chapterNumber: 7
+  _title: "Ravana \u2013 The Rise of Dashanan"
+  _synopsis: "Across the southern sea, Ravana returns to golden Lanka with Sita. Her words draw him back to the day his flying palace halted at Mount Kailash.\n\nStep into Ravana\u2019s past. Raise the mountain, offer a hymn to Lord Shiva and receive Chandrahasa. Master its gifts in a vision of combat.\n\nBack in the royal court, Vibhishana asks his brother to remember what it meant to bow before Shiva."
+  _completionSummary: "Ravana refuses Vibhishana\u2019s plea. In Ashok Vatika, Sita holds fast to hope as Rama journeys toward Kishkindha."
+  _chapterImage: {fileID: 0}
+  _mainQuests:
+  - {fileID: 11400000, guid: 0a7cb23a8304b4e50b71208749233f29, type: 2}
+  _optionalQuests: []

@@ -111,16 +111,29 @@ The following is the current high-level campaign roadmap. The chapter sequence i
 | Chapter | Story focus | Gameplay identity | Chapter ending |
 | --- | --- | --- | --- |
 | **5 — Life in the Forest** | Establish forest life and the relationships among Rama, Sita, and Lakshmana. | Compact forest exploration, visits to sages, hidden paths, and hermitage defense. | An encounter with Surpanakha escalates the conflict. |
-| **6 — The Golden Deer** | The deer draws Rama away; deception culminates in Sita's abduction by Ravana. | Tracking, changing terrain, clue-following, return to an altered hermitage, and investigation. | Rama discovers Sita is gone; treat this as a major emotional turning point. |
+| **6 — The Golden Deer** | The deer draws Rama away; deception culminates in Sita's abduction by Ravana. | Tracking, changing terrain, clue-following, return to an altered hermitage, and investigation. | Rama follows the trail from the empty hermitage to Jatayu, who tells him Ravana carried Sita south. |
 
 ### **Act III — Allies and the Search**
 
 | Chapter | Story focus | Gameplay identity | Chapter ending |
 | --- | --- | --- | --- |
-| **7 — The Trail of Clues** | Rama searches for Sita and learns clues about the abduction, including Jatayu's encounter with Ravana. | Environmental investigation, tracking, exploration, and a short evidence-linking puzzle. | The search leads toward Kishkindha. |
+| **7 — Ravana – The Rise of Dashanan** | Ravana arrives in golden Lanka with Sita. A flashback reveals his ambition, penance and devotion to Lord Shiva. | Play as Ravana at Mount Kailash, complete trials and unlock divine abilities through Chandrahasa training. | Ravana rejects Vibhishana's warning. Sita's faith in Ashok Vatika leads back to Shri Ram's journey toward Kishkindha. |
 | **8 — The Alliance of Kishkindha** | Rama meets Hanuman and Sugriva; their alliance becomes central to the search. | Mountain exploration, a trust-building trial, and a mission involving Sugriva and Vali, handled according to the selected tradition. | The vanara forces begin searching for Sita. |
 | **9 — The Great Leap** | Hanuman's search party reaches the ocean, and Hanuman prepares to cross it. | Dedicated Hanuman sequence with traversal challenges, leaps, aerial movement, and hazards. | Hanuman reaches Lanka; introduce his distinct playable abilities. |
 | **10 — The Garden of Ashoka** | Hanuman searches Lanka, finds Sita in Ashoka Vatika, and delivers Rama's message. | Stealth, patrol avoidance, city exploration, and a major story interaction. | Hanuman is discovered, setting up escape and return with news. |
+
+**Chapter 7 scene flow — Ravana – The Rise of Dashanan**
+
+The chapter runs **12–16 minutes**, including 6 minutes of storytelling and 6–10 minutes of playable flashback. The player controls Ravana in scenes 3 and 4.
+
+| Scene | Format | Duration | Story and player experience |
+| --- | --- | --- | --- |
+| **1 — Arrival in Lanka** | Cinematic | 1 minute | Follow Ravana and Sita aboard the Pushpak Vimaan over the ocean. As the craft clears the cliffs, the camera pulls back for the first aerial reveal of Lanka's golden towers and royal palace. |
+| **2 — The Origins of Dashanan** | Storytelling | 2 minutes | A flashback traces Ravana's pursuit of knowledge, his growing ambition and the years of penance he undertakes in devotion to Lord Shiva. The sequence ends at the foot of Mount Kailash. |
+| **3 — The Power of Ravana** | Interactive gameplay | 3–5 minutes | Take control of Ravana and attempt to lift Mount Kailash. When Lord Shiva pins the mountain in place, the trial shifts from a feat of strength to an act of devotion. Ravana offers a hymn and comes face to face with Shiva. |
+| **4 — The Divine Sword** | Combat gameplay | 3–5 minutes | Lord Shiva grants Ravana the divine sword Chandrahasa. In a fictional training sequence, complete trials to unlock Ravana's divine combat abilities, then combine them in a final challenge. |
+| **5 — The Warning** | Dialogue cinematic | 2 minutes | Return to the present in Lanka's royal court. Vibhishana urges his brother to return Goddess Sita and spare Lanka the consequences of his decision. Ravana hears him out and refuses. |
+| **6 — Hope in Ashok Vatika** | Ending cinematic | 1 minute | In the quiet garden, Goddess Sita remains steadfast in her faith in Shri Ram. The camera slowly rises through the canopy to the sky, then descends beneath the same sky to find Shri Ram continuing his search toward Kishkindha. |
 
 ### **Act IV — The War for Lanka**
 
@@ -147,6 +160,7 @@ The production goal is to avoid repeating the same walk-combat-cutscene loop in 
 | Vishvamitra's mission | Archery and defense | Aim, shoot, and target selection |
 | Forest exile | Exploration | Discoverable paths and clues |
 | Golden Deer | Tracking and investigation | Track following and evidence inspection |
+| The Rise of Dashanan | Playable Ravana flashback | Mount Kailash trials and divine ability unlocks through Chandrahasa training |
 | Kishkindha | Traversal and encounters | Climbing and environmental challenges |
 | Hanuman in Lanka | Stealth and agility | Enemy awareness and hiding |
 | Bridge to Lanka | Objective-based teamwork | Resource gathering and defense |

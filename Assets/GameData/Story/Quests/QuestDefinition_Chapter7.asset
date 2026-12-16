@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2997b3e6126944b92913e16d8dc0c894, type: 3}
+  m_Name: QuestDefinition_Chapter7
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.QuestDefinition
+  _questId: ch7-rise-of-dashanan
+  _title: "Ravana \u2013 The Rise of Dashanan"
+  _summary: "Relive Ravana\u2019s trials on Kailash and witness his choice in Lanka."
+  _sceneName: Chapter7_RiseOfDashanan
+  _objectives:
+  - _objectiveId: 35
+    _description: Arrive in golden Lanka
+    _completionType: 4
+  - _objectiveId: 36
+    _description: Remember the origins of Dashanan
+    _completionType: 4
+  - _objectiveId: 37
+    _description: Lift Kailash and offer a hymn to Shiva
+    _completionType: 4
+  - _objectiveId: 38
+    _description: Master Chandrahasa and the storm
+    _completionType: 4
+  - _objectiveId: 39
+    _description: "Hear Vibhishana\u2019s warning"
+    _completionType: 4
+  - _objectiveId: 40
+    _description: "Witness Sita\u2019s faith in Ashok Vatika"
+    _completionType: 4
+  _prerequisiteQuests: []

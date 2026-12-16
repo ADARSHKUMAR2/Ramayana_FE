@@ -218,7 +218,10 @@ namespace Source.UI
                 return ChapterAccessState.Completed;
             }
 
-            if (ChapterProgressSave.IsChapterUnlocked(chapter, chapterIndex))
+            // Existing saves may have finished the former last chapter before its successor shipped.
+            if (ChapterProgressSave.IsChapterUnlocked(chapter, chapterIndex) ||
+                (chapter != null && chapterIndex > 0 && chapters[chapterIndex - 1] != null &&
+                 ChapterProgressSave.IsChapterCompleted(chapters[chapterIndex - 1], chapterIndex - 1)))
             {
                 return ChapterAccessState.Available;
             }

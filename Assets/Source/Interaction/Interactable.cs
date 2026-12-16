@@ -40,7 +40,13 @@ namespace Source.Interaction
         WitnessSitaAbduction,
         ReturnToEmptyHermitage,
         FollowAbductionTrail,
-        HearJatayuTestimony
+        HearJatayuTestimony,
+        ArriveInGoldenLanka,
+        RecallDashananOrigins,
+        FaceMountKailash,
+        MasterChandrahasa,
+        HearVibhishanaWarning,
+        WitnessSitaHope
     }
 
     public enum InteractionType
