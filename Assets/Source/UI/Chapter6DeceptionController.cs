@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using Source.Combat;
@@ -18,6 +19,7 @@ namespace Source.UI
         public Health deerHealth;
         public CanvasGroup captionPanel;
         public TMP_Text caption;
+        public AnimationClip sageWalkClip;
         public float deerSpeed = 5.2f;
         public float pursuitDistance = 13f;
         public float shotDuration = 5f;
@@ -39,6 +41,10 @@ namespace Source.UI
         private Transform ravanaSeat, sitaSeat;
         private Quaternion vimanaFlightRotation;
         private Transform[] deerKnees;
+        private Animator sageAnimator;
+        private RuntimeAnimatorController sageIdleController;
+        private AnimatorOverrideController sageWalkOverride;
+        private bool sageApplyRootMotion;
 
         private void OnEnable()
         {
@@ -90,9 +96,16 @@ namespace Source.UI
             QuestManager.OnObjectiveCompleted -= OnObjective;
             Health.OnDefeated -= OnDefeated;
             StopAllCoroutines();
+            StopSageWalkAnimation();
             if (IsPlaying) EndFilm();
             else RestoreInteractions();
         }
+
+        private void OnDestroy()
+        {
+            if (sageWalkOverride != null) Destroy(sageWalkOverride);
+        }
+
         private void Update()
         {
             if (!started || IsPlaying || !quest.IsObjectiveCurrentlyActive(QuestObjectiveId.PursueGoldenDeer)) return;
@@ -173,8 +186,34 @@ namespace Source.UI
         {
             BeginFilm();
             yield return Shot(sita, "CHAPTER VI • THE GOLDEN DECEPTION\nA jewel-bright deer appears at Panchavati. Beyond its beauty, a trap awaits.", new Vector3(4, 2, -5));
+            yield return BlendToRamaFollowView(1.15f);
             EndFilm();
         }
+
+        private IEnumerator BlendToRamaFollowView(float duration)
+        {
+            if (cam == null) yield break;
+
+            Vector3 startPosition = cam.transform.position;
+            Quaternion startRotation = cam.transform.rotation;
+            float elapsed = 0f;
+            duration = Mathf.Max(0.01f, duration);
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                cam.transform.SetPositionAndRotation(
+                    Vector3.Lerp(startPosition, cameraPosition, t),
+                    Quaternion.Slerp(startRotation, cameraRotation, t));
+                if (captionPanel != null) captionPanel.alpha = 1f - t;
+                yield return null;
+            }
+
+            cam.transform.SetPositionAndRotation(cameraPosition, cameraRotation);
+            if (captionPanel != null) captionPanel.alpha = 0f;
+        }
+
         private IEnumerator Flight()
         {
             caption.text = "THE SOUTHERN SKY\nJatayu rises to defend Sita. Ravana strikes him down and escapes southward.";
@@ -408,6 +447,7 @@ namespace Source.UI
             ravanaSage.position = sageStartPos;
             FaceHorizontal(ravanaSage, sitaOrigin - sageStartPos);
             ravanaSage.gameObject.SetActive(true);
+            StartSageWalkAnimation();
 
             // Sage approaches up to just outside the Rekha boundary
             caption.text = "THE ASCETIC AT THE THRESHOLD\nDisguised as a wandering mendicant, Ravana approaches the hermitage—unable to cross the glowing Lakshmana Rekha.";
@@ -421,6 +461,7 @@ namespace Source.UI
                 FrameCamera(Vector3.Lerp(sitaOrigin, ravanaSage.position, 0.55f) + Vector3.up * 1.2f, new Vector3(4.4f, 1.9f, -2.2f));
                 yield return null;
             }
+            StopSageWalkAnimation();
 
             // Beat 1: Sage Ravana speaks, convincing Sita to step outside for alms
             caption.text = "RAVANA IN DISGUISE\n'Noble lady, a sage's vow forbids crossing drawn lines. Step forth beyond the ring to bestow your alms.'";
@@ -445,6 +486,63 @@ namespace Source.UI
                 yield return null;
             }
             SetAnimInt(sitaAnim, "PoseState", 0);
+        }
+
+        private void StartSageWalkAnimation()
+        {
+            if (ravanaSage == null || sageWalkClip == null) return;
+
+            if (sageAnimator == null)
+                sageAnimator = ravanaSage.GetComponentInChildren<Animator>(true);
+            if (sageAnimator == null) return;
+
+            if (sageIdleController == null)
+            {
+                sageIdleController = sageAnimator.runtimeAnimatorController;
+                if (sageIdleController == null) return;
+                sageApplyRootMotion = sageAnimator.applyRootMotion;
+            }
+
+            if (sageWalkOverride == null)
+            {
+                sageWalkOverride = new AnimatorOverrideController(sageIdleController);
+                var overrides = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+                sageWalkOverride.GetOverrides(overrides);
+
+                bool replacedIdle = false;
+                for (int i = 0; i < overrides.Count; i++)
+                {
+                    AnimationClip source = overrides[i].Key;
+                    if (source == null || source.name != "Vishvamitra_Idle") continue;
+
+                    overrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(source, sageWalkClip);
+                    replacedIdle = true;
+                    break;
+                }
+
+                if (!replacedIdle)
+                {
+                    Destroy(sageWalkOverride);
+                    sageWalkOverride = null;
+                    Debug.LogWarning("Chapter 6 sage walk animation could not find the Vishvamitra_Idle controller clip.", ravanaSage);
+                    return;
+                }
+
+                sageWalkOverride.ApplyOverrides(overrides);
+            }
+
+            sageAnimator.applyRootMotion = false;
+            sageAnimator.runtimeAnimatorController = sageWalkOverride;
+            sageAnimator.Play("Vishvamitra_Idle", 0, 0f);
+        }
+
+        private void StopSageWalkAnimation()
+        {
+            if (sageAnimator == null || sageIdleController == null) return;
+
+            sageAnimator.runtimeAnimatorController = sageIdleController;
+            sageAnimator.applyRootMotion = sageApplyRootMotion;
+            sageAnimator.Play("Vishvamitra_Idle", 0, 0f);
         }
 
         private IEnumerator SitaStepsOutOfRekhaSequence(

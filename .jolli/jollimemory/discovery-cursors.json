@@ -3,10 +3,10 @@
 	"cursors": {
 		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl": {
 			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl",
-			"lineNumber": 10592,
-			"updatedAt": "2026-12-16T08:47:39.356Z",
+			"lineNumber": 12894,
+			"updatedAt": "2026-12-16T10:29:54.354Z",
 			"extractors": {
-				"skills": 10592
+				"skills": 12894
 			}
 		},
 		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-23-43-01a263aa-2028-7350-8a95-81f5f4955f12.jsonl": {
@@ -228,10 +228,10 @@
 		},
 		"/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T14-02-07-01a27dfa-ef2d-7ab0-abe9-88fc53a98179.jsonl": {
 			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T14-02-07-01a27dfa-ef2d-7ab0-abe9-88fc53a98179.jsonl",
-			"lineNumber": 124,
-			"updatedAt": "2026-12-16T08:47:39.874Z",
+			"lineNumber": 430,
+			"updatedAt": "2026-12-16T10:29:54.920Z",
 			"extractors": {
-				"skills": 124
+				"skills": 430
 			}
 		},
 		"/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T14-02-53-01a27dfb-a4a1-7883-a2b6-aaab568e19ae.jsonl": {
@@ -240,6 +240,30 @@
 			"updatedAt": "2026-12-16T08:47:39.884Z",
 			"extractors": {
 				"skills": 121
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T14-56-38-01a27e2c-dba4-7473-83dc-c630740576de.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T14-56-38-01a27e2c-dba4-7473-83dc-c630740576de.jsonl",
+			"lineNumber": 197,
+			"updatedAt": "2026-12-16T10:29:54.939Z",
+			"extractors": {
+				"skills": 197
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T15-41-58-01a27e56-5aaf-77e2-9e1e-13042bfda3fb.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T15-41-58-01a27e56-5aaf-77e2-9e1e-13042bfda3fb.jsonl",
+			"lineNumber": 78,
+			"updatedAt": "2026-12-16T10:29:54.947Z",
+			"extractors": {
+				"skills": 78
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T15-56-25-01a27e63-973e-7bd2-916c-a2911c957742.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T15-56-25-01a27e63-973e-7bd2-916c-a2911c957742.jsonl",
+			"lineNumber": 32,
+			"updatedAt": "2026-12-16T10:29:54.953Z",
+			"extractors": {
+				"skills": 32
 			}
 		}
 	}

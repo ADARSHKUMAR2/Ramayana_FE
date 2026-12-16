@@ -77,6 +77,7 @@ namespace Source.Editor
             var cas = new SerializedObject(campaign); var chapters = cas.FindProperty("_chapters"); chapters.InsertArrayElementAtIndex(chapters.arraySize); chapters.GetArrayElementAtIndex(chapters.arraySize - 1).objectReferenceValue = chapter; cas.ApplyModifiedPropertiesWithoutUndo();
             var qm = Object.FindAnyObjectByType<QuestManager>(); Set(qm, "_questDefinition", quest);
             var ctrl = new GameObject("Chapter6_Story").AddComponent<Chapter6DeceptionController>(); ctrl.quest = qm; ctrl.rama = rama; ctrl.sita = sita; ctrl.lakshmana = laksh; ctrl.ravana = ravana; ctrl.ravanaSage = ravanaSage;
+            ctrl.sageWalkClip = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Art/Characters/Rama/Animations/Rama_Walk.anim");
             InstallPushpakaVimana(ctrl, scene);
             var gold = Mat("Maricha_Gold", new Color(.95f, .63f, .15f));
             var dark = Mat("Jatayu_Feathers", new Color(.34f, .16f, .075f));
@@ -84,14 +85,15 @@ namespace Source.Editor
             var copper = MaterialAt("Jatayu_Copper"); if (copper == null) copper = Mat("Jatayu_Copper", new Color(.68f,.31f,.12f));
             var teal = MaterialAt("Jatayu_Teal"); if (teal == null) teal = Mat("Jatayu_Teal", new Color(.075f,.24f,.27f));
             ctrl.deer = Deer(gold, cream, out var legs); ctrl.legs = legs;
-            ctrl.deer.position = new Vector3(0, .1f, -6);
+            // Spawn behind Panchavati's hut and send the deer along the north trail.
+            ctrl.deer.position = new Vector3(3.5f, .1f, 19.5f);
             ctrl.deerHealth = ctrl.deer.gameObject.AddComponent<Health>();
             var hs = new SerializedObject(ctrl.deerHealth); hs.FindProperty("_maximumHealth").floatValue = 1; hs.ApplyModifiedPropertiesWithoutUndo();
             var hit = ctrl.deer.gameObject.AddComponent<BoxCollider>(); hit.center = new Vector3(0, 1, 0); hit.size = new Vector3(1.1f, 1.8f, 2.3f);
             InstallMarichaDeerModel(ctrl, true);
-            var points = new[] { new Vector3(0, .1f, -12), new Vector3(4, .1f, -19), new Vector3(0, .1f, -28) };
+            var points = new[] { new Vector3(3.5f, .1f, 24f), new Vector3(4.5f, .1f, 28f), new Vector3(5.5f, .1f, 32f) };
             ctrl.route = points.Select((p, i) => { var t = new GameObject("DeerWaypoint_" + i).transform; t.SetParent(ctrl.transform); t.position = p; return t; }).ToArray();
-            ctrl.jatayu = Bird(dark, cream, gold); ctrl.jatayu.position = new Vector3(-6, .1f, -24);
+            ctrl.jatayu = Bird(dark, cream, gold); ctrl.jatayu.position = new Vector3(-9, .1f, -35);
             InstallJatayuModel(ctrl.jatayu, false);
             Dialogue(sita.gameObject, Ids[0], "Speak with Sita", "Sita", new[] { "Rama, look at that wondrous deer beside the trees. Its coat shines like gold and jewels.", "If it can be approached safely, bring it closer. Lakshmana will remain with me." });
             var zone = new GameObject("Return_To_Hermitage"); zone.transform.position = new Vector3(0, 1, 7); var box = zone.AddComponent<BoxCollider>(); box.isTrigger = true; box.size = new Vector3(10, 4, 9); var z = zone.AddComponent<ObjectiveZoneTrigger>(); Set(z, "_questManagerComponent", qm); var zs = new SerializedObject(z); zs.FindProperty("_objectiveId").intValue = (int)Ids[3]; zs.ApplyModifiedPropertiesWithoutUndo();
@@ -118,8 +120,10 @@ namespace Source.Editor
             {
                 var existing = GameObject.Find("Ravana_SageDisguise_Chapter6");
                 ctrl.ravanaSage = existing != null ? existing.transform : CreateSageDisguiseActor();
-                EditorUtility.SetDirty(ctrl);
             }
+
+            ctrl.sageWalkClip = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Art/Characters/Rama/Animations/Rama_Walk.anim");
+            EditorUtility.SetDirty(ctrl);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

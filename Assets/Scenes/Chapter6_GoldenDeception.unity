@@ -4576,6 +4576,7 @@ MonoBehaviour:
   deerHealth: {fileID: 634463493}
   captionPanel: {fileID: 1798024643}
   caption: {fileID: 917741339}
+  sageWalkClip: {fileID: 7400000, guid: 6a49d9d2e7d7f4770aa73ebccd4affcd, type: 2}
   deerSpeed: 5.2
   pursuitDistance: 13
   shotDuration: 5
@@ -10287,7 +10288,7 @@ Transform:
   m_GameObject: {fileID: 402131460}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6, y: 0.1, z: -24}
+  m_LocalPosition: {x: -9, y: 0.10000004, z: -35}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -11422,7 +11423,7 @@ Transform:
   m_GameObject: {fileID: 456001032}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 4, y: 0.1, z: -19}
+  m_LocalPosition: {x: 4.5, y: 0.1, z: 28}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15677,7 +15678,7 @@ Transform:
   m_GameObject: {fileID: 634463491}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.1, z: -6}
+  m_LocalPosition: {x: 3.5, y: 0.1, z: 19.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -20138,7 +20139,7 @@ Transform:
   m_GameObject: {fileID: 797862799}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.1, z: -28}
+  m_LocalPosition: {x: 5.5, y: 0.1, z: 32}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -36526,7 +36527,7 @@ Transform:
   m_GameObject: {fileID: 1365327923}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.1, z: -12}
+  m_LocalPosition: {x: 3.5, y: 0.1, z: 24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

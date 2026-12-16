@@ -44,9 +44,14 @@
 			],
 			"invocations": [
 				{
-					"at": "2026-12-16T06:57:38.030Z",
+					"at": "2026-12-16T09:26:08.034Z",
 					"ok": true,
 					"entryPath": "tool"
+				},
+				{
+					"at": "2026-12-16T06:57:38.030Z",
+					"entryPath": "tool",
+					"ok": true
 				},
 				{
 					"at": "2026-12-15T09:47:51.622Z",
@@ -54,15 +59,15 @@
 					"ok": true
 				}
 			],
-			"invocationCount": 2,
+			"invocationCount": 3,
 			"firstUsedAt": "2026-12-15T09:47:51.622Z",
-			"lastUsedAt": "2026-12-16T06:57:38.030Z",
+			"lastUsedAt": "2026-12-16T09:26:08.034Z",
 			"detection": "heuristic",
 			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/create-game-assets-0de0d29f.md",
-			"commitHash": "b007f7dfe944a4edbe3a5a7c8a2e7d656c288146",
-			"contentHashAtCommit": "a13d9f5f9242f2b2df51dc37ace5d1c6a2e62c1f336304766825d355c70d4763",
+			"commitHash": "5898bcb4256983a4d786f7eed0523bfcbb102987",
+			"contentHashAtCommit": "b902f129579811b713b5e01a2a45a6d9d9cc6debe5830585f44209f7ed5201a9",
 			"archivedTotals": {
-				"invocationCount": 2
+				"invocationCount": 3
 			}
 		},
 		"codex:visualize": {
@@ -174,20 +179,25 @@
 			],
 			"invocations": [
 				{
-					"at": "2026-12-15T17:57:02.085Z",
+					"at": "2026-12-16T09:27:40.988Z",
 					"ok": true,
 					"entryPath": "tool"
+				},
+				{
+					"at": "2026-12-15T17:57:02.085Z",
+					"entryPath": "tool",
+					"ok": true
 				}
 			],
-			"invocationCount": 1,
+			"invocationCount": 2,
 			"firstUsedAt": "2026-12-15T17:57:02.085Z",
-			"lastUsedAt": "2026-12-15T17:57:02.085Z",
+			"lastUsedAt": "2026-12-16T09:27:40.988Z",
 			"detection": "heuristic",
 			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/unity-csharp-scripting-83697a7f.md",
-			"commitHash": "5965ee3807a8b805b60d878d1bf224959f9a6358",
-			"contentHashAtCommit": "eac2079b1fe3462a3c03518e10ff83cbd8f01f680c310b3dcfec1af9cca865b8",
+			"commitHash": "5898bcb4256983a4d786f7eed0523bfcbb102987",
+			"contentHashAtCommit": "770f67f673f02ae9747d6b8783a8b3c7ead6c4b786566567d1c2a2743308dd9c",
 			"archivedTotals": {
-				"invocationCount": 1
+				"invocationCount": 2
 			}
 		},
 		"codex:router": {
