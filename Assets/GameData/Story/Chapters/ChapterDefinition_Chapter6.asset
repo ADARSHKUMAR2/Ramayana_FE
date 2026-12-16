@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7805e305f2ec844cb84fa3478c1f477d, type: 3}
+  m_Name: ChapterDefinition_Chapter6
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
+  _chapterId: ch6-golden-deception
+  _chapterNumber: 6
+  _title: The Golden Deception
+  _synopsis: 'In the quiet groves of Panchavati, an extraordinary golden deer draws Sita''s gaze. Beneath its jewel-bright appearance hides Maricha, sent by Ravana to lure Rama away from the hermitage.
+
+
+    Follow the elusive creature through the forest and uncover the deception. A false cry divides the companions, leaving the hermitage vulnerable as Ravana approaches.
+
+
+    Return to find Sita missing, search the southern trail for signs of her passage, and discover the wounded Jatayu, whose courageous stand reveals the direction of her captor''s flight.'
+  _completionSummary: Jatayu reveals that Ravana carried Sita south. Rama honours the fallen protector and resolves to find her. The search continues beyond Panchavati.
+  _chapterImage: {fileID: 0}
+  _mainQuests:
+  - {fileID: 11400000, guid: 759b0de5935604e68a58178f56fed446, type: 2}
+  _optionalQuests: []

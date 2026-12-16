@@ -34,7 +34,13 @@ namespace Source.Interaction
         ExploreHiddenForestPath,
         DefendPanchavatiHermitage,
         ConfrontSurpanakha,
-        InspectOptionalForestLore
+        InspectOptionalForestLore,
+        HearGoldenDeerRequest,
+        PursueGoldenDeer,
+        WitnessSitaAbduction,
+        ReturnToEmptyHermitage,
+        FollowAbductionTrail,
+        HearJatayuTestimony
     }
 
     public enum InteractionType

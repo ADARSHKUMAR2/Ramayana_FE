@@ -23,6 +23,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Chapter5_Forest.unity
     guid: cb172a0bc5109416ba56117c617d7d99
+  - enabled: 1
+    path: Assets/Scenes/Chapter6_GoldenDeception.unity
+    guid: 4e554676ec3434fcd8a9c7283605f743
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
