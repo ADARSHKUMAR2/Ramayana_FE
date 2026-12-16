@@ -58,14 +58,23 @@ namespace Source.Player
             Color? tint = null,
             EffekseerEffectAsset overrideAsset = null)
         {
+            TryPlay(out var handle, effectName, worldPos, rotation, uniformScale, tint, overrideAsset);
+            return handle;
+        }
+
+        public static bool TryPlay(out EffekseerHandle handle, string effectName, Vector3 worldPos,
+            Quaternion? rotation = null, float uniformScale = 1f, Color? tint = null,
+            EffekseerEffectAsset overrideAsset = null)
+        {
+            handle = default;
             EffekseerEffectAsset asset = Load(effectName, overrideAsset);
             if (asset == null || !EffekseerSystem.IsValid || EffekseerSystem.Instance == null)
             {
-                return default;
+                return false;
             }
 
-            EffekseerHandle handle = EffekseerSystem.PlayEffect(asset, worldPos);
-            if (!handle.exists) return handle;
+            handle = EffekseerSystem.PlayEffect(asset, worldPos);
+            if (!handle.exists) return false;
 
             if (rotation.HasValue) handle.SetRotation(rotation.Value);
             if (!Mathf.Approximately(uniformScale, 1f))
@@ -74,7 +83,7 @@ namespace Source.Player
             }
             if (tint.HasValue) handle.SetAllColor(tint.Value);
 
-            return handle;
+            return true;
         }
 
         public static void StopGracefully(ref EffekseerHandle handle)

@@ -1,3 +1,5 @@
+using Effekseer;
+using UnityEngine.SceneManagement;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -32,6 +34,64 @@ namespace Source.Combat
         private Material _mandalaQuadMat;
         private Material _domeMat;
         private Texture2D _mandalaTexture;
+
+        private readonly List<(EffekseerHandle handle, float expiry, Transform follow, Vector3 offset)> _bursts = new();
+        private readonly List<GameObject> _pulses = new();
+        private readonly Dictionary<GameObject, Coroutine> _animations = new();
+
+        internal bool PlayBurst(float lifetime, string effectName, Vector3 position,
+            Quaternion? rotation = null, float uniformScale = 1f, Color? tint = null, Transform follow = null)
+        {
+            if (!isActiveAndEnabled || !EffekseerEffectHelper.TryPlay(out var handle, effectName,
+                    position, rotation, uniformScale, tint)) return false;
+
+            _bursts.Add((handle, Time.unscaledTime + lifetime, follow,
+                follow != null ? position - follow.position : Vector3.zero));
+            return true;
+        }
+
+        private void LateUpdate()
+        {
+            for (int i = _bursts.Count - 1; i >= 0; --i)
+            {
+                var burst = _bursts[i];
+                var handle = burst.handle;
+                if (EffekseerSystem.IsValid && handle.exists)
+                {
+                    if (Time.unscaledTime < burst.expiry && CanDisplay(burst.follow))
+                    {
+                        if (burst.follow != null) handle.SetLocation(burst.follow.position + burst.offset);
+                        continue;
+                    }
+                    handle.Stop();
+                }
+                _bursts.RemoveAt(i);
+            }
+        }
+
+        // A missing optional target means a stationary impact. A destroyed target ends a charge.
+        private static bool CanDisplay(Transform target) =>
+            ReferenceEquals(target, null) || (target != null && target.gameObject.activeInHierarchy);
+
+        private void OnEnable() => SceneManager.activeSceneChanged += ResetEffects;
+
+        private void OnDisable()
+        {
+            SceneManager.activeSceneChanged -= ResetEffects;
+            ResetEffects(default, default);
+        }
+
+        private void ResetEffects(Scene previous, Scene current)
+        {
+            foreach (var burst in _bursts)
+                if (EffekseerSystem.IsValid && burst.handle.exists) burst.handle.Stop();
+            _bursts.Clear();
+            foreach (var routine in _animations.Values)
+                if (routine != null) StopCoroutine(routine);
+            _animations.Clear();
+            foreach (var pulse in _pulses)
+                if (pulse != null) pulse.SetActive(false);
+        }
 
         public static DivineCombatVfxRuntime EnsureInstance()
         {
@@ -92,7 +152,7 @@ namespace Source.Combat
             SpawnRadialImpactRays(target, coreColor, arcColor, rayCount: heavyExplosion ? 10 : 6, rayLength: heavyExplosion ? 4.4f : 2.5f, duration: duration * 0.82f);
             SpawnShockwaveDome(target, coreColor, maxRadius: heavyExplosion ? 3.8f : 2.1f, duration: duration * 0.95f);
 
-            EffekseerEffectHelper.Play(
+            PlayBurst(duration + 0.45f,
                 DivineAstraEffectName,
                 target,
                 uniformScale: heavyExplosion ? 1.15f : 0.75f,
@@ -162,7 +222,7 @@ namespace Source.Combat
         {
             EnsureMaterialsReady();
 
-            EffekseerEffectHelper.Play(
+            PlayBurst(duration + 0.2f,
                 BladeSlashEffectName,
                 center + facing * Vector3.forward * 0.55f,
                 facing,
@@ -181,7 +241,7 @@ namespace Source.Combat
             EnsureMaterialsReady();
             Color flame = tintOverride ?? new Color(1.0f, 0.36f, 0.08f, 1f);
 
-            EffekseerEffectHelper.Play(
+            PlayBurst(0.85f,
                 InfernoSlamEffectName,
                 center + Vector3.up * 0.15f,
                 uniformScale: Mathf.Max(0.85f, radius * 0.32f),
@@ -198,7 +258,7 @@ namespace Source.Combat
             Color emeraldCore = new Color(0.42f, 1.0f, 0.62f, 1f);
             Color solarGold = new Color(1.0f, 0.88f, 0.28f, 1f);
 
-            EffekseerEffectHelper.Play(
+            PlayBurst(1.2f,
                 SuryaExplosionEffectName,
                 impactCenter,
                 uniformScale: 1.15f,
@@ -214,18 +274,33 @@ namespace Source.Combat
             SpawnRadialImpactRays(impactCenter, solarGold, emeraldCore, rayCount: 14, rayLength: radius * 1.2f, duration: 0.34f);
         }
 
-        public void SpawnMandalaPulse(Vector3 worldPos, Color tint, float maxScale = 3.1f, float duration = 0.65f)
+        public void SpawnMandalaPulse(Vector3 worldPos, Color tint, float maxScale = 3.1f, float duration = 0.65f, Transform follow = null)
         {
             EnsureMaterialsReady();
 
-            EffekseerEffectHelper.Play(
+            PlayBurst(duration,
                 AstralSigilEffectName,
                 worldPos + Vector3.up * 0.08f,
                 uniformScale: maxScale * 0.42f,
-                tint: tint);
+                tint: tint, follow: follow);
 
-            GameObject sigil = CreateMandalaQuad("VfxMandalaPulse", null, worldPos + Vector3.up * 0.06f, tint, maxScale * 0.4f);
-            StartCoroutine(AnimateMandalaPulseRoutine(sigil, tint, maxScale, duration));
+            GameObject sigil = null;
+            foreach (var pulse in _pulses)
+            {
+                if (pulse == null || pulse.activeSelf) continue;
+                sigil = pulse;
+                break;
+            }
+            if (sigil == null)
+            {
+                sigil = CreateMandalaQuad("VfxMandalaPulse", transform, Vector3.zero, tint, maxScale * 0.4f);
+                sigil.SetActive(false);
+                _pulses.Add(sigil);
+            }
+            sigil.transform.SetPositionAndRotation(worldPos + Vector3.up * 0.06f, Quaternion.Euler(90f, 0f, 0f));
+            sigil.transform.localScale = Vector3.one * (maxScale * 0.4f);
+            sigil.SetActive(true);
+            _animations[sigil] = StartCoroutine(AnimateMandalaPulseRoutine(sigil, tint, maxScale, duration, follow));
         }
 
         public GameObject CreateMandalaRingObject(string objectName, Transform parent, Vector3 localPos, Color tint, float scale = 2.4f)
@@ -455,13 +530,14 @@ namespace Source.Combat
             if (arcObj != null) Destroy(arcObj);
         }
 
-        private static IEnumerator AnimateMandalaPulseRoutine(GameObject sigil, Color tint, float maxScale, float duration)
+        private static IEnumerator AnimateMandalaPulseRoutine(GameObject sigil, Color tint, float maxScale, float duration, Transform follow)
         {
             Renderer rend = sigil.GetComponent<Renderer>();
             float elapsed = 0f;
             float angle = 0f;
-            while (elapsed < duration && sigil != null)
+            while (elapsed < duration && sigil != null && sigil.activeSelf && CanDisplay(follow))
             {
+                if (follow != null) sigil.transform.position = follow.position + Vector3.up * 0.06f;
                 float dt = Time.unscaledDeltaTime;
                 elapsed += dt;
                 angle += dt * 160f;
@@ -479,7 +555,7 @@ namespace Source.Combat
                 }
                 yield return null;
             }
-            if (sigil != null) Destroy(sigil);
+            if (sigil != null) sigil.SetActive(false);
         }
 
         private void EnsureMaterialsReady()

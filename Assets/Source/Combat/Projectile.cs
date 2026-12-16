@@ -40,6 +40,14 @@ namespace Source.Combat
         private bool _isEmpoweredAstra;
         private bool _isSpecialSuryaArrow;
         private EffekseerHandle _trailHandle;
+        private bool _hasTrail;
+
+        private void StopTrail()
+        {
+            if (_hasTrail && EffekseerSystem.IsValid && _trailHandle.exists)
+                _trailHandle.Stop();
+            _hasTrail = false;
+        }
         private TrailRenderer _trailRenderer;
 
         private void Awake()
@@ -97,7 +105,7 @@ namespace Source.Combat
                 transform.position = nextPos;
             }
 
-            if (_trailHandle.exists)
+            if (_hasTrail && _trailHandle.exists)
             {
                 _trailHandle.SetLocation(nextPos);
                 _trailHandle.SetRotation(transform.rotation);
@@ -106,7 +114,7 @@ namespace Source.Combat
 
         private void OnDisable()
         {
-            EffekseerEffectHelper.StopGracefully(ref _trailHandle);
+            StopTrail();
         }
 
         public void SetPool(ProjectilePool projectilePoolComponent)
@@ -144,8 +152,8 @@ namespace Source.Combat
 
             ConfigureVisualTrail(isEnemyBolt, isEmpoweredAstra, isSpecialSuryaArrow);
 
-            EffekseerEffectHelper.StopGracefully(ref _trailHandle);
-            _trailHandle = EffekseerEffectHelper.Play(
+            StopTrail();
+            _hasTrail = EffekseerEffectHelper.TryPlay(out _trailHandle,
                 ArrowTrailEffectName,
                 transform.position,
                 transform.rotation,
@@ -159,7 +167,7 @@ namespace Source.Combat
 
         public void ResetForPool()
         {
-            EffekseerEffectHelper.StopGracefully(ref _trailHandle);
+            StopTrail();
             _pendingTarget = null;
             _ownerTransform = null;
             _isInitialized = false;
@@ -249,7 +257,7 @@ namespace Source.Combat
         {
             _pendingTarget = target;
             _pendingPoint = point;
-            EffekseerEffectHelper.StopGracefully(ref _trailHandle);
+            StopTrail();
             _trailRenderer.Clear();
             _rigidbodyComponent.interpolation = RigidbodyInterpolation.None;
         }
@@ -298,7 +306,7 @@ namespace Source.Combat
             }
 
             RaiseProjectileImpacted(impactPosition);
-            EffekseerEffectHelper.StopGracefully(ref _trailHandle);
+            StopTrail();
             ReturnToPool();
         }
 

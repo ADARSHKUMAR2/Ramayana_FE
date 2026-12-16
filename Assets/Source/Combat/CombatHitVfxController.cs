@@ -158,12 +158,12 @@ namespace Source.Combat
         {
             TriggeredProjectileVfxCount++;
 
-            EffekseerHandle handle = EffekseerEffectHelper.Play(
+            bool played = DivineCombatVfxRuntime.Instance.PlayBurst(0.65f,
                 ArrowImpactEffectName,
                 impactPosition,
                 uniformScale: 0.9f);
 
-            if (!handle.exists)
+            if (!played)
             {
                 SpawnSparkBurst(
                     impactPosition,
@@ -196,13 +196,13 @@ namespace Source.Combat
                 ? new Color(1.0f, 0.22f, 0.18f, 1f)
                 : new Color(1.0f, 0.38f, 0.22f, 1f);
 
-            EffekseerHandle handle = EffekseerEffectHelper.Play(
+            bool played = DivineCombatVfxRuntime.Instance.PlayBurst(0.75f,
                 CombatHitSparkEffectName,
                 hitCenter,
                 uniformScale: isPlayer ? 0.95f : (damage >= 35f ? 1.45f : 1.15f),
                 tint: isPlayer ? burstColor : Color.white);
 
-            if (!handle.exists)
+            if (!played)
             {
                 SpawnSparkBurst(hitCenter, burstColor, particleCount: 28, speed: 5.2f, size: 0.19f, lifetime: 0.55f, radius: 0.28f);
                 SpawnExpandingRing(hitCenter, burstColor, maxScale: isPlayer ? 1.85f : 2.15f, duration: 0.26f);
@@ -247,13 +247,13 @@ namespace Source.Combat
                 ? new Color(0.95f, 0.25f, 0.18f, 1f)
                 : new Color(1.0f, 0.62f, 0.18f, 1f);
 
-            EffekseerHandle handle = EffekseerEffectHelper.Play(
+            bool played = DivineCombatVfxRuntime.Instance.PlayBurst(1.5f,
                 CombatDefeatBurstEffectName,
                 burstPos,
                 uniformScale: 1.35f,
                 tint: isPlayer ? color : Color.white);
 
-            if (!handle.exists)
+            if (!played)
             {
                 SpawnSparkBurst(burstPos, color, particleCount: 44, speed: 6.2f, size: 0.24f, lifetime: 0.90f, radius: 0.45f);
                 SpawnExpandingRing(burstPos, color, maxScale: 3.1f, duration: 0.42f);

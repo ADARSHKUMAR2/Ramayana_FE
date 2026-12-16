@@ -56,6 +56,10 @@ namespace Source.Combat
 
         private void OnDisable()
         {
+            _suryaDrawTimer = _astraPoseTimer = _mandalaAlpha = _recoilWeight = 0f;
+            if (_mandalaObj != null) _mandalaObj.SetActive(false);
+            if (_suryaPortalObj != null) _suryaPortalObj.SetActive(false);
+            if (_bowGlowLight != null) _bowGlowLight.intensity = 0f;
             PlayerCombat.OnArrowFired -= HandleArrowFired;
             PlayerCombat.OnDivineAstraTriggered -= HandleDivineAstraTriggered;
             PlayerCombat.OnSpecialArrowCharging -= HandleSpecialArrowCharging;
@@ -138,7 +142,7 @@ namespace Source.Combat
                 transform.position,
                 new Color(0.38f, 0.90f, 1.0f, 1f),
                 maxScale: 3.4f,
-                duration: 0.58f);
+                duration: 0.58f, follow: transform);
         }
 
         private void HandleArrowFired()
@@ -159,7 +163,7 @@ namespace Source.Combat
                 transform.position,
                 new Color(0.45f, 1.0f, 0.60f, 1f),
                 maxScale: 2.9f,
-                duration: 0.45f);
+                duration: 0.45f, follow: transform);
         }
 
         private void HandleSpecialArrowFired()
