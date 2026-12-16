@@ -10,9 +10,14 @@
 			],
 			"invocations": [
 				{
-					"at": "2026-12-16T06:24:56.395Z",
+					"at": "2026-12-16T11:32:10.404Z",
 					"ok": true,
 					"entryPath": "tool"
+				},
+				{
+					"at": "2026-12-16T06:24:56.395Z",
+					"entryPath": "tool",
+					"ok": true
 				},
 				{
 					"at": "2026-12-15T09:47:51.622Z",
@@ -25,15 +30,15 @@
 					"ok": true
 				}
 			],
-			"invocationCount": 3,
+			"invocationCount": 4,
 			"firstUsedAt": "2026-12-11T06:36:21.615Z",
-			"lastUsedAt": "2026-12-16T06:24:56.395Z",
+			"lastUsedAt": "2026-12-16T11:32:10.404Z",
 			"detection": "heuristic",
 			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/using-unity-75558fbf.md",
-			"commitHash": "b007f7dfe944a4edbe3a5a7c8a2e7d656c288146",
-			"contentHashAtCommit": "796314c09955460c64b5bc36951c505f46c931799ddc65fa4350655278701b86",
+			"commitHash": "7af2712a8f8bb7579467277f737444d67ed51569",
+			"contentHashAtCommit": "7613e13e9b3cdcaf8f3aeec0be14ca9e563c9103ae7d3145f404d9a77b3fbbc0",
 			"archivedTotals": {
-				"invocationCount": 3
+				"invocationCount": 4
 			}
 		},
 		"codex:create-game-assets": {
@@ -249,6 +254,30 @@
 			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/camera-systems-64090c27.md",
 			"commitHash": "4ea2ca6c07cd721e242de38fa478c59ed6d3d8fc",
 			"contentHashAtCommit": "7a532071d3620b7f2a91cfc73e1e37a3210a0c4653c8295ffa88b3c5e24ef165",
+			"archivedTotals": {
+				"invocationCount": 1
+			}
+		},
+		"codex:game-docs": {
+			"source": "codex",
+			"skill": "game-docs",
+			"entryPaths": [
+				"tool"
+			],
+			"invocations": [
+				{
+					"at": "2026-12-16T11:31:00.941Z",
+					"ok": true,
+					"entryPath": "tool"
+				}
+			],
+			"invocationCount": 1,
+			"firstUsedAt": "2026-12-16T11:31:00.941Z",
+			"lastUsedAt": "2026-12-16T11:31:00.941Z",
+			"detection": "heuristic",
+			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/game-docs-0bcebc93.md",
+			"commitHash": "7af2712a8f8bb7579467277f737444d67ed51569",
+			"contentHashAtCommit": "5763b5918b438596939cf3a271d7e24baded61b97b96a5a31a441603499ca29b",
 			"archivedTotals": {
 				"invocationCount": 1
 			}

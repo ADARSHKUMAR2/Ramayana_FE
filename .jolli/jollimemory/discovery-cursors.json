@@ -3,10 +3,10 @@
 	"cursors": {
 		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl": {
 			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl",
-			"lineNumber": 13598,
-			"updatedAt": "2026-12-16T11:13:16.160Z",
+			"lineNumber": 14156,
+			"updatedAt": "2026-12-16T12:10:15.898Z",
 			"extractors": {
-				"skills": 13598
+				"skills": 14156
 			}
 		},
 		"/Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-23-43-01a263aa-2028-7350-8a95-81f5f4955f12.jsonl": {
@@ -272,6 +272,14 @@
 			"updatedAt": "2026-12-16T11:13:16.744Z",
 			"extractors": {
 				"skills": 3
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T17-02-30-01a27ea0-15c0-7480-97f4-562955350721.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T17-02-30-01a27ea0-15c0-7480-97f4-562955350721.jsonl",
+			"lineNumber": 201,
+			"updatedAt": "2026-12-16T12:10:16.162Z",
+			"extractors": {
+				"skills": 201
 			}
 		}
 	}

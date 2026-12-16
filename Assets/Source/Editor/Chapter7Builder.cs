@@ -124,19 +124,8 @@ namespace Source.Editor
                 t.localScale=new Vector3(21,i==0?48:20+i%5*5,21);
                 if(i==0)c.peak=t;
             }
-            c.shiva=Actor("Prefabs/Characters/SageVishvamitra_Character.prefab","Mahadeva",Vector3.forward*4,arena);
+            c.shiva=Actor("Prefabs/Characters/Mahadeva_Shiva.prefab","Mahadeva",Vector3.forward*4,arena);
             c.shiva.rotation=Quaternion.Euler(0,180,0);
-            c.shiva.localScale=Vector3.one*1.35f;
-            Tint(c.shiva,new Color(.35f,.8f,1.65f));
-            var halo=Ring(c.shiva,"Moon halo",Color.cyan,.63f,light).transform;
-            halo.localPosition=new Vector3(0,1.72f,-.35f);
-            halo.localRotation=Quaternion.Euler(90,0,0);
-            var crescent=Ring(c.shiva,"Crescent",Color.white,.16f,light);
-            crescent.loop=false;
-            crescent.positionCount=55;
-            crescent.widthMultiplier=.045f;
-            crescent.transform.localPosition=new Vector3(.18f,2.25f,.1f);
-            crescent.transform.localRotation=Quaternion.Euler(90,80,0);
             for(int i=0;i<12;i++)
             {
                 var pos=Quaternion.Euler(0,i*30,0)*Vector3.forward*16;
@@ -280,10 +269,7 @@ namespace Source.Editor
                 c.sita=Actor("Prefabs/Characters/Sita_Character.prefab","Sita aboard Pushpak",Vector3.zero);
                 c.hero=Actor("Prefabs/Enemies/Ravana_Boss.prefab","Dashanan",Vector3.zero).GetComponent<RavanaAnimationDriver>();
                 c.sword=c.hero.GetComponentsInChildren<Transform>(true).First(t=>t.name=="SwordHandSocket").GetChild(0);
-                c.brother=Actor("Prefabs/Characters/Lakshmana_Character.prefab","Vibhishana",new Vector3(175,3.6f,41));
-                foreach(var t in c.brother.GetComponentsInChildren<Transform>(true))
-                    if(t.name.StartsWith("Lakshmana_Bow")||t.name.StartsWith("Lakshmana_Quiver")) t.gameObject.SetActive(false);
-                Tint(c.brother,new Color(.46f,1,.82f));
+                c.brother=Actor("Prefabs/Characters/Vibhishana_Character.prefab","Vibhishana",new Vector3(175,3.6f,41));
                 c.rama=Actor("Prefabs/Player/Rama_Character.prefab","Rama on the southern trail",new Vector3(300,0,0));
                 c.rama.rotation=Quaternion.Euler(0,180,0);
                 Part(null,"Southern trail",PrimitiveType.Cylinder,new Vector3(300,-1,0),new Vector3(48,1,48),Load<Material>("Assets/Art/Materials/Chapter5Forest/Ch5_ClearingEarth.mat"));
