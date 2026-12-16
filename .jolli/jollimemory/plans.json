@@ -10,9 +10,14 @@
 			],
 			"invocations": [
 				{
-					"at": "2026-12-15T09:47:51.622Z",
+					"at": "2026-12-16T06:24:56.395Z",
 					"ok": true,
 					"entryPath": "tool"
+				},
+				{
+					"at": "2026-12-15T09:47:51.622Z",
+					"entryPath": "tool",
+					"ok": true
 				},
 				{
 					"at": "2026-12-11T06:36:21.615Z",
@@ -20,15 +25,15 @@
 					"ok": true
 				}
 			],
-			"invocationCount": 2,
+			"invocationCount": 3,
 			"firstUsedAt": "2026-12-11T06:36:21.615Z",
-			"lastUsedAt": "2026-12-15T09:47:51.622Z",
+			"lastUsedAt": "2026-12-16T06:24:56.395Z",
 			"detection": "heuristic",
 			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/using-unity-75558fbf.md",
-			"commitHash": "2a846dc24d0a62c2c3d1d3a43c8c48840543c139",
-			"contentHashAtCommit": "0e87b9e5df56b811641cd6ceea42f011be1da06998b4d83a472d53650d1acab4",
+			"commitHash": "b007f7dfe944a4edbe3a5a7c8a2e7d656c288146",
+			"contentHashAtCommit": "796314c09955460c64b5bc36951c505f46c931799ddc65fa4350655278701b86",
 			"archivedTotals": {
-				"invocationCount": 2
+				"invocationCount": 3
 			}
 		},
 		"codex:create-game-assets": {
@@ -39,20 +44,25 @@
 			],
 			"invocations": [
 				{
-					"at": "2026-12-15T09:47:51.622Z",
+					"at": "2026-12-16T06:57:38.030Z",
 					"ok": true,
 					"entryPath": "tool"
+				},
+				{
+					"at": "2026-12-15T09:47:51.622Z",
+					"entryPath": "tool",
+					"ok": true
 				}
 			],
-			"invocationCount": 1,
+			"invocationCount": 2,
 			"firstUsedAt": "2026-12-15T09:47:51.622Z",
-			"lastUsedAt": "2026-12-15T09:47:51.622Z",
+			"lastUsedAt": "2026-12-16T06:57:38.030Z",
 			"detection": "heuristic",
 			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/create-game-assets-0de0d29f.md",
-			"commitHash": "2a846dc24d0a62c2c3d1d3a43c8c48840543c139",
-			"contentHashAtCommit": "871fa2418a69b617b178ab47dc4f9bdd3ef759418e305d7e1730d3806aa9e86a",
+			"commitHash": "b007f7dfe944a4edbe3a5a7c8a2e7d656c288146",
+			"contentHashAtCommit": "a13d9f5f9242f2b2df51dc37ace5d1c6a2e62c1f336304766825d355c70d4763",
 			"archivedTotals": {
-				"invocationCount": 1
+				"invocationCount": 2
 			}
 		},
 		"codex:visualize": {
@@ -111,20 +121,25 @@
 			],
 			"invocations": [
 				{
-					"at": "2026-12-15T14:55:34.462Z",
+					"at": "2026-12-16T08:30:25.130Z",
 					"ok": true,
 					"entryPath": "tool"
+				},
+				{
+					"at": "2026-12-15T14:55:34.462Z",
+					"entryPath": "tool",
+					"ok": true
 				}
 			],
-			"invocationCount": 1,
+			"invocationCount": 2,
 			"firstUsedAt": "2026-12-15T14:55:34.462Z",
-			"lastUsedAt": "2026-12-15T14:55:34.462Z",
+			"lastUsedAt": "2026-12-16T08:30:25.130Z",
 			"detection": "heuristic",
 			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/unity-animation-30f7db44.md",
-			"commitHash": "190c846446c444b1bd9cc49de0c80007f553c549",
-			"contentHashAtCommit": "f95a78d6049ef3d058d312af533887eebe3062d83851b784745a7046faee159a",
+			"commitHash": "b007f7dfe944a4edbe3a5a7c8a2e7d656c288146",
+			"contentHashAtCommit": "ff0ed1f3241e3cb28eddd7707bc8388bab15c8e7978d47e6ea2b3c91c80d09db",
 			"archivedTotals": {
-				"invocationCount": 1
+				"invocationCount": 2
 			}
 		},
 		"codex:game-ui-ux": {
@@ -171,6 +186,30 @@
 			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/unity-csharp-scripting-83697a7f.md",
 			"commitHash": "5965ee3807a8b805b60d878d1bf224959f9a6358",
 			"contentHashAtCommit": "eac2079b1fe3462a3c03518e10ff83cbd8f01f680c310b3dcfec1af9cca865b8",
+			"archivedTotals": {
+				"invocationCount": 1
+			}
+		},
+		"codex:router": {
+			"source": "codex",
+			"skill": "router",
+			"entryPaths": [
+				"tool"
+			],
+			"invocations": [
+				{
+					"at": "2026-12-16T08:30:25.130Z",
+					"ok": true,
+					"entryPath": "tool"
+				}
+			],
+			"invocationCount": 1,
+			"firstUsedAt": "2026-12-16T08:30:25.130Z",
+			"lastUsedAt": "2026-12-16T08:30:25.130Z",
+			"detection": "heuristic",
+			"sourcePath": "/Users/adarsh/Ramayana_FE/.jolli/jollimemory/skills/codex/router-74c95604.md",
+			"commitHash": "b007f7dfe944a4edbe3a5a7c8a2e7d656c288146",
+			"contentHashAtCommit": "e5d7eb684be9592c9b21ca3b281a51083b19f54d3c0300f3e1fff1559685a30a",
 			"archivedTotals": {
 				"invocationCount": 1
 			}

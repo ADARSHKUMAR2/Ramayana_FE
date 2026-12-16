@@ -11,7 +11,7 @@ namespace Source.UI
     public class Chapter6DeceptionController : MonoBehaviour
     {
         public QuestManager quest;
-        public Transform rama, sita, lakshmana, deer, ravana, jatayu;
+        public Transform rama, sita, lakshmana, deer, ravana, ravanaSage, jatayu;
         public Transform pushpakVimana;
         public Transform[] route;
         public Transform[] legs;
@@ -72,6 +72,7 @@ namespace Source.UI
             }
             deerHealth.IsInvulnerable = true;
             ravana.gameObject.SetActive(false);
+            if (ravanaSage != null) ravanaSage.gameObject.SetActive(false);
             captionPanel.gameObject.SetActive(false);
             yield return null;
             started = true;
@@ -245,18 +246,393 @@ namespace Source.UI
             BeginFilm();
             yield return Shot(deer, "MARICHA'S DECEPTION\nThe golden illusion fades. Maricha cries out in Rama's voice, calling for Sita and Lakshmana.", new Vector3(3, 2, -4));
             deer.gameObject.SetActive(false);
-            yield return Shot(lakshmana, "A CRY IN THE FOREST\nAlarmed by the cry, Sita urges Lakshmana to find Rama. He reluctantly leaves the hermitage.", new Vector3(3, 2, -4));
-            lakshmana.gameObject.SetActive(false);
-            ravana.position = sita.position + Vector3.forward * 2.5f;
-            ravana.LookAt(sita.position); ravana.gameObject.SetActive(true);
-            yield return Shot(sita, "THE ABDUCTION\nRavana approaches in an ascetic's disguise, then reveals himself. Sita refuses him. He carries her away toward the south.", new Vector3(5, 2, -5));
+
+            Vector3 sitaOrigin = sita.position;
+            const float rekhaRadius = 2.65f;
+
+            // 1. Lakshmana draws the sacred Lakshmana Rekha circle around Sita before departing
+            LineRenderer rekhaLine = null;
+            GameObject rekhaObj = null;
+            yield return DrawLakshmanaRekhaSequence(sitaOrigin, rekhaRadius, (obj, line) =>
+            {
+                rekhaObj = obj;
+                rekhaLine = line;
+            });
+
+            // 2. Ravana approaches disguised as a Sage from the southern clearing (away from the hut) and converses with Goddess Sita
+            Vector3 sageStopPos = sitaOrigin + Vector3.back * (rekhaRadius + 0.85f);
+            yield return SageRavanaConversationSequence(sitaOrigin, sageStopPos, rekhaRadius);
+
+            // 3. Goddess Sita steps out of the Lakshmana Rekha, shattering the protective ward
+            yield return SitaStepsOutOfRekhaSequence(sitaOrigin, sageStopPos, rekhaRadius, rekhaObj, rekhaLine);
+
+            // 4. Sudden dark-lightning transformation from Sage disguise into the true 10-headed Ravana
+            yield return RavanaRevealTransformationSequence(sageStopPos);
+
+            // 5. Pushpaka Vimana flying sequence & Jatayu's stand
             yield return Flight();
-            sita.gameObject.SetActive(false); ravana.gameObject.SetActive(false);
+            sita.gameObject.SetActive(false);
+            ravana.gameObject.SetActive(false);
             yield return Shot(jatayu, "JATAYU'S STAND\nThe aged king of birds intercepts Ravana and fights to protect Sita. Wounded, he falls beside the forest trail.", new Vector3(4, 2, -4));
             EndFilm();
             quest.CompleteObjective(QuestObjectiveId.WitnessSitaAbduction);
             lakshmana.position = rama.position + rama.right * 2;
             lakshmana.gameObject.SetActive(true);
+        }
+
+        private IEnumerator DrawLakshmanaRekhaSequence(
+            Vector3 sitaOrigin,
+            float radius,
+            System.Action<GameObject, LineRenderer> onCreated)
+        {
+            caption.text = "A CRY IN THE FOREST & THE LAKSHMANA REKHA\nAlarmed by Maricha's cry, Sita urges Lakshmana to aid Rama. Before leaving, he draws a sacred ring of dharma fire around her.";
+
+            Animator lakshAnim = lakshmana != null ? lakshmana.GetComponent<Animator>() : null;
+            Animator sitaAnim = sita != null ? sita.GetComponent<Animator>() : null;
+
+            GameObject rekhaObj = new GameObject("LakshmanaRekha_Ring");
+            LineRenderer rekhaLine = DivineCombatVfxRuntime.Instance.CreateGlowingBeamLine(
+                rekhaObj,
+                0.22f,
+                new Color(1.0f, 0.84f, 0.25f, 0.95f),
+                new Color(1.0f, 0.48f, 0.10f, 0.95f));
+            rekhaLine.positionCount = 2;
+            onCreated?.Invoke(rekhaObj, rekhaLine);
+
+            GameObject tipLightGo = new GameObject("RekhaDrawLight");
+            tipLightGo.transform.SetParent(rekhaObj.transform, false);
+            Light tipLight = tipLightGo.AddComponent<Light>();
+            tipLight.type = LightType.Point;
+            tipLight.color = new Color(1.0f, 0.72f, 0.18f, 1f);
+            tipLight.range = 6.5f;
+            tipLight.intensity = 4.5f;
+            tipLight.shadows = LightShadows.None;
+
+            Vector3 startEdge = sitaOrigin + Vector3.right * radius;
+            if (lakshmana != null)
+            {
+                Vector3 approachStart = lakshmana.position;
+                SetAnimBool(lakshAnim, "IsNamaste", false);
+                SetAnimFloat(lakshAnim, "MoveSpeed", 0.55f);
+
+                float approachDur = 0.75f;
+                for (float e = 0f; e < approachDur; e += Time.unscaledDeltaTime)
+                {
+                    float u = Mathf.Clamp01(e / approachDur);
+                    Vector3 nextPos = Vector3.Lerp(approachStart, startEdge, Mathf.SmoothStep(0f, 1f, u));
+                    FaceHorizontal(lakshmana, nextPos - lakshmana.position);
+                    lakshmana.position = nextPos;
+                    FrameCamera(sitaOrigin + Vector3.up * 1.1f, new Vector3(4.5f, 3.2f, -4.8f));
+                    yield return null;
+                }
+            }
+
+            // Orbit 360 degrees around Sita while tracing the glowing Rekha circle
+            const int totalSegments = 64;
+            float drawDur = 3.2f;
+            for (float e = 0f; e < drawDur; e += Time.unscaledDeltaTime)
+            {
+                float u = Mathf.Clamp01(e / drawDur);
+                float currentAngle = u * Mathf.PI * 2f;
+
+                int count = Mathf.Clamp(Mathf.CeilToInt(u * totalSegments) + 1, 2, totalSegments + 1);
+                rekhaLine.positionCount = count;
+                for (int i = 0; i < count; i++)
+                {
+                    float a = (i / (float)totalSegments) * Mathf.PI * 2f;
+                    if (i == count - 1) a = currentAngle;
+                    rekhaLine.SetPosition(i, sitaOrigin + new Vector3(Mathf.Cos(a) * radius, 0.08f, Mathf.Sin(a) * radius));
+                }
+
+                Vector3 ringPos = sitaOrigin + new Vector3(Mathf.Cos(currentAngle) * radius, 0f, Mathf.Sin(currentAngle) * radius);
+                tipLightGo.transform.position = ringPos + Vector3.up * 0.45f;
+
+                if (lakshmana != null)
+                {
+                    Vector3 tangent = new Vector3(-Mathf.Sin(currentAngle), 0f, Mathf.Cos(currentAngle));
+                    lakshmana.position = ringPos;
+                    FaceHorizontal(lakshmana, tangent);
+                }
+                if (sita != null && lakshmana != null)
+                {
+                    FaceHorizontal(sita, lakshmana.position - sita.position);
+                }
+
+                Vector3 camOffset = new Vector3(Mathf.Cos(currentAngle * 0.5f + 0.8f) * 5.2f, 3.8f, Mathf.Sin(currentAngle * 0.5f + 0.8f) * 5.2f);
+                FrameCamera(sitaOrigin + Vector3.up * 0.9f, camOffset);
+                yield return null;
+            }
+
+            rekhaLine.loop = true;
+            tipLight.intensity = 2.2f;
+            tipLightGo.transform.position = sitaOrigin + Vector3.up * 1.1f;
+
+            // Lakshmana bows in Namaste and runs into the forest
+            if (lakshmana != null)
+            {
+                SetAnimFloat(lakshAnim, "MoveSpeed", 0f);
+                SetAnimBool(lakshAnim, "IsNamaste", true);
+                FaceHorizontal(lakshmana, sitaOrigin - lakshmana.position);
+                SetAnimFloat(sitaAnim, "MoveSpeed", 0f);
+
+                for (float e = 0f; e < 0.75f; e += Time.unscaledDeltaTime)
+                {
+                    FrameCamera(Vector3.Lerp(sitaOrigin, lakshmana.position, 0.5f) + Vector3.up * 1.15f, new Vector3(3.6f, 1.9f, -3.8f));
+                    yield return null;
+                }
+
+                SetAnimBool(lakshAnim, "IsNamaste", false);
+                SetAnimFloat(lakshAnim, "MoveSpeed", 1.0f);
+                Vector3 departFrom = lakshmana.position;
+                Vector3 departTo = departFrom + new Vector3(4.5f, 0f, -9.5f);
+                FaceHorizontal(lakshmana, departTo - departFrom);
+                for (float e = 0f; e < 1.1f; e += Time.unscaledDeltaTime)
+                {
+                    lakshmana.position = Vector3.Lerp(departFrom, departTo, e / 1.1f);
+                    FrameCamera(sitaOrigin + Vector3.up * 1.2f, new Vector3(4.2f, 2.2f, -4.8f));
+                    yield return null;
+                }
+                SetAnimFloat(lakshAnim, "MoveSpeed", 0f);
+                lakshmana.gameObject.SetActive(false);
+            }
+        }
+
+        private IEnumerator SageRavanaConversationSequence(Vector3 sitaOrigin, Vector3 sageStopPos, float rekhaRadius)
+        {
+            if (ravanaSage == null)
+            {
+                yield break;
+            }
+
+            Vector3 sageStartPos = sitaOrigin + Vector3.back * (rekhaRadius + 5.2f);
+            ravanaSage.position = sageStartPos;
+            FaceHorizontal(ravanaSage, sitaOrigin - sageStartPos);
+            ravanaSage.gameObject.SetActive(true);
+
+            // Sage approaches up to just outside the Rekha boundary
+            caption.text = "THE ASCETIC AT THE THRESHOLD\nDisguised as a wandering mendicant, Ravana approaches the hermitage—unable to cross the glowing Lakshmana Rekha.";
+            float walkDur = 2.0f;
+            for (float e = 0f; e < walkDur; e += Time.unscaledDeltaTime)
+            {
+                float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(e / walkDur));
+                ravanaSage.position = Vector3.Lerp(sageStartPos, sageStopPos, u);
+                FaceHorizontal(ravanaSage, sitaOrigin - ravanaSage.position);
+                if (sita != null) FaceHorizontal(sita, ravanaSage.position - sita.position);
+                FrameCamera(Vector3.Lerp(sitaOrigin, ravanaSage.position, 0.55f) + Vector3.up * 1.2f, new Vector3(4.4f, 1.9f, -2.2f));
+                yield return null;
+            }
+
+            // Beat 1: Sage Ravana speaks, convincing Sita to step outside for alms
+            caption.text = "RAVANA IN DISGUISE\n'Noble lady, a sage's vow forbids crossing drawn lines. Step forth beyond the ring to bestow your alms.'";
+            Quaternion sageBaseRot = ravanaSage.rotation;
+            for (float e = 0f; e < 2.6f; e += Time.unscaledDeltaTime)
+            {
+                float talkNod = Mathf.Sin(e * 6.5f) * 4.5f;
+                ravanaSage.rotation = sageBaseRot * Quaternion.Euler(talkNod, 0f, 0f);
+                Vector3 focus = ravanaSage.position + Vector3.up * 1.42f;
+                FrameCamera(focus, new Vector3(1.6f, 0.35f, -2.6f));
+                yield return null;
+            }
+            ravanaSage.rotation = sageBaseRot;
+
+            // Beat 2: Goddess Sita responds with compassion
+            caption.text = "SITA'S COMPASSION\nMoved by dharma and hospitality, Sita resolves to offer alms to the revered ascetic.";
+            Animator sitaAnim = sita != null ? sita.GetComponent<Animator>() : null;
+            SetAnimInt(sitaAnim, "PoseState", 1); // Namaste
+            for (float e = 0f; e < 2.1f; e += Time.unscaledDeltaTime)
+            {
+                FrameCamera(sita.position + Vector3.up * 1.35f, new Vector3(-1.8f, 0.45f, 2.5f));
+                yield return null;
+            }
+            SetAnimInt(sitaAnim, "PoseState", 0);
+        }
+
+        private IEnumerator SitaStepsOutOfRekhaSequence(
+            Vector3 sitaOrigin,
+            Vector3 sageStopPos,
+            float rekhaRadius,
+            GameObject rekhaObj,
+            LineRenderer rekhaLine)
+        {
+            caption.text = "THE FATAL STEP\nSita steps across the sacred Lakshmana Rekha—and the protective ward shatters!";
+
+            Animator sitaAnim = sita != null ? sita.GetComponent<Animator>() : null;
+            Vector3 startPos = sita != null ? sita.position : sitaOrigin;
+            Vector3 dirToSage = (sageStopPos - startPos);
+            dirToSage.y = 0f;
+            if (dirToSage.sqrMagnitude < 0.001f) dirToSage = Vector3.forward;
+            dirToSage.Normalize();
+
+            Vector3 stepOutTarget = sitaOrigin + dirToSage * (rekhaRadius + 0.45f);
+            bool shattered = false;
+
+            SetAnimFloat(sitaAnim, "MoveSpeed", 0.45f);
+            float walkDur = 2.0f;
+            for (float e = 0f; e < walkDur; e += Time.unscaledDeltaTime)
+            {
+                float u = Mathf.Clamp01(e / walkDur);
+                if (sita != null)
+                {
+                    sita.position = Vector3.Lerp(startPos, stepOutTarget, Mathf.SmoothStep(0f, 1f, u));
+                    FaceHorizontal(sita, dirToSage);
+
+                    if (!shattered && Vector3.Distance(sita.position, sitaOrigin) >= rekhaRadius - 0.05f)
+                    {
+                        shattered = true;
+                        DivineCombatVfxRuntime.Instance.SpawnInfernoBurst(
+                            sita.position,
+                            3.2f,
+                            new Color(1.0f, 0.35f, 0.12f, 1f));
+                        if (rekhaLine != null)
+                        {
+                            rekhaLine.startColor = new Color(1.0f, 0.22f, 0.08f, 0.9f);
+                            rekhaLine.endColor = new Color(1.0f, 0.15f, 0.05f, 0.2f);
+                        }
+                    }
+                }
+
+                if (shattered && rekhaObj != null)
+                {
+                    rekhaObj.transform.localScale = Vector3.Lerp(rekhaObj.transform.localScale, Vector3.one * 1.25f, Time.unscaledDeltaTime * 5f);
+                }
+
+                FrameCamera((sita != null ? sita.position : sitaOrigin) + Vector3.up * 0.75f, new Vector3(3.1f, 1.35f, -1.8f));
+                yield return null;
+            }
+
+            SetAnimFloat(sitaAnim, "MoveSpeed", 0f);
+            if (rekhaObj != null) Destroy(rekhaObj);
+        }
+
+        private IEnumerator RavanaRevealTransformationSequence(Vector3 sagePos)
+        {
+            caption.text = "RAVANA REVEALED!\nThe ascetic's disguise shatters in dark lightning—standing before Sita is Ravana, King of Lanka!";
+
+            Vector3 burstOrigin = sagePos + Vector3.up * 1.35f;
+            Quaternion sageRot = ravanaSage != null ? ravanaSage.rotation : Quaternion.LookRotation(sita.position - sagePos);
+
+            DivineCombatVfxRuntime.Instance.SpawnMandalaPulse(
+                sagePos,
+                new Color(0.95f, 0.18f, 0.72f, 1f),
+                maxScale: 4.5f,
+                duration: 0.80f);
+            DivineCombatVfxRuntime.Instance.SpawnLightningBeamStrike(
+                sagePos + Vector3.up * 16f,
+                burstOrigin,
+                new Color(0.95f, 0.20f, 0.78f, 1f),
+                new Color(1.0f, 0.45f, 0.12f, 1f),
+                beamWidth: 0.42f,
+                duration: 0.62f,
+                withSkyBolt: true,
+                heavyExplosion: true);
+            DivineCombatVfxRuntime.Instance.SpawnInfernoBurst(
+                sagePos,
+                4.2f,
+                new Color(0.95f, 0.22f, 0.14f, 1f));
+
+            // Brief flash build-up before swapping Sage -> Ravana_Boss
+            for (float e = 0f; e < 0.24f; e += Time.unscaledDeltaTime)
+            {
+                FrameCamera(burstOrigin, new Vector3(3.6f, 1.5f, -3.4f));
+                yield return null;
+            }
+
+            if (ravanaSage != null) ravanaSage.gameObject.SetActive(false);
+
+            ravana.SetPositionAndRotation(sagePos, sageRot);
+            FaceHorizontal(ravana, sita.position - ravana.position);
+            ravana.gameObject.SetActive(true);
+
+            Animator ravanaAnim = ravana.GetComponent<Animator>();
+            SetAnimBool(ravanaAnim, "IsTenHeads", true);
+            TriggerAnim(ravanaAnim, "AttackMagic");
+
+            Animator sitaAnim = sita != null ? sita.GetComponent<Animator>() : null;
+            TriggerAnim(sitaAnim, "Hit");
+
+            Vector3 sitaBefore = sita.position;
+            Vector3 recoilBack = (sita.position - ravana.position);
+            recoilBack.y = 0f;
+            recoilBack = recoilBack.sqrMagnitude > 0.001f ? recoilBack.normalized : Vector3.back;
+            Vector3 sitaAfter = sitaBefore + recoilBack * 0.65f;
+
+            for (float e = 0f; e < 2.2f; e += Time.unscaledDeltaTime)
+            {
+                float u = Mathf.Clamp01(e / 0.55f);
+                if (sita != null) sita.position = Vector3.Lerp(sitaBefore, sitaAfter, u);
+                Vector3 focus = Vector3.Lerp(ravana.position + Vector3.up * 1.55f, sita.position + Vector3.up * 1.25f, 0.28f);
+                FrameCamera(focus, new Vector3(4.2f, 1.75f, -4.4f));
+                yield return null;
+            }
+        }
+
+        private void FrameCamera(Vector3 focus, Vector3 offset)
+        {
+            if (cam == null) return;
+            cam.transform.position = focus + offset;
+            cam.transform.LookAt(focus);
+        }
+
+        private static void FaceHorizontal(Transform actor, Vector3 dir)
+        {
+            if (actor == null) return;
+            dir.y = 0f;
+            if (dir.sqrMagnitude > 0.0001f)
+            {
+                actor.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
+            }
+        }
+
+        private static void SetAnimFloat(Animator anim, string param, float val)
+        {
+            if (anim == null) return;
+            foreach (var p in anim.parameters)
+            {
+                if (p.name == param && p.type == AnimatorControllerParameterType.Float)
+                {
+                    anim.SetFloat(param, val);
+                    return;
+                }
+            }
+        }
+
+        private static void SetAnimBool(Animator anim, string param, bool val)
+        {
+            if (anim == null) return;
+            foreach (var p in anim.parameters)
+            {
+                if (p.name == param && p.type == AnimatorControllerParameterType.Bool)
+                {
+                    anim.SetBool(param, val);
+                    return;
+                }
+            }
+        }
+
+        private static void SetAnimInt(Animator anim, string param, int val)
+        {
+            if (anim == null) return;
+            foreach (var p in anim.parameters)
+            {
+                if (p.name == param && p.type == AnimatorControllerParameterType.Int)
+                {
+                    anim.SetInteger(param, val);
+                    return;
+                }
+            }
+        }
+
+        private static void TriggerAnim(Animator anim, string param)
+        {
+            if (anim == null) return;
+            foreach (var p in anim.parameters)
+            {
+                if (p.name == param && p.type == AnimatorControllerParameterType.Trigger)
+                {
+                    anim.SetTrigger(param);
+                    return;
+                }
+            }
         }
 
 

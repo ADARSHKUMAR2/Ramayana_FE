@@ -60,6 +60,7 @@ namespace Source.Editor
             foreach (var b in ravana.GetComponentsInChildren<MonoBehaviour>()) b.enabled = false;
             foreach (var c in ravana.GetComponentsInChildren<Collider>()) c.enabled = false;
             ravana.gameObject.SetActive(false);
+            var ravanaSage = CreateSageDisguiseActor();
             var quest = Asset<QuestDefinition>("Assets/GameData/Story/Quests/QuestDefinition_Chapter6.asset");
             var qs = new SerializedObject(quest);
             Str(qs, "_questId", "ch6-golden-deception"); Str(qs, "_title", "The Golden Deception"); Str(qs, "_sceneName", "Chapter6_GoldenDeception");
@@ -75,7 +76,7 @@ namespace Source.Editor
             var campaign = AssetDatabase.LoadAssetAtPath<CampaignDefinition>("Assets/GameData/Story/Campaigns/RamayanaCampaign.asset");
             var cas = new SerializedObject(campaign); var chapters = cas.FindProperty("_chapters"); chapters.InsertArrayElementAtIndex(chapters.arraySize); chapters.GetArrayElementAtIndex(chapters.arraySize - 1).objectReferenceValue = chapter; cas.ApplyModifiedPropertiesWithoutUndo();
             var qm = Object.FindAnyObjectByType<QuestManager>(); Set(qm, "_questDefinition", quest);
-            var ctrl = new GameObject("Chapter6_Story").AddComponent<Chapter6DeceptionController>(); ctrl.quest = qm; ctrl.rama = rama; ctrl.sita = sita; ctrl.lakshmana = laksh; ctrl.ravana = ravana;
+            var ctrl = new GameObject("Chapter6_Story").AddComponent<Chapter6DeceptionController>(); ctrl.quest = qm; ctrl.rama = rama; ctrl.sita = sita; ctrl.lakshmana = laksh; ctrl.ravana = ravana; ctrl.ravanaSage = ravanaSage;
             InstallPushpakaVimana(ctrl, scene);
             var gold = Mat("Maricha_Gold", new Color(.95f, .63f, .15f));
             var dark = Mat("Jatayu_Feathers", new Color(.34f, .16f, .075f));
@@ -91,6 +92,7 @@ namespace Source.Editor
             var points = new[] { new Vector3(0, .1f, -12), new Vector3(4, .1f, -19), new Vector3(0, .1f, -28) };
             ctrl.route = points.Select((p, i) => { var t = new GameObject("DeerWaypoint_" + i).transform; t.SetParent(ctrl.transform); t.position = p; return t; }).ToArray();
             ctrl.jatayu = Bird(dark, cream, gold); ctrl.jatayu.position = new Vector3(-6, .1f, -24);
+            InstallJatayuModel(ctrl.jatayu, false);
             Dialogue(sita.gameObject, Ids[0], "Speak with Sita", "Sita", new[] { "Rama, look at that wondrous deer beside the trees. Its coat shines like gold and jewels.", "If it can be approached safely, bring it closer. Lakshmana will remain with me." });
             var zone = new GameObject("Return_To_Hermitage"); zone.transform.position = new Vector3(0, 1, 7); var box = zone.AddComponent<BoxCollider>(); box.isTrigger = true; box.size = new Vector3(10, 4, 9); var z = zone.AddComponent<ObjectiveZoneTrigger>(); Set(z, "_questManagerComponent", qm); var zs = new SerializedObject(z); zs.FindProperty("_objectiveId").intValue = (int)Ids[3]; zs.ApplyModifiedPropertiesWithoutUndo();
             var clue = new GameObject("Scattered_Ornaments"); clue.transform.position = new Vector3(1, .1f, -12);
@@ -102,6 +104,36 @@ namespace Source.Editor
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
             var builds = EditorBuildSettings.scenes.ToList(); if (!builds.Any(s => s.path == ScenePath)) builds.Add(new EditorBuildSettingsScene(ScenePath, true)); EditorBuildSettings.scenes = builds.ToArray();
             AssetDatabase.SaveAssets(); Debug.Log("Chapter 6 built with six sequential objectives.");
+        }
+
+        [MenuItem("Project Ayodhya/Install Chapter 6 Sage Ravana Disguise")]
+        public static void InstallSageRavanaDisguise()
+        {
+            if (Application.isPlaying) throw new System.InvalidOperationException("Exit Play Mode first.");
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var ctrl = Object.FindAnyObjectByType<Chapter6DeceptionController>();
+            if (ctrl == null) throw new System.InvalidOperationException("Chapter6DeceptionController not found in Chapter 6.");
+
+            if (ctrl.ravanaSage == null)
+            {
+                var existing = GameObject.Find("Ravana_SageDisguise_Chapter6");
+                ctrl.ravanaSage = existing != null ? existing.transform : CreateSageDisguiseActor();
+                EditorUtility.SetDirty(ctrl);
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Project Ayodhya] Installed Sage Ravana disguise in Chapter 6.");
+        }
+
+        private static Transform CreateSageDisguiseActor()
+        {
+            var sage = Actor("Ravana_SageDisguise_Chapter6", "Assets/Prefabs/Characters/SageVishvamitra_Character.prefab", new Vector3(0f, 0f, 15.2f));
+            foreach (var b in sage.GetComponentsInChildren<MonoBehaviour>(true)) b.enabled = false;
+            foreach (var c in sage.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+            sage.gameObject.SetActive(false);
+            return sage;
         }
 
         [MenuItem("Project Ayodhya/Install Pushpak Vimana in Chapter 6")]
@@ -204,7 +236,7 @@ namespace Source.Editor
         {
             var body = DeerMaterial("Maricha_Deer_BronzeHide", new Color(.48f, .24f, .105f), .04f, .32f);
             var undercoat = DeerMaterial("Maricha_Deer_Undercoat", new Color(.52f, .28f, .12f), .08f, .42f);
-            var gold = DeerMaterial("Maricha_Deer_Glow", new Color(1f, .42f, .035f), .36f, .24f, new Color(1f, .22f, .012f) * 1.8f);
+            var gold = DeerMaterial("Maricha_Deer_Glow", new Color(.48f, .24f, .105f), .04f, .32f);
             var antler = DeerMaterial("Maricha_Deer_Antler", new Color(.19f, .075f, .027f), .35f, .32f);
             var goldTip = DeerMaterial("Maricha_Deer_AntlerTip", new Color(.95f, .52f, .07f), .48f, .22f, new Color(1f, .32f, .02f) * .8f);
             var hoof = DeerMaterial("Maricha_Deer_Hoof", new Color(.055f, .026f, .014f), .16f, .28f);
@@ -229,6 +261,99 @@ namespace Source.Editor
             }
         }
 
+        [MenuItem("Project Ayodhya/Install Blender Jatayu Model")]
+        public static void InstallBlenderJatayuModel()
+        {
+            if (Application.isPlaying) { Debug.LogError("Exit Play Mode before installing the Blender Jatayu model."); return; }
+            var controller = Object.FindAnyObjectByType<Chapter6DeceptionController>();
+            if (controller == null || controller.gameObject.scene.path != ScenePath || controller.jatayu == null)
+            {
+                Debug.LogError("Open Chapter6_GoldenDeception before installing the Blender Jatayu model.");
+                return;
+            }
+            InstallJatayuModel(controller.jatayu, true);
+            EditorSceneManager.MarkSceneDirty(controller.gameObject.scene);
+            EditorSceneManager.SaveScene(controller.gameObject.scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Installed the Blender Jatayu eagle while preserving its Chapter 6 dialogue and interaction trigger.");
+        }
+
+        static void InstallJatayuModel(Transform root, bool savePrefab)
+        {
+            const string modelPath = Folder + "/JatayuEagle_Mobile.fbx";
+            var modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+            if (modelAsset == null) throw new System.InvalidOperationException("Could not load " + modelPath + ". Reimport the Blender FBX first.");
+
+            for (int i = root.childCount - 1; i >= 0; i--) Object.DestroyImmediate(root.GetChild(i).gameObject);
+            var model = PrefabUtility.InstantiatePrefab(modelAsset, root.gameObject.scene) as GameObject;
+            if (model == null) throw new System.InvalidOperationException("Unity could not instantiate the Jatayu FBX.");
+            model.name = "Jatayu_Eagle_Model";
+            Quaternion importedAxisCorrection = model.transform.localRotation;
+            model.transform.SetParent(root, false);
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.AngleAxis(180f, Vector3.up) * importedAxisCorrection;
+            model.transform.localScale = Vector3.one;
+            ApplyJatayuMaterials(model);
+            if (savePrefab) PrefabUtility.SaveAsPrefabAsset(root.gameObject, Folder + "/Jatayu_WoundedProtector.prefab");
+            EditorUtility.SetDirty(root);
+        }
+
+        static void ApplyJatayuMaterials(GameObject model)
+        {
+            var body = JatayuMaterial("Jatayu_Eagle_Body", new Color(.27f, .125f, .055f), .02f, .34f);
+            var cover = JatayuMaterial("Jatayu_Eagle_Covert", new Color(.47f, .22f, .09f), .03f, .38f);
+            var tawny = JatayuMaterial("Jatayu_Eagle_Tawny", new Color(.61f, .37f, .17f), .02f, .43f);
+            var flight = JatayuMaterial("Jatayu_Eagle_Flight", new Color(.085f, .065f, .052f), .02f, .28f);
+            var flightWarm = JatayuMaterial("Jatayu_Eagle_FlightWarm", new Color(.20f, .105f, .052f), .02f, .34f);
+            var beak = JatayuMaterial("Jatayu_Eagle_Beak", new Color(.075f, .052f, .035f), .03f, .38f);
+            var cere = JatayuMaterial("Jatayu_Eagle_Cere", new Color(.68f, .39f, .12f), .02f, .38f);
+            var talon = JatayuMaterial("Jatayu_Eagle_Talon", new Color(.035f, .025f, .019f), .02f, .3f);
+            var eye = JatayuMaterial("Jatayu_Eagle_Eye", new Color(.96f, .38f, .025f), .04f, .2f);
+            var eyeRim = JatayuMaterial("Jatayu_Eagle_EyeRim", new Color(.075f, .04f, .02f), .02f, .38f);
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
+            {
+                var slots = renderer.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    string sourceName = slots[i] == null ? string.Empty : slots[i].name.ToLowerInvariant();
+                    if (sourceName.Contains("warm umber body")) slots[i] = body;
+                    else if (sourceName.Contains("russet shoulder coverts")) slots[i] = cover;
+                    else if (sourceName.Contains("tawny head and mantle")) slots[i] = tawny;
+                    else if (sourceName.Contains("dark flight feathers")) slots[i] = flight;
+                    else if (sourceName.Contains("warm flight feather edges")) slots[i] = flightWarm;
+                    else if (sourceName.Contains("charcoal horn")) slots[i] = beak;
+                    else if (sourceName.Contains("ochre cere and scaled legs")) slots[i] = cere;
+                    else if (sourceName.Contains("dark horn talons")) slots[i] = talon;
+                    else if (sourceName.Contains("amber eyes")) slots[i] = eye;
+                    else if (sourceName.Contains("dark eye rims")) slots[i] = eyeRim;
+                }
+                renderer.sharedMaterials = slots;
+            }
+        }
+
+        static Material JatayuMaterial(string name, Color color, float metallic, float smoothness)
+        {
+            string path = Folder + "/" + name + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.color = color;
+            material.enableInstancing = true;
+            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+            if (material.HasProperty("_EmissionColor"))
+            {
+                material.DisableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", Color.black);
+            }
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         static Material DeerMaterial(string name, Color color, float metallic, float smoothness, Color? emission = null)
         {
             string path = Folder + "/" + name + ".mat";
@@ -243,10 +368,18 @@ namespace Source.Editor
             if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
-            if (emission.HasValue && material.HasProperty("_EmissionColor"))
+            if (material.HasProperty("_EmissionColor"))
             {
-                material.EnableKeyword("_EMISSION");
-                material.SetColor("_EmissionColor", emission.Value);
+                if (emission.HasValue)
+                {
+                    material.EnableKeyword("_EMISSION");
+                    material.SetColor("_EmissionColor", emission.Value);
+                }
+                else
+                {
+                    material.DisableKeyword("_EMISSION");
+                    material.SetColor("_EmissionColor", Color.black);
+                }
             }
             EditorUtility.SetDirty(material);
             return material;
@@ -275,11 +408,13 @@ namespace Source.Editor
                 Bone(c.deer, "Tail", new Vector3(0, 1.4f, -.6f), new Vector3(0, 1.3f, -1), .16f, cream);
                 foreach (var leg in c.legs) Part(leg, "Hoof", new Vector3(0, -1, 0), new Vector3(.13f, .14f, .22f), dark);
             }
-            foreach (int side in new[] { -1, 1 })
-            {
-                string eyeName = side < 0 ? "Eye_L" : "Eye_R";
-                if (c.jatayu.Find(eyeName) == null) Part(c.jatayu, eyeName, new Vector3(side * .24f, 1.2f, 1.03f), Vector3.one * .08f, dark);
-            }
+            bool hasBlenderJatayu = c.jatayu.Find("Jatayu_Eagle_Model") != null;
+            if (!hasBlenderJatayu)
+                foreach (int side in new[] { -1, 1 })
+                {
+                    string eyeName = side < 0 ? "Eye_L" : "Eye_R";
+                    if (c.jatayu.Find(eyeName) == null) Part(c.jatayu, eyeName, new Vector3(side * .24f, 1.2f, 1.03f), Vector3.one * .08f, dark);
+                }
             PrefabUtility.SaveAsPrefabAsset(c.deer.gameObject,Folder+"/Maricha_GoldenDeer.prefab");
             PrefabUtility.SaveAsPrefabAsset(c.jatayu.gameObject,Folder+"/Jatayu_WoundedProtector.prefab");
             EditorSceneManager.MarkSceneDirty(c.gameObject.scene);EditorSceneManager.SaveScene(c.gameObject.scene);AssetDatabase.SaveAssets();
@@ -318,19 +453,9 @@ namespace Source.Editor
             if(Application.isPlaying) return;
             var c=Object.FindAnyObjectByType<Chapter6DeceptionController>();
             if(c==null||c.jatayu==null) { Debug.LogError("Open Chapter6_GoldenDeception before rebuilding Jatayu."); return; }
-            var gold=AssetDatabase.LoadAssetAtPath<Material>(Folder+"/Maricha_Gold.mat");
-            var cream=AssetDatabase.LoadAssetAtPath<Material>(Folder+"/Jatayu_Plumage.mat");
-            var dark=AssetDatabase.LoadAssetAtPath<Material>(Folder+"/Jatayu_Feathers.mat");
-            var copper=MaterialAt("Jatayu_Copper"); if(copper==null) copper=Mat("Jatayu_Copper",new Color(.68f,.31f,.12f));
-            var teal=MaterialAt("Jatayu_Teal"); if(teal==null) teal=Mat("Jatayu_Teal",new Color(.075f,.24f,.27f));
-            gold.SetFloat("_Metallic",.38f); gold.SetFloat("_Smoothness",.52f); EditorUtility.SetDirty(gold);
-            cream.color=new Color(.95f,.72f,.42f); dark.color=new Color(.34f,.16f,.075f); copper.color=new Color(.9f,.38f,.12f); teal.color=new Color(.11f,.35f,.38f);
-            foreach(var m in new[]{cream,dark,copper,teal}){m.SetFloat("_Metallic",.05f);m.SetFloat("_Smoothness",.4f);if(m.HasProperty("_BaseColor"))m.SetColor("_BaseColor",m.color);EditorUtility.SetDirty(m);}
-            foreach(var old in c.jatayu.GetComponentsInChildren<Transform>(true)) if(old!=c.jatayu) Object.DestroyImmediate(old.gameObject);
-            BuildBirdModel(c.jatayu,dark,cream,gold,copper,teal);
-            PrefabUtility.SaveAsPrefabAsset(c.jatayu.gameObject,Folder+"/Jatayu_WoundedProtector.prefab");
+            InstallJatayuModel(c.jatayu, true);
             EditorSceneManager.MarkSceneDirty(c.gameObject.scene);EditorSceneManager.SaveScene(c.gameObject.scene);AssetDatabase.SaveAssets();
-            Debug.Log("Rebuilt Jatayu with broad layered wings, hooked beak, eagle eyes, articulated talons and a fanned tail.");
+            Debug.Log("Installed the Blender Jatayu eagle with spread layered wings and a hooked beak.");
         }
 
         sealed class FeatherMeshBuilder

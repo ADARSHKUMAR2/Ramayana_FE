@@ -5,6 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using Source.Player;
 
 namespace Source.Editor
 {
@@ -12,6 +13,8 @@ namespace Source.Editor
     {
         private const string Root = "Assets/Art/Environment/Lanka";
         private const string ModelPath = Root + "/Models/Lanka_CrownGate.fbx";
+        private const string VatikaModelPath = Root + "/Models/Ashoka_Vatika.fbx";
+        private const string SitaPrefabPath = "Assets/Prefabs/Characters/Sita_Character.prefab";
         private const string ScenePath = "Assets/Scenes/Lanka_GoldenKingdom.unity";
         private static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>();
 
@@ -95,21 +98,7 @@ namespace Source.Editor
                 Waterfall(water, new Vector3(side * 109, -1, 20), new Vector3(7, 16, .3f), white);
             }
 
-            Terrace(gardens, new Vector3(-76,12,-78), new Vector3(39,2,42), sand);
-            Primitive("Lotus Pond", PrimitiveType.Cylinder, gardens, new Vector3(-76,13.1f,-79), new Vector3(17,.15f,13), ocean, false);
-            Pavilion(gardens, new Vector3(-88,14,-61), sand, gold);
-            Pavilion(gardens, new Vector3(-60,14,-93), sand, gold);
-            var random = new System.Random(55);
-            for (int i = 0; i < 65; i++)
-            {
-                float angle = (float)(random.NextDouble() * Math.PI * 2);
-                float radius = 12 + (float)random.NextDouble() * 30;
-                Palm(gardens, new Vector3(-76 + Mathf.Cos(angle)*radius, 14, -79 + Mathf.Sin(angle)*radius), bark, leaf);
-            }
-            for (int i = 0; i < 12; i++)
-                Primitive("Lotus Leaf", PrimitiveType.Cylinder, gardens,
-                    new Vector3(-83 + (float)random.NextDouble()*14,13.35f,-85 + (float)random.NextDouble()*12),
-                    new Vector3(1.2f,.04f,1.2f), green, false);
+            InstallVatikaContent(gardens, scene);
 
             BuildThroneRoom(interiors, gold, black, red, sand);
             CreateLighting();
@@ -124,6 +113,156 @@ namespace Source.Editor
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             Debug.Log("Lanka scene created at " + ScenePath);
+        }
+
+        [MenuItem("Project Ayodhya/Lanka/Install Blender Ashoka Vatika")]
+        public static void InstallBlenderAshokaVatika()
+        {
+            if (Application.isPlaying)
+            {
+                Debug.LogError("Exit Play Mode before installing the Blender Ashoka Vatika.");
+                return;
+            }
+
+            Scene previousScene = SceneManager.GetActiveScene();
+            Scene targetScene = SceneManager.GetSceneByPath(ScenePath);
+            bool openedAdditively = !targetScene.IsValid() || !targetScene.isLoaded;
+            try
+            {
+                if (openedAdditively)
+                    targetScene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+                SceneManager.SetActiveScene(targetScene);
+
+                Transform garden = FindInScene(targetScene, "Lanka • Golden Island/05 • Ashoka Vatika");
+                if (garden == null)
+                {
+                    Debug.LogError("The existing Lanka scene has no Ashoka Vatika group. Open or rebuild Lanka before installing the garden.");
+                    return;
+                }
+
+                InstallVatikaContent(garden, targetScene);
+                EditorSceneManager.MarkSceneDirty(targetScene);
+                EditorSceneManager.SaveScene(targetScene);
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+                Debug.Log("Installed the Blender Ashoka Vatika and Sita into the existing Lanka scene.");
+            }
+            finally
+            {
+                if (openedAdditively && targetScene.IsValid() && targetScene.isLoaded)
+                    EditorSceneManager.CloseScene(targetScene, true);
+                if (previousScene.IsValid() && previousScene.isLoaded)
+                    SceneManager.SetActiveScene(previousScene);
+            }
+        }
+
+        private static void InstallVatikaContent(Transform garden, Scene targetScene)
+        {
+            GameObject vatikaAsset = AssetDatabase.LoadAssetAtPath<GameObject>(VatikaModelPath);
+            if (vatikaAsset == null)
+                throw new InvalidOperationException("Import the Blender Ashoka Vatika FBX before installing it: " + VatikaModelPath);
+
+            GameObject sitaAsset = AssetDatabase.LoadAssetAtPath<GameObject>(SitaPrefabPath);
+            if (sitaAsset == null)
+                throw new InvalidOperationException("The existing Sita character prefab is missing: " + SitaPrefabPath);
+
+            for (int i = garden.childCount - 1; i >= 0; i--)
+            {
+                Transform child = garden.GetChild(i);
+                if (IsReplaceableVatikaContent(child.name))
+                    UnityEngine.Object.DestroyImmediate(child.gameObject);
+            }
+
+            GameObject model = PrefabUtility.InstantiatePrefab(vatikaAsset, targetScene) as GameObject;
+            if (model == null)
+                throw new InvalidOperationException("Unity could not instantiate the Ashoka Vatika FBX.");
+            model.name = "Ashoka Vatika Blender Garden";
+            model.transform.SetParent(garden, false);
+            model.transform.localPosition = new Vector3(-76f, 14f, -79f);
+            // The Blender FBX imports with its local Z-up content rotated into Unity's Y-up space.
+            // Keep the installed garden horizontal and its structures upright in the Lanka scene.
+            model.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            model.transform.localScale = Vector3.one;
+            ApplyVatikaMaterials(model);
+
+            GameObject sita = PrefabUtility.InstantiatePrefab(sitaAsset, targetScene) as GameObject;
+            if (sita == null)
+                throw new InvalidOperationException("Unity could not instantiate the existing Sita character prefab.");
+            sita.name = "Sita in Ashoka Vatika";
+            sita.transform.SetParent(garden, false);
+            sita.transform.localPosition = new Vector3(-83.5f, 14.96f, -81.25f);
+            sita.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            sita.transform.localScale = Vector3.one;
+            CharacterController characterController = sita.GetComponent<CharacterController>();
+            if (characterController != null) characterController.enabled = false;
+            SitaAnimationDriver animationDriver = sita.GetComponent<SitaAnimationDriver>();
+            if (animationDriver != null)
+            {
+                SerializedObject serializedDriver = new SerializedObject(animationDriver);
+                SerializedProperty initialPose = serializedDriver.FindProperty("_initialPose");
+                if (initialPose != null) initialPose.enumValueIndex = (int)SitaPoseState.Namaste;
+                serializedDriver.ApplyModifiedPropertiesWithoutUndo();
+            }
+            EditorUtility.SetDirty(garden.gameObject);
+        }
+
+        private static bool IsReplaceableVatikaContent(string objectName)
+        {
+            return objectName == "Carved island elevation" || objectName == "Lotus Pond" ||
+                   objectName == "Lotus Leaf" || objectName.StartsWith("Pavilion ") ||
+                   objectName.StartsWith("Palm trunk") || objectName.StartsWith("Palm frond") ||
+                   objectName == "Ashoka Vatika Blender Garden" || objectName == "Sita in Ashoka Vatika";
+        }
+
+        private static Transform FindInScene(Scene scene, string path)
+        {
+            string[] parts = path.Split('/');
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                if (root.name != parts[0]) continue;
+                Transform current = root.transform;
+                for (int i = 1; i < parts.Length; i++)
+                {
+                    Transform next = null;
+                    for (int c = 0; c < current.childCount; c++)
+                        if (current.GetChild(c).name == parts[i]) { next = current.GetChild(c); break; }
+                    current = next;
+                    if (current == null) break;
+                }
+                if (current != null && current.name == parts[parts.Length - 1]) return current;
+            }
+            return null;
+        }
+
+        private static void ApplyVatikaMaterials(GameObject model)
+        {
+            foreach (MeshRenderer renderer in model.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                Material[] mapped = renderer.sharedMaterials;
+                for (int i = 0; i < mapped.Length; i++)
+                    mapped[i] = VatikaMaterial(mapped[i] != null ? mapped[i].name : string.Empty);
+                renderer.sharedMaterials = mapped;
+            }
+        }
+
+        private static Material VatikaMaterial(string sourceName)
+        {
+            string name = (sourceName ?? string.Empty).ToLowerInvariant();
+            if (name.Contains("sandstone")) return Mat("Sandstone", "D5C3A0", 0f, .18f);
+            if (name.Contains("black stone")) return Mat("Black Stone", "26252B", .08f, .24f);
+            if (name.Contains("gold")) return Mat("Antique Gold", "C9A34E", .62f, .72f);
+            if (name.Contains("forest green")) return Mat("Forest Green", "244B38", 0f, .16f);
+            if (name.Contains("ashoka leaves")) return Mat("Ashoka Leaves", "345E3D", 0f, .16f);
+            if (name.Contains("sunlit leaves")) return Mat("Ashoka Sunlit Leaves", "63834B", 0f, .18f);
+            if (name.Contains("water")) return Mat(name.Contains("glint") ? "Waterfall Foam" : "Ocean Turquoise",
+                name.Contains("glint") ? "B2DADE" : "245D6D", name.Contains("glint") ? 0f : .05f,
+                name.Contains("glint") ? .55f : .72f);
+            if (name.Contains("lotus petal")) return Mat("Vatika Lotus Petal", "D88D91", .04f, .49f);
+            if (name.Contains("ashoka blossom")) return Mat("Ashoka Blossom", "A94038", 0f, .43f);
+            if (name.Contains("bark")) return Mat("Palm Bark", "51402A", 0f, .12f);
+            if (name.Contains("red")) return Mat("Royal Red", "791E29", .04f, .34f);
+            if (name.Contains("flame")) return Mat("Vatika Lamp Glow", "FFB55E", .12f, .68f);
+            return Mat("Sandstone", "D5C3A0", 0f, .18f);
         }
 
         private static void EnsureFolder(string path)

@@ -1,10 +1,10 @@
 # Chapter 6 character assets
 
-`Jatayu_WoundedProtector.prefab` is an original, stylized game model authored with procedural Unity mesh construction for Project Ayodhya. Its silhouette takes visual direction from the supplied Jatayu reference images, including a hooked raptor beak, warm copper and cream plumage, dark teal flight feathers, wide layered wings, long tail feathers and curved talons. The model is project-created geometry and does not contain third-party model content.
+`JatayuEagle_source.blend` is the editable, model-only Blender source. `JatayuEagle.fbx` is the detailed export, and `JatayuEagle_Mobile.fbx` is the Chapter 6 runtime version at about 72,240 triangles across ten material groups. The mobile model uses original geometry shaped around the supplied Jatayu reference: broad raised wings with layered coverts and flight feathers, a tawny head, hooked beak, strong body, long tail and curved talons. It does not contain third-party model content.
 
-The feather fan is a 4,065-vertex mesh asset. Body and ornament geometry is combined by material. The prefab has six mesh renderers in total, with no detailed mesh collision. Its root sphere trigger is for interaction.
+`Jatayu_WoundedProtector.prefab` now uses the mobile FBX as its visual child. Its root keeps the existing dialogue component and interaction trigger, so the Chapter 6 conversation and cinematic root movement remain attached. The model has no skinned rig or independent wing animation; the existing cinematic moves and rotates the root.
 
-The model is currently stylized low-poly geometry, without a skinned rig or authored flight animation. Chapter 6's cinematic moves and rotates Jatayu during the flight sequence. It is an in-game prototype, not a final realistic production character.
+Use Unity's `Project Ayodhya > Install Blender Jatayu Model` menu item to reapply the FBX to the open Chapter 6 scene and save the prefab. Exit Play Mode first. The Blender build script is `Tools/Blender/build_jatayu_eagle.py`.
 
 ## Pushpak Vimana
 
@@ -14,6 +14,6 @@ Run `Tools/Blender/build_pushpaka_vimana.py` from Blender to rebuild both FBX ve
 
 ## Maricha's golden deer
 
-`MarichaGoldenDeer_source.blend` is the editable Blender source and contains the model in a clean, model-only scene. `MarichaGoldenDeer.fbx` is the full-detail export; `MarichaGoldenDeer_Mobile.fbx` is the Unity runtime export at about 52,000 triangles. The mobile model uses 24 material renderers and keeps named pivots for all four legs, knees, and feet so Chapter 6's chase gait can animate them. The `Maricha_GoldenDeer.prefab` keeps the existing health component, invulnerability flow, and chase hitbox while using the new visual.
+`MarichaGoldenDeer_source.blend` is the editable Blender source and contains the model in a clean, model-only scene. `MarichaGoldenDeer.fbx` is the full-detail export; `MarichaGoldenDeer_Mobile.fbx` is the Unity runtime export at about 50,500 triangles. The mobile model keeps named pivots for all four legs, knees, and feet so Chapter 6's chase gait can animate them. The `Maricha_GoldenDeer.prefab` keeps the existing health component, invulnerability flow, and chase hitbox while using the new visual.
 
-The model follows the supplied golden-stag reference with an original tapered quadruped silhouette, layered bronze and russet coat, flowing emissive gold markings, a shaped muzzle and ears, branching antlers with luminous tips, and dark hooves. Unity applies shared URP materials for the body, markings, eyes, antlers, and hooves. The source geometry is authored in `Tools/Blender/build_maricha_golden_deer.py`; no third-party mesh content is included.
+The model follows the supplied golden-stag reference with an original tapered quadruped silhouette, a warm brown coat, shaped muzzle and ears, branching antlers with gold tips, and dark hooves. The bright orange cheek, flank, neck, crown, and tail lines were removed. Unity applies shared URP materials for the body, eyes, antlers, and hooves. The source geometry is authored in `Tools/Blender/build_maricha_golden_deer.py`; no third-party mesh content is included.
