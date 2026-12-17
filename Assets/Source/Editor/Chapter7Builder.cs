@@ -141,9 +141,12 @@ namespace Source.Editor
             }
         }
 
-        static void Hud(Chapter7Dashanan c)
+        static void Hud(Chapter7Dashanan c) =>
+            CreateHud("Dashanan HUD", out c.header, out c.caption, out c.controls, out c.shade);
+
+        internal static void CreateHud(string title, out TMP_Text header, out TMP_Text caption, out TMP_Text controls, out CanvasGroup shade)
         {
-            var canvas=new GameObject("Dashanan HUD",typeof(Canvas),typeof(CanvasScaler)).GetComponent<Canvas>();
+            var canvas=new GameObject(title,typeof(Canvas),typeof(CanvasScaler)).GetComponent<Canvas>();
             canvas.renderMode=RenderMode.ScreenSpaceOverlay;
             var scaler=canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -178,42 +181,50 @@ namespace Source.Editor
                 return txt;
             }
             Color gold=new Color(1,.78f,.4f);
-            c.header=Label("Act",.916f,1,32,gold);
+            header=Label("Act",.916f,1,32,gold);
             Panel("Gold rule",.912f,.916f,gold);
-            c.caption=Label("Dialogue",.074f,.212f,33,Color.white);
-            c.controls=Label("Controls",0,.074f,24,gold);
-            c.shade=Panel("Fade",0,1,Color.black).gameObject.AddComponent<CanvasGroup>();
+            caption=Label("Dialogue",.074f,.212f,33,Color.white);
+            controls=Label("Controls",0,.074f,24,gold);
+            shade=Panel("Fade",0,1,Color.black).gameObject.AddComponent<CanvasGroup>();
         }
 
         static void Register(Chapter7Dashanan c)
         {
-            var q=AssetDatabase.LoadAssetAtPath<QuestDefinition>(Story+"Quests/QuestDefinition_Chapter7.asset");
-            if(!q) q=Save(ScriptableObject.CreateInstance<QuestDefinition>(),Story+"Quests/QuestDefinition_Chapter7.asset");
-            var ch=AssetDatabase.LoadAssetAtPath<ChapterDefinition>(Story+"Chapters/ChapterDefinition_Chapter7.asset");
-            if(!ch) ch=Save(ScriptableObject.CreateInstance<ChapterDefinition>(),Story+"Chapters/ChapterDefinition_Chapter7.asset");
-            const string id="ch7-rise-of-dashanan";
+            c.quest = RegisterChapter(c.gameObject, 7, Name, Title, "ch7-rise-of-dashanan",
+                "Relive Ravana’s trials on Kailash and witness his choice in Lanka.",
+                "Across the southern sea, Ravana returns to golden Lanka with Sita. Her words draw him back to the day his flying palace halted at Mount Kailash.\n\nStep into Ravana’s past. Raise the mountain, offer a hymn to Lord Shiva and receive Chandrahasa. Master its gifts in a vision of combat.\n\nBack in the royal court, Vibhishana asks his brother to remember what it meant to bow before Shiva.",
+                "Ravana refuses Vibhishana’s plea. In Ashok Vatika, Sita holds fast to hope as Rama journeys toward Kishkindha.",
+                QuestObjectiveId.ArriveInGoldenLanka, new string[] {"Arrive in golden Lanka","Remember the origins of Dashanan","Lift Kailash and offer a hymn to Shiva","Master Chandrahasa and the storm","Hear Vibhishana’s warning","Witness Sita’s faith in Ashok Vatika"});
+        }
+
+        internal static QuestManager RegisterChapter(GameObject root, int number, string sceneName, string title,
+            string id, string summary, string synopsis, string completion, QuestObjectiveId first, string[] labels)
+        {
+            var q=AssetDatabase.LoadAssetAtPath<QuestDefinition>(Story+"Quests/QuestDefinition_Chapter"+number+".asset");
+            if(!q) q=Save(ScriptableObject.CreateInstance<QuestDefinition>(),Story+"Quests/QuestDefinition_Chapter"+number+".asset");
+            var ch=AssetDatabase.LoadAssetAtPath<ChapterDefinition>(Story+"Chapters/ChapterDefinition_Chapter"+number+".asset");
+            if(!ch) ch=Save(ScriptableObject.CreateInstance<ChapterDefinition>(),Story+"Chapters/ChapterDefinition_Chapter"+number+".asset");
             var so=new SerializedObject(q);
             so.FindProperty("_questId").stringValue=id;
-            so.FindProperty("_title").stringValue=Title;
-            so.FindProperty("_summary").stringValue="Relive Ravana’s trials on Kailash and witness his choice in Lanka.";
-            so.FindProperty("_sceneName").stringValue=Name;
+            so.FindProperty("_title").stringValue=title;
+            so.FindProperty("_summary").stringValue=summary;
+            so.FindProperty("_sceneName").stringValue=sceneName;
             var objectives=so.FindProperty("_objectives");
-            string[] labels={"Arrive in golden Lanka","Remember the origins of Dashanan","Lift Kailash and offer a hymn to Shiva","Master Chandrahasa and the storm","Hear Vibhishana’s warning","Witness Sita’s faith in Ashok Vatika"};
             objectives.arraySize=labels.Length;
             for(int i=0;i<labels.Length;i++)
             {
                 var o=objectives.GetArrayElementAtIndex(i);
-                o.FindPropertyRelative("_objectiveId").intValue=(int)QuestObjectiveId.ArriveInGoldenLanka+i;
+                o.FindPropertyRelative("_objectiveId").intValue=(int)first+i;
                 o.FindPropertyRelative("_description").stringValue=labels[i];
                 o.FindPropertyRelative("_completionType").intValue=(int)ObjectiveCompletionType.StoryEvent;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             var chapter=new SerializedObject(ch);
             chapter.FindProperty("_chapterId").stringValue=id;
-            chapter.FindProperty("_chapterNumber").intValue=7;
-            chapter.FindProperty("_title").stringValue=Title;
-            chapter.FindProperty("_synopsis").stringValue="Across the southern sea, Ravana returns to golden Lanka with Sita. Her words draw him back to the day his flying palace halted at Mount Kailash.\n\nStep into Ravana’s past. Raise the mountain, offer a hymn to Lord Shiva and receive Chandrahasa. Master its gifts in a vision of combat.\n\nBack in the royal court, Vibhishana asks his brother to remember what it meant to bow before Shiva.";
-            chapter.FindProperty("_completionSummary").stringValue="Ravana refuses Vibhishana’s plea. In Ashok Vatika, Sita holds fast to hope as Rama journeys toward Kishkindha.";
+            chapter.FindProperty("_chapterNumber").intValue=number;
+            chapter.FindProperty("_title").stringValue=title;
+            chapter.FindProperty("_synopsis").stringValue=synopsis;
+            chapter.FindProperty("_completionSummary").stringValue=completion;
             var main=chapter.FindProperty("_mainQuests");
             main.arraySize=1;
             main.GetArrayElementAtIndex(0).objectReferenceValue=q;
@@ -227,20 +238,22 @@ namespace Source.Editor
                 chapters.GetArrayElementAtIndex(chapters.arraySize-1).objectReferenceValue=ch;
                 data.ApplyModifiedPropertiesWithoutUndo();
             }
-            c.quest=c.gameObject.AddComponent<QuestManager>();
-            var quests=new SerializedObject(c.quest);
+            var quest=root.AddComponent<QuestManager>();
+            var quests=new SerializedObject(quest);
             quests.FindProperty("_questDefinition").objectReferenceValue=q;
             quests.ApplyModifiedPropertiesWithoutUndo();
-            var progress=new SerializedObject(c.gameObject.AddComponent<CampaignProgressionManager>());
+            var progress=new SerializedObject(root.AddComponent<CampaignProgressionManager>());
             progress.FindProperty("_campaignDefinition").objectReferenceValue=campaign;
-            progress.FindProperty("_questManagerComponent").objectReferenceValue=c.quest;
+            progress.FindProperty("_questManagerComponent").objectReferenceValue=quest;
             progress.ApplyModifiedPropertiesWithoutUndo();
+            string scenePath="Assets/Scenes/"+sceneName+".unity";
             var builds=EditorBuildSettings.scenes.ToList();
-            if(!builds.Any(s=>s.path==Path)) builds.Add(new EditorBuildSettingsScene(Path,true));
+            if(!builds.Any(s=>s.path==scenePath)) builds.Add(new EditorBuildSettingsScene(scenePath,true));
             EditorBuildSettings.scenes=builds.ToArray();
             AssetDatabase.SaveAssetIfDirty(q);
             AssetDatabase.SaveAssetIfDirty(ch);
             AssetDatabase.SaveAssetIfDirty(campaign);
+            return quest;
         }
 
         [MenuItem("Project Ayodhya/Build Chapter 7 Rise of Dashanan")]

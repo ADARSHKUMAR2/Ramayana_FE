@@ -46,7 +46,13 @@ namespace Source.Interaction
         FaceMountKailash,
         MasterChandrahasa,
         HearVibhishanaWarning,
-        WitnessSitaHope
+        WitnessSitaHope,
+        MeetHanumanAtPampa,
+        FlyToRishyamukha,
+        PledgeFriendship,
+        ScoutKishkindha,
+        SignalSugriva,
+        BeginVanaraSearch
     }
 
     public enum InteractionType
