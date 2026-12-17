@@ -63,7 +63,12 @@ namespace Source.Interaction
         ReachVatikaGate,
         FindSitaInGarden,
         GiveRamasRing,
-        ReceiveChudamani
+        ReceiveChudamani,
+        ReportToRama,
+        SupplySetu,
+        ProtectSetu,
+        AlignSetu,
+        LeadSetu
     }
 
     public enum InteractionType

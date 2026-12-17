@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7805e305f2ec844cb84fa3478c1f477d, type: 3}
+  m_Name: ChapterDefinition_Chapter11
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
+  _chapterId: ch11-the-bridge-to-lanka
+  _chapterNumber: 11
+  _title: The Bridge to Lanka
+  _synopsis: "Hanuman has returned from Lanka with Sita\u2019s Chudamani. Between Shri Ram and the golden city lies the ocean. On the southern shore, Nala and Nila gather the Vanara Sena.\n\nCarry the foundation stones, guard the builders against Rakshasas and signal the crews to complete Ram Setu. Lead the army across the sea."
+  _completionSummary: The army stands before Lanka. The battle at the gates awaits.
+  _chapterImage: {fileID: 0}
+  _mainQuests:
+  - {fileID: 11400000, guid: ff862a331fee348dcb800423b89590c9, type: 2}
+  _optionalQuests: []
