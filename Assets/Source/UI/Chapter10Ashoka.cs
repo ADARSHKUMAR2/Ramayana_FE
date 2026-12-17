@@ -1,0 +1,336 @@
+using Source.Player;
+using Source.Quests;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using static Source.Interaction.QuestObjectiveId;
+
+namespace Source.UI
+{
+    public sealed class Chapter10Ashoka : MonoBehaviour
+    {
+        public QuestManager quest;
+        public HanumanAnimationDriver hero;
+        public Animator animator;
+        public Camera lens;
+        public Transform sita, ring, jewel, alarmGuard, marker;
+        public Transform[] clues, guards, paths;
+        public Vector3[] patrolEnds;
+        public TMP_Text header, caption, controls;
+        public CanvasGroup shade;
+        public AudioSource sound;
+        public AudioClip bell, alarm;
+        public float speed=6, smallDuration=4, recharge=6;
+        public Vector3 gate, gardenStart;
+        public const float Sight=9, HalfAngle=35;
+        enum Stage { Arrival, Infiltrate, Search, Gate, Garden, Greeting, Message, Answer, Alarm, Complete }
+        Stage stage;
+        Vector3 checkpoint, baseScale, cameraPoint;
+        Vector3[] starts;
+        Vector2 origin;
+        bool dragging;
+        int found, lastRange=-1;
+        float time, suspicion, small, cooldown, notice, grace;
+        Transform Body=>hero.transform;
+        static readonly Vector3 Up=Vector3.up;
+        static readonly Vector3 Follow=new Vector3(0,10,-8);
+        static float Range(Vector3 a,Vector3 b) => Vector2.Distance(new Vector2(a.x,a.z),new Vector2(b.x,b.z));
+
+        void Start()
+        {
+            Cursor.lockState=CursorLockMode.None;
+            Cursor.visible=true;
+            starts=System.Array.ConvertAll(guards,g=>g.position);
+            foreach(var g in guards) g.GetComponent<Animator>().SetFloat("MoveSpeed",.53f);
+            baseScale=Body.localScale;
+            checkpoint=Body.position;
+            animator.SetBool("IsGrounded",true);
+            shade.alpha=1;
+            header.text="X     •     THE GARDEN OF ASHOKA";
+            caption.text="HANUMAN     Somewhere behind these walls, Mother Sita waits. I must pass unseen.";
+            controls.text="ENTER   /   TAP TO SKIP";
+            cameraPoint=checkpoint+Follow;
+        }
+
+        void Shot(Vector3 eye,Vector3 focus,float field)
+        {
+            lens.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(focus-eye));
+            lens.fieldOfView=field;
+        }
+
+        void Begin(Stage next)
+        {
+            stage=next;
+            time=0;
+            lastRange=-1;
+        }
+
+        void Say(string line,float seconds=3)
+        {
+            caption.text=line;
+            notice=seconds;
+            lastRange=-1;
+        }
+
+        Vector2 InputMove(out bool use,out bool shrink,out bool tap)
+        {
+            var k=Keyboard.current;
+            use=k!=null && (k.eKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame);
+            shrink=k!=null && k.fKey.wasPressedThisFrame;
+            var move=k==null?Vector2.zero:new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue());
+            var pointer=Pointer.current;
+            tap=pointer!=null && pointer.press.wasPressedThisFrame;
+            if(pointer!=null)
+            {
+                var point=pointer.position.ReadValue()/new Vector2(Screen.width,Screen.height);
+                if(tap)
+                {
+                    origin=point;
+                    dragging=point.x<.55f;
+                    use|=point.x>=.78f;
+                    shrink|=point.x>=.55f && point.x<.78f;
+                }
+                if(pointer.press.isPressed && dragging) move=(point-origin)*8;
+            }
+            if(Touchscreen.current!=null)
+                foreach(var finger in Touchscreen.current.touches)
+                    if(finger.press.wasPressedThisFrame)
+                    {
+                        float x=finger.position.ReadValue().x/Screen.width;
+                        use|=x>=.78f;
+                        shrink|=x>=.55f && x<.78f;
+                    }
+            return Vector2.ClampMagnitude(move,1);
+        }
+
+        bool Walkable(Vector3 p)
+        {
+            foreach(var path in paths)
+            {
+                if(path==paths[2] && stage!=Stage.Gate) continue;
+                if(path==paths[1] && stage==Stage.Infiltrate) continue;
+                if((path==paths[paths.Length-1])!=(stage==Stage.Garden)) continue;
+                var local=path.InverseTransformPoint(p);
+                if(Mathf.Abs(local.x)<=.5f-.35f/path.localScale.x && Mathf.Abs(local.z)<=.5f-.35f/path.localScale.z) return true;
+            }
+            return false;
+        }
+
+        void Move(Vector2 input,float dt)
+        {
+            Vector3 p=Body.position;
+            float stride=dt*speed*(small>0?.78f:1);
+            Vector3 x=p+Vector3.right*input.x*stride;
+            if(Walkable(x)) p=x;
+            Vector3 z=p+Vector3.forward*input.y*stride;
+            if(Walkable(z)) p=z;
+            var motion=p-Body.position;
+            if(motion.sqrMagnitude>.000001f)
+                Body.rotation=Quaternion.Slerp(Body.rotation,Quaternion.LookRotation(motion),1-Mathf.Exp(-17*dt));
+            animator.SetFloat("MoveSpeed",motion.sqrMagnitude>.000001f?input.magnitude:0,.09f,dt);
+            Body.position=p;
+        }
+
+        void Patrol(float dt)
+        {
+            bool seen=false;
+            for(int i=0;i<guards.Length;i++)
+            {
+                var g=guards[i];
+                Vector3 lane=patrolEnds[i]-starts[i];
+                float t=Mathf.Repeat(Time.time*2.3f/lane.magnitude+i*.37f,2);
+                g.position=starts[i]+lane*Mathf.PingPong(t,1);
+                g.forward=t<1?lane:-lane;
+                Vector3 d=Body.position-g.position;
+                float distance=d.magnitude;
+                if(distance<1.2f || (small<=0 && distance<Sight && Vector3.Dot(g.forward,d.normalized)>Mathf.Cos(HalfAngle*Mathf.Deg2Rad)))
+                    seen=true;
+            }
+            suspicion=Mathf.Clamp01(suspicion+dt*(seen && grace<=0?1.15f:-.8f));
+            if(suspicion<1) return;
+            suspicion=small=0;
+            grace=2;
+            cooldown=0;
+            Body.position=checkpoint;
+            cameraPoint=checkpoint+Follow;
+            shade.alpha=.85f;
+            sound.PlayOneShot(alarm,.4f);
+            Say("Spotted! Back at the last safe point. Use Anima to slip through the patrols.");
+        }
+
+        void Guide(Vector3 point,string label,bool interact)
+        {
+            marker.position=new Vector3(point.x,Body.position.y+.08f,point.z);
+            if(notice>0) return;
+            Vector3 d=point-Body.position;
+            int range=Mathf.CeilToInt(Range(point,Body.position));
+            string direction=Mathf.Abs(d.x)>Mathf.Abs(d.z)?(d.x>0?"EAST":"WEST"):(d.z>0?"NORTH":"SOUTH");
+            int code=range*4+(direction=="NORTH"?0:direction=="SOUTH"?1:direction=="WEST"?2:3);
+            if(code==lastRange) return;
+            lastRange=code;
+            caption.text=interact && range<=3?"E   /   INTERACT     •     "+label:$"{label}     •     {direction}    {range} m";
+        }
+
+        void Update()
+        {
+            float dt=Time.deltaTime;
+            if(dt<=0) return;
+            time+=dt;
+            notice-=dt;
+            grace-=dt;
+            shade.alpha=Mathf.MoveTowards(shade.alpha,0,dt*1.7f);
+            Vector2 move=InputMove(out bool use,out bool shrink,out bool tap);
+            if(stage==Stage.Arrival)
+            {
+                float u=Mathf.SmoothStep(0,1,time/7);
+                Shot(Vector3.Lerp(checkpoint+new Vector3(21,20,-24),cameraPoint,u),
+                    Vector3.Lerp(new Vector3(0,22,15),checkpoint+Up,u),55);
+                if(time>=7 || use || tap)
+                {
+                    Begin(Stage.Infiltrate);
+                    Say("Stay outside red sight lines. Anima makes you tiny for four seconds. Keep clear of the guards themselves.",4);
+                }
+                return;
+            }
+            if(stage>=Stage.Greeting) { Meeting(use || tap,shrink); return; }
+            small=Mathf.Max(0,small-dt);
+            cooldown=Mathf.Max(0,cooldown-dt);
+            if(stage!=Stage.Garden)
+            {
+                if(shrink && cooldown<=0)
+                {
+                    small=smallDuration;
+                    cooldown=smallDuration+recharge;
+                    sound.PlayOneShot(bell);
+                }
+                Patrol(dt);
+            }
+            Body.localScale=Vector3.Lerp(Body.localScale,baseScale*(small>0?.32f:1),1-Mathf.Exp(-15*dt));
+            Move(move,dt);
+            cameraPoint=Vector3.Lerp(cameraPoint,Body.position+Follow,1-Mathf.Exp(-10*dt));
+            Shot(cameraPoint,Body.position+Up,55);
+            if(suspicion>0) controls.SetText("<color=#FF855E>ALERT   {0}%</color>      •      LEAVE THE RED CONE",suspicion*100);
+            else if(stage==Stage.Garden) controls.text="WASD   /   DRAG TO MOVE                              E   /   INTERACT";
+            else if(cooldown>0) controls.SetText(small>0?"MOVE          ANIMA ACTIVE   {0:1}s          E   INTERACT":"MOVE          ANIMA READY IN   {0:1}s          E   INTERACT",small>0?small:cooldown);
+            else controls.text="WASD   /   DRAG LEFT TO MOVE                  F   /   ANIMA                  E   /   INTERACT";
+            Vector3 p=Body.position;
+            if(stage==Stage.Infiltrate)
+            {
+                header.text="LANKA     •     CROSS THE SOUTHERN RAMPART";
+                Guide(paths[1].position,"Reach the crossroads",false);
+                if(Range(p,paths[1].position)>4) return;
+                checkpoint=paths[1].position+Up*.25f;
+                quest.CompleteObjective(EnterLankaUnseen);
+                Begin(Stage.Search);
+            }
+            if(stage==Stage.Search)
+            {
+                header.text=found==0?"SEARCH BOTH TERRACES     •     0 / 2":"SEARCH BOTH TERRACES     •     1 / 2";
+                int i=clues[0].gameObject.activeSelf && (!clues[1].gameObject.activeSelf || p.x<0)?0:1;
+                Guide(clues[i].position,i==0?"Read the watch orders":"Inspect the flower basket",true);
+                if(!use || Range(p,clues[i].position)>3) return;
+                clues[i].gameObject.SetActive(false);
+                checkpoint=p;
+                sound.PlayOneShot(bell);
+                Say(i==0?"Watch orders     •     Guard the princess beyond the western stair. No visitors.":"Fresh Ashoka blossoms. The basket bears the seal of the royal garden.",4);
+                if(++found<2) return;
+                quest.CompleteObjective(TraceAshokaClues);
+                Begin(Stage.Gate);
+            }
+            else if(stage==Stage.Gate)
+            {
+                header.text="WESTERN STAIR     •     ENTER ASHOKA VATIKA";
+                var corner=paths[2].position;
+                corner.z=paths[1].position.z;
+                bool turn=p.x>corner.x+5.5f && p.z>corner.z-6;
+                Guide(turn?corner:gate,turn?"Follow the west terrace":"Open the garden passage",!turn);
+                if(!use || Range(p,gate)>3) return;
+                quest.CompleteObjective(ReachVatikaGate);
+                Begin(Stage.Garden);
+                shade.alpha=1;
+                small=cooldown=suspicion=0;
+                Body.localScale=baseScale;
+                Body.SetPositionAndRotation(gardenStart,Quaternion.identity);
+                cameraPoint=gardenStart+Follow;
+                foreach(var g in guards) g.gameObject.SetActive(false);
+                Say("A voice beneath the Ashoka trees whispers Rama’s name.");
+            }
+            else if(stage==Stage.Garden)
+            {
+                header.text="ASHOKA VATIKA     •     APPROACH SITA";
+                Guide(sita.position+sita.forward*2,"Speak to Sita",true);
+                if(!use || Range(p,sita.position+sita.forward*2)>3) return;
+                Begin(Stage.Greeting);
+                quest.CompleteObjective(FindSitaInGarden);
+                marker.gameObject.SetActive(false);
+                Body.SetPositionAndRotation(sita.position+sita.forward*2.3f,Quaternion.LookRotation(-sita.forward));
+                animator.SetFloat("MoveSpeed",0);
+                hero.SetNamastePose(true);
+                shade.alpha=.65f;
+            }
+        }
+
+        void Meeting(bool use,bool menu)
+        {
+            var k=Keyboard.current;
+            if(stage==Stage.Complete)
+            {
+                if(time<.6f) return;
+                if(menu || (Pointer.current!=null && Pointer.current.press.wasPressedThisFrame && origin.x>.5f)) SceneManager.LoadScene("Menu");
+                else if(use || (k!=null && k.spaceKey.wasPressedThisFrame)) SceneManager.LoadScene(gameObject.scene.name);
+                return;
+            }
+            var focus=sita.position+Up*1.4f;
+            float u=Mathf.SmoothStep(0,1,time/4);
+            header.text="ASHOKA VATIKA     •     RAMA’S MESSENGER";
+            if(stage==Stage.Greeting)
+            {
+                Shot(focus+new Vector3(2.7f-u,.32f,-3),focus-Vector3.forward,43);
+                caption.text="SITA     You speak my lord’s name in Ravana’s garden. How shall I know he sent you?";
+                controls.text="E   /   TAP TO OFFER RAMA’S RING";
+                if(!use || time<.65f) return;
+                ring.gameObject.SetActive(true);
+                Begin(Stage.Message);
+            }
+            else if(stage==Stage.Message)
+            {
+                ring.position=Vector3.Lerp(Body.position+Up*1.42f,focus,Mathf.SmoothStep(.24f,.84f,time/2));
+                Shot(ring.position+new Vector3(.65f+.7f*u,.14f,-1.1f),ring.position,38);
+                caption.text="HANUMAN     Mother, Shri Ram placed this ring in my hands. He and Lakshmana are safe. He will come for you.";
+                controls.text="E   /   TAP TO CONTINUE";
+                if(!use || time<2) return;
+                quest.CompleteObjective(GiveRamasRing);
+                ring.gameObject.SetActive(false);
+                jewel.gameObject.SetActive(true);
+                Begin(Stage.Answer);
+            }
+            else if(stage==Stage.Answer)
+            {
+                Shot(focus+new Vector3(.85f,.1f,-2.1f),focus,39);
+                caption.text="SITA     Take my Chudamani to Rama. Remind him of the day at Chitrakuta. Tell him I wait.";
+                controls.text="E   /   TAP TO ACCEPT THE CHUDAMANI";
+                if(!use || time<1) return;
+                jewel.gameObject.SetActive(false);
+                alarmGuard.gameObject.SetActive(true);
+                hero.SetNamastePose(false);
+                Body.forward=sita.forward;
+                sound.PlayOneShot(alarm,.6f);
+                Begin(Stage.Alarm);
+            }
+            else
+            {
+                header.text="THE ALARM IS RAISED";
+                Shot(Body.position+new Vector3(1.4f,2.1f,1.6f),alarmGuard.position+Up,50-15*u);
+                caption.text="RAKSHASA     An intruder in the garden! Seal the gates!";
+                controls.text="ENTER   /   TAP TO SKIP";
+                if(time<4 && !use) return;
+                quest.CompleteObjective(ReceiveChudamani);
+                Begin(Stage.Complete);
+                header.text="X     •     THE GARDEN OF ASHOKA     •     COMPLETE";
+                caption.text="Sita lives. Hanuman must now escape Lanka and carry her message home.";
+                controls.text="SPACE   /   REPLAY                              F   /   MENU";
+            }
+        }
+    }
+}

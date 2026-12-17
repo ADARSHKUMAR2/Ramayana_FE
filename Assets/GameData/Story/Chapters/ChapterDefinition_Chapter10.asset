@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7805e305f2ec844cb84fa3478c1f477d, type: 3}
+  m_Name: ChapterDefinition_Chapter10
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
+  _chapterId: ch10-garden-of-ashoka
+  _chapterNumber: 10
+  _title: The Garden of Ashoka
+  _synopsis: "Beyond the sea, Hanuman stands alone on the ramparts of golden Lanka. Somewhere within these walls, Sita waits for word of Rama.\n\nUse Anima to pass unseen. Search the royal terraces for clues, enter Ashoka Vatika and earn Sita\u2019s trust with the ring entrusted to you."
+  _completionSummary: "With Sita\u2019s Chudamani in his care, Hanuman must escape the city."
+  _chapterImage: {fileID: 0}
+  _mainQuests:
+  - {fileID: 11400000, guid: 07118a30ef5874fff8c6dcc48bfd9a35, type: 2}
+  _optionalQuests: []

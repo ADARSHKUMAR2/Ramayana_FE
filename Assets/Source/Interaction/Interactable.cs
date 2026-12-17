@@ -57,7 +57,13 @@ namespace Source.Interaction
         LeapAcrossOcean,
         RideOceanWinds,
         BreakShadowSeals,
-        LandAtLanka
+        LandAtLanka,
+        EnterLankaUnseen,
+        TraceAshokaClues,
+        ReachVatikaGate,
+        FindSitaInGarden,
+        GiveRamasRing,
+        ReceiveChudamani
     }
 
     public enum InteractionType

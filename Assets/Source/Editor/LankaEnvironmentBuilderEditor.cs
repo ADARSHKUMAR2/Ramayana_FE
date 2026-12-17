@@ -15,6 +15,8 @@ namespace Source.Editor
         private const string ModelPath = Root + "/Models/Lanka_CrownGate.fbx";
         private const string VatikaModelPath = Root + "/Models/Ashoka_Vatika.fbx";
         private const string SitaPrefabPath = "Assets/Prefabs/Characters/Sita_Character.prefab";
+        private const string RavanaPrefabPath = "Assets/Prefabs/Enemies/Ravana_Boss.prefab";
+        private const string ForestPrefabsFolder = "Assets/Prefabs/Environment/Forest";
         private const string ScenePath = "Assets/Scenes/Lanka_GoldenKingdom.unity";
         private static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>();
 
@@ -99,6 +101,7 @@ namespace Source.Editor
             }
 
             InstallVatikaContent(gardens, scene);
+            InstallLankaSurroundings(world, scene);
 
             BuildThroneRoom(interiors, gold, black, red, sand);
             CreateLighting();
@@ -113,6 +116,315 @@ namespace Source.Editor
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             Debug.Log("Lanka scene created at " + ScenePath);
+        }
+
+        [MenuItem("Project Ayodhya/Lanka/Populate Lanka Surroundings")]
+        public static void PopulateLankaSurroundings()
+        {
+            if (Application.isPlaying)
+            {
+                Debug.LogError("Exit Play Mode before populating Lanka surroundings.");
+                return;
+            }
+
+            Scene targetScene = SceneManager.GetActiveScene();
+            bool openedHere = targetScene.path != ScenePath;
+            if (openedHere)
+            {
+                targetScene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            }
+
+            Transform world = FindInScene(targetScene, "Lanka • Golden Island");
+            if (world == null)
+            {
+                Debug.LogError("Could not find 'Lanka • Golden Island' root in " + ScenePath);
+                return;
+            }
+
+            InstallLankaSurroundings(world, targetScene);
+            EditorSceneManager.MarkSceneDirty(targetScene);
+            EditorSceneManager.SaveScene(targetScene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Project Ayodhya] Populated Lanka surroundings (trees, ancient landmarks, Ravana statues) cleanly.");
+        }
+
+        private static void InstallLankaSurroundings(Transform world, Scene targetScene)
+        {
+            const string groupName = "07 • Grand Surroundings & Statues";
+            Transform existing = world.Find(groupName);
+            if (existing != null)
+            {
+                UnityEngine.Object.DestroyImmediate(existing.gameObject);
+            }
+
+            Transform surroundings = Group(groupName, world);
+            Material gold = Mat("Antique Gold", "C9A34E", .62f, .72f);
+            Material black = Mat("Black Stone", "26252B", .08f, .24f);
+            Material sand = Mat("Sandstone", "D5C3A0", 0f, .18f);
+            Material red = Mat("Royal Red", "791E29", .04f, .34f);
+            Material bark = Mat("Palm Bark", "51402A", 0f, .12f);
+            Material leaf = Mat("Ashoka Leaves", "345E3D", 0f, .16f);
+            Material flame = Mat("Vatika Lamp Glow", "FFB55E", .12f, .68f);
+            Material bronzeStatue = Mat("Ravana Bronze Statue", "8C6A2E", .78f, .58f);
+
+            // 1. Monumental 10-headed Ravana Statues on stepped pedestals
+            Transform statuesGroup = Group("Ravana Statues", surroundings);
+            SpawnRavanaStatue(statuesGroup, targetScene, "Ravana_Statue_Causeway_West", new Vector3(-14f, 7f, -14f), 180f, 3.0f, black, gold, flame, bronzeStatue);
+            SpawnRavanaStatue(statuesGroup, targetScene, "Ravana_Statue_Causeway_East", new Vector3(14f, 7f, -14f), 180f, 3.0f, black, gold, flame, bronzeStatue);
+            SpawnRavanaStatue(statuesGroup, targetScene, "Ravana_Statue_Court_West", new Vector3(-34f, 7f, 12f), 90f, 2.7f, black, gold, flame, bronzeStatue);
+            SpawnRavanaStatue(statuesGroup, targetScene, "Ravana_Statue_Court_East", new Vector3(34f, 7f, 12f), -90f, 2.7f, black, gold, flame, bronzeStatue);
+            SpawnRavanaStatue(statuesGroup, targetScene, "Ravana_Statue_Colossus_SouthEast", new Vector3(71f, 12f, -68f), 195f, 4.4f, black, gold, flame, bronzeStatue);
+
+            // 2. Ancient Lankan Landmarks, Pavilions, Torana Gates & Obelisks
+            Transform landmarksGroup = Group("Ancient Landmarks", surroundings);
+            Pavilion(landmarksGroup, new Vector3(-54f, 6f, -24f), sand, gold);
+            Pavilion(landmarksGroup, new Vector3(54f, 6f, -24f), sand, gold);
+            Pavilion(landmarksGroup, new Vector3(-66f, 6f, 12f), sand, gold);
+            Pavilion(landmarksGroup, new Vector3(66f, 6f, 12f), sand, gold);
+
+            BuildToranaGate(landmarksGroup, new Vector3(0f, 7f, -20f), 14f, 10.5f, gold, black, flame);
+            BuildToranaGate(landmarksGroup, new Vector3(0f, 6f, -44f), 12f, 9.5f, gold, black, flame);
+
+            BuildAncientObelisk(landmarksGroup, new Vector3(-36f, 7f, -14f), gold, black, flame);
+            BuildAncientObelisk(landmarksGroup, new Vector3(36f, 7f, -14f), gold, black, flame);
+            BuildAncientObelisk(landmarksGroup, new Vector3(-44f, 6f, -42f), gold, black, flame);
+            BuildAncientObelisk(landmarksGroup, new Vector3(44f, 6f, -42f), gold, black, flame);
+
+            BuildSteppedLankaShrine(landmarksGroup, new Vector3(71f, 12f, -86f), black, gold, red, flame);
+            BuildSteppedLankaShrine(landmarksGroup, new Vector3(-72f, 6f, -12f), black, gold, red, flame);
+
+            // 3. Tropical Jungle Canopy, Royal Palms, Mossy Boulders & Ferns
+            PopulateIslandFoliage(surroundings, targetScene, bark, leaf);
+        }
+
+        private static void SpawnRavanaStatue(
+            Transform parent,
+            Scene scene,
+            string statueName,
+            Vector3 groundPos,
+            float yaw,
+            float statueScale,
+            Material stone,
+            Material gold,
+            Material flame,
+            Material bronze)
+        {
+            Transform holder = Group(statueName, parent);
+            holder.position = groundPos;
+            holder.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+            float plinthScale = Mathf.Max(1f, statueScale * 0.42f);
+            Primitive("Statue Base Tier 1", PrimitiveType.Cube, holder, new Vector3(0f, 0.45f, 0f), new Vector3(4.6f * plinthScale, 0.9f, 4.6f * plinthScale), stone, true);
+            Primitive("Statue Base Tier 2", PrimitiveType.Cube, holder, new Vector3(0f, 1.25f, 0f), new Vector3(3.4f * plinthScale, 0.7f, 3.4f * plinthScale), gold, true);
+            Primitive("Statue Pedestal", PrimitiveType.Cylinder, holder, new Vector3(0f, 2.0f, 0f), new Vector3(2.4f * plinthScale, 0.45f, 2.4f * plinthScale), stone, true);
+
+            // Four corner flame braziers around the statue plinth
+            for (int sx = -1; sx <= 1; sx += 2)
+            {
+                for (int sz = -1; sz <= 1; sz += 2)
+                {
+                    Vector3 bPos = new Vector3(sx * 1.9f * plinthScale, 0.9f, sz * 1.9f * plinthScale);
+                    Primitive("Brazier Stand", PrimitiveType.Cylinder, holder, bPos + Vector3.up * 0.45f, new Vector3(0.45f, 0.45f, 0.45f), gold, false);
+                    Primitive("Brazier Flame", PrimitiveType.Sphere, holder, bPos + Vector3.up * 1.05f, new Vector3(0.55f, 0.75f, 0.55f), flame, false);
+                }
+            }
+
+            GameObject ravanaPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(RavanaPrefabPath);
+            if (ravanaPrefab != null)
+            {
+                GameObject statue = (GameObject)PrefabUtility.InstantiatePrefab(ravanaPrefab, scene);
+                statue.name = statueName + "_Model";
+                statue.transform.SetParent(holder, false);
+                statue.transform.localPosition = new Vector3(0f, 2.45f, 0f);
+                statue.transform.localRotation = Quaternion.identity;
+                statue.transform.localScale = Vector3.one * statueScale;
+
+                foreach (MonoBehaviour mb in statue.GetComponentsInChildren<MonoBehaviour>(true)) mb.enabled = false;
+                foreach (Collider col in statue.GetComponentsInChildren<Collider>(true)) col.enabled = false;
+                CharacterController cc = statue.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                Animator anim = statue.GetComponent<Animator>();
+                if (anim != null) anim.enabled = false;
+
+                foreach (Renderer r in statue.GetComponentsInChildren<Renderer>(true))
+                {
+                    Material[] mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++)
+                    {
+                        string mName = mats[i] != null ? mats[i].name.ToLowerInvariant() : string.Empty;
+                        mats[i] = (mName.Contains("gold") || mName.Contains("chandrahas")) ? gold : bronze;
+                    }
+                    r.sharedMaterials = mats;
+                }
+            }
+        }
+
+        private static void BuildToranaGate(
+            Transform parent, Vector3 pos, float span, float height, Material gold, Material black, Material flame)
+        {
+            Transform gate = Group("Lanka Torana Gate", parent);
+            gate.position = pos;
+            float half = span * 0.5f;
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float px = side * half;
+                Primitive("Torana Plinth", PrimitiveType.Cube, gate, new Vector3(px, 0.75f, 0f), new Vector3(2.4f, 1.5f, 2.4f), black, true);
+                Primitive("Torana Pillar", PrimitiveType.Cylinder, gate, new Vector3(px, height * 0.5f + 0.6f, 0f), new Vector3(1.15f, height * 0.5f, 1.15f), gold, true);
+                Primitive("Torana Finial", PrimitiveType.Sphere, gate, new Vector3(px, height + 1.4f, 0f), new Vector3(1.25f, 1.5f, 1.25f), flame, false);
+            }
+
+            Primitive("Torana Lower Lintel", PrimitiveType.Cube, gate, new Vector3(0f, height - 0.6f, 0f), new Vector3(span + 3.6f, 1.1f, 1.8f), black, false);
+            Primitive("Torana Upper Arch", PrimitiveType.Cube, gate, new Vector3(0f, height + 0.75f, 0f), new Vector3(span + 5.0f, 1.0f, 2.2f), gold, false);
+            Primitive("Torana Crown Kalash", PrimitiveType.Cylinder, gate, new Vector3(0f, height + 2.1f, 0f), new Vector3(1.4f, 1.1f, 1.4f), gold, false);
+        }
+
+        private static void BuildAncientObelisk(Transform parent, Vector3 pos, Material gold, Material black, Material flame)
+        {
+            Transform obelisk = Group("Lanka Stambha Obelisk", parent);
+            obelisk.position = pos;
+            Primitive("Obelisk Base", PrimitiveType.Cube, obelisk, new Vector3(0f, 0.7f, 0f), new Vector3(3.4f, 1.4f, 3.4f), black, true);
+            Primitive("Obelisk Shaft", PrimitiveType.Cube, obelisk, new Vector3(0f, 5.2f, 0f), new Vector3(1.5f, 7.6f, 1.5f), gold, true);
+            Primitive("Obelisk Ring", PrimitiveType.Cube, obelisk, new Vector3(0f, 9.2f, 0f), new Vector3(2.2f, 0.7f, 2.2f), black, false);
+            Primitive("Obelisk Flame", PrimitiveType.Sphere, obelisk, new Vector3(0f, 10.6f, 0f), new Vector3(1.4f, 1.8f, 1.4f), flame, false);
+        }
+
+        private static void BuildSteppedLankaShrine(Transform parent, Vector3 pos, Material black, Material gold, Material red, Material flame)
+        {
+            Transform shrine = Group("Ancient Lanka Shrine", parent);
+            shrine.position = pos;
+            Primitive("Shrine Platform", PrimitiveType.Cube, shrine, new Vector3(0f, 0.75f, 0f), new Vector3(11f, 1.5f, 11f), black, true);
+            Primitive("Shrine Sanctum", PrimitiveType.Cube, shrine, new Vector3(0f, 3.5f, 0f), new Vector3(7.2f, 4.0f, 7.2f), red, true);
+            Primitive("Shrine Tier 1", PrimitiveType.Cube, shrine, new Vector3(0f, 6.2f, 0f), new Vector3(5.6f, 1.4f, 5.6f), gold, false);
+            Primitive("Shrine Tier 2", PrimitiveType.Cube, shrine, new Vector3(0f, 7.6f, 0f), new Vector3(3.6f, 1.4f, 3.6f), gold, false);
+            Primitive("Shrine Dome", PrimitiveType.Sphere, shrine, new Vector3(0f, 9.1f, 0f), new Vector3(2.8f, 2.2f, 2.8f), gold, false);
+            Primitive("Shrine Kalash", PrimitiveType.Sphere, shrine, new Vector3(0f, 10.6f, 0f), new Vector3(0.75f, 1.1f, 0.75f), flame, false);
+        }
+
+        private static void PopulateIslandFoliage(Transform parent, Scene scene, Material bark, Material leaf)
+        {
+            Transform flora = Group("Island Trees & Flora", parent);
+            GameObject[] treePrefabs =
+            {
+                AssetDatabase.LoadAssetAtPath<GameObject>(ForestPrefabsFolder + "/Forest_Tree_BanyanGiant.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>(ForestPrefabsFolder + "/Forest_Tree_SalCanopy.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>(ForestPrefabsFolder + "/Forest_Tree_MossyJungle.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>(ForestPrefabsFolder + "/Forest_Tree_TreeFern.prefab")
+            };
+            GameObject fernPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ForestPrefabsFolder + "/Forest_FernCluster.prefab");
+            GameObject boulderPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ForestPrefabsFolder + "/Forest_MossyBoulder.prefab");
+
+            List<GameObject> validTrees = new List<GameObject>();
+            foreach (GameObject p in treePrefabs)
+            {
+                if (p != null) validTrees.Add(p);
+            }
+
+            System.Random rng = new System.Random(606);
+            List<Vector2> placed = new List<Vector2>(160);
+
+            // Outer main black-stone island rim (y = 6.0) + sandstone promenade edge (y = 7.0)
+            for (int i = 0; i < 420 && placed.Count < 96; i++)
+            {
+                float x = Mathf.Lerp(-82f, 82f, (float)rng.NextDouble());
+                float z = Mathf.Lerp(-66f, 76f, (float)rng.NextDouble());
+
+                // Must lie inside outer island oval (center (0, 5), rx=84, rz=72)
+                float outerNorm = ((x * x) / (82f * 82f)) + (((z - 5f) * (z - 5f)) / (70f * 70f));
+                if (outerNorm > 0.94f) continue;
+
+                // Keep central palace citadel, walls, and main southern causeway clear
+                if (x > -58f && x < 58f && z > -2f && z < 96f) continue;
+                if (Mathf.Abs(x) < 12f && z < 0f) continue;
+                // Keep side bridge corridors clear
+                if (Mathf.Abs(z - 54f) < 9f && Mathf.Abs(x) > 45f) continue;
+                if (z < -18f && Mathf.Abs(x) > 44f && Mathf.Abs(x) < 76f) continue;
+
+                if (IsTooClose(placed, x, z, 7.5f)) continue;
+
+                float innerNorm = ((x * x) / (51f * 51f)) + (((z - 17f) * (z - 17f)) / (45f * 45f));
+                float y = innerNorm <= 0.95f ? 7.0f : 6.0f;
+
+                if (validTrees.Count > 0 && rng.NextDouble() < 0.78)
+                {
+                    GameObject src = validTrees[rng.Next(validTrees.Count)];
+                    GameObject tree = (GameObject)PrefabUtility.InstantiatePrefab(src, scene);
+                    tree.transform.SetParent(flora, false);
+                    tree.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
+                    tree.transform.localScale = Vector3.one * (1.15f + (float)rng.NextDouble() * 0.65f);
+                }
+                else
+                {
+                    Palm(flora, new Vector3(x, y, z), bark, leaf);
+                }
+
+                placed.Add(new Vector2(x, z));
+
+                if (fernPrefab != null && rng.NextDouble() < 0.55)
+                {
+                    GameObject fern = (GameObject)PrefabUtility.InstantiatePrefab(fernPrefab, scene);
+                    fern.transform.SetParent(flora, false);
+                    fern.transform.SetPositionAndRotation(
+                        new Vector3(x + Mathf.Lerp(-2f, 2f, (float)rng.NextDouble()), y, z + Mathf.Lerp(-2f, 2f, (float)rng.NextDouble())),
+                        Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
+                    fern.transform.localScale = Vector3.one * 1.4f;
+                }
+            }
+
+            // Southeast citadel island & outer cliff boulders/trees (y = 12.0)
+            for (int i = 0; i < 60; i++)
+            {
+                float angle = (i / 18f) * Mathf.PI * 2f + (float)rng.NextDouble() * 0.4f;
+                float r = 13f + (float)rng.NextDouble() * 7.5f;
+                float x = 71f + Mathf.Cos(angle) * r;
+                float z = -72f + Mathf.Sin(angle) * r;
+                if (z < -80f && Mathf.Abs(x - 71f) < 8f) continue; // Keep shrine clear
+                if (IsTooClose(placed, x, z, 6.2f)) continue;
+
+                if (validTrees.Count > 0 && rng.NextDouble() < 0.7)
+                {
+                    GameObject src = validTrees[rng.Next(validTrees.Count)];
+                    GameObject tree = (GameObject)PrefabUtility.InstantiatePrefab(src, scene);
+                    tree.transform.SetParent(flora, false);
+                    tree.transform.SetPositionAndRotation(new Vector3(x, 12f, z), Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
+                    tree.transform.localScale = Vector3.one * (1.1f + (float)rng.NextDouble() * 0.5f);
+                }
+                else
+                {
+                    Palm(flora, new Vector3(x, 12f, z), bark, leaf);
+                }
+                placed.Add(new Vector2(x, z));
+            }
+
+            if (boulderPrefab != null)
+            {
+                Vector3[] rockClusters =
+                {
+                    new Vector3(-24f, 6f, -32f), new Vector3(24f, 6f, -32f),
+                    new Vector3(-48f, 6f, -6f), new Vector3(48f, 6f, -6f),
+                    new Vector3(-68f, 6f, 24f), new Vector3(68f, 6f, 24f),
+                    new Vector3(58f, 12f, -60f), new Vector3(84f, 12f, -62f)
+                };
+                for (int i = 0; i < rockClusters.Length; i++)
+                {
+                    GameObject rock = (GameObject)PrefabUtility.InstantiatePrefab(boulderPrefab, scene);
+                    rock.transform.SetParent(flora, false);
+                    rock.transform.SetPositionAndRotation(rockClusters[i] - Vector3.up * 0.25f, Quaternion.Euler(0f, i * 47f, 0f));
+                    rock.transform.localScale = Vector3.one * 2.4f;
+                }
+            }
+        }
+
+        private static bool IsTooClose(List<Vector2> placed, float x, float z, float minDist)
+        {
+            float sq = minDist * minDist;
+            for (int i = 0; i < placed.Count; i++)
+            {
+                float dx = placed[i].x - x;
+                float dz = placed[i].y - z;
+                if (dx * dx + dz * dz < sq) return true;
+            }
+            return false;
         }
 
         [MenuItem("Project Ayodhya/Lanka/Install Blender Ashoka Vatika")]
