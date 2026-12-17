@@ -52,7 +52,12 @@ namespace Source.Interaction
         PledgeFriendship,
         ScoutKishkindha,
         SignalSugriva,
-        BeginVanaraSearch
+        BeginVanaraSearch,
+        ClimbMahendra,
+        LeapAcrossOcean,
+        RideOceanWinds,
+        BreakShadowSeals,
+        LandAtLanka
     }
 
     public enum InteractionType

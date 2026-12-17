@@ -14,11 +14,11 @@ namespace Source.Editor
     {
         const string Name="Chapter8_AllianceOfKishkindha";
         const string Path="Assets/Scenes/"+Name+".unity";
-        static T Asset<T>(string path) where T:Object =>
+        internal static T Asset<T>(string path) where T:Object =>
             AssetDatabase.LoadAssetAtPath<T>("Assets/"+path) ?? throw new System.IO.FileNotFoundException(path);
-        static Material Mat(string id) => Asset<Material>("Art/Materials/Chapter5Forest/Ch5_"+id+".mat");
+        internal static Material Mat(string id) => Asset<Material>("Art/Materials/Chapter5Forest/Ch5_"+id+".mat");
 
-        static Transform Model(string path,string name,Vector3 point,float yaw=0,float scale=1)
+        internal static Transform Model(string path,string name,Vector3 point,float yaw=0,float scale=1)
         {
             var go=Object.Instantiate(Asset<GameObject>("Prefabs/"+path+".prefab"),point,Quaternion.Euler(0,yaw,0));
             go.name=name;
@@ -31,7 +31,7 @@ namespace Source.Editor
             return go.transform;
         }
 
-        static Transform Forest(Transform parent,string id,Vector3 point,float size,float yaw=0)
+        internal static Transform Forest(Transform parent,string id,Vector3 point,float size,float yaw=0)
         {
             var t=Model("Environment/Forest/Forest_"+id,id,point,yaw);
             var r=t.GetComponentInChildren<Renderer>();
@@ -41,7 +41,7 @@ namespace Source.Editor
             return t;
         }
 
-        static Transform Part(Transform parent,string id,PrimitiveType type,Vector3 p,Vector3 size,Material mat)
+        internal static Transform Part(Transform parent,string id,PrimitiveType type,Vector3 p,Vector3 size,Material mat)
         {
             var go=GameObject.CreatePrimitive(type);
             Object.DestroyImmediate(go.GetComponent<Collider>());
@@ -53,7 +53,7 @@ namespace Source.Editor
             return go.transform;
         }
 
-        static Transform Wheel(string name,float radius,Vector3 p)
+        internal static Transform Wheel(string name,float radius,Vector3 p)
         {
             var root=new GameObject(name).transform;
             root.position=p;
