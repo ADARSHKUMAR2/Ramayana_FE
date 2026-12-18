@@ -83,7 +83,10 @@ namespace Source.Interaction
         BreakRavanaVolleys,
         RideIndrasChariot,
         ReleaseDivineArrow,
-        EntrustLanka
+        EntrustLanka,
+        EscapeRavanasCourt,
+        SecureLankaRoofs,
+        LeaveLankaWithMessage
     }
 
     public enum InteractionType

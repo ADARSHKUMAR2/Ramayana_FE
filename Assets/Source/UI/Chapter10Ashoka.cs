@@ -8,7 +8,7 @@ using static Source.Interaction.QuestObjectiveId;
 
 namespace Source.UI
 {
-    public sealed class Chapter10Ashoka : MonoBehaviour
+    public sealed partial class Chapter10Ashoka : MonoBehaviour
     {
         public QuestManager quest;
         public HanumanAnimationDriver hero;
@@ -24,7 +24,7 @@ namespace Source.UI
         public float speed=6, smallDuration=4, recharge=6;
         public Vector3 gate, gardenStart;
         public const float Sight=9, HalfAngle=35;
-        enum Stage { Arrival, Infiltrate, Search, Gate, Garden, Greeting, Message, Answer, Alarm, Complete }
+        enum Stage { Arrival, Infiltrate, Search, Gate, Garden, Greeting, Message, Answer, Alarm, Dahan, Complete }
         Stage stage;
         Vector3 checkpoint, baseScale, cameraPoint;
         Vector3[] starts;
@@ -181,6 +181,13 @@ namespace Source.UI
             grace-=dt;
             shade.alpha=Mathf.MoveTowards(shade.alpha,0,dt*1.7f);
             Vector2 move=InputMove(out bool use,out bool shrink,out bool tap);
+            if(stage==Stage.Dahan)
+            {
+                dahanMove=move;
+                dahanUse=use;
+                dahanTap=tap;
+                return;
+            }
             if(stage==Stage.Arrival)
             {
                 float u=Mathf.SmoothStep(0,1,time/7);
@@ -326,10 +333,8 @@ namespace Source.UI
                 controls.text="ENTER   /   TAP TO SKIP";
                 if(time<4 && !use) return;
                 quest.CompleteObjective(ReceiveChudamani);
-                Begin(Stage.Complete);
-                header.text="X     •     THE GARDEN OF ASHOKA     •     COMPLETE";
-                caption.text="Sita lives. Hanuman must now escape Lanka and carry her message home.";
-                controls.text="SPACE   /   REPLAY                              F   /   MENU";
+                Begin(Stage.Dahan);
+                StartCoroutine(LankaDahan());
             }
         }
     }

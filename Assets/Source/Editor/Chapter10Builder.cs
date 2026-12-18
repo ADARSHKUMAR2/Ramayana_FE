@@ -10,7 +10,7 @@ using static Source.Editor.Chapter8Builder;
 
 namespace Source.Editor
 {
-    public static class Chapter10Builder
+    public static partial class Chapter10Builder
     {
         const string Name="Chapter10_TheGardenOfAshoka";
         const string Path="Assets/Scenes/"+Name+".unity";
@@ -157,6 +157,7 @@ namespace Source.Editor
                     "Beyond the sea, Hanuman stands alone on the ramparts of golden Lanka. Somewhere within these walls, Sita waits for word of Rama.\n\nUse Anima to pass unseen. Search the royal terraces for clues, enter Ashoka Vatika and earn Sita’s trust with the ring entrusted to you.",
                     "With Sita’s Chudamani in his care, Hanuman must escape the city.",
                     QuestObjectiveId.EnterLankaUnseen,new[]{"Cross the southern rampart","Investigate both terraces","Enter Ashoka Vatika","Approach Sita","Deliver Rama’s ring","Receive the Chudamani"});
+                AddLankaDahan(c);
                 if(!EditorSceneManager.SaveScene(scene,Path,true)) throw new System.IO.IOException(Path);
             }
             finally

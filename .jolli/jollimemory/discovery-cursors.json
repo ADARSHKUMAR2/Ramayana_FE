@@ -388,10 +388,10 @@
 		},
 		"/Users/adarsh/.codex/sessions/2026/12/18/rollout-2026-12-18T16-07-17-01a288ba-41e6-72a1-8c7b-07447feec1ff.jsonl": {
 			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/18/rollout-2026-12-18T16-07-17-01a288ba-41e6-72a1-8c7b-07447feec1ff.jsonl",
-			"lineNumber": 90,
-			"updatedAt": "2026-12-18T10:49:57.349Z",
+			"lineNumber": 418,
+			"updatedAt": "2026-12-18T11:15:05.041Z",
 			"extractors": {
-				"skills": 90
+				"skills": 418
 			}
 		}
 	}

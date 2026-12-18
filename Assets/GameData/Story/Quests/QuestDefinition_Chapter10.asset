@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: QuestDefinition_Chapter10
   m_EditorClassIdentifier: Source.Quests::Source.Quests.QuestDefinition
   _questId: ch10-garden-of-ashoka
-  _title: The Garden of Ashoka
-  _summary: "Slip past the watch and carry Rama\u2019s ring to Sita."
+  _title: The Garden of Ashoka & Lanka Dahan
+  _summary: Deliver Rama's ring, escape Ravana's court and protect Ashoka Vatika.
   _sceneName: Chapter10_TheGardenOfAshoka
   _objectives:
   - _objectiveId: 52
@@ -34,5 +34,14 @@ MonoBehaviour:
     _completionType: 4
   - _objectiveId: 57
     _description: Receive the Chudamani
+    _completionType: 4
+  - _objectiveId: 78
+    _description: Break free from Ravana's court
+    _completionType: 4
+  - _objectiveId: 79
+    _description: Disable five military roofs, protect both sanctuaries and escape west
+    _completionType: 4
+  - _objectiveId: 80
+    _description: Check on Sita and return to Rama
     _completionType: 4
   _prerequisiteQuests: []

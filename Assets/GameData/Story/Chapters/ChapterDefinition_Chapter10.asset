@@ -14,9 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
   _chapterId: ch10-garden-of-ashoka
   _chapterNumber: 10
-  _title: The Garden of Ashoka
-  _synopsis: "Beyond the sea, Hanuman stands alone on the ramparts of golden Lanka. Somewhere within these walls, Sita waits for word of Rama.\n\nUse Anima to pass unseen. Search the royal terraces for clues, enter Ashoka Vatika and earn Sita\u2019s trust with the ring entrusted to you."
-  _completionSummary: "With Sita\u2019s Chudamani in his care, Hanuman must escape the city."
+  _title: The Garden of Ashoka & Lanka Dahan
+  _synopsis: 'Across the sea, Hanuman walks the ramparts of golden Lanka. Slip past the watch, search the royal terraces and carry Rama''s signet to Sita.
+
+
+    When the guards close in, a messenger must face the king. With Sita''s blessing, leap across the military quarter, turn the watchfires against the garrison and keep the flames from the grove and Vibhishana''s home.'
+  _completionSummary: Hanuman returns with news of Sita and her Chudamani. The army must now cross the sea.
   _chapterImage: {fileID: 0}
   _mainQuests:
   - {fileID: 11400000, guid: 07118a30ef5874fff8c6dcc48bfd9a35, type: 2}
