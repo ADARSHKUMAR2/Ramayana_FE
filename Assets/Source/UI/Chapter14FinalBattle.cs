@@ -121,6 +121,7 @@ namespace Source.UI
                 P(9,3,1), P(-1.6f,7,1.2f), P(0,12,1.55f),
                 u => ravana.position = P(0, 19 - 7*u));
             king.SetFloat("MoveSpeed", 0);
+            Effects.SpawnInfernoBurst(ravana.position, 3.4f, Crimson);
             yield return Front();
             quest.CompleteObjective(DefendVanaraFront);
             Mode("RAMA     /     THE ARCHER");
@@ -130,18 +131,22 @@ namespace Source.UI
                 P(4,-4,1.6f), P(1,-3,1.4f), rama.position + Up(1.4f));
             yield return Duel(false);
             quest.CompleteObjective(BreakRavanaVolleys);
+            yield return RevealDashanan();
 
             Mode("MATALI     /     INDRA'S CHARIOT");
             sound.PlayOneShot(bell);
             chariot.gameObject.SetActive(true);
             Vector3 landing = rama.position - Up(.95f);
+            chariot.position = landing + new Vector3(-11,10,-4);
+            foreach (var wheel in wheels)
+                Effects.PlayBurst(4.2f, "ArrowTrail", wheel.position, wheel.rotation, 1.4f, Solar, wheel);
             yield return Shot("MATALI     Indra sends you his chariot. Take the reins, Rama!", 4.2f,
                 landing + new Vector3(7,3,7), landing + new Vector3(4,2,5), landing + Up(2),
                 u => chariot.position = landing + new Vector3(-11,10,-4)*(1-u));
             yield return Shot("MATALI     Watch the ground. His next volley will cover a wider path.", 3.2f,
                 landing + new Vector3(-5,3,3), landing + new Vector3(-4,3,-4), landing + Up(2),
                 u => Ride(landing + Up(u*1.8f)));
-            king.SetBool("IsTenHeads", true);
+            Burst("DivineAstraImpact", chariot.position + Up(.25f), .7f, Solar);
             yield return Duel(true);
             quest.CompleteObjective(RideIndrasChariot);
             yield return TurningPoint();
@@ -172,6 +177,7 @@ namespace Source.UI
             sun.gameObject.SetActive(true);
             sun.position = agastya.position + Up(1.6f) - agastya.forward * .7f;
             sun.rotation = agastya.rotation;
+            Effects.PlayBurst(4.5f, "AstralChargeSigil", agastya.position, Quaternion.identity, .8f, Solar, agastya);
             yield return Shot("AGASTYA     Rama, rest your mind. Remember the sun that rises over us all.", 5,
                 here + new Vector3(1,1,5), here + new Vector3(-1,0,3), agastya.position + Up(1.45f),
                 u => { Ride(start - Up(.85f*u)); sun.Rotate(0,0,Dt*12); });
@@ -197,31 +203,37 @@ namespace Source.UI
             {
                 prince.SetBool("IsAiming", aim);
                 charge = Mathf.MoveTowards(charge, aim && fire ? 1 : 0, Dt / focusSeconds);
+                DrawLight(charge);
+                if (charge > 0) particles.Charge(sun.position, charge, LankaDuelParticles.Gold);
                 caption.SetText("Draw the Brahmastra     {0}%", charge * 100);
                 sun.localScale = Vector3.one * (.14f + .72f * charge);
                 sun.Rotate(0,0,Dt*65);
                 yield return null;
             }
             prince.SetTrigger("Shoot");
+            StopDrawLight();
             Mode("THE BRAHMASTRA");
             caption.text = "";
             sun.gameObject.SetActive(false);
             sound.PlayOneShot(bell);
             Vector3 from = here + Up(1.46f) + rama.forward;
             Vector3 to = ravana.position + Up(1.45f);
-            Launch(arrow, from, to);
+            Burst("DivineAstraImpact", from, .65f, Solar);
+            Launch(arrow, from, to, true);
             arrowTrail.time = .7f;
             prince.speed = king.speed = .25f;
             for (float t = 0; t < 2.7f; t += Dt)
             {
                 float u = t / 2.7f;
-                arrow.position = Vector3.Lerp(from, to, u);
+                particles.Fly(arrow, Vector3.Lerp(from, to, u), LankaDuelParticles.Gold);
                 Vector3 side = arrow.right * Mathf.Lerp(1.7f,.65f,u);
                 Frame(arrow.position + side + Up(.32f) - arrow.forward*1.25f,
                     arrow.position + arrow.forward*.6f, 42);
                 yield return null;
             }
             arrow.gameObject.SetActive(false);
+            Effects.SpawnSuryaArrowImpact(from, to, 4.7f);
+            particles.Impact(to, LankaDuelParticles.Gold, 2.2f);
             bow.gameObject.SetActive(false);
             prince.SetBool("IsAiming", false);
             prince.speed = 1;
@@ -231,7 +243,11 @@ namespace Source.UI
             pulse.position = ravana.position + Up(.09f);
             pulse.gameObject.SetActive(true);
             yield return Shot("The last echo rolls out across the sea.", 5, P(3,7,1), P(7,6,3), ravana.position + Up(.85f),
-                u => pulse.localScale = Vector3.one * (1 + 6*u));
+                u =>
+                {
+                    pulse.localScale = Vector3.one * (1 + 6*u);
+                    faceSpread = 1 - Mathf.Clamp01(u * 8);
+                });
             pulse.gameObject.SetActive(false);
             king.speed = 1;
         }

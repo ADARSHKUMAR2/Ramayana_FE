@@ -39,7 +39,7 @@ namespace Source.Combat
         private readonly List<GameObject> _pulses = new();
         private readonly Dictionary<GameObject, Coroutine> _animations = new();
 
-        internal bool PlayBurst(float lifetime, string effectName, Vector3 position,
+        public bool PlayBurst(float lifetime, string effectName, Vector3 position,
             Quaternion? rotation = null, float uniformScale = 1f, Color? tint = null, Transform follow = null)
         {
             if (!isActiveAndEnabled || !EffekseerEffectHelper.TryPlay(out var handle, effectName,

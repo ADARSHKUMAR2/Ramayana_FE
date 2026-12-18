@@ -15,6 +15,7 @@ namespace Source.UI
 
         IEnumerator Retry(string line)
         {
+            particles.Clear();
             Mode("REGROUP");
             caption.text = line;
             controls.text = "E   /   TAP     Retry this phase";
@@ -68,12 +69,14 @@ namespace Source.UI
                         {
                             attack[i] = 1.65f;
                             soldiers[i].SetTrigger("Attack");
+                            Burst("CombatHitSpark", ally.position + Up(1), .82f, Crimson);
                             line--;
                         }
                         float range = Vector3.Distance(hanuman.position,guard.position);
                         if (range < closest) { closest = range; target = i; }
                         if (!smash || range > 4) continue;
                         left--;
+                        Burst(hp[i] == 1 ? "CombatDefeatBurst" : "CombatHitSpark", guard.position + Up(1), 1.1f, Solar);
                         if (--hp[i] == 0)
                         {
                             soldiers[i].SetFloat("MoveSpeed",0);
@@ -86,6 +89,7 @@ namespace Source.UI
                     {
                         swing = .58f;
                         vanara.SetTrigger("Attack");
+                        Effects.SpawnSlashArc(hanuman.position + Up(1), hanuman.rotation, Solar, 3.5f);
                         if (closest <= 4) sound.PlayOneShot(bell,.24f);
                     }
                     pulse.position = hanuman.position + Up(.11f);
@@ -107,11 +111,14 @@ namespace Source.UI
             for (int i=0; i<allies.Length; i++) allies[i].position = P(-12, -5 + 3*i);
         }
 
-        static void Launch(Transform projectile, Vector3 from, Vector3 to)
+        void Launch(Transform projectile, Vector3 from, Vector3 to, bool divine = false)
         {
             projectile.SetPositionAndRotation(from, Quaternion.LookRotation(to - from));
             projectile.gameObject.SetActive(true);
             projectile.GetComponent<TrailRenderer>().Clear();
+            bool friendly = projectile == arrow;
+            Effects.PlayBurst(divine ? 3f : .7f, "ArrowTrail", from, projectile.rotation,
+                divine ? 1.85f : 1f, friendly ? Solar : Crimson, projectile);
         }
 
         void ClearVolley()
@@ -180,6 +187,9 @@ namespace Source.UI
                                 (rama.position.x > 0 ? Vector3.left : Vector3.right);
                         }
                         else if (counter) block = .46f;
+                        if (block > 0)
+                            Effects.PlayBurst(.46f, "AstralChargeSigil", rama.position + Up(1.3f) + rama.forward,
+                                rama.rotation, .7f, WardLight, rama);
                     }
                     var velocity = evade > 0 ? dash*16 : dir * (riding ? 10 : 6);
                     var next = BoundsOnField(rama.position + velocity*Dt,-12,1);
@@ -197,9 +207,11 @@ namespace Source.UI
                     if (flight > 0)
                     {
                         flight -= Dt;
-                        arrow.position = Vector3.Lerp(origin, ravana.position + Up(1.5f), 1 - flight/.3f);
+                        particles.Fly(arrow, Vector3.Lerp(origin, ravana.position + Up(1.5f), 1 - flight/.3f), LankaDuelParticles.Gold);
                         if (flight <= 0)
                         {
+                            Burst("ArrowImpact", arrow.position, 1.4f, Solar);
+                            particles.Impact(arrow.position, LankaDuelParticles.Gold);
                             arrow.gameObject.SetActive(false);
                             boss = Mathf.Max(floor, boss-3);
                             sound.PlayOneShot(bell,.16f);
@@ -209,6 +221,7 @@ namespace Source.UI
                     {
                         prince.SetTrigger("Shoot");
                         origin = rama.position + Up(1.45f) + rama.forward;
+                        Burst("CombatHitSpark", origin, .55f, Solar);
                         Launch(arrow,origin,ravana.position + Up(1.5f));
                         attack = shotInterval;
                         flight = .3f;
@@ -216,13 +229,20 @@ namespace Source.UI
                     if (!marked && clock >= 0)
                     {
                         MarkVolley(riding, pattern++);
+                        Effects.PlayBurst(tell, "AstralChargeSigil", ravana.position + Up(1.4f) + ravana.forward,
+                            ravana.rotation, riding ? 1.15f : .8f, Crimson, ravana);
                         marked = true;
                     }
+                    if (marked && !launched && clock < tell)
+                        particles.Charge(ravana.position + Up(1.65f) + ravana.forward * .75f,
+                            clock / tell, LankaDuelParticles.Fire);
                     if (marked && !launched && clock >= tell)
                     {
                         king.SetTrigger("AttackMagic");
                         launched = true;
-                        source = ravana.position + Up(1.65f);
+                        source = ravana.position + Up(1.65f) + ravana.forward * .75f;
+                        particles.Impact(source, LankaDuelParticles.Fire, 1.1f);
+                        Burst("CombatHitSpark", source, 1.35f, Crimson);
                         for (int i=0; i<count; i++) Launch(bolts[i],source,warnings[i].position);
                     }
                     if (launched)
@@ -232,21 +252,32 @@ namespace Source.UI
                         for (int i=0; i<count; i++)
                         {
                             var end = warnings[i].position;
-                            bolts[i].position = Vector3.Lerp(source,end,u);
+                            particles.Fly(bolts[i], Vector3.Lerp(source,end,u), LankaDuelParticles.Fire);
                             end.y = rama.position.y;
                             danger |= Vector3.Distance(rama.position,end) <= warnings[i].localScale.x;
                         }
                         if (u >= 1)
                         {
+                            for (int i=0; i<count; i++)
+                            {
+                                particles.Impact(warnings[i].position + Up(.15f), LankaDuelParticles.Fire, .72f);
+                                Burst(i == 0 ? "RakshasaInfernoSlam" : "ArrowImpact",
+                                    warnings[i].position, i == 0 ? .8f : 1.05f, Crimson);
+                            }
                             if (block > 0 && danger)
                             {
+                                Effects.SpawnLightningBeamStrike(ward.position, ravana.position + Up(1.5f),
+                                    WardLight, Color.white, .13f, .22f, false, false);
                                 boss = Mathf.Max(floor, boss-5);
+                                particles.Impact(ravana.position + Up(1.5f), WardLight);
                                 king.SetTrigger("Hit");
                                 sound.PlayOneShot(bell);
                                 response = "COUNTER     Ravana takes 5 damage";
                             }
                             else if (danger && evade <= 0 && boss > floor)
                             {
+                                Burst("CombatHitSpark", rama.position + Up(1.15f), 1, Crimson);
+                                particles.Impact(rama.position + Up(1.15f), LankaDuelParticles.Fire);
                                 health--;
                                 prince.SetTrigger("Hit");
                                 sound.PlayOneShot(thunder,.3f);
