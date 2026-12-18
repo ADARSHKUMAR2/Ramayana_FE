@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using Source.Combat;
 using Source.Quests;
 using static Source.Interaction.QuestObjectiveId;
 
@@ -399,14 +400,13 @@ namespace Source.UI
                 float distance=Vector3.Distance(pos,foe.position);
                 float stop=giant?3.8f:storm?6:1.8f;
                 bool advance=wind<=0 && open<=0 && distance>stop;
-                if(!giant && anim) anim.SetFloat("MoveSpeed",advance?1:0);
+                if(anim) anim.SetFloat("MoveSpeed",advance?1:0);
                 if(wind<=0)
                 {
                     Face(foe,pos);
                     if(advance)
                     {
                         foe.position=Vector3.MoveTowards(foe.position,pos,(giant?2.4f:4)*Dt);
-                        if(giant) foe.position+=Up(.09f*Mathf.Abs(Mathf.Sin(timer*4))-(foe.position.y-.02f));
                     }
                     if(delay<=0 && open<=0 && (distance<stop+.65f || storm || giant))
                     {
@@ -422,12 +422,12 @@ namespace Source.UI
                 {
                     wind-=Dt;
                     warning.Rotate(0,0,130*Dt,Space.Self);
-                    if(giant) foe.localRotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(foe.forward,Vector3.up))*Quaternion.Euler(-20*wind,0,0);
                     if(wind<=0)
                     {
-                        if(!giant && anim) anim.SetTrigger("Attack");
+                        if(anim) anim.SetTrigger("Attack");
                         warning.gameObject.SetActive(false);
                         Impact(target,.32f);
+                        if(giant) DivineCombatVfxRuntime.Instance.SpawnInfernoBurst(target, radius);
                         if(Vector3.Distance(pos,target)<radius)
                         {
                             if(evade>0 && active==1) { open=2; hp-=2; hit=.18f; }
@@ -448,7 +448,7 @@ namespace Source.UI
                     arrow.gameObject.SetActive(false);
                     player.SetFloat("MoveSpeed",0);
                     if(active==0) player.SetBool("IsAiming",false);
-                    if(!giant && anim) anim.SetFloat("MoveSpeed",0);
+                    if(anim) anim.SetFloat("MoveSpeed",0);
                     header.text=line<=0?"THE LINE HAS BROKEN":Hero.name+"    •    DOWN";
                     caption.text=defending?$"{foe.name} has {hp} HP left. Rally and finish the fight.":"Rally and retry this encounter";
                     string combatControls=controls.text;
@@ -540,17 +540,16 @@ namespace Source.UI
             warning.gameObject.SetActive(false);
             actors[active].SetFloat("MoveSpeed",0);
             if(active==0) actors[0].SetBool("IsAiming",false);
-            if(!giant && anim) { anim.SetFloat("MoveSpeed",0); if(!storm) anim.SetTrigger("Die"); }
+            if(anim) { anim.SetFloat("MoveSpeed",0); if(!storm) anim.SetTrigger("Die"); }
             header.text=storm?"INDRAJIT    •    DRIVEN BACK":foe.name+"    •    DEFEATED";
             if(giant || duel)
             {
                 if(anim) anim.speed=.3f;
                 Vector3 at=foe.position;
-                Quaternion facing=foe.rotation;
                 float size=giant?3:1;
                 yield return Pan(giant?"RAMA     The giant falls. Hold the gate!":"LAKSHMANA     Their formation breaks. Hanuman, the wounded!",
-                    3,at+new Vector3(3,1,-4)*size,at+new Vector3(-4,2,-3)*size,at+Up(size),
-                    u=>{ if(giant) foe.rotation=facing*Quaternion.Euler(-90*u*u,0,0); });
+                    3,at+new Vector3(3,1,-4)*size,at+new Vector3(-4,2,-3)*size,at+Up(size));
+                if(anim) anim.speed=1f;
                 Impact(at,.44f);
             }
             else yield return new WaitForSeconds(.55f);
@@ -576,8 +575,11 @@ namespace Source.UI
                 bed+new Vector3(-7,2,-6),bed+new Vector3(-3,1,-9),bed+Up(4),
                 u=>giant.rotation=Quaternion.Euler(-90*(1-u),180,0));
             ravana.gameObject.SetActive(false);
+            var giantAnim=Anim(giant);
+            if(giantAnim) giantAnim.SetFloat("MoveSpeed",.65f);
             yield return Pan("HANUMAN     Clear the road! Rama, bring him down!",4,P(6,9)+Up(1),P(2,-2)+Up(2),P(0,14)+Up(4),
-                u=>giant.position=Vector3.Lerp(bed,P(0,9),u)+Up(.22f*Mathf.Abs(Mathf.Sin(u*4*Mathf.PI))));
+                u=>giant.position=Vector3.Lerp(bed,P(0,9),u));
+            if(giantAnim) giantAnim.SetFloat("MoveSpeed",0);
         }
 
         IEnumerator Ending()
