@@ -74,7 +74,11 @@ namespace Source.Interaction
         RescueVanaras,
         FellKumbhakarna,
         RepelIndrajit,
-        SeekSanjeevani
+        SeekSanjeevani,
+        ReachHealingPeak,
+        GatherSanjeevani,
+        ReturnBeforeDawn,
+        ReviveLakshmana
     }
 
     public enum InteractionType

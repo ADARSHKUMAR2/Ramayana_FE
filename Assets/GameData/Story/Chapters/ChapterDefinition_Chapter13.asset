@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7805e305f2ec844cb84fa3478c1f477d, type: 3}
+  m_Name: ChapterDefinition_Chapter13
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
+  _chapterId: ch13-sanjeevani-mission
+  _chapterNumber: 13
+  _title: The Sanjeevani Mission
+  _synopsis: 'Lakshmana lies silent outside Lanka. Sushena knows of a remedy, but it grows far to the north and must reach the camp before dawn.
+
+
+    Fly as Hanuman through the mountain passes. Search the moonlit grove for Sanjeevani. If the herbs elude you, carry the summit itself back to Rama.'
+  _completionSummary: Lakshmana opens his eyes. As the Vanaras regroup, Ravana marches out to face Rama.
+  _chapterImage: {fileID: 0}
+  _mainQuests:
+  - {fileID: 11400000, guid: 9195a1dada49845f4b8959a9bd99f262, type: 2}
+  _optionalQuests: []
