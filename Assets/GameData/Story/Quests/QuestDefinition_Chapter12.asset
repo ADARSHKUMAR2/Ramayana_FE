@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2997b3e6126944b92913e16d8dc0c894, type: 3}
+  m_Name: QuestDefinition_Chapter12
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.QuestDefinition
+  _questId: ch12-battle-for-lanka
+  _title: The Battle for Lanka
+  _summary: "Lead three warriors through the battle at Lanka\u2019s gates."
+  _sceneName: Chapter12_TheBattleForLanka
+  _objectives:
+  - _objectiveId: 63
+    _description: Protect the front line
+    _completionType: 4
+  - _objectiveId: 64
+    _description: "Break the commander\u2019s guard"
+    _completionType: 4
+  - _objectiveId: 65
+    _description: Free the trapped scout
+    _completionType: 4
+  - _objectiveId: 66
+    _description: Defeat Kumbhakarna as Rama
+    _completionType: 4
+  - _objectiveId: 67
+    _description: "Break Indrajit\u2019s assault"
+    _completionType: 4
+  - _objectiveId: 68
+    _description: Send Hanuman for Sanjeevani
+    _completionType: 4
+  _prerequisiteQuests: []

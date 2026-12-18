@@ -68,7 +68,13 @@ namespace Source.Interaction
         SupplySetu,
         ProtectSetu,
         AlignSetu,
-        LeadSetu
+        LeadSetu,
+        HoldLankaLine,
+        BreakLankaGuard,
+        RescueVanaras,
+        FellKumbhakarna,
+        RepelIndrajit,
+        SeekSanjeevani
     }
 
     public enum InteractionType

@@ -6362,3 +6362,152 @@
 [2026-12-17T10:53:55.286Z] INFO  [QueueWorker] [trace=5f2393d03540b910aef9e21d640b5b07] === Queue worker finished ===
 [2026-12-17T10:53:55.287Z] INFO  [SessionStartHook] [trace=5f2393d03540b910aef9e21d640b5b07] Briefing cache not warmed — nothing to brief on this branch
 [2026-12-17T10:53:55.306Z] INFO  [SessionSync] [trace=5f2393d03540b910aef9e21d640b5b07] session sync: not uploading — no API key configured
+[2026-12-17T11:13:26.215Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook started (source: message) ===
+[2026-12-17T11:13:26.225Z] INFO  [RepoProfile] manual-disable read → false (by=manuallyDisabled, pid=52764, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-17T11:13:26.237Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook finished ===
+[2026-12-17T11:13:26.495Z] INFO  [RepoProfile] [trace=e72b82f66c573fbe35e019891900cde0] manual-disable read → false (by=manuallyDisabled, pid=52785, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-17T11:13:26.503Z] INFO  [PostCommitHook] [trace=e72b82f66c573fbe35e019891900cde0] Detected operation: commit
+[2026-12-17T11:13:26.514Z] INFO  [PostCommitHook] [trace=e72b82f66c573fbe35e019891900cde0] Enqueued: type=commit hash=f675a4b3
+[2026-12-17T11:13:26.514Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Launching background worker
+[2026-12-17T11:13:26.515Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Background worker spawned (PID: 52790)
+[2026-12-17T11:13:26.516Z] INFO  [EnsureGlobalDaemon] [trace=e72b82f66c573fbe35e019891900cde0] spawned global daemon ensure helper (pid 52791)
+[2026-12-17T11:13:26.604Z] INFO  [RepoProfile] [trace=e72b82f66c573fbe35e019891900cde0] manual-disable read → false (by=manuallyDisabled, pid=52790, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-17T11:13:26.635Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] === Queue worker started === node=24.13.0 kind=vscode-plugin source=vscode pkgVer=0.99.18 cliVer=0.99.18 dist=/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist
+[2026-12-17T11:13:26.643Z] INFO  [StorageFactory] [trace=e72b82f66c573fbe35e019891900cde0] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-17T11:13:27.460Z] INFO  [CursorDiscovery] [trace=e72b82f66c573fbe35e019891900cde0] Cursor discovery pass: 1 conversation(s) scanned
+[2026-12-17T11:13:29.579Z] INFO  [CodexDiscovery] [trace=e72b82f66c573fbe35e019891900cde0] Codex discovery pass: 29 session(s) scanned, 1 advanced
+[2026-12-17T11:13:29.581Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Processing queue entry: type=commit hash=f675a4b3
+[2026-12-17T11:13:29.612Z] INFO  [GitOps] [trace=e72b82f66c573fbe35e019891900cde0] Commit f675a4b3: chapter 11 setup
+[2026-12-17T11:13:29.612Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Commit: f675a4b3 - chapter 11 setup (25ms)
+[2026-12-17T11:13:29.616Z] INFO  [SessionTracker] [trace=e72b82f66c573fbe35e019891900cde0] Pruning stale session d95057eb-2831-461b-b70e-b0bc1845040f (age: 146h)
+[2026-12-17T11:13:29.622Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Discovered 29 Codex session(s)
+[2026-12-17T11:13:30.122Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Discovered 1 Cursor session(s)
+[2026-12-17T11:13:30.204Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Discovered 3 Antigravity session(s)
+[2026-12-17T11:13:30.649Z] ERROR [TranscriptReader] [trace=e72b82f66c573fbe35e019891900cde0] Cannot read transcript: /Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl (Invalid string length)
+[2026-12-17T11:13:30.650Z] ERROR [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Skipping codex session 01a263a0-f8ed-7c21-a1e6-873567840344: Cannot read transcript: /Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl
+[2026-12-17T11:13:30.661Z] WARN  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Transcript source read to zero conversation entries: source=codex path=/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T17-45-52-01a279a1-6d2f-78b2-9eb0-de8abbc0139b.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-17T11:13:30.661Z] WARN  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Not advancing read cursor: unrecognized conversation shape in consumed lines: source=codex path=/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T17-45-52-01a279a1-6d2f-78b2-9eb0-de8abbc0139b.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-17T11:13:30.663Z] WARN  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Transcript source read to zero conversation entries: source=codex path=/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T18-01-59-01a279b0-3104-7a23-98c5-e9c75244a562.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-17T11:13:30.663Z] WARN  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Not advancing read cursor: unrecognized conversation shape in consumed lines: source=codex path=/Users/adarsh/.codex/sessions/2026/12/15/rollout-2026-12-15T18-01-59-01a279b0-3104-7a23-98c5-e9c75244a562.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-17T11:13:30.710Z] WARN  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Transcript source read to zero conversation entries: source=codex path=/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T16-30-19-01a27e82-9931-7053-b024-f9f050ff883c.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-17T11:13:30.710Z] WARN  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Not advancing read cursor: unrecognized conversation shape in consumed lines: source=codex path=/Users/adarsh/.codex/sessions/2026/12/16/rollout-2026-12-16T16-30-19-01a27e82-9931-7053-b024-f9f050ff883c.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-17T11:13:30.756Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Transcript source: session=01a28304-063b-70c3-987c-361283c7693c, lines=184→539, entries=60
+[2026-12-17T11:13:30.907Z] WARN  [GitOps] [trace=e72b82f66c573fbe35e019891900cde0] Diff exceeds 150000-char budget (4356126 chars) — prepending --stat file list and truncating body
+[2026-12-17T11:13:30.932Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Git diff: 19 files changed, +140561 -35 (126ms)
+[2026-12-17T11:13:31.038Z] WARN  [GitOps] [trace=e72b82f66c573fbe35e019891900cde0] Diff exceeds 60000-char budget (4356126 chars) — prepending --stat file list and truncating body
+[2026-12-17T11:13:31.041Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Prompt blocks: plans=0 notes=0 references=0 (+0 track-only archived, not prompted) (AI soft-excluded 0)
+[2026-12-17T11:13:31.042Z] INFO  [Summarizer] [trace=e72b82f66c573fbe35e019891900cde0] Generating summary for commit f675a4b3
+[2026-12-17T11:13:31.042Z] INFO  [Summarizer] [trace=e72b82f66c573fbe35e019891900cde0] Context: transcript=60, files=19, lines=140561+35
+[2026-12-17T11:13:31.042Z] WARN  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] First API attempt failed: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).. Retrying in 2000ms...
+[2026-12-17T11:13:31.795Z] INFO  [PrePushHook] [trace=5bcb8e9b1dc51ff56e4e3b23e0f48591] pre-push hook: remote=origin budget=3000ms
+[2026-12-17T11:13:31.801Z] INFO  [RepoProfile] [trace=5bcb8e9b1dc51ff56e4e3b23e0f48591] manual-disable read → false (by=manuallyDisabled, pid=52877, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-17T11:13:33.045Z] INFO  [Summarizer] [trace=e72b82f66c573fbe35e019891900cde0] Generating summary for commit f675a4b3
+[2026-12-17T11:13:33.045Z] INFO  [Summarizer] [trace=e72b82f66c573fbe35e019891900cde0] Context: transcript=60, files=19, lines=140561+35
+[2026-12-17T11:13:33.047Z] ERROR [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] API call failed after retry: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).
+[2026-12-17T11:13:33.048Z] WARN  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Saving summary with empty topics + llm-failed marker for commit f675a4b3
+[2026-12-17T11:13:33.049Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] API summary generated (2.0s)
+[2026-12-17T11:13:33.051Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Plan registry scan: found 0 uncommitted slug(s) on main: []
+[2026-12-17T11:13:33.052Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Plan association: detected 0 slug(s) from transcripts: []
+[2026-12-17T11:13:33.052Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Note registry scan: found 0 uncommitted note(s) on main: []
+[2026-12-17T11:13:33.053Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Note association: detected 0 note(s): []
+[2026-12-17T11:13:33.053Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Reference association: detected 0 ref(s) for branch main
+[2026-12-17T11:13:33.057Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Summary built for f675a4b3: recap=no, topics=0, plans=absent, notes=absent, references=absent
+[2026-12-17T11:13:33.178Z] INFO  [MetadataManager] [trace=e72b82f66c573fbe35e019891900cde0] Manifest updated: main/chapter-11-setup-f675a4b3.md (commit)
+[2026-12-17T11:13:33.178Z] INFO  [FolderStorage] [trace=e72b82f66c573fbe35e019891900cde0] Markdown generated: main/chapter-11-setup-f675a4b3.md
+[2026-12-17T11:13:33.180Z] INFO  [FolderStorage] [trace=e72b82f66c573fbe35e019891900cde0] Wrote 4 files, deleted 0 (Add summary for f675a4b3: chapter 11 setup)
+[2026-12-17T11:13:33.180Z] INFO  [SummaryStore] [trace=e72b82f66c573fbe35e019891900cde0] Summary stored successfully for commit f675a4b3
+[2026-12-17T11:13:33.206Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Summary stored successfully for commit f675a4b3 (149ms, 0 plans, 0 notes, 0 references)
+[2026-12-17T11:13:33.207Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] === Pipeline completed in 3.6s ===
+[2026-12-17T11:13:33.207Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] === Summary content (0 topics) ===
+[2026-12-17T11:13:33.209Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] Processed 1 queue entries
+[2026-12-17T11:13:33.210Z] INFO  [PushExecutor] [trace=e72b82f66c573fbe35e019891900cde0] Post-queue push trigger: scheduling drain for 1 newly generated summar(ies)
+[2026-12-17T11:13:33.262Z] INFO  [GitOps] [trace=e72b82f66c573fbe35e019891900cde0] Commit f675a4b3: chapter 11 setup
+[2026-12-17T11:13:33.340Z] INFO  [StorageFactory] [trace=e72b82f66c573fbe35e019891900cde0] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-17T11:13:33.390Z] INFO  [QueueWorker] [trace=e72b82f66c573fbe35e019891900cde0] === Queue worker finished ===
+[2026-12-17T11:13:33.390Z] INFO  [SessionStartHook] [trace=e72b82f66c573fbe35e019891900cde0] Briefing cache not warmed — nothing to brief on this branch
+[2026-12-17T11:13:33.392Z] INFO  [SessionSync] [trace=e72b82f66c573fbe35e019891900cde0] session sync: not uploading — no API key configured
+[2026-12-17T11:28:38.416Z] INFO  [McpProxy] [trace=3948721c89be9c7f9838d564f4cf0716] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T11:28:38.444Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T11:28:38.493Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-17T11:29:04.701Z] INFO  [McpProxy] [trace=0b6d4f4e9d4b6b7b0806e4efdd6547eb] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T11:29:04.705Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T11:29:04.709Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-17T13:36:05.333Z] INFO  [McpProxy] [trace=0006cc2d77785d6756a0100e2badf549] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T13:36:05.371Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T13:36:05.540Z] INFO  [McpServer] MCP client connected: codex-mcp-client/0.178.0-alpha.5 (agent: codex)
+[2026-12-17T13:36:06.563Z] INFO  [McpProxy] [trace=545eba86c1da2fcd1b3fa9b860dd3e11] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T13:36:06.566Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T13:36:06.572Z] INFO  [McpServer] MCP client connected: codex-mcp-client/0.178.0-alpha.5 (agent: codex)
+[2026-12-17T14:18:13.173Z] INFO  [McpProxy] [trace=0bb54d738bd068c5a22843eaba0ebe0c] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T14:18:13.194Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T14:18:13.229Z] INFO  [McpServer] MCP client connected: codex-mcp-client/0.178.0-alpha.5 (agent: codex)
+[2026-12-17T14:18:57.850Z] INFO  [McpProxy] [trace=97d35b3dd65d27245afe3958324d51b6] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T14:18:57.859Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T14:18:57.916Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-17T14:19:14.754Z] INFO  [McpProxy] [trace=327a3ee5e38fe0d4e41037bfeab8eebf] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T14:19:14.760Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T14:19:14.769Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-17T15:44:29.450Z] INFO  [McpProxy] [trace=3c7158689e3e2188bf301481a8ea9b55] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T15:44:29.494Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T15:44:29.532Z] INFO  [McpServer] MCP client connected: codex-mcp-client/0.178.0-alpha.5 (agent: codex)
+[2026-12-17T16:54:23.198Z] INFO  [McpProxy] [trace=8dc85ce6ba806188b6b6b50c6dae8ae7] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T16:54:23.228Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T16:54:23.270Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-17T16:54:41.313Z] INFO  [McpProxy] [trace=0b474ef228e889081480db972ca5a2aa] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T16:54:41.317Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T16:54:41.333Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-17T16:55:38.090Z] INFO  [McpProxy] [trace=4589ed4e066f067f7be0912355ffe139] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T16:55:38.114Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T16:55:38.159Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-17T17:46:24.430Z] INFO  [McpProxy] [trace=3969d0313d60f7e84f4d85ee3443984c] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T17:46:24.454Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T17:46:24.499Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-17T17:46:43.769Z] INFO  [McpProxy] [trace=3249566d4d05df2214ba865d5bd3e605] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T17:46:43.774Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T17:46:43.785Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-17T17:46:54.303Z] INFO  [McpProxy] [trace=d5167dbdeb72d3d36326a72e7fcdaf94] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T17:46:54.307Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T17:46:54.318Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-17T17:47:22.110Z] INFO  [McpProxy] [trace=c68799bb423088f46d30b0ade99b22d5] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T17:47:22.112Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T17:47:22.125Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-17T18:22:11.530Z] INFO  [McpProxy] [trace=19914c55a9abe4642b41e07cf85a2907] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T18:22:11.562Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T18:22:11.582Z] INFO  [McpServer] MCP client connected: codex-mcp-client/0.178.0-alpha.5 (agent: codex)
+[2026-12-17T18:36:01.460Z] INFO  [McpProxy] [trace=9ee1b292dc8df98deedf3c1065b4c4d9] Attached to MCP daemon 1471 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-17T18:36:01.484Z] INFO  [McpServer] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-17T18:36:01.524Z] INFO  [McpServer] MCP client connected: codex-mcp-client/0.178.0-alpha.5 (agent: codex)
+[2026-12-17T23:36:11.008Z] INFO  [McpCommand] [trace=40bf349ad8bfac4a1164298dc0914f7a] MCP daemon exited: idle
+[2026-12-18T04:24:16.922Z] INFO  [McpProxy] [trace=2379c4246af2b96ff47bddbd7a7e9243] Spawned MCP daemon (pid 61639) for /Users/adarsh/Ramayana_FE
+[2026-12-18T04:24:17.017Z] INFO  [McpProxy] [trace=419959f87538c8cd0b17d0f8c0d5bedc] Spawned MCP daemon (pid 61650) for /Users/adarsh/Ramayana_FE
+[2026-12-18T04:24:18.289Z] INFO  [StorageFactory] [trace=7975d0214dccb36f24569988788c3e60] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-18T04:24:18.289Z] INFO  [StorageFactory] [trace=9f7cf84eb0ad27699bce9ef5d0f5777c] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-18T04:24:18.667Z] INFO  [McpServer] [trace=7975d0214dccb36f24569988788c3e60] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-18T04:24:18.669Z] INFO  [McpDaemon] [trace=7975d0214dccb36f24569988788c3e60] MCP daemon listening on /var/folders/0p/m2__t1yn05938qjk5f_mkd000000gn/T/.jolli-mcp-501/28a290d2a68b4eca.sock (cwd=/Users/adarsh/Ramayana_FE, version=0.99.18)
+[2026-12-18T04:24:18.691Z] INFO  [McpServer] [trace=9f7cf84eb0ad27699bce9ef5d0f5777c] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-18T04:24:18.692Z] WARN  [McpDaemon] [trace=9f7cf84eb0ad27699bce9ef5d0f5777c] listen(/var/folders/0p/m2__t1yn05938qjk5f_mkd000000gn/T/.jolli-mcp-501/28a290d2a68b4eca.sock) failed: EADDRINUSE
+[2026-12-18T04:24:18.708Z] INFO  [McpProxy] [trace=419959f87538c8cd0b17d0f8c0d5bedc] Attached to MCP daemon 61650 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-18T04:24:18.710Z] INFO  [McpServer] [trace=7975d0214dccb36f24569988788c3e60] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-18T04:24:18.731Z] INFO  [McpServer] MCP client connected: codex-mcp-client/0.178.0-alpha.5 (agent: codex)
+[2026-12-18T04:24:18.744Z] INFO  [McpServer] [trace=7975d0214dccb36f24569988788c3e60] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-18T04:24:18.743Z] INFO  [McpProxy] [trace=2379c4246af2b96ff47bddbd7a7e9243] Attached to MCP daemon 61650 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-18T04:24:18.753Z] INFO  [McpServer] MCP client connected: codex-mcp-client/0.178.0-alpha.5 (agent: codex)
+[2026-12-18T04:24:18.692Z] INFO  [McpCommand] [trace=9f7cf84eb0ad27699bce9ef5d0f5777c] MCP daemon exited: address-in-use
+[2026-12-18T04:26:25.755Z] INFO  [McpServer] [trace=7975d0214dccb36f24569988788c3e60] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-18T04:26:25.748Z] INFO  [McpProxy] [trace=60b7d1c4d769a9d04be2f452eac92104] Attached to MCP daemon 61650 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-18T04:26:25.792Z] INFO  [McpServer] MCP client connected: codex-mcp-client/0.178.0-alpha.5 (agent: codex)
+[2026-12-18T04:26:26.386Z] INFO  [McpServer] [trace=7975d0214dccb36f24569988788c3e60] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-18T04:26:26.384Z] INFO  [McpProxy] [trace=b8c925a6fd3c90f06bf43c72aac3f703] Attached to MCP daemon 61650 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-18T04:26:26.398Z] INFO  [McpServer] MCP client connected: codex-mcp-client/0.178.0-alpha.5 (agent: codex)
+[2026-12-18T06:09:55.153Z] INFO  [McpProxy] [trace=3a2f510f61b95b6844c64f0aab150cb2] Attached to MCP daemon 61650 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-18T06:09:55.178Z] INFO  [McpServer] [trace=7975d0214dccb36f24569988788c3e60] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-18T06:09:55.231Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-18T06:09:55.593Z] INFO  [McpServer] [trace=7975d0214dccb36f24569988788c3e60] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-18T06:09:55.594Z] INFO  [McpProxy] [trace=0910f57665ccffcba7ef387830c6424e] Attached to MCP daemon 61650 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-18T06:09:55.632Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-18T06:10:21.690Z] INFO  [McpServer] [trace=7975d0214dccb36f24569988788c3e60] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-18T06:10:21.688Z] INFO  [McpProxy] [trace=b05e1ff4c2f932c8d6a85dac87a44f46] Attached to MCP daemon 61650 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-18T06:10:21.697Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-18T06:10:36.806Z] INFO  [McpProxy] [trace=613a4550303f64bfa67800f242c6e903] Attached to MCP daemon 61650 (v0.99.18) for /Users/adarsh/Ramayana_FE
+[2026-12-18T06:10:36.811Z] INFO  [McpServer] [trace=7975d0214dccb36f24569988788c3e60] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
+[2026-12-18T06:10:36.817Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
