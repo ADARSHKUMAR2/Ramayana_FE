@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7805e305f2ec844cb84fa3478c1f477d, type: 3}
+  m_Name: ChapterDefinition_Chapter14
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
+  _chapterId: ch14-final-battle
+  _chapterNumber: 14
+  _title: The Final Battle of Lanka
+  _synopsis: 'The sun rises over a broken causeway. Lakshmana stands beside Rama once more. Beyond the shattered banners, Ravana leads his last guards from Lanka.
+
+
+    Defend the line as Hanuman. Take up Rama''s bow, evade the volleys and guide Indra''s chariot. In the stillness before the final arrow, listen to Agastya and Matali.'
+  _completionSummary: Vibhishana takes responsibility for Lanka. Ahead lie Rama's reunion with Sita and the journey home to Ayodhya.
+  _chapterImage: {fileID: 0}
+  _mainQuests:
+  - {fileID: 11400000, guid: 6ae354a95238a4fe5b62b2f6f8d8d6e5, type: 2}
+  _optionalQuests: []

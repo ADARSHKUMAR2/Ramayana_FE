@@ -78,7 +78,12 @@ namespace Source.Interaction
         ReachHealingPeak,
         GatherSanjeevani,
         ReturnBeforeDawn,
-        ReviveLakshmana
+        ReviveLakshmana,
+        DefendVanaraFront,
+        BreakRavanaVolleys,
+        RideIndrasChariot,
+        ReleaseDivineArrow,
+        EntrustLanka
     }
 
     public enum InteractionType
