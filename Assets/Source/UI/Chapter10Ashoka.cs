@@ -25,6 +25,7 @@ namespace Source.UI
         public Vector3 gate, gardenStart;
         public const float Sight=9, HalfAngle=35;
         enum Stage { Arrival, Infiltrate, Search, Gate, Garden, Greeting, Message, Answer, Alarm, Dahan, Complete }
+        ChapterHud hud;
         Stage stage;
         Vector3 checkpoint, baseScale, cameraPoint;
         Vector3[] starts;
@@ -39,6 +40,7 @@ namespace Source.UI
 
         void Start()
         {
+            hud = ChapterHud.Install(header, caption, controls, "X");
             Cursor.lockState=CursorLockMode.None;
             Cursor.visible=true;
             starts=System.Array.ConvertAll(guards,g=>g.position);
@@ -47,7 +49,7 @@ namespace Source.UI
             checkpoint=Body.position;
             animator.SetBool("IsGrounded",true);
             shade.alpha=1;
-            header.text="X     •     THE GARDEN OF ASHOKA";
+            header.text="THE GARDEN OF ASHOKA";
             caption.text="HANUMAN     Somewhere behind these walls, Mother Sita waits. I must pass unseen.";
             controls.text="ENTER   /   TAP TO SKIP";
             cameraPoint=checkpoint+Follow;
@@ -169,7 +171,8 @@ namespace Source.UI
             int code=range*4+(direction=="NORTH"?0:direction=="SOUTH"?1:direction=="WEST"?2:3);
             if(code==lastRange) return;
             lastRange=code;
-            caption.text=interact && range<=3?"E   /   INTERACT     •     "+label:$"{label}     •     {direction}    {range} m";
+            string place = stage==Stage.Garden ? "ASHOKA VATIKA" : stage==Stage.Gate ? "WESTERN STAIR" : "LANKA";
+            hud.Guide(place,label,direction.Substring(0,1),range,interact && range<=3);
         }
 
         void Update()
@@ -220,11 +223,11 @@ namespace Source.UI
             if(suspicion>0) controls.SetText("<color=#FF855E>ALERT   {0}%</color>      •      LEAVE THE RED CONE",suspicion*100);
             else if(stage==Stage.Garden) controls.text="WASD   /   DRAG TO MOVE                              E   /   INTERACT";
             else if(cooldown>0) controls.SetText(small>0?"MOVE          ANIMA ACTIVE   {0:1}s          E   INTERACT":"MOVE          ANIMA READY IN   {0:1}s          E   INTERACT",small>0?small:cooldown);
-            else controls.text="WASD   /   DRAG LEFT TO MOVE                  F   /   ANIMA                  E   /   INTERACT";
+            else controls.text=ChapterHud.Travel;
             Vector3 p=Body.position;
             if(stage==Stage.Infiltrate)
             {
-                header.text="LANKA     •     CROSS THE SOUTHERN RAMPART";
+                header.text="Cross the Southern Rampart";
                 Guide(paths[1].position,"Reach the crossroads",false);
                 if(Range(p,paths[1].position)>4) return;
                 checkpoint=paths[1].position+Up*.25f;
@@ -247,7 +250,7 @@ namespace Source.UI
             }
             else if(stage==Stage.Gate)
             {
-                header.text="WESTERN STAIR     •     ENTER ASHOKA VATIKA";
+                header.text="Enter Ashoka Vatika";
                 var corner=paths[2].position;
                 corner.z=paths[1].position.z;
                 bool turn=p.x>corner.x+5.5f && p.z>corner.z-6;
@@ -265,7 +268,7 @@ namespace Source.UI
             }
             else if(stage==Stage.Garden)
             {
-                header.text="ASHOKA VATIKA     •     APPROACH SITA";
+                header.text="Approach Sita";
                 Guide(sita.position+sita.forward*2,"Speak to Sita",true);
                 if(!use || Range(p,sita.position+sita.forward*2)>3) return;
                 Begin(Stage.Greeting);

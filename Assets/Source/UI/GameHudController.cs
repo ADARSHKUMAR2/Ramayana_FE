@@ -47,6 +47,12 @@ namespace Source.UI
         private void Awake()
         {
             ResolveHudVisualReferences();
+            RoyalFrame.Mount(_questPanel);
+            RoyalFrame.Mount(_interactionPromptPanel);
+            RoyalFrame.Type(_questTitleText, RoyalFrame.Gold, 22);
+            RoyalFrame.Type(_objectiveText, RoyalFrame.Ivory, 25);
+            RoyalFrame.Type(_interactionPromptText, RoyalFrame.Ivory, 26);
+            RoyalFrame.Type(_interactionDescriptionText, RoyalFrame.Gold, 19);
             ResolveSceneReferences();
             _healthBarAnimator = new AnimatedHealthBarEffect(
                 _healthFillImage,
@@ -372,7 +378,7 @@ namespace Source.UI
             if (_interactionPromptText != null)
             {
                 string inputHint = Touchscreen.current != null ? "USE" : "E";
-                _interactionPromptText.text = hasPrompt ? inputHint + "  ·  " + prompt : string.Empty;
+                _interactionPromptText.text = hasPrompt ? "<color=#FFC767><b>[ " + inputHint + " ]</b></color>    " + prompt : string.Empty;
             }
 
             if (_interactionDescriptionText != null)

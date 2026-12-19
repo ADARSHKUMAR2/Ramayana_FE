@@ -648,6 +648,7 @@ namespace Source.UI
         IEnumerator Start()
         {
             PrepareBattle();
+            ChapterHud.Install(header, caption, controls, "XII");
             foreach(var driver in gameObject.scene.GetRootGameObjects())
                 foreach(var pose in driver.GetComponentsInChildren<Source.Player.HanumanAnimationDriver>(true)) pose.enabled=false;
             Cursor.visible=true;

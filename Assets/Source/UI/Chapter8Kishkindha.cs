@@ -104,7 +104,7 @@ namespace Source.UI
 
         IEnumerator Reveal()
         {
-            Film("VIII     •     THE ALLIANCE OF KISHKINDHA");
+            Film("THE ALLIANCE OF KISHKINDHA");
             Hero.gameObject.SetActive(false);
             yield return Shot(new Vector3(0,1,-3),new Vector3(14,11,-18),new Vector3(3,2,-6),
                 "At Lake Pampa, two princes follow the last trail left by Jatayu.",6);
@@ -268,6 +268,7 @@ namespace Source.UI
 
         IEnumerator Start()
         {
+            ChapterHud.Install(header, caption, controls, "VIII");
             Cursor.lockState=CursorLockMode.None;
             Cursor.visible=true;
             shade.alpha=1;
@@ -325,7 +326,7 @@ namespace Source.UI
             yield return Shot(Hero.position+Up*1.5f,new Vector3(3,.5f,2),new Vector3(1,0,2),
                 "HANUMAN     I will take the southern path, my Lord. I will find Mother Sita.");
             yield return EndBeat();
-            header.text="CHAPTER VIII     •     COMPLETE";
+            header.text="COMPLETE";
             caption.text="The Alliance of Kishkindha";
             controls.text="SPACE   /   REPLAY                              F   /   MENU";
             Frame(City+new Vector3(7,5,-10),City,55);

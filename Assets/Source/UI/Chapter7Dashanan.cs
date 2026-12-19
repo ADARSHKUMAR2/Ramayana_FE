@@ -94,6 +94,7 @@ namespace Source.UI
 
         IEnumerator Start()
         {
+            ChapterHud.Install(header, caption, controls, "VII");
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             shade.alpha=1;
@@ -214,7 +215,7 @@ namespace Source.UI
                 yield return null;
             }
             yield return Done();
-            Begin("CHAPTER VII    /    COMPLETE",false);
+            Begin("COMPLETE",false);
             caption.text="Ravana – The Rise of Dashanan\nShri Ram’s search continues toward Kishkindha.";
             controls.text="SPACE   •   REPLAY                         F   •   MENU";
             shade.alpha=0;

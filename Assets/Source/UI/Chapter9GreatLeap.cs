@@ -37,11 +37,12 @@ namespace Source.UI
 
         void Start()
         {
+            ChapterHud.Install(header, caption, controls, "IX");
             Cursor.lockState=CursorLockMode.None;
             Cursor.visible=true;
             checkpoint=Body.position;
             stormCenters=System.Array.ConvertAll(storms,t=>t.position);
-            header.text="IX     •     THE GREAT LEAP";
+            header.text="THE GREAT LEAP";
             caption.text="On the southern shore, the Vanaras face an ocean without a bridge.";
             controls.text="ENTER   /   TAP TO SKIP";
             fade.alpha=1;
@@ -284,7 +285,7 @@ namespace Source.UI
                 hero.SetVictoryPose(true);
                 phase=Phase.End;
                 elapsed=0;
-                header.text="IX     •     THE GREAT LEAP     •     COMPLETE";
+                header.text="THE GREAT LEAP     •     COMPLETE";
                 caption.text="Beyond the walls of Lanka lies Ashoka Vatika. The search for Sita begins.";
                 controls.text="SPACE   /   REPLAY                         F   /   MENU";
                 sound.PlayOneShot(chime);

@@ -49,7 +49,7 @@ namespace Source.UI
             PrepareFire();
             hero.enabled=false; // Scripted movement owns the animator until the end of the chapter.
             var garden=Body.position;
-            header.text="X    /    LANKA DAHAN";
+            header.text="LANKA DAHAN";
             for(int i=0;i<4;i++)
             {
                 guards[i].GetComponentInChildren<LineRenderer>(true).gameObject.SetActive(false);
@@ -174,7 +174,7 @@ namespace Source.UI
                 landing+new Vector3(-5,2,0),landing+new Vector3(-3,1.4f,-1.5f),landing+Up*1.3f-Vector3.forward);
             quest.CompleteObjective(LeaveLankaWithMessage);
             Begin(Stage.Complete);
-            header.text="X    /    LANKA DAHAN    /    COMPLETE";
+            header.text="LANKA DAHAN    /    COMPLETE";
             caption.text="Sita is safe. Hanuman has brought her Chudamani across the sea. Ahead lies Ram Setu.";
             controls.text="SPACE   /   TAP LEFT TO REPLAY                         F   /   TAP RIGHT FOR MENU";
         }

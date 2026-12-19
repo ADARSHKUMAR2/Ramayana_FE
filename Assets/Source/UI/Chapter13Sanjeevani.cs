@@ -346,11 +346,12 @@ namespace Source.UI
 
         IEnumerator Start()
         {
+            ChapterHud.Install(header, caption, controls, "XIII");
             Cursor.visible=true;
             Cursor.lockState=CursorLockMode.None;
             fade.alpha=0;
             animator.SetBool("IsGrounded",true);
-            header.text="XIII     •     THE SANJEEVANI MISSION";
+            header.text="THE SANJEEVANI MISSION";
             var start=hero.position;
             air=trail.emitting=true;
             yield return Shot("SUSHENA     Hanuman! Fly north. Bring Sanjeevani before the sun rises, or we lose Lakshmana.",5.5f,

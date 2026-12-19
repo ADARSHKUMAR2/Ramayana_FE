@@ -39,6 +39,7 @@ namespace Source.UI
         static readonly Vector3 Follow=new Vector3(0,6,-8);
         void Start()
         {
+            ChapterHud.Install(header, caption, controls, "XI");
             Cursor.lockState=CursorLockMode.None;
             Cursor.visible=true;
             shade.alpha=1;
@@ -48,7 +49,7 @@ namespace Source.UI
             March(false);
             crew=builders.GetComponentsInChildren<Animator>();
             foreach(var worker in crew) worker.SetBool("IsGrounded",true);
-            header.text="XI     •     THE BRIDGE TO LANKA";
+            header.text="THE BRIDGE TO LANKA";
             caption.text="HANUMAN     I escaped Lanka, my lord. Mother Sita sent this jewel. She awaits you in Ashoka Vatika.";
             controls.text="ENTER   /   TAP TO SKIP";
             eye=Body.position+Follow;
@@ -359,7 +360,7 @@ namespace Source.UI
                     hero.SetVictoryPose(true);
                     quest.CompleteObjective(LeadSetu);
                     Shot(Body.position+new Vector3(8,5,5),army.position+Vector3.up,55);
-                    header.text="XI     •     THE BRIDGE TO LANKA     •     COMPLETE";
+                    header.text="THE BRIDGE TO LANKA     •     COMPLETE";
                     caption.text="Across Ram Setu, the army of Shri Ram reaches the gates of Lanka.";
                     controls.text="ENTER   /   REPLAY                                F   /   MENU";
                     sound.PlayOneShot(bell);

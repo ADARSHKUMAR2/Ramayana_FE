@@ -49,11 +49,39 @@ namespace Source.UI
         private readonly List<Button> _createdChapterButtons = new List<Button>();
         private readonly List<ChapterDefinition> _buttonChapters = new List<ChapterDefinition>();
         private ChapterDefinition _selectedChapter;
+        private Sprite _defaultPreview;
+        private static readonly string[] Numerals = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV" };
 
         private void Awake()
         {
             ResolveReferences();
             ConfigureNavigationButtons();
+            if (_chapterTitleText && _chapterTitleText.transform.parent.name == "ChapterDetailsPanel")
+                RoyalFrame.Mount(_chapterTitleText.transform.parent.gameObject);
+            RoyalFrame.Type(_chapterNumberText, RoyalFrame.Gold, 28);
+            RoyalFrame.Type(_chapterTitleText, RoyalFrame.Ivory, 46);
+            RoyalFrame.Type(_chapterStatusText, RoyalFrame.Gold, 21);
+            RoyalFrame.Type(_chapterSynopsisText, RoyalFrame.Ivory, 25);
+            if (_chapterSynopsisText) _chapterSynopsisText.lineSpacing = 6;
+            if (_chapterPreviewImage)
+            {
+                _defaultPreview = _chapterPreviewImage.sprite;
+                if (_chapterPreviewImage.transform.parent.name == "ChapterListPanel")
+                    RoyalFrame.Mount(_chapterPreviewImage.transform.parent.gameObject);
+            }
+            StyleNavigation(_continueButton);
+            StyleNavigation(_backButton);
+        }
+
+        static void StyleNavigation(Button button)
+        {
+            if (!button) return;
+            RoyalFrame.Type(button.GetComponentInChildren<TMP_Text>(true), RoyalFrame.Ivory, 28);
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1.18f,1.10f,.94f);
+            colors.pressedColor = new Color(.76f,.54f,.33f);
+            colors.fadeDuration = .12f;
+            button.colors = colors;
         }
 
         private void OnEnable()
@@ -241,7 +269,8 @@ namespace Source.UI
             _selectedChapter = chapter;
             if (_chapterNumberText != null)
             {
-                _chapterNumberText.text = "Chapter - " + chapter.ChapterNumber.ToString("00");
+                int number = chapter.ChapterNumber;
+                _chapterNumberText.text = "CHAPTER  " + (number > 0 && number < Numerals.Length ? Numerals[number] : number.ToString());
             }
 
             if (_chapterTitleText != null)
@@ -251,9 +280,9 @@ namespace Source.UI
 
             if (_chapterSynopsisText != null) _chapterSynopsisText.text = chapter.Synopsis;
             if (_chapterStatusText != null) _chapterStatusText.text = GetStatusLabel(accessState);
-            if (_chapterPreviewImage != null && chapter.ChapterImage != null)
+            if (_chapterPreviewImage != null)
             {
-                _chapterPreviewImage.sprite = chapter.ChapterImage;
+                _chapterPreviewImage.sprite = chapter.ChapterImage ? chapter.ChapterImage : _defaultPreview;
             }
             if (_lockOverlayImage != null)
             {

@@ -104,6 +104,7 @@ namespace Source.UI
 
         IEnumerator Start()
         {
+            ChapterHud.Install(header, caption, controls, "XIV");
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
             fade.alpha = 0;
