@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2997b3e6126944b92913e16d8dc0c894, type: 3}
+  m_Name: QuestDefinition_Chapter15
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.QuestDefinition
+  _questId: ch15-coronation
+  _title: The Coronation
+  _summary: Reunite with Sita and return to Ayodhya.
+  _sceneName: Chapter15_TheCoronation
+  _objectives:
+  - _objectiveId: 81
+    _description: Rejoin Sita in Ashoka Vatika
+    _completionType: 4
+  - _objectiveId: 82
+    _description: Guide Pushpak through three sun seals
+    _completionType: 4
+  - _objectiveId: 83
+    _description: Light the three lamps of Ayodhya
+    _completionType: 4
+  - _objectiveId: 84
+    _description: Accept the crown beside Sita
+    _completionType: 4
+  _prerequisiteQuests: []

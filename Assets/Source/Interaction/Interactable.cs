@@ -86,7 +86,11 @@ namespace Source.Interaction
         EntrustLanka,
         EscapeRavanasCourt,
         SecureLankaRoofs,
-        LeaveLankaWithMessage
+        LeaveLankaWithMessage,
+        ReuniteInAshoka,
+        GuidePushpakHome,
+        LightAyodhyaLamps,
+        AcceptTheCrown
     }
 
     public enum InteractionType

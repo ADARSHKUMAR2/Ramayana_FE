@@ -50,7 +50,7 @@ namespace Source.UI
         private readonly List<ChapterDefinition> _buttonChapters = new List<ChapterDefinition>();
         private ChapterDefinition _selectedChapter;
         private Sprite _defaultPreview;
-        private static readonly string[] Numerals = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV" };
+        private static readonly string[] Numerals = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV" };
 
         private void Awake()
         {

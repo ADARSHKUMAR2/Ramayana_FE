@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7805e305f2ec844cb84fa3478c1f477d, type: 3}
+  m_Name: ChapterDefinition_Chapter15
+  m_EditorClassIdentifier: Source.Quests::Source.Quests.ChapterDefinition
+  _chapterId: ch15-coronation
+  _chapterNumber: 15
+  _title: The Coronation
+  _synopsis: "The gates of Lanka stand open. Under the trees of Ashoka Vatika, Sita waits with the ring that carried Rama\u2019s promise across the sea.\n\nWalk to her as Rama, guide Pushpak home through three sun seals, and light the lamps of remembrance in Ayodhya. At the end of the hall, Guru Vashishtha waits with the crown of the Solar Dynasty."
+  _completionSummary: Rama and Sita return to Ayodhya. The people welcome their king and queen, and a new reign begins.
+  _chapterImage: {fileID: 0}
+  _mainQuests:
+  - {fileID: 11400000, guid: 4911f2baba5ac4b75a7ce5f8f8232a1c, type: 2}
+  _optionalQuests: []
