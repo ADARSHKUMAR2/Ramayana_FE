@@ -228,12 +228,22 @@ namespace Source.Enemies
             Quaternion strikeRot = Quaternion.LookRotation(forward, Vector3.up);
 
             _spectacle?.PlayPose(RakshasaCombatPose.SlashFollowThrough, 0.28f);
-            DivineCombatVfxRuntime.Instance.SpawnSlashArc(
+            DivineCombatVfxRuntime.Instance.SpawnVolumetricFlameArc(
                 strikeCenter,
                 strikeRot,
-                new Color(1.0f, 0.34f, 0.10f, 1f),
-                radius: 2.35f,
-                duration: 0.24f);
+                new Color(1.0f, 0.86f, 0.36f, 1f),
+                new Color(1.0f, 0.26f, 0.08f, 1f),
+                radius: 2.55f,
+                duration: 0.28f,
+                puffCount: 7);
+            DivineCombatVfxRuntime.Instance.SpawnDirectionalSparkShower(
+                strikeCenter + forward * 1.1f,
+                forward + Vector3.up * 0.3f,
+                new Color(1.0f, 0.92f, 0.55f, 1f),
+                new Color(1.0f, 0.30f, 0.08f, 1f),
+                count: 16,
+                speed: 11f,
+                duration: 0.34f);
 
             float hitDist = Vector3.Distance(transform.position, _playerTransform.position);
             if (hitDist <= _hitReach && _playerHealth != null && !_playerHealth.IsDefeated)
@@ -250,6 +260,11 @@ namespace Source.Enemies
             _spectacle?.PlayPose(RakshasaCombatPose.LeapApex, 0.52f);
             _animDriver?.PlayAttack();
             _verticalVelocity = 7.4f;
+            DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(transform.position, maxRadius: 2.8f, duration: 0.38f);
+            DivineCombatVfxRuntime.Instance.SpawnPerilDangerGlint(
+                transform.position + Vector3.up * 2.2f,
+                glyphText: "संकट",
+                duration: 0.52f);
 
             Vector3 targetDir = _playerTransform != null
                 ? (_playerTransform.position - transform.position)
@@ -265,8 +280,12 @@ namespace Source.Enemies
 
             Vector3 slamCenter = transform.position;
             _spectacle?.PlayPose(RakshasaCombatPose.InfernoSlam, 0.32f);
-            DivineCombatVfxRuntime.Instance.SpawnInfernoBurst(slamCenter, _leapSlamRadius);
-            CombatHitVfxController.Instance.TriggerCombatCameraPunch(0.24f, 4.2f, 0.28f);
+            DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(
+                slamCenter,
+                radius: _leapSlamRadius,
+                flameTint: new Color(1.0f, 0.34f, 0.08f, 1f),
+                withDebris: true);
+            CombatHitVfxController.Instance.TriggerCombatCameraPunch(0.32f, 5.4f, 0.34f);
 
             if (_playerTransform != null && _playerHealth != null && !_playerHealth.IsDefeated)
             {
@@ -332,16 +351,27 @@ namespace Source.Enemies
             }
 
             TrailRenderer tr = bolt.AddComponent<TrailRenderer>();
-            tr.time = 0.26f;
-            tr.startWidth = 0.34f;
-            tr.endWidth = 0.02f;
-            tr.startColor = new Color(1.0f, 0.65f, 0.18f, 1f);
-            tr.endColor = new Color(0.95f, 0.12f, 0.02f, 0f);
+            tr.time = 0.34f;
+            tr.startWidth = 0.72f;
+            tr.endWidth = 0.04f;
+            tr.startColor = new Color(1.0f, 0.78f, 0.24f, 1f);
+            tr.endColor = new Color(0.95f, 0.14f, 0.02f, 0f);
             Shader trailShader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
             Material trailMat = new Material(trailShader);
+            trailMat.SetOverrideTag("RenderType", "Transparent");
+            trailMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             if (trailMat.HasProperty("_Surface")) trailMat.SetFloat("_Surface", 1f);
             if (trailMat.HasProperty("_Blend")) trailMat.SetFloat("_Blend", 2f);
+            if (trailMat.HasProperty("_ZWrite")) trailMat.SetFloat("_ZWrite", 0f);
+            trailMat.renderQueue = 3150;
             tr.sharedMaterial = trailMat;
+
+            Light boltLight = bolt.AddComponent<Light>();
+            boltLight.type = LightType.Point;
+            boltLight.color = new Color(1.0f, 0.48f, 0.12f, 1f);
+            boltLight.intensity = 4.5f;
+            boltLight.range = 6f;
+            boltLight.shadows = LightShadows.None;
 
             StartCoroutine(MoveDemonBoltRoutine(bolt, dir, speed: 18f, maxLife: 1.4f));
             OnRakshasaBoltFired?.Invoke(this, bolt.transform);
@@ -350,11 +380,26 @@ namespace Source.Enemies
         private IEnumerator MoveDemonBoltRoutine(GameObject bolt, Vector3 dir, float speed, float maxLife)
         {
             float elapsed = 0f;
+            float puffTimer = 0f;
             while (elapsed < maxLife && bolt != null)
             {
                 float dt = Time.deltaTime;
                 elapsed += dt;
+                puffTimer -= dt;
                 bolt.transform.position += dir * (speed * dt);
+
+                if (puffTimer <= 0f)
+                {
+                    puffTimer = 0.038f;
+                    DivineCombatVfxRuntime.Instance.SpawnBillowingFirePuff(
+                        bolt.transform.position + Random.insideUnitSphere * 0.16f,
+                        -dir * 1.4f + Vector3.up * Random.Range(0.5f, 1.5f),
+                        Random.value > 0.4f ? new Color(1.0f, 0.56f, 0.12f, 0.92f) : new Color(1.0f, 0.24f, 0.06f, 0.85f),
+                        startScale: 0.48f,
+                        endScale: 1.45f,
+                        duration: 0.34f,
+                        additive: true);
+                }
 
                 if (_playerTransform != null && _playerHealth != null && !_playerHealth.IsDefeated)
                 {

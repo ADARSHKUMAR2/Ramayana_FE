@@ -61,12 +61,27 @@ namespace Source.Enemies
         public void PlaySwordAttack()
         {
             if (_animator != null) _animator.SetTrigger(AttackSwordHash);
-            DivineCombatVfxRuntime.Instance.SpawnSlashArc(
-                transform.position + Vector3.up * 1.4f + transform.forward * 0.6f,
+            Vector3 strikePos = transform.position + Vector3.up * 1.4f + transform.forward * 0.7f;
+            DivineCombatVfxRuntime.Instance.SpawnPerilDangerGlint(
+                transform.position + Vector3.up * 2.15f,
+                glyphText: null,
+                duration: 0.36f);
+            DivineCombatVfxRuntime.Instance.SpawnVolumetricFlameArc(
+                strikePos,
                 transform.rotation,
-                new Color(1.0f, 0.25f, 0.14f, 1f),
-                radius: 2.8f,
-                duration: 0.26f);
+                new Color(1.0f, 0.88f, 0.36f, 1f),
+                new Color(1.0f, 0.20f, 0.12f, 1f),
+                radius: 3.1f,
+                duration: 0.30f,
+                puffCount: 9);
+            DivineCombatVfxRuntime.Instance.SpawnDirectionalSparkShower(
+                strikePos + transform.forward * 1.2f,
+                transform.forward + Vector3.up * 0.25f,
+                Color.white,
+                new Color(1.0f, 0.36f, 0.12f, 1f),
+                count: 24,
+                speed: 13.5f,
+                duration: 0.42f);
         }
 
         public void PlayMagicAttack()
@@ -76,16 +91,26 @@ namespace Source.Enemies
             GameObject player = GameObject.FindWithTag("Player");
             Vector3 target = player != null ? player.transform.position + Vector3.up * 1.1f : origin + transform.forward * 10f;
 
-            DivineCombatVfxRuntime.Instance.SpawnMandalaPulse(transform.position, new Color(0.95f, 0.22f, 0.85f, 1f), 3.4f, 0.55f);
-            DivineCombatVfxRuntime.Instance.SpawnLightningBeamStrike(
+            DivineCombatVfxRuntime.Instance.SpawnSkyMoodShift(
+                new Color(0.28f, 0.05f, 0.12f, 1f),
+                0.015f,
+                holdSeconds: 0.65f,
+                blendOutSeconds: 0.85f);
+            DivineCombatVfxRuntime.Instance.SpawnPerilDangerGlint(
+                origin + Vector3.up * 0.75f,
+                glyphText: "संकट",
+                duration: 0.56f);
+            DivineCombatVfxRuntime.Instance.SpawnMandalaPulse(transform.position, new Color(0.95f, 0.22f, 0.85f, 1f), 3.9f, 0.62f);
+            DivineCombatVfxRuntime.Instance.SpawnBlueLightningCleave(
                 origin,
                 target,
-                new Color(0.95f, 0.24f, 0.82f, 1f),
-                new Color(1.0f, 0.65f, 0.18f, 1f),
-                beamWidth: 0.30f,
-                duration: 0.38f,
-                withSkyBolt: true,
-                heavyExplosion: true);
+                radius: 3.6f,
+                coreOverride: new Color(0.98f, 0.26f, 0.78f, 1f));
+            DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(
+                new Vector3(target.x, Mathf.Max(0.02f, target.y - 1.0f), target.z),
+                radius: 3.6f,
+                flameTint: new Color(0.95f, 0.22f, 0.65f, 1f),
+                withDebris: true);
         }
 
         private void HandleDamage(Health target, float damage)

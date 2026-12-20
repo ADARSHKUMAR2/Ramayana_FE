@@ -1,4 +1,5 @@
 using System.Collections;
+using Source.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -89,8 +90,13 @@ namespace Source.UI
                     {
                         swing = .58f;
                         vanara.SetTrigger("Attack");
-                        Effects.SpawnSlashArc(hanuman.position + Up(1), hanuman.rotation, Solar, 3.5f);
-                        if (closest <= 4) sound.PlayOneShot(bell,.24f);
+                        Effects.SpawnVolumetricFlameArc(hanuman.position + Up(1), hanuman.rotation, Color.white, Solar, 3.6f, .28f, 7);
+                        Effects.SpawnGroundDustRing(hanuman.position, 3.0f, .36f, Solar);
+                        if (closest <= 4)
+                        {
+                            Effects.SpawnDirectionalSparkShower(hanuman.position + hanuman.forward * 1.8f + Up(1.1f), hanuman.forward + Up(.3f), Color.white, Solar, 24, 13f, .4f);
+                            sound.PlayOneShot(bell,.24f);
+                        }
                     }
                     pulse.position = hanuman.position + Up(.11f);
                     pulse.localScale = Vector3.one * (4 - Mathf.Clamp01((swing-.35f)*4)*.85f);
@@ -190,6 +196,8 @@ namespace Source.UI
                         if (block > 0)
                             Effects.PlayBurst(.46f, "AstralChargeSigil", rama.position + Up(1.3f) + rama.forward,
                                 rama.rotation, .7f, WardLight, rama);
+                        else if (evade > 0)
+                            Effects.SpawnGroundDustRing(rama.position, 2.0f, .30f);
                     }
                     var velocity = evade > 0 ? dash*16 : dir * (riding ? 10 : 6);
                     var next = BoundsOnField(rama.position + velocity*Dt,-12,1);
@@ -266,8 +274,10 @@ namespace Source.UI
                             }
                             if (block > 0 && danger)
                             {
-                                Effects.SpawnLightningBeamStrike(ward.position, ravana.position + Up(1.5f),
-                                    WardLight, Color.white, .13f, .22f, false, false);
+                                Effects.SpawnParryClash(ward.position, WardLight, 1.35f);
+                                Effects.SpawnBlueLightningCleave(ward.position, ravana.position + Up(1.5f), 3.1f, WardLight);
+                                CombatHitVfxController.Instance.SpawnClashBannerFeedback(ward.position + Up(.8f), "COUNTER!", WardLight);
+                                CombatHitVfxController.Instance.TriggerHitStop(.07f, .06f);
                                 boss = Mathf.Max(floor, boss-5);
                                 particles.Impact(ravana.position + Up(1.5f), WardLight);
                                 king.SetTrigger("Hit");

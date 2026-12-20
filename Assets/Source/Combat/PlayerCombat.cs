@@ -73,6 +73,11 @@ namespace Source.Combat
             _guardUntil = Time.time + _guardDuration;
             _nextGuardTime = _guardUntil + _guardRecovery;
             _guardDisc.SetActive(true);
+            DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(
+                transform.position,
+                maxRadius: 2.35f,
+                duration: 0.36f,
+                tint: new Color(0.52f, 0.94f, 1.0f, 0.68f));
         }
 
         [Header("References")]
@@ -287,9 +292,21 @@ namespace Source.Combat
                 _arrowSpawnPoint.position,
                 isEmpoweredThirdShot ? new Color(0.55f, 0.95f, 1.0f, 1f) : new Color(1.0f, 0.90f, 0.45f, 1f),
                 isEmpoweredThirdShot ? new Color(0.25f, 0.70f, 1.0f, 1f) : new Color(1.0f, 0.55f, 0.12f, 1f),
-                rayCount: isEmpoweredThirdShot ? 6 : 4,
-                rayLength: isEmpoweredThirdShot ? 1.35f : 0.75f,
-                duration: 0.14f);
+                rayCount: isEmpoweredThirdShot ? 8 : 5,
+                rayLength: isEmpoweredThirdShot ? 1.65f : 0.9f,
+                duration: 0.16f);
+
+            if (isEmpoweredThirdShot)
+            {
+                DivineCombatVfxRuntime.Instance.SpawnDirectionalSparkShower(
+                    _arrowSpawnPoint.position,
+                    aimDirection,
+                    Color.white,
+                    new Color(0.35f, 0.88f, 1.0f, 1f),
+                    count: 14,
+                    speed: 12f,
+                    duration: 0.28f);
+            }
 
             RaiseArrowFired();
         }
@@ -418,15 +435,16 @@ namespace Source.Combat
                 ? _arrowSpawnPoint.position
                 : transform.position + Vector3.up * 1.55f;
 
-            DivineCombatVfxRuntime.Instance.SpawnLightningBeamStrike(
+            DivineCombatVfxRuntime.Instance.SpawnBlueLightningCleave(
                 beamOrigin,
                 targetPoint,
-                new Color(0.45f, 0.92f, 1.0f, 1f),
-                new Color(1.0f, 0.88f, 0.32f, 1f),
-                beamWidth: 0.36f,
-                duration: 0.42f,
-                withSkyBolt: true,
-                heavyExplosion: true);
+                radius: _astraAoERadius * 0.9f,
+                coreOverride: new Color(0.45f, 0.92f, 1.0f, 1f));
+            DivineCombatVfxRuntime.Instance.SpawnDebrisBurst(
+                targetPoint + Vector3.down * 0.7f,
+                count: 10,
+                radius: 2.2f,
+                launchSpeed: 9.0f);
 
             if (primaryTarget != null && !primaryTarget.IsDefeated && !primaryTarget.IsInvulnerable)
             {

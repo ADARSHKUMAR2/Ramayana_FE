@@ -24,7 +24,7 @@ namespace Source.UI
         readonly Animator[] actors=new Animator[3];
         Animator[] friends,enemies;
         int active,health=100,line=100;
-        float timer,swing,beat,pulse,evade,cooldown;
+        float timer,swing,beat,pulse,evade,cooldown,shakeTimer,shakeAmp;
         AudioClip drum;
         int rhythm;
         readonly float[] flankAttack=new float[12];
@@ -185,6 +185,7 @@ namespace Source.UI
             swing-=Dt;
             evade-=Dt;
             cooldown-=Dt;
+            if(shakeTimer>0) shakeTimer=Mathf.Max(0,shakeTimer-Time.unscaledDeltaTime);
             if(pulse>0)
             {
                 pulse-=Dt;
@@ -244,10 +245,22 @@ namespace Source.UI
             ring.gameObject.SetActive(true);
             pulse=.36f;
             sound.PlayOneShot(crash,volume);
+            AddShake(Mathf.Lerp(.08f,.42f,Mathf.Clamp01(volume/.5f)),.24f);
+        }
+
+        void AddShake(float amplitude,float duration=.28f)
+        {
+            shakeAmp=Mathf.Max(shakeAmp*Mathf.Clamp01(shakeTimer/.28f),amplitude);
+            shakeTimer=Mathf.Max(shakeTimer,duration);
         }
 
         void Shot(Vector3 eye,Vector3 target,float field=48)
         {
+            if(shakeTimer>0)
+            {
+                float s=shakeAmp*Mathf.Clamp01(shakeTimer/.28f);
+                eye+=Random.insideUnitSphere*s;
+            }
             lens.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(target-eye));
             lens.fieldOfView=field;
         }
@@ -387,8 +400,17 @@ namespace Source.UI
                 {
                     evade=.38f;
                     if(active!=1 && dir.sqrMagnitude<.01f) dir=Hero.position.x>0?Vector3.left:Vector3.right;
-                    if(active!=1) Hero.position+=dir*3;
-                    Impact(Hero.position,.06f);
+                    if(active!=1)
+                    {
+                        DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(Hero.position,2.4f,.36f);
+                        Hero.position+=dir*3;
+                        DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(Hero.position,2.1f,.34f);
+                    }
+                    else
+                    {
+                        DivineCombatVfxRuntime.Instance.SpawnMandalaPulse(Hero.position+Up(.08f),new Color(1f,.86f,.32f,1f),2.1f,.36f,Hero);
+                    }
+                    Impact(Hero.position,.08f);
                 }
                 var pos=Hero.position+dir*(active==1?9:7)*Dt;
                 pos.x=Mathf.Clamp(pos.x,-8,8);
@@ -416,6 +438,22 @@ namespace Source.UI
                         warning.position=target+Up(.12f);
                         warning.localScale=Vector3.one*radius;
                         sound.PlayOneShot(bell,.35f);
+                        if(giant || storm)
+                        {
+                            DivineCombatVfxRuntime.Instance.SpawnPerilDangerGlint(
+                                foe.position+Up(giant?5.6f:2.6f),
+                                "संकट",
+                                giant?.72f:.56f);
+                            DivineCombatVfxRuntime.Instance.SpawnSkyMoodShift(
+                                storm?new Color(.22f,.04f,.14f,1f):new Color(.28f,.08f,.04f,1f),
+                                .016f,.55f,.75f);
+                        }
+                        else if(duel)
+                        {
+                            DivineCombatVfxRuntime.Instance.SpawnPerilDangerGlint(
+                                foe.position+Up(2.15f),
+                                null,.38f);
+                        }
                     }
                 }
                 else
@@ -426,16 +464,43 @@ namespace Source.UI
                     {
                         if(anim) anim.SetTrigger("Attack");
                         warning.gameObject.SetActive(false);
-                        Impact(target,.32f);
-                        if(giant) DivineCombatVfxRuntime.Instance.SpawnInfernoBurst(target, radius);
+                        Impact(target,giant?.48f:storm?.38f:.32f);
+                        if(giant)
+                        {
+                            DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(target,radius*1.12f,new Color(1f,.42f,.10f,1f),true);
+                            AddShake(.62f,.42f);
+                        }
+                        else if(storm)
+                        {
+                            DivineCombatVfxRuntime.Instance.SpawnBlueLightningCleave(
+                                foe.position+Up(2.2f),target+Up(.4f),radius*1.1f,new Color(.75f,.32f,1f,1f));
+                            DivineCombatVfxRuntime.Instance.SpawnDebrisBurst(target,10,radius*.6f,9f);
+                            AddShake(.45f,.34f);
+                        }
+                        else
+                        {
+                            DivineCombatVfxRuntime.Instance.SpawnVolumetricFlameArc(
+                                foe.position+Up(1.25f),foe.rotation,
+                                new Color(1f,.85f,.35f,1f),new Color(1f,.26f,.08f,1f),2.6f,.26f,6);
+                        }
                         if(Vector3.Distance(pos,target)<radius)
                         {
-                            if(evade>0 && active==1) { open=2; hp-=2; hit=.18f; }
+                            if(evade>0 && active==1)
+                            {
+                                open=2; hp-=2; hit=.18f;
+                                Vector3 clashPos=(Hero.position+foe.position)*.5f+Up(1.35f);
+                                DivineCombatVfxRuntime.Instance.SpawnParryClash(clashPos,new Color(1f,.90f,.34f,1f),1.25f);
+                                CombatHitVfxController.Instance.SpawnClashBannerFeedback(clashPos,"PARRY!",new Color(1f,.90f,.32f,1f));
+                                CombatHitVfxController.Instance.TriggerHitStop(.075f,.06f);
+                                AddShake(.38f,.26f);
+                            }
                             else if(evade<=0)
                             {
                                 health-=giant?32:storm?24:16;
                                 if(defending) line=Mathf.Max(0,line-15);
                                 player.SetTrigger("Hit");
+                                DivineCombatVfxRuntime.Instance.SpawnDirectionalSparkShower(
+                                    Hero.position+Up(1.2f),Vector3.up,Color.white,new Color(1f,.28f,.12f,1f),20,12f,.36f);
                             }
                         }
                         delay=giant?1.8f:1.2f;
@@ -490,17 +555,58 @@ namespace Source.UI
                         flight=.32f;
                         arrow.localScale=Vector3.one*(special?2:1);
                         arrow.gameObject.SetActive(true);
+                        if(special)
+                        {
+                            DivineCombatVfxRuntime.Instance.SpawnDivineWingSurge(Hero,.56f,new Color(1f,.88f,.32f,.95f));
+                            DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(Hero.position,3.1f,.42f,new Color(.52f,.92f,1f,.78f));
+                            DivineCombatVfxRuntime.Instance.SpawnBlueLightningCleave(launch,foe.position+Up(giant?4:1.3f),giant?4.4f:3.2f);
+                            CombatHitVfxController.Instance.SpawnClashBannerFeedback(Hero.position+Up(1.4f),"ASTRA!",new Color(.55f,.94f,1f,1f));
+                        }
                     }
                     else
                     {
                         if(active==2) player.SetTrigger("Attack");
-                        if(special && active==1) Hero.position=Vector3.MoveTowards(pos,foe.position,Mathf.Min(5,Mathf.Max(0,distance-1)));
+                        if(special && active==1)
+                        {
+                            DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(Hero.position,2.5f,.36f);
+                            Hero.position=Vector3.MoveTowards(pos,foe.position,Mathf.Min(5,Mathf.Max(0,distance-1)));
+                            DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(Hero.position,2.4f,.34f);
+                        }
+                        if(active==1)
+                        {
+                            DivineCombatVfxRuntime.Instance.SpawnVolumetricFlameArc(
+                                Hero.position+Up(1.2f),Hero.rotation,
+                                special?Color.white:new Color(1f,.94f,.65f,1f),
+                                special?new Color(.42f,.88f,1f,1f):new Color(1f,.58f,.14f,1f),
+                                special?3.1f:2.4f,.26f,special?8:5);
+                        }
+                        else if(active==2)
+                        {
+                            if(special)
+                            {
+                                DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(Hero.position+Hero.forward*1.6f,5.2f,new Color(1f,.72f,.18f,1f),true);
+                                CombatHitVfxController.Instance.SpawnClashBannerFeedback(Hero.position+Up(1.6f),"QUAKE!",new Color(1f,.84f,.30f,1f));
+                                AddShake(.58f,.38f);
+                            }
+                            else
+                            {
+                                DivineCombatVfxRuntime.Instance.SpawnVolumetricFlameArc(
+                                    Hero.position+Up(1.25f),Hero.rotation,
+                                    new Color(1f,.92f,.55f,1f),new Color(1f,.45f,.10f,1f),3.3f,.28f,7);
+                            }
+                        }
                         if(Vector3.Distance(Hero.position,foe.position)<=(special && active==2?10:reach))
                         {
                             if(active==1 && open>0) damage+=2;
                             hp-=damage;
                             hit=.18f;
-                            Impact(foe.position);
+                            Impact(foe.position,special?.38f:.24f);
+                            Vector3 hitPos=foe.position+Up(giant?3.6f:1.35f);
+                            DivineCombatVfxRuntime.Instance.SpawnDirectionalSparkShower(
+                                hitPos,(foe.position-Hero.position).normalized+Vector3.up*.35f,
+                                Color.white,special?new Color(1f,.88f,.34f,1f):new Color(1f,.56f,.14f,1f),
+                                special?34:20,special?15.5f:12f,.42f);
+                            if(special) CombatHitVfxController.Instance.TriggerHitStop(.065f,.07f);
                         }
                     }
                 }
@@ -514,7 +620,17 @@ namespace Source.UI
                     {
                         hp-=damage;
                         hit=.18f;
-                        Impact(foe.position);
+                        Impact(foe.position,damage>=5?.40f:.24f);
+                        if(damage>=5)
+                        {
+                            DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(foe.position,giant?4.8f:3.4f,new Color(.42f,.88f,1f,1f),true);
+                            CombatHitVfxController.Instance.TriggerHitStop(.068f,.06f);
+                        }
+                        else
+                        {
+                            DivineCombatVfxRuntime.Instance.SpawnDirectionalSparkShower(
+                                end,Vector3.up,Color.white,new Color(1f,.84f,.32f,1f),20,12f,.36f);
+                        }
                         arrow.gameObject.SetActive(false);
                     }
                 }
@@ -547,6 +663,8 @@ namespace Source.UI
                 if(anim) anim.speed=.3f;
                 Vector3 at=foe.position;
                 float size=giant?3:1;
+                DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(at,giant?6.2f:3.8f,new Color(1f,.56f,.16f,1f),true);
+                DivineCombatVfxRuntime.Instance.SpawnSkyMoodShift(new Color(.28f,.10f,.06f,1f),.014f,.85f,1.2f);
                 yield return Pan(giant?"RAMA     The giant falls. Hold the gate!":"LAKSHMANA     Their formation breaks. Hanuman, the wounded!",
                     3,at+new Vector3(3,1,-4)*size,at+new Vector3(-4,2,-3)*size,at+Up(size));
                 if(anim) anim.speed=1f;
@@ -571,6 +689,8 @@ namespace Source.UI
             yield return Pan("The drums of Lanka shake the stone beneath him.",3,
                 bed+new Vector3(6,6,6),bed+new Vector3(3,2,6),bed+Vector3.forward*4+Up(1));
             Impact(bed,.55f);
+            DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(bed,6.5f,new Color(1f,.38f,.10f,1f),true);
+            DivineCombatVfxRuntime.Instance.SpawnSkyMoodShift(new Color(.26f,.06f,.04f,1f),.018f,2.0f,1.4f);
             yield return Pan("KUMBHAKARNA     Brother… what have you brought upon Lanka?",4,
                 bed+new Vector3(-7,2,-6),bed+new Vector3(-3,1,-9),bed+Up(4),
                 u=>giant.rotation=Quaternion.Euler(-90*(1-u),180,0));

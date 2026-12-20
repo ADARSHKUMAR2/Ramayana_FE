@@ -99,6 +99,8 @@ namespace Source.UI
             king.Play("Base Layer.SingleToTen", 0, 0);
             king.speed = .72f;
             Effects.PlayBurst(2.4f, "AstralChargeSigil", ravana.position, Quaternion.identity, 1.45f, Crimson);
+            Effects.SpawnSkyMoodShift(new Color(.28f, .04f, .08f, 1f), .018f, 2.2f, 1.4f);
+            Effects.SpawnPerilDangerGlint(head.position + Up(.7f), "संकट", .85f);
             sound.PlayOneShot(thunder, .58f);
             int pair = 0;
             for (float t = 0; t < 3.8f; t += Dt)
@@ -115,7 +117,7 @@ namespace Source.UI
                 }
                 if (pair == 4 && faceSpread >= .9f)
                 {
-                    Effects.SpawnInfernoBurst(ravana.position, 2.9f, Crimson);
+                    Effects.SpawnHeavyGroundSlam(ravana.position, 4.4f, Crimson, true);
                     pair++;
                 }
                 float pull = Mathf.SmoothStep(0, 1, t / 3.25f);

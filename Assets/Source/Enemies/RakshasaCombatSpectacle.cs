@@ -125,7 +125,7 @@ namespace Source.Enemies
 
             if (_hitStaggerWeight > 0.001f && _spineBone != null)
             {
-                float stagger = Mathf.Sin(_hitStaggerWeight * Mathf.PI) * 22f;
+                float stagger = Mathf.Sin(_hitStaggerWeight * Mathf.PI) * 28f;
                 _spineBone.Rotate(transform.right, -stagger, Space.World);
             }
         }
@@ -226,8 +226,11 @@ namespace Source.Enemies
         private void UpdateWeaponGlow()
         {
             if (_weaponGlowLight == null) return;
-            float target = _currentPose != RakshasaCombatPose.None ? 4.8f : 0f;
-            _weaponGlowLight.intensity = Mathf.Lerp(_weaponGlowLight.intensity, target, Time.deltaTime * 14f);
+            float pulse = 1f + Mathf.Sin(Time.time * 18f) * 0.25f;
+            float target = _currentPose == RakshasaCombatPose.LeapApex || _currentPose == RakshasaCombatPose.InfernoSlam
+                ? 8.5f * pulse
+                : (_currentPose != RakshasaCombatPose.None ? 5.8f * pulse : 0f);
+            _weaponGlowLight.intensity = Mathf.Lerp(_weaponGlowLight.intensity, target, Time.deltaTime * 16f);
         }
     }
 }

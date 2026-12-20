@@ -7068,3 +7068,59 @@
 [2026-12-20T11:04:46.384Z] INFO  [McpProxy] [trace=d64525da8320660b127df53fc15b395c] Attached to MCP daemon 61650 (v0.99.18) for /Users/adarsh/Ramayana_FE
 [2026-12-20T11:04:46.412Z] INFO  [McpServer] [trace=7975d0214dccb36f24569988788c3e60] MCP runtime ready: 10/10 built-in (insideRepo=true) + 0 platform tool(s), gate=open, manifest=fetch-failed
 [2026-12-20T11:04:46.445Z] INFO  [McpServer] MCP client connected: antigravity-client/v1.0.0 (unmapped — candidate for CLIENTINFO_AGENTS)
+[2026-12-20T11:04:57.590Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook started (source: message) ===
+[2026-12-20T11:04:57.602Z] INFO  [RepoProfile] manual-disable read → false (by=manuallyDisabled, pid=55108, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-20T11:04:57.614Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook finished ===
+[2026-12-20T11:04:58.299Z] INFO  [RepoProfile] [trace=cef06912d0a5b9149312c82ece0dc89b] manual-disable read → false (by=manuallyDisabled, pid=55134, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-20T11:04:58.348Z] INFO  [PostCommitHook] [trace=cef06912d0a5b9149312c82ece0dc89b] Detected operation: commit
+[2026-12-20T11:04:58.371Z] INFO  [PostCommitHook] [trace=cef06912d0a5b9149312c82ece0dc89b] Enqueued: type=commit hash=eacb988b
+[2026-12-20T11:04:58.375Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Launching background worker
+[2026-12-20T11:04:58.379Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Background worker spawned (PID: 55143)
+[2026-12-20T11:04:58.381Z] INFO  [EnsureGlobalDaemon] [trace=cef06912d0a5b9149312c82ece0dc89b] spawned global daemon ensure helper (pid 55144)
+[2026-12-20T11:04:58.760Z] INFO  [RepoProfile] [trace=cef06912d0a5b9149312c82ece0dc89b] manual-disable read → false (by=manuallyDisabled, pid=55143, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-20T11:04:58.829Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] === Queue worker started === node=24.13.0 kind=vscode-plugin source=vscode pkgVer=0.99.18 cliVer=0.99.18 dist=/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist
+[2026-12-20T11:04:58.894Z] INFO  [StorageFactory] [trace=cef06912d0a5b9149312c82ece0dc89b] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-20T11:05:00.189Z] INFO  [CursorDiscovery] [trace=cef06912d0a5b9149312c82ece0dc89b] Cursor discovery pass: 1 conversation(s) scanned
+[2026-12-20T11:05:01.938Z] INFO  [CodexDiscovery] [trace=cef06912d0a5b9149312c82ece0dc89b] Codex discovery pass: 4 session(s) scanned, 1 advanced
+[2026-12-20T11:05:01.939Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Processing queue entry: type=commit hash=eacb988b
+[2026-12-20T11:05:02.043Z] INFO  [GitOps] [trace=cef06912d0a5b9149312c82ece0dc89b] Commit eacb988b: scene changes
+[2026-12-20T11:05:02.043Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Commit: eacb988b - scene changes (102ms)
+[2026-12-20T11:05:02.045Z] INFO  [SessionTracker] [trace=cef06912d0a5b9149312c82ece0dc89b] Pruning stale session d95057eb-2831-461b-b70e-b0bc1845040f (age: 218h)
+[2026-12-20T11:05:02.047Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Discovered 4 Codex session(s)
+[2026-12-20T11:05:02.252Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Discovered 1 Cursor session(s)
+[2026-12-20T11:05:02.795Z] ERROR [TranscriptReader] [trace=cef06912d0a5b9149312c82ece0dc89b] Cannot read transcript: /Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl (Invalid string length)
+[2026-12-20T11:05:02.795Z] ERROR [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Skipping codex session 01a263a0-f8ed-7c21-a1e6-873567840344: Cannot read transcript: /Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl
+[2026-12-20T11:05:02.822Z] WARN  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Transcript source read to zero conversation entries: source=codex path=/Users/adarsh/.codex/sessions/2026/12/19/rollout-2026-12-19T21-47-24-01a28f17-ffd8-73e1-9a56-fa7642f39b14.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-20T11:05:02.822Z] WARN  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Not advancing read cursor: unrecognized conversation shape in consumed lines: source=codex path=/Users/adarsh/.codex/sessions/2026/12/19/rollout-2026-12-19T21-47-24-01a28f17-ffd8-73e1-9a56-fa7642f39b14.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-20T11:05:03.077Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Git diff: 11 files changed, +161 -54 (253ms)
+[2026-12-20T11:05:03.619Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Prompt blocks: plans=0 notes=0 references=0 (+0 track-only archived, not prompted) (AI soft-excluded 0)
+[2026-12-20T11:05:03.619Z] INFO  [Summarizer] [trace=cef06912d0a5b9149312c82ece0dc89b] Generating summary for commit eacb988b
+[2026-12-20T11:05:03.619Z] INFO  [Summarizer] [trace=cef06912d0a5b9149312c82ece0dc89b] Context: transcript=0, files=11, lines=161+54
+[2026-12-20T11:05:03.619Z] WARN  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] First API attempt failed: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).. Retrying in 2000ms...
+[2026-12-20T11:05:04.840Z] INFO  [PrePushHook] [trace=c9ec382ea2e544b8b29c7643ef4c45a6] pre-push hook: remote=origin budget=3000ms
+[2026-12-20T11:05:04.845Z] INFO  [RepoProfile] [trace=c9ec382ea2e544b8b29c7643ef4c45a6] manual-disable read → false (by=manuallyDisabled, pid=55272, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-20T11:05:05.620Z] INFO  [Summarizer] [trace=cef06912d0a5b9149312c82ece0dc89b] Generating summary for commit eacb988b
+[2026-12-20T11:05:05.620Z] INFO  [Summarizer] [trace=cef06912d0a5b9149312c82ece0dc89b] Context: transcript=0, files=11, lines=161+54
+[2026-12-20T11:05:05.621Z] ERROR [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] API call failed after retry: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).
+[2026-12-20T11:05:05.626Z] WARN  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Saving summary with empty topics + llm-failed marker for commit eacb988b
+[2026-12-20T11:05:05.628Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] API summary generated (2.0s)
+[2026-12-20T11:05:05.630Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Plan registry scan: found 0 uncommitted slug(s) on main: []
+[2026-12-20T11:05:05.630Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Plan association: detected 0 slug(s) from transcripts: []
+[2026-12-20T11:05:05.630Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Note registry scan: found 0 uncommitted note(s) on main: []
+[2026-12-20T11:05:05.630Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Note association: detected 0 note(s): []
+[2026-12-20T11:05:05.630Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Reference association: detected 0 ref(s) for branch main
+[2026-12-20T11:05:05.632Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Summary built for eacb988b: recap=no, topics=0, plans=absent, notes=absent, references=absent
+[2026-12-20T11:05:05.754Z] INFO  [MetadataManager] [trace=cef06912d0a5b9149312c82ece0dc89b] Manifest updated: main/scene-changes-eacb988b.md (commit)
+[2026-12-20T11:05:05.754Z] INFO  [FolderStorage] [trace=cef06912d0a5b9149312c82ece0dc89b] Markdown generated: main/scene-changes-eacb988b.md
+[2026-12-20T11:05:05.755Z] INFO  [FolderStorage] [trace=cef06912d0a5b9149312c82ece0dc89b] Wrote 3 files, deleted 0 (Add summary for eacb988b: scene changes)
+[2026-12-20T11:05:05.755Z] INFO  [SummaryStore] [trace=cef06912d0a5b9149312c82ece0dc89b] Summary stored successfully for commit eacb988b
+[2026-12-20T11:05:05.758Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Summary stored successfully for commit eacb988b (127ms, 0 plans, 0 notes, 0 references)
+[2026-12-20T11:05:05.758Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] === Pipeline completed in 3.8s ===
+[2026-12-20T11:05:05.758Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] === Summary content (0 topics) ===
+[2026-12-20T11:05:05.761Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] Processed 1 queue entries
+[2026-12-20T11:05:05.762Z] INFO  [PushExecutor] [trace=cef06912d0a5b9149312c82ece0dc89b] Post-queue push trigger: scheduling drain for 1 newly generated summar(ies)
+[2026-12-20T11:05:05.897Z] INFO  [GitOps] [trace=cef06912d0a5b9149312c82ece0dc89b] Commit eacb988b: scene changes
+[2026-12-20T11:05:06.001Z] INFO  [StorageFactory] [trace=cef06912d0a5b9149312c82ece0dc89b] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-20T11:05:06.042Z] INFO  [QueueWorker] [trace=cef06912d0a5b9149312c82ece0dc89b] === Queue worker finished ===
+[2026-12-20T11:05:06.043Z] INFO  [SessionStartHook] [trace=cef06912d0a5b9149312c82ece0dc89b] Briefing cache not warmed — nothing to brief on this branch
+[2026-12-20T11:05:06.071Z] INFO  [SessionSync] [trace=cef06912d0a5b9149312c82ece0dc89b] session sync: not uploading — no API key configured

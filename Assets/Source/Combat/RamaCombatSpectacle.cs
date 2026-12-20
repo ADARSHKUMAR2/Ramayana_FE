@@ -51,6 +51,8 @@ namespace Source.Combat
             PlayerCombat.OnDivineAstraTriggered += HandleDivineAstraTriggered;
             PlayerCombat.OnSpecialArrowCharging += HandleSpecialArrowCharging;
             PlayerCombat.OnSpecialArrowFired += HandleSpecialArrowFired;
+            PlayerController.OnPlayerJumped += HandlePlayerJumped;
+            PlayerController.OnPlayerLanded += HandlePlayerLanded;
             Health.OnDamageReceived += HandleDamageReceived;
         }
 
@@ -64,6 +66,8 @@ namespace Source.Combat
             PlayerCombat.OnDivineAstraTriggered -= HandleDivineAstraTriggered;
             PlayerCombat.OnSpecialArrowCharging -= HandleSpecialArrowCharging;
             PlayerCombat.OnSpecialArrowFired -= HandleSpecialArrowFired;
+            PlayerController.OnPlayerJumped -= HandlePlayerJumped;
+            PlayerController.OnPlayerLanded -= HandlePlayerLanded;
             Health.OnDamageReceived -= HandleDamageReceived;
         }
 
@@ -141,8 +145,37 @@ namespace Source.Combat
             DivineCombatVfxRuntime.Instance.SpawnMandalaPulse(
                 transform.position,
                 new Color(0.38f, 0.90f, 1.0f, 1f),
-                maxScale: 3.4f,
-                duration: 0.58f, follow: transform);
+                maxScale: 3.6f,
+                duration: 0.62f, follow: transform);
+            DivineCombatVfxRuntime.Instance.SpawnDivineWingSurge(
+                transform,
+                duration: 0.58f,
+                wingTint: new Color(1.0f, 0.88f, 0.34f, 0.95f));
+            DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(
+                transform.position,
+                maxRadius: 3.2f,
+                duration: 0.45f,
+                tint: new Color(0.75f, 0.94f, 1.0f, 0.72f));
+        }
+
+        private void HandlePlayerJumped()
+        {
+            if (_health != null && _health.IsDefeated) return;
+            DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(
+                transform.position,
+                maxRadius: 1.85f,
+                duration: 0.34f,
+                tint: new Color(0.95f, 0.92f, 0.84f, 0.65f));
+        }
+
+        private void HandlePlayerLanded()
+        {
+            if (_health != null && _health.IsDefeated) return;
+            DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(
+                transform.position,
+                maxRadius: 2.35f,
+                duration: 0.38f,
+                tint: new Color(0.92f, 0.86f, 0.72f, 0.72f));
         }
 
         private void HandleArrowFired()
@@ -170,6 +203,15 @@ namespace Source.Combat
         {
             _suryaDrawTimer = 0f;
             _recoilWeight = 1.4f;
+            DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(
+                transform.position,
+                maxRadius: 3.4f,
+                duration: 0.46f,
+                tint: new Color(1.0f, 0.90f, 0.42f, 0.75f));
+            DivineCombatVfxRuntime.Instance.SpawnDivineWingSurge(
+                transform,
+                duration: 0.52f,
+                wingTint: new Color(0.55f, 1.0f, 0.65f, 0.9f));
         }
 
         private void HandleDamageReceived(Health targetHealth, float damage)

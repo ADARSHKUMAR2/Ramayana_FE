@@ -211,20 +211,55 @@ namespace Source.Combat
             if (!isPlayer)
             {
                 bool isHeavy = damage >= 35f;
+                Vector3 sparkDir = Vector3.up;
+                GameObject player = GameObject.FindWithTag("Player");
+                if (player != null)
+                {
+                    Vector3 away = targetHealth.transform.position - player.transform.position;
+                    away.y = 0.55f;
+                    if (away.sqrMagnitude > 0.01f) sparkDir = away.normalized;
+                }
+
+                DivineCombatVfxRuntime.Instance.SpawnDirectionalSparkShower(
+                    hitCenter,
+                    sparkDir,
+                    isHeavy ? new Color(1.0f, 0.98f, 0.82f, 1f) : new Color(1.0f, 0.92f, 0.48f, 1f),
+                    isHeavy ? new Color(0.32f, 0.84f, 1.0f, 1f) : burstColor,
+                    count: isHeavy ? 32 : 18,
+                    speed: isHeavy ? 15f : 11f,
+                    duration: isHeavy ? 0.48f : 0.34f);
+
+                if (isHeavy)
+                {
+                    DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(targetHealth.transform.position, maxRadius: 2.9f, duration: 0.42f);
+                    if (damage >= 45f)
+                    {
+                        DivineCombatVfxRuntime.Instance.SpawnDebrisBurst(targetHealth.transform.position + Vector3.up * 0.2f, count: 9, radius: 1.4f, launchSpeed: 7.5f);
+                    }
+                }
+
                 DivineCombatVfxRuntime.Instance.SpawnRadialImpactRays(
                     hitCenter,
                     isHeavy ? new Color(0.75f, 0.96f, 1.0f, 1f) : new Color(1.0f, 0.88f, 0.42f, 1f),
                     isHeavy ? new Color(0.28f, 0.72f, 1.0f, 1f) : burstColor,
-                    rayCount: isHeavy ? 10 : 6,
-                    rayLength: isHeavy ? 3.8f : 2.1f,
+                    rayCount: isHeavy ? 12 : 6,
+                    rayLength: isHeavy ? 4.2f : 2.3f,
                     duration: isHeavy ? 0.28f : 0.18f);
 
-                TriggerHitStop(isHeavy ? 0.075f : 0.030f, isHeavy ? 0.06f : 0.18f);
-                TriggerCombatCameraPunch(isHeavy ? 0.26f : 0.11f, isHeavy ? 4.8f : 1.6f, isHeavy ? 0.30f : 0.18f);
+                TriggerHitStop(isHeavy ? 0.075f : 0.032f, isHeavy ? 0.06f : 0.16f);
+                TriggerCombatCameraPunch(isHeavy ? 0.28f : 0.12f, isHeavy ? 5.2f : 1.8f, isHeavy ? 0.32f : 0.18f);
             }
             else
             {
-                TriggerHitStop(0.035f, 0.16f);
+                DivineCombatVfxRuntime.Instance.SpawnDirectionalSparkShower(
+                    hitCenter,
+                    Vector3.up,
+                    new Color(1.0f, 0.85f, 0.72f, 1f),
+                    burstColor,
+                    count: 16,
+                    speed: 10.5f,
+                    duration: 0.32f);
+                TriggerHitStop(0.038f, 0.15f);
             }
 
             SpawnLightFlash(hitCenter, burstColor, intensity: damage >= 35f ? 9.5f : 6.5f, range: 7.5f, duration: 0.24f);
@@ -261,18 +296,38 @@ namespace Source.Combat
 
             if (!isPlayer)
             {
-                DivineCombatVfxRuntime.Instance.SpawnRadialImpactRays(
-                    burstPos,
-                    new Color(1.0f, 0.92f, 0.55f, 1f),
-                    new Color(1.0f, 0.45f, 0.12f, 1f),
-                    rayCount: 12,
-                    rayLength: 4.5f,
-                    duration: 0.36f);
-                TriggerHitStop(0.085f, 0.06f);
-                TriggerCombatCameraPunch(0.28f, 5.2f, 0.34f);
+                DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(
+                    defeatedHealth.transform.position,
+                    radius: 4.2f,
+                    flameTint: new Color(1.0f, 0.56f, 0.16f, 1f),
+                    withDebris: true);
+                DivineCombatVfxRuntime.Instance.SpawnSkyMoodShift(
+                    new Color(0.32f, 0.14f, 0.08f, 1f), 0.012f, holdSeconds: 0.35f, blendOutSeconds: 0.75f);
+                TriggerHitStop(0.095f, 0.05f);
+                TriggerCombatCameraPunch(0.32f, 6.0f, 0.38f);
             }
 
-            SpawnLightFlash(burstPos, color, intensity: 9.0f, range: 10f, duration: 0.45f);
+            SpawnLightFlash(burstPos, color, intensity: 10.5f, range: 11f, duration: 0.48f);
+        }
+
+        public void SpawnClashBannerFeedback(Vector3 worldPos, string label = "PARRY!", Color? color = null)
+        {
+            GameObject go = new GameObject("VfxClashPopup");
+            go.transform.position = worldPos + Vector3.up * 1.45f;
+
+            TextMeshPro tmp = go.AddComponent<TextMeshPro>();
+            tmp.text = label;
+            tmp.fontSize = 7.2f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            Color c = color ?? new Color(1.0f, 0.90f, 0.34f, 1f);
+            tmp.color = c;
+            tmp.outlineWidth = 0.24f;
+            tmp.outlineColor = new Color(0.18f, 0.08f, 0.01f, 1f);
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.sortingOrder = 65;
+
+            StartCoroutine(AnimatePopupRoutine(go, tmp, c, 1.35f));
         }
 
         private void TriggerPlayerScreenFeedback()
@@ -569,6 +624,8 @@ namespace Source.Combat
 
             Shader ringShader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Standard");
             _ringMaterial = new Material(ringShader);
+            _ringMaterial.SetOverrideTag("RenderType", "Transparent");
+            _ringMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             if (_ringMaterial.HasProperty("_Surface")) _ringMaterial.SetFloat("_Surface", 1f);
             if (_ringMaterial.HasProperty("_SrcBlend")) _ringMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
             if (_ringMaterial.HasProperty("_DstBlend")) _ringMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);

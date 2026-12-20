@@ -33,8 +33,11 @@ namespace Source.Editor
         private const string TexArcaneMandala = "Textures/fx_arcane_mandala.png";
         private const string TexSuryaGroundMandala = "Textures/SuryaGroundMandala.png";
         private const string TexSlashArc = "Textures/fx_slash_arc.png";
+        private const string TexFlamePuff = "Textures/fx_flame_puff.png";
+        private const string TexDustRing = "Textures/fx_dust_ring.png";
+        private const string TexSparkNeedle = "Textures/fx_spark_needle.png";
         private const string SourcesBackupFolder = "Tools/EffekseerSources";
-        private const string AutoSetupSessionKey = "ProjectAyodhya_EffekseerAutoSetupRan_v3";
+        private const string AutoSetupSessionKey = "ProjectAyodhya_EffekseerAutoSetupRan_v4";
 
         [InitializeOnLoadMethod]
         private static void ScheduleAutoSetupIfMissing()
@@ -45,7 +48,9 @@ namespace Source.Editor
                 if (SessionState.GetBool(AutoSetupSessionKey, false)) return;
 
                 bool hasSettings = AssetDatabase.LoadAssetAtPath<EffekseerSettings>(EffekseerSettingsPath) != null;
-                bool hasEffects = AssetDatabase.LoadAssetAtPath<EffekseerEffectAsset>(EffekseerFolder + "/DivineAstraImpact.asset") != null;
+                bool hasEffects = AssetDatabase.LoadAssetAtPath<EffekseerEffectAsset>(EffekseerFolder + "/DivineAstraImpact.asset") != null
+                    && AssetDatabase.LoadAssetAtPath<EffekseerEffectAsset>(EffekseerFolder + "/HeavyGroundSlam.asset") != null
+                    && AssetDatabase.LoadAssetAtPath<EffekseerEffectAsset>(EffekseerFolder + "/ParryClashFlash.asset") != null;
                 bool hasUrpFeature = HasUrpFeature(PcRendererPath) && HasUrpFeature(MobileRendererPath);
                 if (hasSettings && hasEffects && hasUrpFeature) return;
 
@@ -71,7 +76,7 @@ namespace Source.Editor
             Debug.Log(
                 "[Project Ayodhya] Effekseer VFX system configured cleanly: " +
                 settings.name + " (RendererType=" + settings.RendererType + "), " +
-                "URP Renderer Features updated, and 11 .efk/.asset effects generated in " + EffekseerFolder);
+                "URP Renderer Features updated, and 18 .efk/.asset effects generated in " + EffekseerFolder);
         }
 
         private static void EnsureFolders()
@@ -228,7 +233,131 @@ namespace Source.Editor
                 UnityEngine.Object.DestroyImmediate(slash);
             }
 
+            string flamePuffPath = Path.Combine(TexturesFolder, "fx_flame_puff.png");
+            if (!File.Exists(flamePuffPath))
+            {
+                Texture2D puff = GenerateFlamePuffTexture(256);
+                File.WriteAllBytes(flamePuffPath, puff.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(puff);
+            }
+
+            string dustRingPath = Path.Combine(TexturesFolder, "fx_dust_ring.png");
+            if (!File.Exists(dustRingPath))
+            {
+                Texture2D dust = GenerateDustRingTexture(256);
+                File.WriteAllBytes(dustRingPath, dust.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(dust);
+            }
+
+            string sparkNeedlePath = Path.Combine(TexturesFolder, "fx_spark_needle.png");
+            if (!File.Exists(sparkNeedlePath))
+            {
+                Texture2D needle = GenerateSparkNeedleTexture(128, 256);
+                File.WriteAllBytes(sparkNeedlePath, needle.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(needle);
+            }
+
             AssetDatabase.Refresh();
+        }
+
+        private static Texture2D GenerateFlamePuffTexture(int size)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color[] pixels = new Color[size * size];
+            float half = (size - 1) * 0.5f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x - half) / half;
+                    float dy = (y - half) / half;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Atan2(dy, dx);
+
+                    // Layered organic billowing noise for fiery smoke puffs
+                    float n1 = Mathf.Sin(dx * 5.2f + dy * 3.1f) * 0.5f + 0.5f;
+                    float n2 = Mathf.Cos(dx * 8.7f - dy * 7.4f + 1.3f) * 0.5f + 0.5f;
+                    float n3 = Mathf.Sin(a * 5f + r * 7.5f) * 0.5f + 0.5f;
+                    float n4 = Mathf.PerlinNoise(x * 0.045f + 11.7f, y * 0.045f + 4.3f);
+                    float billow = n4 * 0.52f + n1 * 0.18f + n2 * 0.15f + n3 * 0.15f;
+
+                    float mask = Mathf.Clamp01(1f - Mathf.SmoothStep(0.35f + billow * 0.36f, 0.94f, r));
+                    float core = Mathf.Exp(-r * r * 5.2f);
+                    float edge = Mathf.Clamp01(mask * (0.62f + 0.58f * billow));
+                    float alpha = Mathf.Clamp01(Mathf.Max(core * 0.95f, edge));
+                    float shade = Mathf.Clamp01(0.58f + core * 0.42f + (n4 - 0.5f) * 0.25f);
+                    pixels[y * size + x] = new Color(shade, shade, shade, alpha);
+                }
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return tex;
+        }
+
+        private static Texture2D GenerateDustRingTexture(int size)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color[] pixels = new Color[size * size];
+            float half = (size - 1) * 0.5f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x - half) / half;
+                    float dy = (y - half) / half;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Atan2(dy, dx);
+
+                    float swirl = Mathf.PerlinNoise(Mathf.Cos(a) * 2.1f + r * 3.8f + 5f, Mathf.Sin(a) * 2.1f + r * 3.8f + 9f);
+                    float wisps = Mathf.PerlinNoise(x * 0.055f + 2.4f, y * 0.055f + 8.1f);
+                    float mainRing = Mathf.Exp(-Mathf.Pow((r - (0.66f + (swirl - 0.5f) * 0.14f)) / 0.16f, 2f));
+                    float outerRing = Mathf.Exp(-Mathf.Pow((r - 0.84f) / 0.07f, 2f)) * 0.45f;
+                    float intensity = Mathf.Clamp01((mainRing * (0.65f + wisps * 0.55f) + outerRing * swirl));
+                    intensity *= Mathf.Clamp01(1f - Mathf.SmoothStep(0.90f, 1.0f, r));
+                    intensity *= Mathf.SmoothStep(0.18f, 0.45f, r);
+                    pixels[y * size + x] = new Color(1f, 0.96f, 0.88f, intensity);
+                }
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return tex;
+        }
+
+        private static Texture2D GenerateSparkNeedleTexture(int width, int height)
+        {
+            Texture2D tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            Color[] pixels = new Color[width * height];
+            float hw = (width - 1) * 0.5f;
+            float hh = (height - 1) * 0.5f;
+
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    float dx = (x - hw) / hw;
+                    float dy = (y - hh) / hh;
+
+                    // Razor-sharp elongated diamond/needle spark with incandescent core
+                    float coreX = Mathf.Exp(-dx * dx * 22f);
+                    float glowX = Mathf.Exp(-dx * dx * 5.2f);
+                    float lengthFalloff = Mathf.Clamp01(1f - Mathf.Abs(dy));
+                    float tip = Mathf.Pow(lengthFalloff, 1.35f);
+
+                    float core = coreX * Mathf.Pow(lengthFalloff, 0.9f);
+                    float halo = glowX * tip * 0.72f;
+                    float intensity = Mathf.Clamp01(core + halo);
+                    float hot = Mathf.Clamp01(0.65f + core * 0.55f);
+                    pixels[y * width + x] = new Color(1f, hot, Mathf.Clamp01(core * 0.95f), intensity);
+                }
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return tex;
         }
 
         private static Texture2D GenerateMandalaTexture(int size)
@@ -314,6 +443,12 @@ namespace Source.Editor
             BuildEffect("RakshasaInfernoSlam", BuildRakshasaInfernoSlamEffect);
             BuildEffect("BladeSlashArc", BuildBladeSlashArcEffect);
             BuildEffect("SuryaArrowExplosion", BuildSuryaArrowExplosionEffect);
+            BuildEffect("FlameStreamBlast", BuildFlameStreamBlastEffect);
+            BuildEffect("AstralWaveBlast", BuildAstralWaveBlastEffect);
+            BuildEffect("DirectionalSparkShower", BuildDirectionalSparkShowerEffect);
+            BuildEffect("HeavyGroundSlam", BuildHeavyGroundSlamEffect);
+            BuildEffect("ParryClashFlash", BuildParryClashFlashEffect);
+            BuildEffect("PerilDangerFlash", BuildPerilDangerFlashEffect);
         }
 
         private static void BuildEffect(string effectName, Action<string> configureNodes)
@@ -720,6 +855,258 @@ namespace Source.Editor
             CreateRisingEmberNode(Core.Root, "SuryaLotusPetals", count: 30, infinite: false, genTime: 0.001f, life: 56,
                 circleRadius: 1.55f, riseSpeed: 0.11f, sizeStart: 0.40f, sizeEnd: 0.06f,
                 startColor: new Color32(255, 235, 110, 255), endColor: new Color32(55, 230, 140, 0));
+        }
+
+        private static void BuildFlameStreamBlastEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 64;
+
+            CreateFlashCoreNode(Core.Root, "FlameBlastCore", life: 16, startScale: 0.7f, endScale: 3.4f,
+                startColor: new Color32(255, 245, 175, 255), endColor: new Color32(255, 95, 20, 0));
+
+            // Thick billowing orange-to-crimson volumetric flame puffs
+            CreateVolumetricPuffBurstNode(Core.Root, "FlameBillowsHot", count: 22, life: 36, sphereRadius: 0.35f,
+                speed: 0.16f, speedAmp: 0.11f, riseY: 0.055f, startScale: 0.85f, endScale: 2.35f,
+                startColor: new Color32(255, 215, 78, 235), endColor: new Color32(225, 42, 12, 0),
+                blend: AlphaBlendType.Add);
+
+            CreateVolumetricPuffBurstNode(Core.Root, "FlameBillowsSmoke", count: 14, life: 48, sphereRadius: 0.48f,
+                speed: 0.11f, speedAmp: 0.07f, riseY: 0.075f, startScale: 1.1f, endScale: 2.95f,
+                startColor: new Color32(215, 75, 22, 185), endColor: new Color32(38, 16, 12, 0),
+                blend: AlphaBlendType.Blend);
+
+            CreateNeedleSparkNode(Core.Root, "FlameEmberNeedles", count: 32, life: 32, sphereRadius: 0.25f,
+                speed: 0.30f, speedAmp: 0.14f, gravityY: -0.005f, scaleX: 0.22f, scaleY: 1.45f,
+                startColor: new Color32(255, 242, 160, 255), endColor: new Color32(255, 85, 18, 0));
+        }
+
+        private static void BuildAstralWaveBlastEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 60;
+
+            CreateFlashCoreNode(Core.Root, "AstralWaveCore", life: 18, startScale: 0.8f, endScale: 4.6f,
+                startColor: new Color32(235, 252, 255, 255), endColor: new Color32(45, 165, 255, 0));
+
+            CreateVolumetricPuffBurstNode(Core.Root, "AstralMistBillows", count: 18, life: 34, sphereRadius: 0.42f,
+                speed: 0.20f, speedAmp: 0.10f, riseY: 0.03f, startScale: 0.90f, endScale: 2.45f,
+                startColor: new Color32(125, 232, 255, 215), endColor: new Color32(35, 105, 255, 0),
+                blend: AlphaBlendType.Add);
+
+            CreateRingNode(Core.Root, "AstralWaveGround", life: 32,
+                billboard: RendererValues.BillboardType.Fixed, tiltX: 90f,
+                startOuter: 0.4f, endOuter: 5.2f, startInner: 0.15f, endInner: 4.5f,
+                startColor: new Color32(165, 245, 255, 250), endColor: new Color32(60, 155, 255, 0));
+
+            CreateNeedleSparkNode(Core.Root, "AstralElectricNeedles", count: 44, life: 34, sphereRadius: 0.28f,
+                speed: 0.38f, speedAmp: 0.18f, gravityY: -0.002f, scaleX: 0.18f, scaleY: 1.95f,
+                startColor: new Color32(235, 252, 255, 255), endColor: new Color32(55, 165, 255, 0));
+        }
+
+        private static void BuildDirectionalSparkShowerEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 46;
+
+            CreateFlashCoreNode(Core.Root, "SparkShowerFlash", life: 10, startScale: 0.45f, endScale: 2.1f,
+                startColor: new Color32(255, 252, 225, 255), endColor: new Color32(255, 165, 45, 0));
+
+            CreateNeedleSparkNode(Core.Root, "GoldenSparkNeedlesLong", count: 48, life: 34, sphereRadius: 0.12f,
+                speed: 0.42f, speedAmp: 0.22f, gravityY: -0.008f, scaleX: 0.16f, scaleY: 2.35f,
+                startColor: new Color32(255, 248, 200, 255), endColor: new Color32(255, 110, 22, 0));
+
+            CreateNeedleSparkNode(Core.Root, "AmberSparkNeedlesFine", count: 28, life: 28, sphereRadius: 0.08f,
+                speed: 0.28f, speedAmp: 0.16f, gravityY: -0.006f, scaleX: 0.11f, scaleY: 1.55f,
+                startColor: new Color32(255, 220, 115, 255), endColor: new Color32(235, 72, 15, 0));
+        }
+
+        private static void BuildHeavyGroundSlamEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 72;
+
+            CreateFlashCoreNode(Core.Root, "SlamImpactFlash", life: 16, startScale: 0.9f, endScale: 4.4f,
+                startColor: new Color32(255, 238, 170, 255), endColor: new Color32(255, 95, 22, 0));
+
+            // Expanding ground dust ring
+            EffData.Node dustRing = AddChildNode(Core.Root, "SlamDustRing", maxGen: 1, infinite: false, genTime: 0.001f, life: 44);
+            dustRing.RotationValues.Type.Value = RotationValues.ParamaterType.Fixed;
+            dustRing.RotationValues.Fixed.Rotation.X.Value = 90f;
+            dustRing.ScalingValues.Type.Value = ScaleValues.ParamaterType.SingleEasing;
+            dustRing.ScalingValues.SingleEasing.Start.Center = 1.4f;
+            dustRing.ScalingValues.SingleEasing.End.Center = 6.8f;
+            ConfigureSprite(dustRing, TexDustRing, AlphaBlendType.Blend,
+                RendererValues.BillboardType.Fixed, fadeIn: 2f, fadeOut: 24f);
+            SetSpriteColor(dustRing, new Color32(228, 200, 162, 225), new Color32(145, 112, 82, 0));
+
+            CreateRingNode(Core.Root, "SlamEnergyRing", life: 28,
+                billboard: RendererValues.BillboardType.Fixed, tiltX: 90f,
+                startOuter: 0.45f, endOuter: 5.8f, startInner: 0.14f, endInner: 5.1f,
+                startColor: new Color32(255, 195, 78, 255), endColor: new Color32(215, 42, 12, 0));
+
+            CreateVolumetricPuffBurstNode(Core.Root, "SlamDustPlumes", count: 22, life: 48, sphereRadius: 1.05f,
+                speed: 0.15f, speedAmp: 0.09f, riseY: 0.085f, startScale: 1.15f, endScale: 2.9f,
+                startColor: new Color32(222, 182, 134, 195), endColor: new Color32(95, 68, 48, 0),
+                blend: AlphaBlendType.Blend);
+
+            CreateVolumetricPuffBurstNode(Core.Root, "SlamFireBillows", count: 16, life: 34, sphereRadius: 0.55f,
+                speed: 0.19f, speedAmp: 0.12f, riseY: 0.095f, startScale: 0.85f, endScale: 2.15f,
+                startColor: new Color32(255, 188, 65, 240), endColor: new Color32(215, 36, 12, 0),
+                blend: AlphaBlendType.Add);
+
+            CreateNeedleSparkNode(Core.Root, "SlamGoldenNeedles", count: 52, life: 38, sphereRadius: 0.35f,
+                speed: 0.40f, speedAmp: 0.20f, gravityY: -0.008f, scaleX: 0.18f, scaleY: 2.25f,
+                startColor: new Color32(255, 245, 190, 255), endColor: new Color32(255, 92, 18, 0));
+        }
+
+        private static void BuildParryClashFlashEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 48;
+
+            CreateFlashCoreNode(Core.Root, "ClashCoreWhite", life: 12, startScale: 0.75f, endScale: 3.8f,
+                startColor: new Color32(255, 255, 245, 255), endColor: new Color32(255, 215, 95, 0));
+
+            // Horizontal blinding clash flare
+            EffData.Node flare = AddChildNode(Core.Root, "ClashLensFlare", maxGen: 1, infinite: false, genTime: 0.001f, life: 16);
+            flare.RotationValues.Type.Value = RotationValues.ParamaterType.Fixed;
+            flare.RotationValues.Fixed.Rotation.Z.Value = 90f;
+            flare.ScalingValues.Type.Value = ScaleValues.ParamaterType.Easing;
+            SetVectorRandom(flare.ScalingValues.Easing.Start, 0.35f, 1.8f, 0.35f, 0f, 0f, 0f);
+            SetVectorRandom(flare.ScalingValues.Easing.End, 0.12f, 7.6f, 0.12f, 0f, 0f, 0f);
+            ConfigureSprite(flare, TexBeamRay, AlphaBlendType.Add,
+                RendererValues.BillboardType.Billboard, fadeIn: 1f, fadeOut: 9f);
+            SetSpriteColor(flare, new Color32(255, 252, 220, 255), new Color32(255, 175, 55, 0));
+
+            CreateRingNode(Core.Root, "ClashRingTight", life: 22,
+                billboard: RendererValues.BillboardType.Billboard, tiltX: 0f,
+                startOuter: 0.3f, endOuter: 3.9f, startInner: 0.1f, endInner: 3.5f,
+                startColor: new Color32(255, 248, 200, 255), endColor: new Color32(255, 165, 35, 0));
+
+            CreateNeedleSparkNode(Core.Root, "ClashSparkBurst", count: 56, life: 36, sphereRadius: 0.15f,
+                speed: 0.45f, speedAmp: 0.22f, gravityY: -0.007f, scaleX: 0.17f, scaleY: 2.55f,
+                startColor: new Color32(255, 250, 210, 255), endColor: new Color32(255, 125, 25, 0));
+        }
+
+        private static void BuildPerilDangerFlashEffect(string fullPath)
+        {
+            Core.IsLoop = false;
+            Core.StartFrame = 0;
+            Core.EndFrame = 36;
+
+            CreateFlashCoreNode(Core.Root, "PerilRedCore", life: 16, startScale: 0.5f, endScale: 2.6f,
+                startColor: new Color32(255, 220, 200, 255), endColor: new Color32(255, 20, 20, 0));
+
+            // Razor-sharp horizontal crimson eye/weapon glint
+            EffData.Node glint = AddChildNode(Core.Root, "PerilGlintStreak", maxGen: 1, infinite: false, genTime: 0.001f, life: 22);
+            glint.RotationValues.Type.Value = RotationValues.ParamaterType.Fixed;
+            glint.RotationValues.Fixed.Rotation.Z.Value = 90f;
+            glint.ScalingValues.Type.Value = ScaleValues.ParamaterType.Easing;
+            SetVectorRandom(glint.ScalingValues.Easing.Start, 0.22f, 0.9f, 0.22f, 0f, 0f, 0f);
+            SetVectorRandom(glint.ScalingValues.Easing.End, 0.08f, 6.2f, 0.08f, 0f, 0f, 0f);
+            ConfigureSprite(glint, TexBeamRay, AlphaBlendType.Add,
+                RendererValues.BillboardType.Billboard, fadeIn: 1f, fadeOut: 12f);
+            SetSpriteColor(glint, new Color32(255, 48, 36, 255), new Color32(205, 8, 8, 0));
+
+            CreateRingNode(Core.Root, "PerilWarningRing", life: 24,
+                billboard: RendererValues.BillboardType.Billboard, tiltX: 0f,
+                startOuter: 0.25f, endOuter: 3.1f, startInner: 0.08f, endInner: 2.7f,
+                startColor: new Color32(255, 58, 32, 245), endColor: new Color32(185, 8, 8, 0));
+        }
+
+        private static void CreateVolumetricPuffBurstNode(
+            EffData.NodeBase parent,
+            string name,
+            int count,
+            int life,
+            float sphereRadius,
+            float speed,
+            float speedAmp,
+            float riseY,
+            float startScale,
+            float endScale,
+            Color32 startColor,
+            Color32 endColor,
+            AlphaBlendType blend)
+        {
+            EffData.Node node = AddChildNode(parent, name, maxGen: count, infinite: false, genTime: 0.001f, life: life);
+            node.CommonValues.Life.Amplitude = Mathf.Max(3, life / 4);
+
+            node.GenerationLocationValues.Type.Value = GenerationLocationValues.ParameterType.Sphere;
+            node.GenerationLocationValues.Sphere.Radius.Center = sphereRadius;
+            node.GenerationLocationValues.Sphere.Radius.Amplitude = sphereRadius * 0.45f;
+
+            node.LocationValues.Type.Value = LocationValues.ParamaterType.PVA;
+            node.LocationValues.PVA.Velocity.X.Amplitude = speed + speedAmp;
+            node.LocationValues.PVA.Velocity.Y.Center = riseY;
+            node.LocationValues.PVA.Velocity.Y.Amplitude = speed * 0.65f + speedAmp * 0.5f;
+            node.LocationValues.PVA.Velocity.Z.Amplitude = speed + speedAmp;
+            node.LocationValues.PVA.Acceleration.Y.Center = 0.0015f;
+
+            node.RotationValues.Type.Value = RotationValues.ParamaterType.PVA;
+            SetVectorRandom(node.RotationValues.PVA.Rotation, 0f, 0f, 0f, 0f, 0f, 180f);
+            SetVectorRandom(node.RotationValues.PVA.Velocity, 0f, 0f, 0f, 0f, 0f, 2.2f);
+
+            node.ScalingValues.Type.Value = ScaleValues.ParamaterType.SingleEasing;
+            node.ScalingValues.SingleEasing.Start.Center = startScale;
+            node.ScalingValues.SingleEasing.Start.Amplitude = startScale * 0.25f;
+            node.ScalingValues.SingleEasing.End.Center = endScale;
+            node.ScalingValues.SingleEasing.End.Amplitude = endScale * 0.2f;
+
+            ConfigureSprite(node, TexFlamePuff, blend,
+                RendererValues.BillboardType.Billboard, fadeIn: 2f, fadeOut: Mathf.Max(8f, life * 0.55f));
+            SetSpriteColor(node, startColor, endColor);
+        }
+
+        private static void CreateNeedleSparkNode(
+            EffData.NodeBase parent,
+            string name,
+            int count,
+            int life,
+            float sphereRadius,
+            float speed,
+            float speedAmp,
+            float gravityY,
+            float scaleX,
+            float scaleY,
+            Color32 startColor,
+            Color32 endColor)
+        {
+            EffData.Node node = AddChildNode(parent, name, maxGen: count, infinite: false, genTime: 0.001f, life: life);
+            node.CommonValues.Life.Amplitude = Mathf.Max(2, life / 4);
+
+            node.GenerationLocationValues.EffectsRotation.Value = true;
+            node.GenerationLocationValues.Type.Value = GenerationLocationValues.ParameterType.Sphere;
+            node.GenerationLocationValues.Sphere.Radius.Center = sphereRadius;
+            node.GenerationLocationValues.Sphere.RotationX.Center = 0f;
+            node.GenerationLocationValues.Sphere.RotationX.Amplitude = 180f;
+            node.GenerationLocationValues.Sphere.RotationY.Center = 0f;
+            node.GenerationLocationValues.Sphere.RotationY.Amplitude = 180f;
+
+            node.LocationValues.Type.Value = LocationValues.ParamaterType.PVA;
+            node.LocationValues.PVA.Velocity.Y.Center = speed;
+            node.LocationValues.PVA.Velocity.Y.Amplitude = speedAmp;
+            node.LocationValues.PVA.Acceleration.Y.Center = -0.0045f;
+
+            if (Mathf.Abs(gravityY) > 0.0001f)
+            {
+                node.LocationAbsValues.Type.Value = LocationAbsValues.ParamaterType.Gravity;
+                node.LocationAbsValues.Gravity.Gravity.Y.Value = gravityY;
+            }
+
+            node.ScalingValues.Type.Value = ScaleValues.ParamaterType.Easing;
+            SetVectorRandom(node.ScalingValues.Easing.Start, scaleX, scaleY, scaleX, scaleX * 0.2f, scaleY * 0.25f, 0f);
+            SetVectorRandom(node.ScalingValues.Easing.End, scaleX * 0.25f, scaleY * 0.15f, scaleX * 0.25f, 0f, 0f, 0f);
+
+            ConfigureSprite(node, TexSparkNeedle, AlphaBlendType.Add,
+                RendererValues.BillboardType.RotatedBillboard, fadeIn: 1f, fadeOut: Mathf.Max(5f, life * 0.48f));
+            SetSpriteColor(node, startColor, endColor);
         }
 
         // ---- Shared Node Builder Helpers ----
