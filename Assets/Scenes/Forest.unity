@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 549469029a62942b288a7b16689382dd, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -9301,6 +9301,7 @@ MonoBehaviour:
   _allowSkip: 1
   _letterboxHeight: 82
   _gameplayCameraPitch: 15
+  _arrowFlightSeconds: 1.45
 --- !u!4 &710067010
 Transform:
   m_ObjectHideFlags: 0

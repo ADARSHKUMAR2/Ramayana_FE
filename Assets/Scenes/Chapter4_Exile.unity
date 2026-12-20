@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 655b9eb33ae6e4ec187a96018741efe9, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -391,17 +391,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5505876424392531051, guid: 3b167560289354535817098fdc80859f, type: 3}
   m_PrefabInstance: {fileID: 147383797}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 147383800}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f025e4116619643859f6f4447df4816a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Source.Combat::Source.Combat.Health
---- !u!1 &147383800 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}
-  m_PrefabInstance: {fileID: 147383797}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &147762665
 GameObject:
   m_ObjectHideFlags: 0
@@ -5142,17 +5137,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5505876424392531051, guid: 3b167560289354535817098fdc80859f, type: 3}
   m_PrefabInstance: {fileID: 1309805329}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1309805332}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f025e4116619643859f6f4447df4816a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Source.Combat::Source.Combat.Health
---- !u!1 &1309805332 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}
-  m_PrefabInstance: {fileID: 1309805329}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1315978633
 PrefabInstance:
   m_ObjectHideFlags: 0
