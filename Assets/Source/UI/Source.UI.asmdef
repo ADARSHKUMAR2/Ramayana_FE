@@ -2,6 +2,7 @@
     "name": "Source.UI",
     "rootNamespace": "Source.UI",
     "references": [
+        "Source.Audio",
         "Source.Quests",
         "Source.Combat",
         "Source.Enemies",
