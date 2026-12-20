@@ -213,6 +213,16 @@ namespace Source.UI
                     ravana.LookAt(rama.position - Up(rama.position.y-ravana.position.y));
                     ward.gameObject.SetActive(block > 0);
                     ward.SetPositionAndRotation(rama.position + Up(1.3f) + rama.forward, rama.rotation);
+                    if (block > 0)
+                    {
+                        float pop = Mathf.SmoothStep(0.35f, 1f, Mathf.Clamp01((.46f - block) * 9f));
+                        float pulseScale = pop * (1f + Mathf.Sin(elapsed * 22f) * 0.03f);
+                        ward.localScale = Vector3.one * pulseScale;
+                        var hexLayer = ward.Find("ShieldCore_Hex");
+                        if (hexLayer != null) hexLayer.Rotate(0, 0, 55f * Dt, Space.Self);
+                        var innerLayer = ward.Find("ShieldMandala_Inner");
+                        if (innerLayer != null) innerLayer.Rotate(0, 0, -140f * Dt, Space.Self);
+                    }
                     if (flight > 0)
                     {
                         flight -= Dt;
