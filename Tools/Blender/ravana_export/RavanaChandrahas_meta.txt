@@ -1,0 +1,3 @@
+MESH_PATH=Assets/Art/Characters/Ravana/Meshes/RavanaChandrahas_Mesh.asset
+MESH_NAME=Ravana_ChandrahasSword
+SUBMESH_COUNT=1
