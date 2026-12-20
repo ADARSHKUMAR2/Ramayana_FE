@@ -140,7 +140,7 @@ namespace Source.UI
                 lastTitle=heading.text;
                 headingFrame.enabled=!string.IsNullOrEmpty(lastTitle);
                 if (chapter) chapter.enabled=headingFrame.enabled;
-                if (battle) Place(top,.15f,.922f,.85f,.992f);
+                if (battle) Place(top,.19f,.924f,.81f,.986f);
                 else if (lastTitle!=null && lastTitle.StartsWith("LANKA DAHAN"))
                     Place(top,.29f,.842f,.71f,.985f);
                 else Place(top,.024f,.825f,width < height * 1.55f ?.45f:.315f,.964f);
@@ -167,6 +167,12 @@ namespace Source.UI
                     Fit(line.rectTransform,.155f,.1f,.785f,.9f);
                     line.fontSizeMax=21;
                 }
+                else if (battle)
+                {
+                    Place(bottom,.04f,.095f,.685f,.156f);
+                    Fit(line.rectTransform,.03f,.10f,.97f,.90f);
+                    line.fontSizeMax=21;
+                }
                 else
                 {
                     Place(bottom,.11f,.123f,.89f,.235f);
@@ -181,8 +187,16 @@ namespace Source.UI
                 if (keys) keys.gameObject.SetActive(travel);
                 hints.enabled=!travel;
                 hintFrame.enabled=!travel && !string.IsNullOrEmpty(lastHints);
-                float inset=travel?0:lastHints==null || lastHints.Length < 35 ? .31f : .06f;
-                Place(strip,inset,.025f,1-inset,.096f);
+                if (battle)
+                {
+                    Place(strip,.04f,.022f,.685f,.076f);
+                    hints.fontSizeMax=18;
+                }
+                else
+                {
+                    float inset=travel?0:lastHints==null || lastHints.Length < 35 ? .31f : .06f;
+                    Place(strip,inset,.025f,1-inset,.096f);
+                }
             }
         }
     }

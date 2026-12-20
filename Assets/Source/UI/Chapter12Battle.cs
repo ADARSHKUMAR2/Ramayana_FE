@@ -18,6 +18,8 @@ namespace Source.UI
         public Camera lens;
         public TMP_Text header,caption,controls;
         public CanvasGroup shade;
+        public GameObject abilityBar;
+        public AbilitySlotUI attackSlot, guardSlot, specialSlot;
         public AudioSource sound;
         public AudioClip bell,crash;
         public bool autoPrompts;
@@ -34,6 +36,7 @@ namespace Source.UI
         RectTransform enemyPanel;
         TMP_Text enemyLabel;
         Image enemyFill;
+        AnimatedHealthBarEffect enemyBarFx;
         int shownHp;
 
         void PrepareEnemyBar()
@@ -50,11 +53,16 @@ namespace Source.UI
             enemyFill=new GameObject("Health",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
             var rect=enemyFill.rectTransform;
             rect.SetParent(enemyPanel,false);
-            rect.anchorMin=Vector2.zero;
-            rect.anchorMax=Vector2.zero;
-            rect.pivot=Vector2.zero;
-            rect.anchoredPosition=new Vector2(5,4);
+            rect.anchorMin=new Vector2(0,0);
+            rect.anchorMax=new Vector2(1,0);
+            rect.pivot=new Vector2(0,0);
+            rect.offsetMin=new Vector2(6,4);
+            rect.offsetMax=new Vector2(-6,14);
+            enemyFill.sprite=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,4,4),new Vector2(.5f,.5f));
+            enemyFill.type=Image.Type.Filled;
+            enemyFill.fillMethod=Image.FillMethod.Horizontal;
             enemyFill.raycastTarget=false;
+            enemyBarFx=new AnimatedHealthBarEffect(enemyFill,null,enemyPanel,new Color(.9f,.18f,.14f),new Color(1f,.46f,.12f));
             enemyPanel.gameObject.SetActive(false);
         }
 
@@ -67,11 +75,12 @@ namespace Source.UI
                 Mathf.Clamp(point.y*size.y,.22f*size.y,.9f*size.y-enemyPanel.rect.height));
             if(shownHp!=hp)
             {
+                bool snap=shownHp==int.MinValue;
                 shownHp=hp;
                 enemyLabel.text=$"{foe.name}    {Mathf.Max(0,hp)} / {max} HP";
-                enemyFill.rectTransform.sizeDelta=new Vector2((enemyPanel.rect.width-10)*Mathf.Clamp01((float)hp/max),9);
+                enemyBarFx?.SetTarget(Mathf.Max(0,hp),Mathf.Max(1,max),snap);
             }
-            enemyFill.color=Color.Lerp(new Color(.9f,.14f,.1f),new Color(1,.83f,.4f),hit/.18f);
+            enemyBarFx?.Tick(Time.unscaledDeltaTime);
         }
 
         void PrepareBattle()
@@ -108,6 +117,13 @@ namespace Source.UI
             playing=enabled;
             finger=-1;
             bool mobile=enabled && Touchscreen.current!=null;
+            if(abilityBar!=null) abilityBar.SetActive(enabled && !mobile);
+            if(enabled && !mobile)
+            {
+                SetSlotName(attackSlot,active==0?"SHOOT":active==1?"SLASH":"GADA");
+                SetSlotName(guardSlot,active==1?"PARRY":"DODGE");
+                SetSlotName(specialSlot,active==0?"ASTRA":active==1?"LUNGE":"QUAKE");
+            }
             controls.transform.parent.gameObject.SetActive(!mobile);
             foreach(var b in buttons) b.transform.parent.gameObject.SetActive(mobile);
             if(!mobile) return;
@@ -115,6 +131,13 @@ namespace Source.UI
             buttons[1].text=active==1?"PARRY":"DODGE";
             buttons[2].text=active==0?"ASTRA":active==1?"LUNGE":"QUAKE";
             buttons[3].text=active==0?"SHOOT":active==1?"SLASH":"GADA";
+        }
+
+        static void SetSlotName(AbilitySlotUI slot,string label)
+        {
+            if(slot==null) return;
+            var n=slot.transform.Find("Name");
+            if(n!=null && n.TryGetComponent<TMP_Text>(out var t)) t.text=label;
         }
 
         void OnDestroy()
@@ -191,6 +214,13 @@ namespace Source.UI
                 pulse-=Dt;
                 ring.localScale=Vector3.one*(1+(.36f-pulse)*8);
                 if(pulse<=0) ring.gameObject.SetActive(false);
+            }
+            if(playing)
+            {
+                float maxSwing=active==1?.35f:active==2?.78f:.56f;
+                if(attackSlot!=null) attackSlot.Display(true,false,Mathf.Max(0,swing),maxSwing);
+                if(guardSlot!=null) guardSlot.Display(true,evade>0,Mathf.Max(0,evade+.5f),.88f,Mathf.Max(0,evade),.38f);
+                if(specialSlot!=null) specialSlot.Display(true,false,Mathf.Max(0,cooldown),4f);
             }
             if(!war) return;
             timer+=Dt;

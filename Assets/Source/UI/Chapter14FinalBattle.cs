@@ -19,6 +19,10 @@ namespace Source.UI
         public CanvasGroup fade;
         public Image vitality, enemyHealth;
         public GameObject meters;
+        public GameObject abilityBar;
+        public AbilitySlotUI primarySlot, dodgeSlot, counterSlot;
+        public Image volleyFill;
+        public GameObject volleyBar;
         public TMP_Text[] touchButtons;
         public Transform rama, lakshmana, hanuman, ravana, vibhishana, agastya, chariot, bow;
         public Transform[] wheels, guards, allies, warnings, bolts;
@@ -29,6 +33,7 @@ namespace Source.UI
         [Range(0.45f, 1.2f)] public float shotInterval = .78f;
         [Range(1.2f, 3)] public float focusSeconds = 2;
         Animator prince, king, vanara;
+        Source.Combat.AnimatedHealthBarEffect allyBarFx, enemyBarFx;
         Vector2 move;
         bool aim, fire, dodge, counter, confirm, skip;
         bool Touch => Touchscreen.current != null;
@@ -36,8 +41,57 @@ namespace Source.UI
         static Vector3 Up(float h) => Vector3.up * h;
         public static Vector3 P(float x, float z, float y = 0) => new Vector3(x, 3 + y, -135 + z);
 
+        void SetupBattleHudFx()
+        {
+            if (vitality != null)
+            {
+                vitality.type = Image.Type.Filled;
+                vitality.fillMethod = Image.FillMethod.Horizontal;
+                allyBarFx = new Source.Combat.AnimatedHealthBarEffect(
+                    vitality, null, vitality.transform.parent,
+                    new Color(0.95f, 0.78f, 0.28f, 1f),
+                    new Color(0.96f, 0.26f, 0.16f, 1f));
+                if (vitality.transform.parent.Find("Gilt frame") == null)
+                    RoyalFrame.Mount(vitality.transform.parent.gameObject);
+            }
+            if (enemyHealth != null)
+            {
+                enemyHealth.type = Image.Type.Filled;
+                enemyHealth.fillMethod = Image.FillMethod.Horizontal;
+                enemyBarFx = new Source.Combat.AnimatedHealthBarEffect(
+                    enemyHealth, null, enemyHealth.transform.parent,
+                    new Color(0.92f, 0.20f, 0.16f, 1f),
+                    new Color(0.98f, 0.45f, 0.10f, 1f));
+                if (enemyHealth.transform.parent.Find("Gilt frame") == null)
+                    RoyalFrame.Mount(enemyHealth.transform.parent.gameObject);
+            }
+            if (volleyBar != null) volleyBar.SetActive(false);
+        }
+
+        void UpdateHudMeters(float allyNorm, float enemyNorm, bool snap = false)
+        {
+            if (allyBarFx != null) allyBarFx.SetTarget(allyNorm * 100f, 100f, snap);
+            else if (vitality != null) vitality.fillAmount = allyNorm;
+            if (enemyBarFx != null) enemyBarFx.SetTarget(enemyNorm * 100f, 100f, snap);
+            else if (enemyHealth != null) enemyHealth.fillAmount = enemyNorm;
+        }
+
+        static void SetSlotLabel(AbilitySlotUI slot, string title, string key = null)
+        {
+            if (slot == null) return;
+            Transform nameTr = slot.transform.Find("Name");
+            if (nameTr != null && nameTr.TryGetComponent<TMP_Text>(out var nt)) nt.text = title;
+            if (!string.IsNullOrEmpty(key))
+            {
+                Transform bindTr = slot.transform.Find("Medallion/Keycap/Binding");
+                if (bindTr != null && bindTr.TryGetComponent<TMP_Text>(out var bt)) bt.text = key;
+            }
+        }
+
         void Update()
         {
+            allyBarFx?.Tick(Time.unscaledDeltaTime);
+            enemyBarFx?.Tick(Time.unscaledDeltaTime);
             var k = Keyboard.current;
             var mouse = Mouse.current;
             move = k == null ? Vector2.zero : new Vector2(k.dKey.ReadValue() - k.aKey.ReadValue(),
@@ -72,6 +126,17 @@ namespace Source.UI
             header.text = title;
             bool playing = action.Length != 0;
             meters.SetActive(playing);
+            if (abilityBar != null) abilityBar.SetActive(playing && !Touch);
+            if (volleyBar != null && !defense) volleyBar.SetActive(false);
+            if (playing && !Touch)
+            {
+                bool isDraw = action == "DRAW";
+                SetSlotLabel(primarySlot, action, isDraw ? "LMB" : (defense ? "LMB" : "J"));
+                if (dodgeSlot != null) dodgeSlot.gameObject.SetActive(defense);
+                if (counterSlot != null) counterSlot.gameObject.SetActive(defense);
+                if (dodgeSlot != null && !defense) dodgeSlot.ShowUnavailable();
+                if (counterSlot != null && !defense) counterSlot.ShowUnavailable();
+            }
             controls.transform.parent.gameObject.SetActive(!playing || !Touch);
             controls.text = playing ? keys : (Touch ? "" : "ENTER     Skip shot");
             for (int i = 0; i < touchButtons.Length; i++)
@@ -105,6 +170,7 @@ namespace Source.UI
         IEnumerator Start()
         {
             ChapterHud.Install(header, caption, controls, "XIV");
+            SetupBattleHudFx();
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
             fade.alpha = 0;
@@ -190,8 +256,7 @@ namespace Source.UI
             yield return Shot("MATALI     Now, Rama. Draw the weapon of Brahma. Let your aim be steady.", 4,
                 here + new Vector3(4,2,3), here + new Vector3(2,1.6f,3), here + new Vector3(.65f,1.3f,.3f));
             Mode("III     /     THE DIVINE ARROW", "Hold RIGHT MOUSE to aim and LEFT MOUSE to draw", "DRAW");
-            vitality.fillAmount = 1;
-            enemyHealth.fillAmount = .05f;
+            UpdateHudMeters(1f, 0.05f, snap: true);
             rama.LookAt(new Vector3(0,here.y,ravana.position.z));
             sun.position = here + Up(1.45f) + rama.forward * 1.45f;
             sun.rotation = rama.rotation;
@@ -205,12 +270,20 @@ namespace Source.UI
                 prince.SetBool("IsAiming", aim);
                 charge = Mathf.MoveTowards(charge, aim && fire ? 1 : 0, Dt / focusSeconds);
                 DrawLight(charge);
+                if (primarySlot != null)
+                {
+                    if (charge > 0f)
+                        primarySlot.Display(true, true, 0f, focusSeconds, charge * focusSeconds, focusSeconds);
+                    else
+                        primarySlot.Display(true, false, 0f, focusSeconds);
+                }
                 if (charge > 0) particles.Charge(sun.position, charge, LankaDuelParticles.Gold);
                 caption.SetText("Draw the Brahmastra     {0}%", charge * 100);
                 sun.localScale = Vector3.one * (.14f + .72f * charge);
                 sun.Rotate(0,0,Dt*65);
                 yield return null;
             }
+            if (primarySlot != null) primarySlot.Display(true, false, 0f, focusSeconds);
             prince.SetTrigger("Shoot");
             StopDrawLight();
             Mode("THE BRAHMASTRA");

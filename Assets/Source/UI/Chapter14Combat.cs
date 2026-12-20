@@ -100,8 +100,9 @@ namespace Source.UI
                     }
                     pulse.position = hanuman.position + Up(.11f);
                     pulse.localScale = Vector3.one * (4 - Mathf.Clamp01((swing-.35f)*4)*.85f);
-                    vitality.fillAmount = line/12f;
-                    enemyHealth.fillAmount = left/(guards.Length*3f);
+                    if (primarySlot != null)
+                        primarySlot.Display(true, false, Mathf.Max(0f, swing), .58f);
+                    UpdateHudMeters(line/12f, left/(guards.Length*3f));
                     header.SetText("VANARA LINE   {0}/12             ROYAL GUARD   {1}/9", (float)Mathf.Max(0,line), left);
                     if (target >= 0) caption.SetText("Guard {0}     {1}/3 HP      •      {2:1} m     /     Strike within 4 m",
                         target+1, hp[target], closest);
@@ -300,8 +301,25 @@ namespace Source.UI
                             ClearVolley();
                         }
                     }
-                    vitality.fillAmount = health/(float)hitsToFall;
-                    enemyHealth.fillAmount = boss*.01f;
+                    if (dodgeSlot != null)
+                    {
+                        float dodgeCd = Mathf.Max(0f, evade + .55f);
+                        dodgeSlot.Display(true, evade > 0f, dodgeCd, .87f, Mathf.Max(0f, evade), .32f);
+                    }
+                    if (counterSlot != null)
+                    {
+                        float blockCd = Mathf.Max(0f, block + .35f);
+                        counterSlot.Display(true, block > 0f, blockCd, .81f, Mathf.Max(0f, block), .46f);
+                    }
+                    if (primarySlot != null)
+                        primarySlot.Display(true, false, Mathf.Max(0f, attack), shotInterval);
+                    if (volleyBar != null)
+                    {
+                        volleyBar.SetActive(marked);
+                        if (marked && volleyFill != null)
+                            volleyFill.fillAmount = Mathf.Clamp01(1f - clock / Mathf.Max(0.01f, tell + travel));
+                    }
+                    UpdateHudMeters(health/(float)hitsToFall, boss*.01f);
                     header.SetText(riding ? "RAMA   {0}/{1}       II   /   CHARIOT       RAVANA   {2}/100" :
                         "RAMA   {0}/{1}       I   /   ARCHER       RAVANA   {2}/100",health,hitsToFall,boss);
                     if (!started) caption.text = Touch ? "Hold SHOOT to begin. Drag on the left to steer." :
