@@ -50,6 +50,8 @@ namespace Source.UI
         private readonly List<ChapterDefinition> _buttonChapters = new List<ChapterDefinition>();
         private ChapterDefinition _selectedChapter;
         private Sprite _defaultPreview;
+        private MainMenuAtmosphereAnimator _menuAnimator;
+        private bool _isLoadingScene;
         private static readonly string[] Numerals = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV" };
 
         private void Awake()
@@ -71,6 +73,21 @@ namespace Source.UI
             }
             StyleNavigation(_continueButton);
             StyleNavigation(_backButton);
+
+            if (!TryGetComponent<MainMenuAtmosphereAnimator>(out _menuAnimator))
+                _menuAnimator = gameObject.AddComponent<MainMenuAtmosphereAnimator>();
+            AttachButtonJuice(_continueButton, isPrimaryCta: true, hoverScale: 1.075f);
+            AttachButtonJuice(_backButton, isPrimaryCta: false, hoverScale: 1.065f);
+            AttachButtonJuice(_previousChapterButton, isPrimaryCta: false, hoverScale: 1.12f);
+            AttachButtonJuice(_nextChapterButton, isPrimaryCta: false, hoverScale: 1.12f);
+        }
+
+        private static void AttachButtonJuice(Button button, bool isPrimaryCta, float hoverScale = 1.07f)
+        {
+            if (button == null) return;
+            if (!button.TryGetComponent<MenuUiButtonJuice>(out var juice))
+                juice = button.gameObject.AddComponent<MenuUiButtonJuice>();
+            juice.Configure(isPrimaryCta, hoverScale);
         }
 
         static void StyleNavigation(Button button)
@@ -219,6 +236,7 @@ namespace Source.UI
             chapterButton.interactable = true;
             chapterButton.onClick.RemoveAllListeners();
             chapterButton.onClick.AddListener(() => SelectChapter(chapter));
+            AttachButtonJuice(chapterButton, isPrimaryCta: false, hoverScale: 1.045f);
         }
 
         public ChapterAccessState GetAccessState(int chapterIndex)
@@ -310,7 +328,11 @@ namespace Source.UI
             if (chapters == null || chapters.Length == 0) return;
             int current = FindChapterIndex(_selectedChapter);
             int target = Mathf.Max(0, current - 1);
-            if (chapters[target] != null) SelectChapter(chapters[target]);
+            if (chapters[target] != null)
+            {
+                SelectChapter(chapters[target]);
+                _menuAnimator?.PlayChapterTransition(-1);
+            }
         }
 
         public void SelectNextChapter()
@@ -319,7 +341,11 @@ namespace Source.UI
             if (chapters == null || chapters.Length == 0) return;
             int current = FindChapterIndex(_selectedChapter);
             int target = Mathf.Min(chapters.Length - 1, current + 1);
-            if (chapters[target] != null) SelectChapter(chapters[target]);
+            if (chapters[target] != null)
+            {
+                SelectChapter(chapters[target]);
+                _menuAnimator?.PlayChapterTransition(1);
+            }
         }
 
         private void UpdateSelectionHighlights(ChapterDefinition selectedChapter)
@@ -371,12 +397,34 @@ namespace Source.UI
 
         private void OnContinueButtonPressed()
         {
+            if (_isLoadingScene) return;
+            if (_selectedChapter != null && _selectedChapter.MainQuests != null && _selectedChapter.MainQuests.Length > 0)
+            {
+                string targetSceneName = _selectedChapter.MainQuests[0].SceneName;
+                if (!string.IsNullOrWhiteSpace(targetSceneName) && SceneManager.GetActiveScene().name != targetSceneName)
+                {
+                    StartCoroutine(DelayedActionRoutine(0.22f, ContinueSelectedChapter));
+                    return;
+                }
+            }
             ContinueSelectedChapter();
         }
 
         private void OnBackButtonPressed()
         {
-            if (!string.IsNullOrWhiteSpace(_menuSceneName)) SceneManager.LoadScene(_menuSceneName);
+            if (_isLoadingScene) return;
+            if (!string.IsNullOrWhiteSpace(_menuSceneName))
+            {
+                StartCoroutine(DelayedActionRoutine(0.18f, () => SceneManager.LoadScene(_menuSceneName)));
+            }
+        }
+
+        private System.Collections.IEnumerator DelayedActionRoutine(float delay, UnityAction action)
+        {
+            _isLoadingScene = true;
+            yield return new WaitForSecondsRealtime(delay);
+            _isLoadingScene = false;
+            action?.Invoke();
         }
 
         private int FindFirstUnlockedChapterIndex(ChapterDefinition[] chapters)
