@@ -31,6 +31,7 @@ namespace Source.UI
         int ledge, target, lastDistance=-1;
         float elapsed, vertical, boost, recharge, charge, pose, notice, jumpBuffer, grace;
         bool grounded=true, dragging, actionHeld;
+        Chapter9FlightVfx flightVfx;
         static readonly Vector3 Up=Vector3.up;
         static readonly Vector3 GroundView=new Vector3(0,4.7f,-7);
         static readonly Vector3 AirView=new Vector3(0,2.3f,-6.8f);
@@ -48,6 +49,7 @@ namespace Source.UI
             fade.alpha=1;
             animator.SetBool("IsGrounded",true);
             Frame(checkpoint+new Vector3(13,7,9),checkpoint+Up,52);
+            flightVfx=Chapter9FlightVfx.Install(this);
         }
 
         void Frame(Vector3 position,Vector3 focus,float fov)
@@ -140,6 +142,7 @@ namespace Source.UI
                     animator.SetBool("IsGrounded",false);
                     controls.text="A / D   STEER      W / S   RISE / DIVE      SPACE   DASH      /      DRAG LEFT SIDE     TAP RIGHT";
                     passages[0].gameObject.SetActive(true);
+                    flightVfx?.OnLaunch(Body.position);
                     Notice("Steer through the gold rings. Avoid the moving red storms.");
                 }
                 return;
@@ -156,6 +159,7 @@ namespace Source.UI
             }
             Frame(Vector3.Lerp(eye,Body.position+offset,1-Mathf.Exp(-9*dt)),focus,
                 Mathf.Lerp(lens.fieldOfView,air?(boost>0?76:63):58,1-Mathf.Exp(-5*dt)));
+            flightVfx?.TickFlight(dt,Body.position,air,boost>0);
         }
 
         void MarkLedge()
@@ -242,6 +246,7 @@ namespace Source.UI
                 boost=.52f;
                 recharge=1.5f;
                 sound.PlayOneShot(chime,.6f);
+                flightVfx?.OnDash(Body.position,Body.forward);
             }
             var goal=landingRun?landing:passages[target];
             bool seal=!landingRun && target>=firstSeal;
@@ -261,6 +266,7 @@ namespace Source.UI
                 storm.Rotate(0,0,-80*dt);
                 if((storm.position-p-Up).sqrMagnitude<23)
                 {
+                    flightVfx?.OnStormHit(storm.position);
                     Retry("Caught in the storm. Fly above or around the red vortex.");
                     return;
                 }
@@ -289,6 +295,7 @@ namespace Source.UI
                 caption.text="Beyond the walls of Lanka lies Ashoka Vatika. The search for Sita begins.";
                 controls.text="SPACE   /   REPLAY                         F   /   MENU";
                 sound.PlayOneShot(chime);
+                flightVfx?.OnLanded(landing.position);
                 quest.CompleteObjective(Source.Interaction.QuestObjectiveId.LandAtLanka);
                 return;
             }
@@ -297,6 +304,7 @@ namespace Source.UI
             goal.Rotate(0,0,25*dt);
             if(gap.magnitude>3.6f || (seal && boost<=0)) return;
             sound.PlayOneShot(seal?impact:chime,.65f);
+            flightVfx?.OnPassageCleared(goal.position,seal);
             goal.gameObject.SetActive(false);
             checkpoint=goal.position-Up;
             target++;
