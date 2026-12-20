@@ -20,7 +20,7 @@ MonoBehaviour:
 
     Defend the line as Hanuman. Take up Rama''s bow, evade the volleys and guide Indra''s chariot. In the stillness before the final arrow, listen to Agastya and Matali.'
   _completionSummary: Vibhishana takes responsibility for Lanka. Ahead lie Rama's reunion with Sita and the journey home to Ayodhya.
-  _chapterImage: {fileID: 0}
+  _chapterImage: {fileID: 21300000, guid: 155106e2915754634bfd5b3f994de225, type: 3}
   _mainQuests:
   - {fileID: 11400000, guid: 6ae354a95238a4fe5b62b2f6f8d8d6e5, type: 2}
   _optionalQuests: []

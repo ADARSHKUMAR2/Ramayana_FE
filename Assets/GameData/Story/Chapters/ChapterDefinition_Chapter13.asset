@@ -20,7 +20,7 @@ MonoBehaviour:
 
     Fly as Hanuman through the mountain passes. Search the moonlit grove for Sanjeevani. If the herbs elude you, carry the summit itself back to Rama.'
   _completionSummary: Lakshmana opens his eyes. As the Vanaras regroup, Ravana marches out to face Rama.
-  _chapterImage: {fileID: 0}
+  _chapterImage: {fileID: 21300000, guid: b3c255370134548768369e2c6e56eba2, type: 3}
   _mainQuests:
   - {fileID: 11400000, guid: 9195a1dada49845f4b8959a9bd99f262, type: 2}
   _optionalQuests: []

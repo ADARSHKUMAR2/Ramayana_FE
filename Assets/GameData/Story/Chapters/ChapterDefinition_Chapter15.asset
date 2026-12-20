@@ -17,7 +17,7 @@ MonoBehaviour:
   _title: The Coronation
   _synopsis: "The gates of Lanka stand open. Under the trees of Ashoka Vatika, Sita waits with the ring that carried Rama\u2019s promise across the sea.\n\nWalk to her as Rama, guide Pushpak home through three sun seals, and light the lamps of remembrance in Ayodhya. At the end of the hall, Guru Vashishtha waits with the crown of the Solar Dynasty."
   _completionSummary: Rama and Sita return to Ayodhya. The people welcome their king and queen, and a new reign begins.
-  _chapterImage: {fileID: 0}
+  _chapterImage: {fileID: 21300000, guid: d28beb20a92154983bff22b572f4477c, type: 3}
   _mainQuests:
   - {fileID: 11400000, guid: 4911f2baba5ac4b75a7ce5f8f8232a1c, type: 2}
   _optionalQuests: []

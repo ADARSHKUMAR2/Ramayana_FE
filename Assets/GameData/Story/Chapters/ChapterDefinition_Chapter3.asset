@@ -20,7 +20,7 @@ MonoBehaviour:
 
     Explore the Mithila courtyard, speak with King Janaka and Sage Vishvamitra, lift and string Pinaka on the Swayamvara Dais, and unite with Goddess Sita.'
   _completionSummary: With effortless grace, Lord Rama lifted and strung the mighty Pinaka, uniting Mithila and Ayodhya in celebration before the fateful return home.
-  _chapterImage: {fileID: 0}
+  _chapterImage: {fileID: 21300000, guid: d72166188f8244167aa4890d272ebeca, type: 3}
   _mainQuests:
   - {fileID: 11400000, guid: f2d4abaccaef547c68050bd2258b6862, type: 2}
   _optionalQuests: []

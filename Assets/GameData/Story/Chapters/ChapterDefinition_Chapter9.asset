@@ -20,7 +20,7 @@ MonoBehaviour:
 
     Take control of Hanuman. Leap between the cliffs of Mount Mahendra, gather the wind and fly beyond the breakers. Evade the storms, shatter the shadow seals and descend unseen on the golden island.'
   _completionSummary: Hanuman has crossed the sea. Beyond the gates of Lanka, his search for Sita begins.
-  _chapterImage: {fileID: 0}
+  _chapterImage: {fileID: 21300000, guid: eef39e0fab01541518bcf2313a7c2865, type: 3}
   _mainQuests:
   - {fileID: 11400000, guid: 1b8b2c533b82a4261b9256dd7047ae18, type: 2}
   _optionalQuests: []

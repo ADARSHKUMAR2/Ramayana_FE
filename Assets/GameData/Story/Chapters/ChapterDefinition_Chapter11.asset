@@ -17,7 +17,7 @@ MonoBehaviour:
   _title: The Bridge to Lanka
   _synopsis: "Hanuman has returned from Lanka with Sita\u2019s Chudamani. Between Shri Ram and the golden city lies the ocean. On the southern shore, Nala and Nila gather the Vanara Sena.\n\nCarry the foundation stones, guard the builders against Rakshasas and signal the crews to complete Ram Setu. Lead the army across the sea."
   _completionSummary: The army stands before Lanka. The battle at the gates awaits.
-  _chapterImage: {fileID: 0}
+  _chapterImage: {fileID: 21300000, guid: c8f01eacd337643fda7a937b496044fd, type: 3}
   _mainQuests:
   - {fileID: 11400000, guid: ff862a331fee348dcb800423b89590c9, type: 2}
   _optionalQuests: []

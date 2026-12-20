@@ -20,7 +20,7 @@ MonoBehaviour:
 
     Fly as Hanuman through the mountain passes of Rishyamukha. Bring Rama to Sugriva, witness their pledge before the sacred fire and scout the gates where Vali stands guard.'
   _completionSummary: Sugriva sends the Vanaras in search of Sita. Hanuman turns south.
-  _chapterImage: {fileID: 0}
+  _chapterImage: {fileID: 21300000, guid: c59a16c2ab8434eb4a229535fba24e9b, type: 3}
   _mainQuests:
   - {fileID: 11400000, guid: 1aa33bed69ff7428b88eec927a447ce0, type: 2}
   _optionalQuests: []

@@ -17,7 +17,7 @@ MonoBehaviour:
   _title: "Ravana \u2013 The Rise of Dashanan"
   _synopsis: "Across the southern sea, Ravana returns to golden Lanka with Sita. Her words draw him back to the day his flying palace halted at Mount Kailash.\n\nStep into Ravana\u2019s past. Raise the mountain, offer a hymn to Lord Shiva and receive Chandrahasa. Master its gifts in a vision of combat.\n\nBack in the royal court, Vibhishana asks his brother to remember what it meant to bow before Shiva."
   _completionSummary: "Ravana refuses Vibhishana\u2019s plea. In Ashok Vatika, Sita holds fast to hope as Rama journeys toward Kishkindha."
-  _chapterImage: {fileID: 0}
+  _chapterImage: {fileID: 21300000, guid: 812178d4797d248d19fcb36287350d79, type: 3}
   _mainQuests:
   - {fileID: 11400000, guid: 0a7cb23a8304b4e50b71208749233f29, type: 2}
   _optionalQuests: []

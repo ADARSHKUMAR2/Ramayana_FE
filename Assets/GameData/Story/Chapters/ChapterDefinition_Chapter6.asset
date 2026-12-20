@@ -23,7 +23,7 @@ MonoBehaviour:
 
     Return to find Sita missing, search the southern trail for signs of her passage, and discover the wounded Jatayu, whose courageous stand reveals the direction of her captor''s flight.'
   _completionSummary: Jatayu reveals that Ravana carried Sita south. Rama honours the fallen protector and resolves to find her. The search continues beyond Panchavati.
-  _chapterImage: {fileID: 0}
+  _chapterImage: {fileID: 21300000, guid: 8e5eb7a41fd954c69bf7704d48f0511a, type: 3}
   _mainQuests:
   - {fileID: 11400000, guid: 759b0de5935604e68a58178f56fed446, type: 2}
   _optionalQuests: []

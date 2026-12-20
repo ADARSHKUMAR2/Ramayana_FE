@@ -20,7 +20,7 @@ MonoBehaviour:
 
     When the guards close in, a messenger must face the king. With Sita''s blessing, leap across the military quarter, turn the watchfires against the garrison and keep the flames from the grove and Vibhishana''s home.'
   _completionSummary: Hanuman returns with news of Sita and her Chudamani. The army must now cross the sea.
-  _chapterImage: {fileID: 0}
+  _chapterImage: {fileID: 21300000, guid: cc93a0bc00f864a9a95a15e5c2217042, type: 3}
   _mainQuests:
   - {fileID: 11400000, guid: 07118a30ef5874fff8c6dcc48bfd9a35, type: 2}
   _optionalQuests: []
