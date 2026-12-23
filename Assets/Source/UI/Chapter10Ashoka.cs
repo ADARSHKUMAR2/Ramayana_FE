@@ -81,11 +81,35 @@ namespace Source.UI
             use=k!=null && (k.eKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame);
             shrink=k!=null && k.fKey.wasPressedThisFrame;
             var move=k==null?Vector2.zero:new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue());
+            tap=false;
+            if(Touchscreen.current!=null)
+            {
+                Vector2 inv=new Vector2(1f/Mathf.Max(1f,Screen.width),1f/Mathf.Max(1f,Screen.height));
+                foreach(var finger in Touchscreen.current.touches)
+                {
+                    bool pressed=finger.press.wasPressedThisFrame;
+                    bool held=finger.press.isPressed;
+                    if(!pressed && !held) continue;
+                    var pos=finger.position.ReadValue();
+                    var start=finger.startPosition.ReadValue();
+                    var point=new Vector2(pos.x*inv.x,pos.y*inv.y);
+                    var startN=new Vector2(start.x*inv.x,start.y*inv.y);
+                    if(pressed)
+                    {
+                        tap=true;
+                        origin=point;
+                        use|=point.x>=.78f;
+                        shrink|=point.x>=.55f && point.x<.78f;
+                    }
+                    if(held && startN.x<.55f) move=(point-startN)*8;
+                }
+                return Vector2.ClampMagnitude(move,1);
+            }
             var pointer=Pointer.current;
             tap=pointer!=null && pointer.press.wasPressedThisFrame;
             if(pointer!=null)
             {
-                var point=pointer.position.ReadValue()/new Vector2(Screen.width,Screen.height);
+                var point=pointer.position.ReadValue()/new Vector2(Mathf.Max(1f,Screen.width),Mathf.Max(1f,Screen.height));
                 if(tap)
                 {
                     origin=point;
@@ -95,14 +119,6 @@ namespace Source.UI
                 }
                 if(pointer.press.isPressed && dragging) move=(point-origin)*8;
             }
-            if(Touchscreen.current!=null)
-                foreach(var finger in Touchscreen.current.touches)
-                    if(finger.press.wasPressedThisFrame)
-                    {
-                        float x=finger.position.ReadValue().x/Screen.width;
-                        use|=x>=.78f;
-                        shrink|=x>=.55f && x<.78f;
-                    }
             return Vector2.ClampMagnitude(move,1);
         }
 

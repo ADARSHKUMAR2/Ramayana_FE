@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Source.UI
 {
@@ -28,10 +29,15 @@ namespace Source.UI
         Vector3 velocity, checkpoint, eye;
         Vector3[] stormCenters;
         Vector2 origin;
-        int ledge, target, lastDistance=-1;
+        int ledge, target, lastDistance=-1, moveTouchId=-1;
         float elapsed, vertical, boost, recharge, charge, pose, notice, jumpBuffer, grace;
         bool grounded=true, dragging, actionHeld;
         Chapter9FlightVfx flightVfx;
+        GameObject mobileUiGo;
+        RectTransform actionBtnRt;
+        Image actionBtnIcon;
+        TMP_Text actionBtnLabel;
+        Sprite iconJump, iconDash;
         static readonly Vector3 Up=Vector3.up;
         static readonly Vector3 GroundView=new Vector3(0,4.7f,-7);
         static readonly Vector3 AirView=new Vector3(0,2.3f,-6.8f);
@@ -50,6 +56,109 @@ namespace Source.UI
             animator.SetBool("IsGrounded",true);
             Frame(checkpoint+new Vector3(13,7,9),checkpoint+Up,52);
             flightVfx=Chapter9FlightVfx.Install(this);
+            BuildMobileActionButton();
+        }
+
+        void BuildMobileActionButton()
+        {
+            iconJump = Resources.Load<Sprite>("UI/Mobile/icon_jump");
+            iconDash = Resources.Load<Sprite>("UI/Mobile/icon_sprint");
+            var frameSpr = Resources.Load<Sprite>("UI/Mobile/btn_fire");
+
+            mobileUiGo = new GameObject("Chapter9MobileUI", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            var canvas = mobileUiGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 120;
+            var scaler = mobileUiGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var btnGo = new GameObject("ActionButton", typeof(RectTransform), typeof(Image));
+            btnGo.transform.SetParent(mobileUiGo.transform, false);
+            actionBtnRt = btnGo.GetComponent<RectTransform>();
+            actionBtnRt.anchorMin = actionBtnRt.anchorMax = new Vector2(1f, 0f);
+            actionBtnRt.pivot = new Vector2(0.5f, 0.5f);
+            actionBtnRt.anchoredPosition = new Vector2(-180f, 175f);
+            actionBtnRt.sizeDelta = new Vector2(168f, 168f);
+            var bg = btnGo.GetComponent<Image>();
+            bg.sprite = frameSpr;
+            bg.color = Color.white;
+            bg.raycastTarget = false;
+
+            var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            iconGo.transform.SetParent(actionBtnRt, false);
+            actionBtnIcon = iconGo.GetComponent<Image>();
+            actionBtnIcon.sprite = iconJump;
+            actionBtnIcon.color = Color.white;
+            actionBtnIcon.preserveAspect = true;
+            actionBtnIcon.raycastTarget = false;
+            RoyalFrame.Fit(actionBtnIcon.rectTransform, 0.18f, 0.20f, 0.82f, 0.84f);
+
+            var pillGo = new GameObject("LabelPill", typeof(RectTransform), typeof(Image));
+            pillGo.transform.SetParent(actionBtnRt, false);
+            var pr = pillGo.GetComponent<RectTransform>();
+            pr.anchorMin = new Vector2(-0.08f, -0.22f);
+            pr.anchorMax = new Vector2(1.08f, 0.06f);
+            pr.offsetMin = pr.offsetMax = Vector2.zero;
+            var pi = pillGo.GetComponent<Image>();
+            pi.color = new Color(0.10f, 0.05f, 0.06f, 0.88f);
+            pi.raycastTarget = false;
+            var po = pillGo.AddComponent<Outline>();
+            po.effectColor = new Color(1f, 0.80f, 0.40f, 0.80f);
+            po.effectDistance = new Vector2(1.2f, -1.2f);
+
+            var lblGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            lblGo.transform.SetParent(pr, false);
+            actionBtnLabel = lblGo.GetComponent<TextMeshProUGUI>();
+            if (controls != null) actionBtnLabel.font = controls.font;
+            actionBtnLabel.text = "JUMP";
+            actionBtnLabel.color = new Color(1f, 0.94f, 0.78f, 1f);
+            actionBtnLabel.fontStyle = FontStyles.Bold;
+            actionBtnLabel.alignment = TextAlignmentOptions.Center;
+            actionBtnLabel.enableAutoSizing = true;
+            actionBtnLabel.fontSizeMin = 12f;
+            actionBtnLabel.fontSizeMax = 22f;
+            actionBtnLabel.raycastTarget = false;
+            RoyalFrame.Fit(actionBtnLabel.rectTransform, 0.05f, 0.05f, 0.95f, 0.95f);
+
+            mobileUiGo.SetActive(false);
+        }
+
+        void UpdateMobileActionButton()
+        {
+            if (mobileUiGo == null) return;
+            bool show = Touchscreen.current != null &&
+                        (phase == Phase.Climb || phase == Phase.Launch || phase == Phase.Flight);
+            if (mobileUiGo.activeSelf != show) mobileUiGo.SetActive(show);
+            if (!show) return;
+
+            if (phase == Phase.Climb)
+            {
+                if (actionBtnLabel != null) actionBtnLabel.text = "JUMP";
+                if (actionBtnIcon != null && iconJump != null) actionBtnIcon.sprite = iconJump;
+            }
+            else if (phase == Phase.Launch)
+            {
+                if (actionBtnLabel != null) actionBtnLabel.text = "HOLD";
+                if (actionBtnIcon != null && iconDash != null) actionBtnIcon.sprite = iconDash;
+            }
+            else
+            {
+                if (actionBtnLabel != null) actionBtnLabel.text = "DASH";
+                if (actionBtnIcon != null && iconDash != null) actionBtnIcon.sprite = iconDash;
+            }
+
+            if (actionBtnRt != null)
+            {
+                float targetScale = actionHeld ? 0.88f : 1f;
+                actionBtnRt.localScale = Vector3.Lerp(actionBtnRt.localScale, Vector3.one * targetScale, Time.unscaledDeltaTime * 18f);
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (mobileUiGo != null) Destroy(mobileUiGo);
         }
 
         void Frame(Vector3 position,Vector3 focus,float fov)
@@ -62,32 +171,81 @@ namespace Source.UI
         Vector2 ReadControls(out bool press,out bool tap)
         {
             var k=Keyboard.current;
-            var pointer=Pointer.current;
-            tap=pointer!=null && pointer.press.wasPressedThisFrame;
+            tap=false;
             press=k!=null && (k.spaceKey.wasPressedThisFrame || k.fKey.wasPressedThisFrame);
             actionHeld=k!=null && (k.spaceKey.isPressed || k.fKey.isPressed);
             Vector2 move=k==null?Vector2.zero:new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue());
+
+            if(Touchscreen.current!=null)
+            {
+                Vector2 invSize=new Vector2(1f/Mathf.Max(1f,Screen.width),1f/Mathf.Max(1f,Screen.height));
+                bool moveFingerActive=false;
+                foreach(var touch in Touchscreen.current.touches)
+                {
+                    int id=touch.touchId.ReadValue();
+                    if(id==0 && !touch.press.isPressed && !touch.press.wasPressedThisFrame) continue;
+                    Vector2 rawPos=touch.position.ReadValue();
+                    Vector2 point=new Vector2(rawPos.x*invSize.x,rawPos.y*invSize.y);
+                    bool pressedThisFrame=touch.press.wasPressedThisFrame;
+                    bool isHeld=touch.press.isPressed;
+                    if(!pressedThisFrame && !isHeld) continue;
+
+                    bool onActionSide=point.x>=0.68f || (actionBtnRt!=null && mobileUiGo!=null && mobileUiGo.activeInHierarchy &&
+                        RectTransformUtility.RectangleContainsScreenPoint(actionBtnRt,rawPos,null));
+
+                    if(pressedThisFrame)
+                    {
+                        tap=true;
+                        origin=point;
+                        if(onActionSide)
+                        {
+                            press=true;
+                        }
+                        else if(moveTouchId==-1)
+                        {
+                            moveTouchId=id;
+                            dragging=true;
+                        }
+                    }
+
+                    if(isHeld)
+                    {
+                        if(id==moveTouchId)
+                        {
+                            moveFingerActive=true;
+                            Vector2 startP=touch.startPosition.ReadValue();
+                            Vector2 startNorm=new Vector2(startP.x*invSize.x,startP.y*invSize.y);
+                            move=Vector2.ClampMagnitude((point-startNorm)*8f,1f);
+                        }
+                        else if(onActionSide)
+                        {
+                            actionHeld=true;
+                        }
+                    }
+                }
+                if(!moveFingerActive)
+                {
+                    moveTouchId=-1;
+                    dragging=false;
+                }
+                return Vector2.ClampMagnitude(move,1);
+            }
+
+            var pointer=Pointer.current;
             if(pointer==null) return move;
-            Vector2 point=pointer.position.ReadValue()/new Vector2(Screen.width,Screen.height);
+            tap=pointer.press.wasPressedThisFrame;
+            Vector2 p=pointer.position.ReadValue()/new Vector2(Mathf.Max(1f,Screen.width),Mathf.Max(1f,Screen.height));
             if(tap)
             {
-                origin=point;
-                dragging=point.x<.7f;
+                origin=p;
+                dragging=p.x<.7f;
                 press|=!dragging;
             }
             if(pointer.press.isPressed)
             {
-                if(dragging) move=Vector2.ClampMagnitude((point-origin)*8,1);
+                if(dragging) move=Vector2.ClampMagnitude((p-origin)*8,1);
                 else actionHeld=true;
             }
-            // A second finger can jump or dash while the first steers.
-            if(Touchscreen.current!=null)
-                foreach(var touch in Touchscreen.current.touches)
-                    if(touch.position.ReadValue().x>=Screen.width*.7f)
-                    {
-                        press|=touch.press.wasPressedThisFrame;
-                        actionHeld|=touch.press.isPressed;
-                    }
             return Vector2.ClampMagnitude(move,1);
         }
 
@@ -98,6 +256,7 @@ namespace Source.UI
             elapsed+=dt;
             notice-=dt;
             var move=ReadControls(out bool press,out bool tap);
+            UpdateMobileActionButton();
             var k=Keyboard.current;
             fade.alpha=Mathf.MoveTowards(fade.alpha,0,dt*2);
             if(phase==Phase.Intro)

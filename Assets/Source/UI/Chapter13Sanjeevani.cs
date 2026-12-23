@@ -39,10 +39,33 @@ namespace Source.UI
             move=k==null?Vector2.zero:new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue());
             press=k!=null && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame);
             skip=k!=null && k.enterKey.wasPressedThisFrame;
+            if(Touchscreen.current!=null)
+            {
+                Vector2 inv=new Vector2(1f/Mathf.Max(1f,Screen.width),1f/Mathf.Max(1f,Screen.height));
+                foreach(var t in Touchscreen.current.touches)
+                {
+                    bool pressed=t.press.wasPressedThisFrame;
+                    bool held=t.press.isPressed;
+                    if(!pressed && !held) continue;
+                    var pos=t.position.ReadValue();
+                    var start=t.startPosition.ReadValue();
+                    var point=new Vector2(pos.x*inv.x,pos.y*inv.y);
+                    var startN=new Vector2(start.x*inv.x,start.y*inv.y);
+                    if(pressed)
+                    {
+                        skip=true;
+                        origin=point;
+                        if(point.x>=.68f) press=true;
+                    }
+                    if(held && startN.x<.68f) move=(point-startN)*8;
+                }
+                move=Vector2.ClampMagnitude(move,1);
+                return;
+            }
             var p=Pointer.current;
             if(p!=null)
             {
-                var point=p.position.ReadValue()/new Vector2(Screen.width,Screen.height);
+                var point=p.position.ReadValue()/new Vector2(Mathf.Max(1f,Screen.width),Mathf.Max(1f,Screen.height));
                 if(p.press.wasPressedThisFrame)
                 {
                     skip=true;
@@ -52,9 +75,6 @@ namespace Source.UI
                 }
                 if(drag && p.press.isPressed) move=(point-origin)*8;
             }
-            if(Touchscreen.current!=null)
-                foreach(var t in Touchscreen.current.touches)
-                    if(t.press.wasPressedThisFrame && t.position.ReadValue().x>=Screen.width*.68f) press=true;
             move=Vector2.ClampMagnitude(move,1);
         }
 
