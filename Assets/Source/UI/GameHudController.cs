@@ -49,10 +49,12 @@ namespace Source.UI
             ResolveHudVisualReferences();
             RoyalFrame.Mount(_questPanel);
             RoyalFrame.Mount(_interactionPromptPanel);
-            RoyalFrame.Type(_questTitleText, RoyalFrame.Gold, 22);
-            RoyalFrame.Type(_objectiveText, RoyalFrame.Ivory, 25);
+            RoyalFrame.Type(_chapterTitleText, RoyalFrame.Gold, 16);
+            RoyalFrame.Type(_questTitleText, RoyalFrame.Ivory, 23);
+            RoyalFrame.Type(_objectiveText, RoyalFrame.Ivory, 23);
             RoyalFrame.Type(_interactionPromptText, RoyalFrame.Ivory, 26);
             RoyalFrame.Type(_interactionDescriptionText, RoyalFrame.Gold, 19);
+            NormalizeQuestPanelLayout();
             ResolveSceneReferences();
             _healthBarAnimator = new AnimatedHealthBarEffect(
                 _healthFillImage,
@@ -164,6 +166,58 @@ namespace Source.UI
             if (_interactionPromptText == null) _interactionPromptText = FindChildComponent<TMP_Text>("PromptText");
             if (_interactionDescriptionText == null) _interactionDescriptionText = FindChildComponent<TMP_Text>("DescriptionText");
             if (_healthFillImage == null) _healthFillImage = FindChildComponent<Image>("HealthFill");
+        }
+
+        private void NormalizeQuestPanelLayout()
+        {
+            // Keep ChapterTitle, QuestTitle, and CurrentObjective crisply separated with zero overlap across Ch 1-6.
+            if (_questPanel != null && _questPanel.transform is RectTransform qrt)
+            {
+                if (qrt.sizeDelta.y < 176f) qrt.sizeDelta = new Vector2(qrt.sizeDelta.x, 176f);
+            }
+            if (_chapterTitleText != null)
+            {
+                var rt = _chapterTitleText.rectTransform;
+                rt.anchorMin = new Vector2(0f, 1f);
+                rt.anchorMax = new Vector2(1f, 1f);
+                rt.pivot = new Vector2(0.5f, 1f);
+                rt.anchoredPosition = new Vector2(0f, -14f);
+                rt.sizeDelta = new Vector2(-48f, 24f);
+                _chapterTitleText.alignment = TextAlignmentOptions.MidlineLeft;
+                _chapterTitleText.characterSpacing = 1.6f;
+                _chapterTitleText.enableAutoSizing = true;
+                _chapterTitleText.fontSizeMin = 12f;
+                _chapterTitleText.fontSizeMax = 16f;
+                _chapterTitleText.color = RoyalFrame.Gold;
+            }
+            if (_questTitleText != null)
+            {
+                var rt = _questTitleText.rectTransform;
+                rt.anchorMin = new Vector2(0f, 1f);
+                rt.anchorMax = new Vector2(1f, 1f);
+                rt.pivot = new Vector2(0.5f, 1f);
+                rt.anchoredPosition = new Vector2(0f, -42f);
+                rt.sizeDelta = new Vector2(-48f, 34f);
+                _questTitleText.alignment = TextAlignmentOptions.MidlineLeft;
+                _questTitleText.enableAutoSizing = true;
+                _questTitleText.fontSizeMin = 15f;
+                _questTitleText.fontSizeMax = 23f;
+                _questTitleText.color = RoyalFrame.Ivory;
+            }
+            if (_objectiveText != null)
+            {
+                var rt = _objectiveText.rectTransform;
+                rt.anchorMin = new Vector2(0f, 0f);
+                rt.anchorMax = new Vector2(1f, 1f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.offsetMin = new Vector2(24f, 14f);
+                rt.offsetMax = new Vector2(-24f, -84f);
+                _objectiveText.alignment = TextAlignmentOptions.TopLeft;
+                _objectiveText.enableAutoSizing = true;
+                _objectiveText.fontSizeMin = 14f;
+                _objectiveText.fontSizeMax = 22f;
+                _objectiveText.color = new Color(0.96f, 0.91f, 0.80f, 1f);
+            }
         }
 
         private GameObject FindChild(string childName)

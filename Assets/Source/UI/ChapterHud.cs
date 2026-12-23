@@ -49,7 +49,7 @@ namespace Source.UI
             hud.headingFrame = Mount(hud.top.gameObject,hud.battle?Kind.Panel:Kind.Crest);
             hud.lineFrame = Mount(hud.bottom.gameObject);
             hud.hintFrame = Mount(hud.strip.gameObject);
-            Type(title,Ivory,30);
+            Type(title,Ivory,hud.battle?30:27);
             Type(caption,Ivory,26);
             Type(controls,Gold,21);
             Fit(caption.rectTransform,.04f,.08f,.96f,.92f);
@@ -143,7 +143,7 @@ namespace Source.UI
                 if (battle) Place(top,.19f,.924f,.81f,.986f);
                 else if (lastTitle!=null && lastTitle.StartsWith("LANKA DAHAN"))
                     Place(top,.29f,.842f,.71f,.985f);
-                else Place(top,.024f,.825f,width < height * 1.55f ?.45f:.315f,.964f);
+                else Place(top,.024f,.825f,width < height * 1.55f ?.48f:.355f,.964f);
             }
             if (resize || lastLine!=line.text)
             {

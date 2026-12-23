@@ -250,11 +250,8 @@ namespace Source.UI
             var campaign = GetComponent<CampaignProgressionManager>();
             if (campaign.IsWaitingForChapterContinue && !campaign.NextChapter)
                 campaign.ContinueAfterChapterComplete();
-            header.text="The Coronation";
-            caption.text="Rama and Sita reign in Ayodhya.     •     Campaign complete";
-            controls.text="E / TAP RIGHT     Return to chapters";
-            do { yield return null; } while (!use);
-            SceneManager.LoadScene("Menu");
+            yield return Chapter15FinaleCinematic.Play(
+                this, lens, header, caption, controls, fade, sound, bell, rama, sita, crown, dais);
         }
 
         void OnDestroy() => glow?.Dispose();

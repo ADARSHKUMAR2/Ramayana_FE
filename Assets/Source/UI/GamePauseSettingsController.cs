@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -69,6 +70,7 @@ namespace Source.UI
             DontDestroyOnLoad(gameObject);
 
             BuildUi();
+            EnsureEventSystem();
             SceneManager.activeSceneChanged += OnSceneChanged;
             RefreshSceneMode(SceneManager.GetActiveScene().name);
             RefreshAudioLabels();
@@ -94,9 +96,18 @@ namespace Source.UI
                 Time.timeScale = 1f;
                 GameAudioManager.Instance?.SetPausedDuck(false);
             }
+            EnsureEventSystem();
             RefreshSceneMode(next.name);
             SetModalImmediate(false);
             RefreshAudioLabels();
+        }
+
+        private void EnsureEventSystem()
+        {
+            if (EventSystem.current != null || FindAnyObjectByType<EventSystem>() != null) return;
+            var esGo = new GameObject("EventSystem (Auto)");
+            esGo.AddComponent<EventSystem>();
+            esGo.AddComponent<InputSystemUIInputModule>();
         }
 
         private void RefreshSceneMode(string sceneName)
@@ -106,6 +117,14 @@ namespace Source.UI
 
             if (_cornerLabel != null)
                 _cornerLabel.text = _isMenuScene ? "SETTINGS" : "II  PAUSE";
+            if (_cornerButton != null)
+            {
+                // Avoid colliding with GameHudController's top-right ObjectiveBadge (Ch 1-6)
+                bool hasObjectiveBadge = !_isMenuScene && FindAnyObjectByType<GameHudController>() != null;
+                var crt = (RectTransform)_cornerButton.transform;
+                crt.anchoredPosition = hasObjectiveBadge ? new Vector2(-348f, -36f) : new Vector2(-28f, -24f);
+                crt.sizeDelta = new Vector2(hasObjectiveBadge ? 156f : 170f, 52f);
+            }
             if (_titleText != null)
                 _titleText.text = _isMenuScene ? "SETTINGS" : "PAUSED";
             if (_restartButton != null)
