@@ -171,7 +171,7 @@ namespace Source.Interaction
             }
 
             SpawnDivineBurst();
-            yield return new WaitForSeconds(0.45f);
+            yield return new WaitForSecondsRealtime(0.45f);
 
             if (_uiCanvasGo != null)
             {

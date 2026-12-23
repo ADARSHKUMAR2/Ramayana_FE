@@ -44,13 +44,14 @@ namespace Source.UI
         [SerializeField] private Button _nextChapterButton;
 
         [Header("Navigation")]
-        [SerializeField] private string _menuSceneName = "MainMenu";
+        [SerializeField] private string _menuSceneName = "Menu";
 
         private readonly List<Button> _createdChapterButtons = new List<Button>();
         private readonly List<ChapterDefinition> _buttonChapters = new List<ChapterDefinition>();
         private ChapterDefinition _selectedChapter;
         private Sprite _defaultPreview;
         private MainMenuAtmosphereAnimator _menuAnimator;
+        private GameObject _quitPopupGo;
         private bool _isLoadingScene;
         private static readonly string[] Numerals = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV" };
 
@@ -413,10 +414,141 @@ namespace Source.UI
         private void OnBackButtonPressed()
         {
             if (_isLoadingScene) return;
-            if (!string.IsNullOrWhiteSpace(_menuSceneName))
+
+            string activeScene = SceneManager.GetActiveScene().name;
+            bool isOnMainMenu = string.IsNullOrWhiteSpace(_menuSceneName) ||
+                                string.Equals(activeScene, _menuSceneName, System.StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(activeScene, "Menu", System.StringComparison.OrdinalIgnoreCase) ||
+                                !Application.CanStreamedLevelBeLoaded(_menuSceneName);
+
+            if (isOnMainMenu)
             {
-                StartCoroutine(DelayedActionRoutine(0.18f, () => SceneManager.LoadScene(_menuSceneName)));
+                ShowQuitConfirmationPopup();
+                return;
             }
+
+            StartCoroutine(DelayedActionRoutine(0.18f, () => SceneManager.LoadScene(_menuSceneName)));
+        }
+
+        private void ShowQuitConfirmationPopup()
+        {
+            if (_quitPopupGo == null)
+            {
+                BuildQuitConfirmationPopup();
+            }
+
+            if (_quitPopupGo != null)
+            {
+                _quitPopupGo.SetActive(true);
+                _quitPopupGo.transform.SetAsLastSibling();
+            }
+        }
+
+        private void HideQuitConfirmationPopup()
+        {
+            if (_quitPopupGo != null)
+            {
+                _quitPopupGo.SetActive(false);
+            }
+        }
+
+        private static void QuitGame()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        private void BuildQuitConfirmationPopup()
+        {
+            Canvas parentCanvas = GetComponentInParent<Canvas>();
+            Transform host = parentCanvas != null ? parentCanvas.transform : transform;
+
+            _quitPopupGo = new GameObject("QuitConfirmationPopup", typeof(RectTransform), typeof(Image));
+            _quitPopupGo.transform.SetParent(host, false);
+            RectTransform overlayRt = _quitPopupGo.GetComponent<RectTransform>();
+            RoyalFrame.Fit(overlayRt, 0f, 0f, 1f, 1f);
+            Image dim = _quitPopupGo.GetComponent<Image>();
+            dim.color = new Color(0.03f, 0.01f, 0.02f, 0.72f);
+            dim.raycastTarget = true;
+
+            GameObject card = new GameObject("DialogCard", typeof(RectTransform), typeof(Image));
+            card.transform.SetParent(_quitPopupGo.transform, false);
+            RectTransform cardRt = card.GetComponent<RectTransform>();
+            cardRt.anchorMin = cardRt.anchorMax = new Vector2(0.5f, 0.5f);
+            cardRt.pivot = new Vector2(0.5f, 0.5f);
+            cardRt.sizeDelta = new Vector2(620f, 300f);
+            card.GetComponent<Image>().color = new Color(0.11f, 0.05f, 0.06f, 0.96f);
+            RoyalFrame.Mount(card, RoyalFrame.Kind.Panel);
+
+            TMP_Text fontSource = _chapterTitleText != null ? _chapterTitleText : _chapterSynopsisText;
+
+            TMP_Text title = CreatePopupText("Title", card.transform, fontSource, "QUIT GAME", RoyalFrame.Gold, 38f, FontStyles.Bold);
+            title.rectTransform.anchorMin = new Vector2(0.08f, 0.64f);
+            title.rectTransform.anchorMax = new Vector2(0.92f, 0.86f);
+            title.rectTransform.offsetMin = title.rectTransform.offsetMax = Vector2.zero;
+
+            TMP_Text message = CreatePopupText("Message", card.transform, fontSource,
+                "Are you sure you want to quit the game?", RoyalFrame.Ivory, 24f, FontStyles.Normal);
+            message.rectTransform.anchorMin = new Vector2(0.08f, 0.40f);
+            message.rectTransform.anchorMax = new Vector2(0.92f, 0.62f);
+            message.rectTransform.offsetMin = message.rectTransform.offsetMax = Vector2.zero;
+
+            Button yesBtn = CreatePopupButton("YesButton", card.transform, fontSource, "YES",
+                new Vector2(0.16f, 0.14f), new Vector2(0.46f, 0.32f),
+                new Color(0.52f, 0.16f, 0.14f, 0.96f), isPrimary: true);
+            yesBtn.onClick.AddListener(QuitGame);
+
+            Button noBtn = CreatePopupButton("NoButton", card.transform, fontSource, "NO",
+                new Vector2(0.54f, 0.14f), new Vector2(0.84f, 0.32f),
+                new Color(0.20f, 0.11f, 0.12f, 0.96f), isPrimary: false);
+            noBtn.onClick.AddListener(HideQuitConfirmationPopup);
+        }
+
+        private static TMP_Text CreatePopupText(
+            string name, Transform parent, TMP_Text fontSource, string text, Color color, float maxSize, FontStyles style)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
+            if (fontSource != null) tmp.font = fontSource.font;
+            tmp.text = text;
+            tmp.color = color;
+            tmp.fontStyle = style;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = 14f;
+            tmp.fontSizeMax = maxSize;
+            tmp.raycastTarget = false;
+            return tmp;
+        }
+
+        private static Button CreatePopupButton(
+            string name, Transform parent, TMP_Text fontSource, string label,
+            Vector2 anchorMin, Vector2 anchorMax, Color bgColor, bool isPrimary)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+
+            Image img = go.GetComponent<Image>();
+            img.color = bgColor;
+            RoyalFrame.Mount(go, RoyalFrame.Kind.Key);
+
+            Button btn = go.GetComponent<Button>();
+            btn.targetGraphic = img;
+            StyleNavigation(btn);
+            AttachButtonJuice(btn, isPrimaryCta: isPrimary, hoverScale: 1.07f);
+
+            TMP_Text txt = CreatePopupText("Label", go.transform, fontSource, label, RoyalFrame.Ivory, 26f, FontStyles.Bold);
+            RoyalFrame.Fit(txt.rectTransform, 0.08f, 0.08f, 0.92f, 0.92f);
+
+            return btn;
         }
 
         private System.Collections.IEnumerator DelayedActionRoutine(float delay, UnityAction action)

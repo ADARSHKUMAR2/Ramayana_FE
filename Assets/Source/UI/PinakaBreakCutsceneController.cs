@@ -167,7 +167,11 @@ namespace Source.UI
 
         public void PlayPinakaBreakCutscene(Action onCompleted)
         {
-            if (IsPlaying) return;
+            if (IsPlaying)
+            {
+                onCompleted?.Invoke();
+                return;
+            }
             StartCoroutine(CutsceneRoutine(onCompleted));
         }
 
@@ -285,12 +289,12 @@ namespace Source.UI
             Animator ramaAnim = _ramaTransform != null ? _ramaTransform.GetComponent<Animator>() : null;
             CameraController camCtrl = FindAnyObjectByType<CameraController>();
 
-            bool prevPc = pc != null && pc.enabled;
-            bool prevCombat = combat != null && combat.enabled;
-            bool prevInter = interaction != null && interaction.enabled;
-            bool prevDriver = driver != null && driver.enabled;
-            bool prevCc = cc != null && cc.enabled;
-            bool prevCam = camCtrl != null && camCtrl.enabled;
+            bool prevPc = pc == null || pc.enabled || FindAnyObjectByType<PinakaBowChallengeController>() != null;
+            bool prevCombat = combat == null || combat.enabled || FindAnyObjectByType<PinakaBowChallengeController>() != null;
+            bool prevInter = interaction == null || interaction.enabled || FindAnyObjectByType<PinakaBowChallengeController>() != null;
+            bool prevDriver = driver == null || driver.enabled || FindAnyObjectByType<PinakaBowChallengeController>() != null;
+            bool prevCc = cc == null || cc.enabled || FindAnyObjectByType<PinakaBowChallengeController>() != null;
+            bool prevCam = camCtrl == null || camCtrl.enabled || FindAnyObjectByType<PinakaBowChallengeController>() != null;
 
             if (pc != null) pc.enabled = false;
             if (combat != null) combat.enabled = false;
@@ -384,11 +388,12 @@ namespace Source.UI
             _driveArmIk = true;
             float elapsed = 0f;
             float sparkAccum = 0f;
+            float skipAllowedAt = Time.unscaledTime + 0.35f;
 
             while (elapsed < _liftDuration)
             {
-                float dt = Time.deltaTime;
-                skipFilm |= AdventureTouchControls.Tapped;
+                float dt = Time.unscaledDeltaTime;
+                if (Time.unscaledTime >= skipAllowedAt) skipFilm |= AdventureTouchControls.Tapped;
                 elapsed += skipFilm ? 1000f : dt;
                 float u = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, _liftDuration));
                 float s = Mathf.SmoothStep(0f, 1f, u);
@@ -450,8 +455,8 @@ namespace Source.UI
             elapsed = 0f;
             while (elapsed < _bendDuration)
             {
-                float dt = Time.deltaTime;
-                skipFilm |= AdventureTouchControls.Tapped;
+                float dt = Time.unscaledDeltaTime;
+                if (Time.unscaledTime >= skipAllowedAt) skipFilm |= AdventureTouchControls.Tapped;
                 elapsed += skipFilm ? 1000f : dt;
                 float u = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, _bendDuration));
                 float bend = Mathf.Pow(u, 1.25f);
@@ -522,15 +527,23 @@ namespace Source.UI
                 "Thunder echoes across the heavens as Shiva's sacred bow snaps in Lord Rama's hands!");
             PlaySnapThunderSound();
 
-            // Trigger explosive divine flash & Effekseer celestial shockwave!
+            // Trigger explosive divine flash & Effekseer celestial shockwave (guarded so a VFX error can never freeze the cutscene!)
             auraLight.color = new Color(1f, 0.95f, 0.72f, 1f);
             auraLight.intensity = 28f;
             auraLight.range = 28f;
 
-            bool playedEffekseerSnap = EffekseerEffectHelper.Play(
-                "MechanismActivation",
-                bowDrawBasePos,
-                uniformScale: 1.35f).exists;
+            bool playedEffekseerSnap = false;
+            try
+            {
+                playedEffekseerSnap = EffekseerEffectHelper.Play(
+                    "MechanismActivation",
+                    bowDrawBasePos,
+                    uniformScale: 1.35f).exists;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[PinakaBreakCutscene] Effekseer snap VFX skipped: {ex.Message}");
+            }
 
             if (!playedEffekseerSnap)
             {
@@ -565,8 +578,8 @@ namespace Source.UI
             Vector3 cam3End = daisAnchor + new Vector3(-2.65f, 2.25f, -3.55f);
             while (elapsed < _snapAirDuration)
             {
-                float dt = Time.deltaTime;
-                skipFilm |= AdventureTouchControls.Tapped;
+                float dt = Time.unscaledDeltaTime;
+                if (Time.unscaledTime >= skipAllowedAt) skipFilm |= AdventureTouchControls.Tapped;
                 elapsed += skipFilm ? 1000f : dt;
                 float u = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, _snapAirDuration));
 
@@ -614,8 +627,8 @@ namespace Source.UI
             elapsed = 0f;
             while (elapsed < _aftermathHoldDuration)
             {
-                float dt = Time.deltaTime;
-                skipFilm |= AdventureTouchControls.Tapped;
+                float dt = Time.unscaledDeltaTime;
+                if (Time.unscaledTime >= skipAllowedAt) skipFilm |= AdventureTouchControls.Tapped;
                 elapsed += skipFilm ? 1000f : dt;
                 float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / Mathf.Max(0.01f, _aftermathHoldDuration)));
                 UpdateSparks(dt);
@@ -739,18 +752,21 @@ namespace Source.UI
             GameObject parent = new GameObject(name);
             parent.transform.position = origin;
 
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            Material gold = new Material(shader);
-            if (gold.HasProperty("_BaseColor")) gold.SetColor("_BaseColor", new Color(0.92f, 0.72f, 0.22f, 1f));
-            if (gold.HasProperty("_Metallic")) gold.SetFloat("_Metallic", 0.80f);
-            if (gold.HasProperty("_Smoothness")) gold.SetFloat("_Smoothness", 0.65f);
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit")
+                ?? Shader.Find("Universal Render Pipeline/Unlit")
+                ?? Shader.Find("Standard")
+                ?? Shader.Find("Sprites/Default");
+            Material gold = shader != null ? new Material(shader) : null;
+            if (gold != null && gold.HasProperty("_BaseColor")) gold.SetColor("_BaseColor", new Color(0.92f, 0.72f, 0.22f, 1f));
+            if (gold != null && gold.HasProperty("_Metallic")) gold.SetFloat("_Metallic", 0.80f);
+            if (gold != null && gold.HasProperty("_Smoothness")) gold.SetFloat("_Smoothness", 0.65f);
 
             GameObject limb = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             limb.transform.SetParent(parent.transform, false);
             limb.transform.localPosition = new Vector3(sideSign * 0.55f, 0f, -0.05f);
             limb.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             limb.transform.localScale = new Vector3(0.11f, 0.56f, 0.11f);
-            limb.GetComponent<Renderer>().sharedMaterial = gold;
+            if (gold != null) limb.GetComponent<Renderer>().sharedMaterial = gold;
             Collider c = limb.GetComponent<Collider>();
             if (c != null) Destroy(c);
 
@@ -828,7 +844,8 @@ namespace Source.UI
 
             Renderer r = go.GetComponent<Renderer>();
             bool isGold = color.g > 0.7f;
-            r.sharedMaterial = GetOrCreateGlowMaterial(isGold);
+            Material sparkMat = GetOrCreateGlowMaterial(isGold);
+            if (sparkMat != null) r.sharedMaterial = sparkMat;
             go.transform.position = pos;
             go.transform.localScale = Vector3.one * scale;
 
@@ -881,7 +898,11 @@ namespace Source.UI
 
         private Material GetOrCreateGlowMaterial(bool gold)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit")
+                ?? Shader.Find("Unlit/Color")
+                ?? Shader.Find("Standard")
+                ?? Shader.Find("Sprites/Default");
+            if (shader == null) return null;
             if (gold)
             {
                 if (_goldGlowMaterial == null)
@@ -1037,7 +1058,7 @@ namespace Source.UI
             float t = 0f;
             while (t < duration)
             {
-                t += Time.deltaTime;
+                t += Time.unscaledDeltaTime;
                 float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / Mathf.Max(0.01f, duration)));
                 if (_topBarRect != null) _topBarRect.sizeDelta = new Vector2(0f, Mathf.Lerp(0f, 108f, u));
                 if (_bottomBarRect != null) _bottomBarRect.sizeDelta = new Vector2(0f, Mathf.Lerp(0f, 126f, u));
@@ -1051,7 +1072,7 @@ namespace Source.UI
             float t = 0f;
             while (t < duration)
             {
-                t += Time.deltaTime;
+                t += Time.unscaledDeltaTime;
                 float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / Mathf.Max(0.01f, duration)));
                 if (_topBarRect != null) _topBarRect.sizeDelta = new Vector2(0f, Mathf.Lerp(108f, 0f, u));
                 if (_bottomBarRect != null) _bottomBarRect.sizeDelta = new Vector2(0f, Mathf.Lerp(126f, 0f, u));

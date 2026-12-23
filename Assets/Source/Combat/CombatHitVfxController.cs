@@ -616,22 +616,31 @@ namespace Source.Combat
             Shader particleShader = Shader.Find("Universal Render Pipeline/Particles/Unlit")
                 ?? Shader.Find("Particles/Standard Unlit")
                 ?? Shader.Find("Universal Render Pipeline/Unlit")
-                ?? Shader.Find("Standard");
+                ?? Shader.Find("Standard")
+                ?? Shader.Find("Sprites/Default");
 
-            _particleMaterial = new Material(particleShader);
-            if (_particleMaterial.HasProperty(BaseColorId)) _particleMaterial.SetColor(BaseColorId, Color.white);
-            _particleMaterial.color = Color.white;
+            if (particleShader != null)
+            {
+                _particleMaterial = new Material(particleShader);
+                if (_particleMaterial.HasProperty(BaseColorId)) _particleMaterial.SetColor(BaseColorId, Color.white);
+                _particleMaterial.color = Color.white;
+            }
 
-            Shader ringShader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Standard");
-            _ringMaterial = new Material(ringShader);
-            _ringMaterial.SetOverrideTag("RenderType", "Transparent");
-            _ringMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            if (_ringMaterial.HasProperty("_Surface")) _ringMaterial.SetFloat("_Surface", 1f);
-            if (_ringMaterial.HasProperty("_SrcBlend")) _ringMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            if (_ringMaterial.HasProperty("_DstBlend")) _ringMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            if (_ringMaterial.HasProperty("_ZWrite")) _ringMaterial.SetFloat("_ZWrite", 0f);
-            _ringMaterial.renderQueue = 3000;
-            _ringMaterial.color = new Color(1f, 0.6f, 0.2f, 0.5f);
+            Shader ringShader = Shader.Find("Universal Render Pipeline/Unlit")
+                ?? Shader.Find("Standard")
+                ?? Shader.Find("Sprites/Default");
+            if (ringShader != null)
+            {
+                _ringMaterial = new Material(ringShader);
+                _ringMaterial.SetOverrideTag("RenderType", "Transparent");
+                _ringMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                if (_ringMaterial.HasProperty("_Surface")) _ringMaterial.SetFloat("_Surface", 1f);
+                if (_ringMaterial.HasProperty("_SrcBlend")) _ringMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                if (_ringMaterial.HasProperty("_DstBlend")) _ringMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                if (_ringMaterial.HasProperty("_ZWrite")) _ringMaterial.SetFloat("_ZWrite", 0f);
+                _ringMaterial.renderQueue = 3000;
+                _ringMaterial.color = new Color(1f, 0.6f, 0.2f, 0.5f);
+            }
         }
 
         private void BuildVignetteOverlay()
