@@ -34,7 +34,8 @@ namespace Source.UI
             while (true)
             {
                 Mode("HANUMAN     /     PROTECT THE VANARAS",
-                    "WASD    Move         J or LEFT MOUSE    Swing the gada", "GADA");
+                    Touch ? "Drag left to move     •     Tap GADA to swing"
+                        : "WASD    Move         J or LEFT MOUSE    Swing the gada", "GADA");
                 caption.text = "Close in and swing to strike every guard inside the golden circle.";
                 hanuman.position = P(0,-5);
                 for (int i = 0; i < guards.Length; i++)
@@ -164,7 +165,8 @@ namespace Source.UI
             while (true)
             {
                 Mode(riding ? "II     /     INDRA'S CHARIOT" : "I     /     THE ARCHER",
-                    "WASD    Move      SPACE    Dodge      G    Counter      Hold RIGHT + LEFT MOUSE    Shoot", "SHOOT", true);
+                    Touch ? "Drag left to move     •     Use DODGE, COUNTER & SHOOT buttons"
+                        : "WASD    Move      SPACE    Dodge      G    Counter      Hold RIGHT + LEFT MOUSE    Shoot", "SHOOT", true);
                 int health = hitsToFall, boss = riding ? 55 : 100, pattern = 0;
                 float clock = -1.1f, attack = 0, flight = 0, evade = 0, block = 0, feedback = 0, elapsed = 0;
                 var origin = Vector3.zero;

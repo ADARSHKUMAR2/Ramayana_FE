@@ -68,7 +68,7 @@ namespace Source.UI
             header.text = title;
             film = cinematic;
             skip = false;
-            controls.text = film ? "ENTER   /   TAP HERE TO SKIP" : "";
+            controls.text = film ? (Touchscreen.current != null ? "TAP HERE TO SKIP" : "ENTER   /   TAP HERE TO SKIP") : "";
             caption.text = "";
         }
 
@@ -217,7 +217,9 @@ namespace Source.UI
             yield return Done();
             Begin("COMPLETE",false);
             caption.text="Ravana – The Rise of Dashanan\nShri Ram’s search continues toward Kishkindha.";
-            controls.text="SPACE   •   REPLAY                         F   •   MENU";
+            controls.text = Touchscreen.current != null
+                ? "TAP LEFT   •   REPLAY                         TAP RIGHT   •   MENU"
+                : "SPACE   •   REPLAY                         F   •   MENU";
             shade.alpha=0;
             finished=true;
         }
@@ -250,7 +252,9 @@ namespace Source.UI
         IEnumerator Kailash()
         {
             marker.gameObject.SetActive(true);
-            controls.text="WASD / DRAG LEFT SIDE     •     SPACE / TAP RIGHT TO CALL";
+            controls.text = Touchscreen.current != null
+                ? "DRAG LEFT SIDE   •   MOVE     •     TAP RIGHT   •   CALL"
+                : "WASD / DRAG LEFT SIDE     •     SPACE / TAP RIGHT TO CALL";
             var basePos=peak.position;
             yield return Fade(0);
             const int sealCount=2;
@@ -290,7 +294,9 @@ namespace Source.UI
             string[] hymn={"Lord of the silent peaks","Keeper of the crescent moon","You who bear the rushing Ganga","You whose dance sets time in motion","Hear these voices as one","Mahadeva, I bow to you"};
             // The hymn is a short cinematic. Missing an input can never block the encounter.
             film=true;
-            controls.text="ENTER   /   TAP HERE TO SKIP HYMN";
+            controls.text = Touchscreen.current != null
+                ? "TAP HERE TO SKIP HYMN"
+                : "ENTER   /   TAP HERE TO SKIP HYMN";
             Frame(new Vector3(0,4,7),Up);
             for(int i=0;i<hymn.Length && !skip;i++)
             {
@@ -373,7 +379,9 @@ namespace Source.UI
                     if(Time.frameCount%6==0 && health>0)
                     {
                         caption.text=$"Enemies defeated   {defeated}/{enemyCount}    •    Target {health}    •    Resolve {resolve}/5\nLeave the red circle before the echo strikes.";
-                        controls.text="WASD / DRAG LEFT     |     SPACE / CENTRE   SLASH"+(defeated==0?"":Time.time>=ready?"     |     F / RIGHT   STORM":$"     |     STORM {ready-Time.time:0.0}");
+                        controls.text = Touchscreen.current != null
+                            ? "DRAG LEFT   |   CENTRE   SLASH" + (defeated==0?"":Time.time>=ready?"   |   RIGHT   STORM":$"   |   STORM {ready-Time.time:0.0}")
+                            : "WASD / DRAG LEFT     |     SPACE / CENTRE   SLASH"+(defeated==0?"":Time.time>=ready?"     |     F / RIGHT   STORM":$"     |     STORM {ready-Time.time:0.0}");
                     }
                     yield return null;
                 }

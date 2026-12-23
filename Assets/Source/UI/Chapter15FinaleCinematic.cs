@@ -275,7 +275,9 @@ namespace Source.UI
             _targetBar = 0.72f;
             if (_header != null) _header.text = "CAMPAIGN COMPLETE";
             if (_caption != null) _caption.text = "Rama and Sita reign in Ayodhya — light endures.";
-            if (_controls != null) _controls.text = "ENTER / E / TAP   •   RETURN TO MENU          R   •   REPLAY CHAPTER XV";
+            if (_controls != null) _controls.text = Touchscreen.current != null
+                ? "TAP LEFT   •   RETURN TO MENU          TAP RIGHT   •   REPLAY CHAPTER XV"
+                : "ENTER / E / TAP   •   RETURN TO MENU          R   •   REPLAY CHAPTER XV";
             if (_centerTitle != null) _centerTitle.text = "JAI SHREE RAM";
             if (_centerSubtitle != null) _centerSubtitle.text = "DHARMA TRIUMPHS";
 

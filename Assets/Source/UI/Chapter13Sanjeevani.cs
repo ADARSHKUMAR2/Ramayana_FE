@@ -99,7 +99,7 @@ namespace Source.UI
 
         IEnumerator Shot(string line,float seconds,Vector3 from,Vector3 to,Vector3 focus,System.Action<float> animate=null)
         {
-            controls.text="ENTER   /   TAP     Skip shot";
+            controls.text = Touchscreen.current != null ? "TAP     Skip shot" : "ENTER   /   TAP     Skip shot";
             caption.text=line;
             for(float t=0;t<seconds;t+=Dt)
             {
@@ -141,7 +141,9 @@ namespace Source.UI
             animator.SetBool("IsGrounded",false);
             hero.position=start;
             trail.Clear();
-            controls.text="WASD / DRAG LEFT     Steer and climb                 SPACE / TAP RIGHT     Surge";
+            controls.text = Touchscreen.current != null
+                ? "DRAG LEFT     Steer and climb                 TAP RIGHT     Surge"
+                : "WASD / DRAG LEFT     Steer and climb                 SPACE / TAP RIGHT     Surge";
             caption.text="Steer through gold rings. Avoid red storms. Move or surge to begin.";
             header.text=home?"RETURN TO LANKA     •     BEFORE DAWN":"NORTHBOUND     •     FOLLOW THE GOLDEN WIND";
             while(true)
@@ -199,7 +201,9 @@ namespace Source.UI
                         index=0;
                         dash=cooldown=notice=bank=0;
                         velocity=Vector2.zero;
-                        controls.text="WASD / DRAG LEFT     Steer                 SPACE / TAP RIGHT     Surge";
+                        controls.text = Touchscreen.current != null
+                            ? "DRAG LEFT     Steer                 TAP RIGHT     Surge"
+                            : "WASD / DRAG LEFT     Steer                 SPACE / TAP RIGHT     Surge";
                         continue;
                     }
                     var gap=goal-p;
@@ -240,7 +244,9 @@ namespace Source.UI
             Frame(Peak+new Vector3(0,14,-12),Peak,62);
             header.text="THE HEALING RIDGE";
             caption.text="SUSHENA     Seek three plants with green light and a crown of white petals.";
-            controls.text="WASD / DRAG LEFT     Move        E / TAP RIGHT     Gather        Move to begin";
+            controls.text = Touchscreen.current != null
+                ? "DRAG LEFT     Move        TAP RIGHT     Gather        Move to begin"
+                : "WASD / DRAG LEFT     Move        E / TAP RIGHT     Gather        Move to begin";
             yield return Fade(0);
             do { yield return null; } while(move.sqrMagnitude<.01f && !press);
             int found=0;
@@ -358,7 +364,7 @@ namespace Source.UI
                     for(int i=0;i<troops.Length;i++) troops[i].position=c+new Vector3((i%2==0?-1:1)*(7-3*u),0,i/2*2+2);
                 });
             caption.text="RAMA     At sunrise, I will face him.";
-            controls.text="ENTER / TAP     Return to chapters";
+            controls.text = Touchscreen.current != null ? "TAP     Return to chapters" : "ENTER / TAP     Return to chapters";
             quest.CompleteObjective(ReviveLakshmana);
             do { yield return null; } while(!skip);
             SceneManager.LoadScene("Menu");

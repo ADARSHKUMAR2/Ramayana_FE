@@ -185,7 +185,9 @@ namespace Source.UI
 
         IEnumerator RooftopRun()
         {
-            controls.text="WASD / DRAG   Run and leap at edges       TAP MAP   Leap       E / TAP RIGHT   Use roof";
+            controls.text = Touchscreen.current != null
+                ? "DRAG   Run       TAP MAP   Leap       TAP RIGHT   Use roof"
+                : "WASD / DRAG   Run and leap at edges       TAP MAP   Leap       E / TAP RIGHT   Use roof";
             ResetDistrict();
             while(true)
             {
@@ -206,7 +208,9 @@ namespace Source.UI
                     controls.text="E   /   TAP   Retry the rooftop run";
                     do {yield return null;}while(!dahanUse && !dahanTap);
                     ResetDistrict();
-                    controls.text="WASD / DRAG   Run and leap at edges       TAP MAP   Leap       E / TAP RIGHT   Use roof";
+                    controls.text = Touchscreen.current != null
+                ? "DRAG   Run       TAP MAP   Leap       TAP RIGHT   Use roof"
+                : "WASD / DRAG   Run and leap at edges       TAP MAP   Leap       E / TAP RIGHT   Use roof";
                     continue;
                 }
                 if(fires>=2 && channels<2)

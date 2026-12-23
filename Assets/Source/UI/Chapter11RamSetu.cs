@@ -51,7 +51,7 @@ namespace Source.UI
             foreach(var worker in crew) worker.SetBool("IsGrounded",true);
             header.text="THE BRIDGE TO LANKA";
             caption.text="HANUMAN     I escaped Lanka, my lord. Mother Sita sent this jewel. She awaits you in Ashoka Vatika.";
-            controls.text="ENTER   /   TAP TO SKIP";
+            controls.text = Touchscreen.current != null ? "TAP TO SKIP" : "ENTER   /   TAP TO SKIP";
             eye=Body.position+Follow;
         }
 
@@ -170,7 +170,7 @@ namespace Source.UI
             sound.PlayOneShot(crash,.38f);
             header.text="RAM SETU     •     "+(built+1)+" / 3";
             caption.text=new[]{"NALA     The first stones hold! Bring the next line forward.","NILA     The workers are safe. Lay the causeway along the reef!","HANUMAN     Jai Shri Ram! The way to Lanka is open."}[built];
-            controls.text="ENTER   /   TAP TO SKIP";
+            controls.text = Touchscreen.current != null ? "TAP TO SKIP" : "ENTER   /   TAP TO SKIP";
         }
 
         void RaiseSpan(bool skip)
@@ -323,7 +323,13 @@ namespace Source.UI
                 return;
             }
             Move(input,dt);
-            controls.text=phase==Phase.Defend?"WASD   /   DRAG LEFT                     F   /   CLICK   /   TAP RIGHT TO STRIKE":"WASD   /   DRAG LEFT                     E   /   TAP RIGHT TO INTERACT";
+            controls.text = Touchscreen.current != null
+                ? (phase==Phase.Defend
+                    ? "DRAG LEFT   •   MOVE                     TAP RIGHT   •   STRIKE"
+                    : "DRAG LEFT   •   MOVE                     TAP RIGHT   •   INTERACT")
+                : (phase==Phase.Defend
+                    ? "WASD   /   DRAG LEFT                     F   /   CLICK   /   TAP RIGHT TO STRIKE"
+                    : "WASD   /   DRAG LEFT                     E   /   TAP RIGHT TO INTERACT");
             switch(phase)
             {
                 case Phase.Report:
@@ -378,7 +384,9 @@ namespace Source.UI
                     Shot(Body.position+new Vector3(8,5,5),army.position+Vector3.up,55);
                     header.text="THE BRIDGE TO LANKA     •     COMPLETE";
                     caption.text="Across Ram Setu, the army of Shri Ram reaches the gates of Lanka.";
-                    controls.text="ENTER   /   REPLAY                                F   /   MENU";
+                    controls.text = Touchscreen.current != null
+                        ? "TAP LEFT   •   REPLAY                                TAP RIGHT   •   MENU"
+                        : "ENTER   /   REPLAY                                F   /   MENU";
                     sound.PlayOneShot(bell);
                     break;
             }

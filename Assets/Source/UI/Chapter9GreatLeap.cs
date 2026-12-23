@@ -51,7 +51,7 @@ namespace Source.UI
             stormCenters=System.Array.ConvertAll(storms,t=>t.position);
             header.text="THE GREAT LEAP";
             caption.text="On the southern shore, the Vanaras face an ocean without a bridge.";
-            controls.text="ENTER   /   TAP TO SKIP";
+            controls.text = Touchscreen.current != null ? "TAP TO SKIP" : "ENTER   /   TAP TO SKIP";
             fade.alpha=1;
             animator.SetBool("IsGrounded",true);
             Frame(checkpoint+new Vector3(13,7,9),checkpoint+Up,52);
@@ -268,7 +268,9 @@ namespace Source.UI
                 if(elapsed>=8 || tap || (k!=null && k.enterKey.wasPressedThisFrame))
                 {
                     phase=Phase.Climb;
-                    controls.text="WASD   MOVE     SPACE   JUMP      /      DRAG LEFT SIDE TO MOVE     TAP RIGHT TO JUMP";
+                    controls.text = Touchscreen.current != null
+                        ? "DRAG LEFT SIDE   •   MOVE          TAP JUMP BUTTON   •   JUMP"
+                        : "WASD   MOVE     SPACE   JUMP      /      DRAG LEFT SIDE TO MOVE     TAP RIGHT TO JUMP";
                     Frame(checkpoint+GroundView,checkpoint+Up*1.3f+Vector3.forward*2,58);
                     MarkLedge();
                 }
@@ -299,7 +301,9 @@ namespace Source.UI
                     velocity=new Vector3(0,12,20);
                     wake.emitting=true;
                     animator.SetBool("IsGrounded",false);
-                    controls.text="A / D   STEER      W / S   RISE / DIVE      SPACE   DASH      /      DRAG LEFT SIDE     TAP RIGHT";
+                    controls.text = Touchscreen.current != null
+                        ? "DRAG LEFT SIDE   •   STEER          TAP DASH BUTTON   •   DASH"
+                        : "A / D   STEER      W / S   RISE / DIVE      SPACE   DASH      /      DRAG LEFT SIDE     TAP RIGHT";
                     passages[0].gameObject.SetActive(true);
                     flightVfx?.OnLaunch(Body.position);
                     Notice("Steer through the gold rings. Avoid the moving red storms.");
@@ -363,7 +367,9 @@ namespace Source.UI
                     quest.CompleteObjective(Source.Interaction.QuestObjectiveId.ClimbMahendra);
                     phase=Phase.Launch;
                     header.text="THE GREAT LEAP     •     CALL UPON VAYU";
-                    controls.text="HOLD SPACE   /   HOLD RIGHT SIDE TO LAUNCH";
+                    controls.text = Touchscreen.current != null
+                        ? "HOLD THE RIGHT BUTTON TO LAUNCH"
+                        : "HOLD SPACE   /   HOLD RIGHT SIDE TO LAUNCH";
                     animator.SetFloat("MoveSpeed",0);
                     Body.forward=Vector3.forward;
                 }
@@ -452,7 +458,9 @@ namespace Source.UI
                 elapsed=0;
                 header.text="THE GREAT LEAP     •     COMPLETE";
                 caption.text="Beyond the walls of Lanka lies Ashoka Vatika. The search for Sita begins.";
-                controls.text="SPACE   /   REPLAY                         F   /   MENU";
+                controls.text = Touchscreen.current != null
+                    ? "TAP LEFT   •   REPLAY                         TAP RIGHT   •   MENU"
+                    : "SPACE   /   REPLAY                         F   /   MENU";
                 sound.PlayOneShot(chime);
                 flightVfx?.OnLanded(landing.position);
                 quest.CompleteObjective(Source.Interaction.QuestObjectiveId.LandAtLanka);

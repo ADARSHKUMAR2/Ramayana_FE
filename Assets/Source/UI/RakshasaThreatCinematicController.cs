@@ -141,7 +141,9 @@ namespace Source.UI
         {
             BeginSlowShot(ChargeShotTimeScale,
                 "RAKSHASA ASSAULT",
-                "Press  [G]  to raise Divine Shield or  [Left Click]  to strike",
+                Touchscreen.current != null
+                    ? "Tap  GUARD  to raise Divine Shield or  FIRE  to strike"
+                    : "Press  [G]  to raise Divine Shield or  [Left Click]  to strike",
                 new Color(1.0f, 0.72f, 0.30f, 1f));
 
             Transform cam = Camera.main != null ? Camera.main.transform : null;
@@ -177,7 +179,7 @@ namespace Source.UI
         private IEnumerator PlayIncomingFireSlowShotRoutine(Transform rakshasa, Transform bolt, Transform player)
         {
             bool usingGamepad = Gamepad.current != null && Keyboard.current == null;
-            string guardKey = usingGamepad ? "[LB]" : "[G]";
+            string guardKey = Touchscreen.current != null ? "GUARD" : (usingGamepad ? "[LB]" : "[G]");
 
             BeginSlowShot(BoltShotTimeScale,
                 "INCOMING DEMON FIRE!",

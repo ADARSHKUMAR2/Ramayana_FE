@@ -74,7 +74,7 @@ namespace Source.UI
         void Film(string name)
         {
             header.text=name;
-            controls.text="ENTER   /   TAP HERE TO SKIP";
+            controls.text = Touchscreen.current != null ? "TAP HERE TO SKIP" : "ENTER   /   TAP HERE TO SKIP";
             filming=true;
             skip=false;
         }
@@ -154,7 +154,9 @@ namespace Source.UI
         IEnumerator Fly(Vector3 origin, Vector3[] route, string name)
         {
             header.text=name;
-            controls.text="WASD   MOVE      SPACE   RISE      SHIFT   DESCEND       /       HOLD TO FLY • DRAG TO STEER";
+            controls.text = Touchscreen.current != null
+                ? "HOLD TO FLY   •   DRAG TO STEER"
+                : "WASD   MOVE      SPACE   RISE      SHIFT   DESCEND       /       HOLD TO FLY • DRAG TO STEER";
             Hero.gameObject.SetActive(true);
             hero.SetNamastePose(false);
             Hero.SetPositionAndRotation(origin,Quaternion.identity);
@@ -328,7 +330,9 @@ namespace Source.UI
             yield return EndBeat();
             header.text="COMPLETE";
             caption.text="The Alliance of Kishkindha";
-            controls.text="SPACE   /   REPLAY                              F   /   MENU";
+            controls.text = Touchscreen.current != null
+                ? "TAP LEFT   •   REPLAY                              TAP RIGHT   •   MENU"
+                : "SPACE   /   REPLAY                              F   /   MENU";
             Frame(City+new Vector3(7,5,-10),City,55);
             yield return Fade(0);
             finished=true;

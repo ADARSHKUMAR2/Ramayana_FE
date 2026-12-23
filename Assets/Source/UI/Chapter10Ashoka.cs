@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using static Source.Interaction.QuestObjectiveId;
 
 namespace Source.UI
@@ -33,6 +34,10 @@ namespace Source.UI
         bool dragging;
         int found, lastRange=-1;
         float time, suspicion, small, cooldown, notice, grace;
+        GameObject mobileInteractGo;
+        RectTransform mobileInteractRt;
+        TMP_Text mobileInteractLbl;
+        bool canShowInteractPrompt;
         Transform Body=>hero.transform;
         static readonly Vector3 Up=Vector3.up;
         static readonly Vector3 Follow=new Vector3(0,10,-8);
@@ -43,6 +48,7 @@ namespace Source.UI
             hud = ChapterHud.Install(header, caption, controls, "X");
             Cursor.lockState=CursorLockMode.None;
             Cursor.visible=true;
+            BuildMobileInteractButton();
             starts=System.Array.ConvertAll(guards,g=>g.position);
             foreach(var g in guards) g.GetComponent<Animator>().SetFloat("MoveSpeed",.53f);
             baseScale=Body.localScale;
@@ -51,7 +57,7 @@ namespace Source.UI
             shade.alpha=1;
             header.text="THE GARDEN OF ASHOKA";
             caption.text="HANUMAN     Somewhere behind these walls, Mother Sita waits. I must pass unseen.";
-            controls.text="ENTER   /   TAP TO SKIP";
+            controls.text = Touchscreen.current != null ? "TAP TO SKIP" : "ENTER   /   TAP TO SKIP";
             cameraPoint=checkpoint+Follow;
         }
 
@@ -73,6 +79,83 @@ namespace Source.UI
             caption.text=line;
             notice=seconds;
             lastRange=-1;
+        }
+
+        void BuildMobileInteractButton()
+        {
+            mobileInteractGo = new GameObject("Chapter10InteractUI", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            var canvas = mobileInteractGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 120;
+            var scaler = mobileInteractGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var btnGo = new GameObject("InteractButton", typeof(RectTransform), typeof(Image));
+            btnGo.transform.SetParent(mobileInteractGo.transform, false);
+            mobileInteractRt = btnGo.GetComponent<RectTransform>();
+            mobileInteractRt.anchorMin = mobileInteractRt.anchorMax = new Vector2(1f, 0f);
+            mobileInteractRt.pivot = new Vector2(0.5f, 0.5f);
+            mobileInteractRt.anchoredPosition = new Vector2(-185f, 195f);
+            mobileInteractRt.sizeDelta = new Vector2(160f, 160f);
+            var bg = btnGo.GetComponent<Image>();
+            bg.sprite = Resources.Load<Sprite>("UI/Mobile/btn_fire");
+            bg.color = Color.white;
+            bg.raycastTarget = false;
+
+            var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            iconGo.transform.SetParent(mobileInteractRt, false);
+            var icon = iconGo.GetComponent<Image>();
+            icon.sprite = Resources.Load<Sprite>("UI/Mobile/icon_use");
+            icon.color = new Color(1f, 0.96f, 0.65f, 1f);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            RoyalFrame.Fit(icon.rectTransform, 0.18f, 0.20f, 0.82f, 0.84f);
+
+            var pillGo = new GameObject("LabelPill", typeof(RectTransform), typeof(Image));
+            pillGo.transform.SetParent(mobileInteractRt, false);
+            var pr = pillGo.GetComponent<RectTransform>();
+            pr.anchorMin = new Vector2(-0.14f, -0.24f);
+            pr.anchorMax = new Vector2(1.14f, 0.06f);
+            pr.offsetMin = pr.offsetMax = Vector2.zero;
+            var pi = pillGo.GetComponent<Image>();
+            pi.color = new Color(0.10f, 0.05f, 0.06f, 0.90f);
+            pi.raycastTarget = false;
+            var po = pillGo.AddComponent<Outline>();
+            po.effectColor = new Color(1f, 0.80f, 0.40f, 0.85f);
+            po.effectDistance = new Vector2(1.2f, -1.2f);
+
+            var lblGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            lblGo.transform.SetParent(pr, false);
+            mobileInteractLbl = lblGo.GetComponent<TextMeshProUGUI>();
+            if (controls != null) mobileInteractLbl.font = controls.font;
+            mobileInteractLbl.text = "INTERACT";
+            mobileInteractLbl.color = new Color(1f, 0.94f, 0.78f, 1f);
+            mobileInteractLbl.fontStyle = FontStyles.Bold;
+            mobileInteractLbl.alignment = TextAlignmentOptions.Center;
+            mobileInteractLbl.enableAutoSizing = true;
+            mobileInteractLbl.fontSizeMin = 12f;
+            mobileInteractLbl.fontSizeMax = 20f;
+            mobileInteractLbl.raycastTarget = false;
+            RoyalFrame.Fit(mobileInteractLbl.rectTransform, 0.05f, 0.05f, 0.95f, 0.95f);
+
+            mobileInteractGo.SetActive(false);
+        }
+
+        void OnDestroy()
+        {
+            if (mobileInteractGo != null) Destroy(mobileInteractGo);
+        }
+
+        void UpdateMobileInteractVisual()
+        {
+            if (mobileInteractGo == null) return;
+            bool show = Touchscreen.current != null && stage == Stage.Garden && canShowInteractPrompt;
+            if (mobileInteractGo.activeSelf != show) mobileInteractGo.SetActive(show);
+            if (!show || mobileInteractRt == null) return;
+            float pulse = 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 5.2f);
+            mobileInteractRt.localScale = Vector3.one * pulse;
         }
 
         Vector2 InputMove(out bool use,out bool shrink,out bool tap)
@@ -98,8 +181,10 @@ namespace Source.UI
                     {
                         tap=true;
                         origin=point;
-                        use|=point.x>=.78f;
-                        shrink|=point.x>=.55f && point.x<.78f;
+                        bool hitBtn=mobileInteractRt!=null && mobileInteractGo!=null && mobileInteractGo.activeInHierarchy &&
+                            RectTransformUtility.RectangleContainsScreenPoint(mobileInteractRt,pos,null);
+                        use|=hitBtn || point.x>=.68f;
+                        shrink|=!hitBtn && point.x>=.55f && point.x<.68f;
                     }
                     if(held && startN.x<.55f) move=(point-startN)*8;
                 }
@@ -200,6 +285,7 @@ namespace Source.UI
             grace-=dt;
             shade.alpha=Mathf.MoveTowards(shade.alpha,0,dt*1.7f);
             Vector2 move=InputMove(out bool use,out bool shrink,out bool tap);
+            UpdateMobileInteractVisual();
             if(stage==Stage.Dahan)
             {
                 dahanMove=move;
@@ -237,7 +323,9 @@ namespace Source.UI
             cameraPoint=Vector3.Lerp(cameraPoint,Body.position+Follow,1-Mathf.Exp(-10*dt));
             Shot(cameraPoint,Body.position+Up,55);
             if(suspicion>0) controls.SetText("<color=#FF855E>ALERT   {0}%</color>      •      LEAVE THE RED CONE",suspicion*100);
-            else if(stage==Stage.Garden) controls.text="WASD   /   DRAG TO MOVE                              E   /   INTERACT";
+            else if(stage==Stage.Garden) controls.text = Touchscreen.current != null
+                ? "DRAG TO MOVE                              TAP TALK TO INTERACT"
+                : "WASD   /   DRAG TO MOVE                              E   /   INTERACT";
             else if(cooldown>0) controls.SetText(small>0?"MOVE          ANIMA ACTIVE   {0:1}s          E   INTERACT":"MOVE          ANIMA READY IN   {0:1}s          E   INTERACT",small>0?small:cooldown);
             else controls.text=ChapterHud.Travel;
             Vector3 p=Body.position;
@@ -285,8 +373,13 @@ namespace Source.UI
             else if(stage==Stage.Garden)
             {
                 header.text="Approach Sita";
-                Guide(sita.position+sita.forward*2,"Speak to Sita",true);
-                if(!use || Range(p,sita.position+sita.forward*2)>3) return;
+                Vector3 sitaSpot=sita.position+sita.forward*1.4f;
+                float distToSita=Range(p,sitaSpot);
+                canShowInteractPrompt=distToSita<=4.5f;
+                if(mobileInteractLbl!=null) mobileInteractLbl.text="TALK";
+                Guide(sita.position+sita.forward*2,"Speak to Sita",canShowInteractPrompt);
+                if(!use || distToSita>4.5f) return;
+                canShowInteractPrompt=false;
                 Begin(Stage.Greeting);
                 quest.CompleteObjective(FindSitaInGarden);
                 marker.gameObject.SetActive(false);
@@ -349,7 +442,7 @@ namespace Source.UI
                 header.text="THE ALARM IS RAISED";
                 Shot(Body.position+new Vector3(1.4f,2.1f,1.6f),alarmGuard.position+Up,50-15*u);
                 caption.text="RAKSHASA     An intruder in the garden! Seal the gates!";
-                controls.text="ENTER   /   TAP TO SKIP";
+                controls.text = Touchscreen.current != null ? "TAP TO SKIP" : "ENTER   /   TAP TO SKIP";
                 if(time<4 && !use) return;
                 quest.CompleteObjective(ReceiveChudamani);
                 Begin(Stage.Dahan);

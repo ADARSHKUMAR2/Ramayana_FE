@@ -19,7 +19,7 @@ namespace Source.UI
             System.Action<float> motion=null)
         {
             caption.text=line;
-            controls.text="ENTER   /   TAP TO SKIP SHOT";
+            controls.text = Touchscreen.current != null ? "TAP TO SKIP SHOT" : "ENTER   /   TAP TO SKIP SHOT";
             for(float t=0;t<length;t+=Time.deltaTime)
             {
                 float u=Mathf.SmoothStep(0,1,t/length);
@@ -176,7 +176,9 @@ namespace Source.UI
             Begin(Stage.Complete);
             header.text="LANKA DAHAN    /    COMPLETE";
             caption.text="Sita is safe. Hanuman has brought her Chudamani across the sea. Ahead lies Ram Setu.";
-            controls.text="SPACE   /   TAP LEFT TO REPLAY                         F   /   TAP RIGHT FOR MENU";
+            controls.text = Touchscreen.current != null
+                ? "TAP LEFT   •   REPLAY                         TAP RIGHT   •   MENU"
+                : "SPACE   /   TAP LEFT TO REPLAY                         F   /   TAP RIGHT FOR MENU";
         }
 
         static void Face(Transform actor,Vector3 point)

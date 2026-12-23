@@ -255,7 +255,9 @@ namespace Source.UI
             sun.gameObject.SetActive(false);
             yield return Shot("MATALI     Now, Rama. Draw the weapon of Brahma. Let your aim be steady.", 4,
                 here + new Vector3(4,2,3), here + new Vector3(2,1.6f,3), here + new Vector3(.65f,1.3f,.3f));
-            Mode("III     /     THE DIVINE ARROW", "Hold RIGHT MOUSE to aim and LEFT MOUSE to draw", "DRAW");
+            Mode("III     /     THE DIVINE ARROW",
+                Touch ? "Hold DRAW to charge the weapon of Brahma" : "Hold RIGHT MOUSE to aim and LEFT MOUSE to draw",
+                "DRAW");
             UpdateHudMeters(1f, 0.05f, snap: true);
             rama.LookAt(new Vector3(0,here.y,ravana.position.z));
             sun.position = here + Up(1.45f) + rama.forward * 1.45f;

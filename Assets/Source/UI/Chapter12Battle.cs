@@ -298,7 +298,7 @@ namespace Source.UI
         IEnumerator Pan(string lineText,float seconds,Vector3 from,Vector3 to,Vector3 target,System.Action<float> pose=null)
         {
             caption.text=lineText;
-            controls.text="ENTER / TAP     Skip shot";
+            controls.text = Touchscreen.current != null ? "TAP     Skip shot" : "ENTER / TAP     Skip shot";
             for(float t=0;t<seconds;t+=Dt)
             {
                 float u=Mathf.SmoothStep(0,1,t/seconds);
@@ -397,9 +397,13 @@ namespace Source.UI
             float barHeight=giant?7.4f:storm?3.6f:duel?3.2f:2.6f;
             ShowEnemyHealth(foe,barHeight,hp,max,0);
             caption.text=lesson;
-            controls.text=active==0?"WASD / DRAG LEFT     SPACE Dodge     F Astra     RMB + LMB / TAP RIGHT Shoot":
-                active==1?"WASD / DRAG LEFT     G Parry     F Lunge     J / TAP RIGHT Slash":
-                "WASD / DRAG LEFT     SPACE Dodge     F Quake     J / TAP RIGHT Gada";
+            controls.text = Touchscreen.current != null
+                ? (active==0 ? "DRAG LEFT   Move     DODGE / ASTRA / SHOOT buttons"
+                    : active==1 ? "DRAG LEFT   Move     PARRY / LUNGE / SLASH buttons"
+                    : "DRAG LEFT   Move     DODGE / QUAKE / GADA buttons")
+                : (active==0?"WASD / DRAG LEFT     SPACE Dodge     F Astra     RMB + LMB / TAP RIGHT Shoot":
+                    active==1?"WASD / DRAG LEFT     G Parry     F Lunge     J / TAP RIGHT Slash":
+                    "WASD / DRAG LEFT     SPACE Dodge     F Quake     J / TAP RIGHT Gada");
             float message=4;
             float uiRefresh=0;
             string readyText=null;
@@ -820,7 +824,9 @@ namespace Source.UI
             yield return Pan("RAMA     Protect the Vanaras. No one stands alone today!",3,P(4,-5)+Up(2),P(1,-6)+Up(1),Hero.position+Up(1.4f));
             yield return Switch(0,"");
             yield return Fight(0,10,"Hold both mouse buttons or hold SHOOT to fire. Defeat both commanders to switch to Lakshmana.");
-            yield return Fight(1,14,"Protect the line. Dodge with SPACE and unleash an Astra with F.");
+            yield return Fight(1,14,Touchscreen.current!=null
+                ? "Protect the line. Use DODGE and unleash an ASTRA!"
+                : "Protect the line. Dodge with SPACE and unleash an Astra with F.");
             quest.CompleteObjective(HoldLankaLine);
             yield return Switch(1,"RAMA     Lakshmana! Draw the commander out of his guard.");
             yield return Fight(2,16,"J / left click to slash. F to lunge. Parry just before impact for bonus damage.");

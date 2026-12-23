@@ -53,7 +53,7 @@ namespace Source.UI
             System.Action<float> action = null)
         {
             caption.text = line;
-            controls.text = "ENTER   /   TAP RIGHT     Skip shot";
+            controls.text = Touchscreen.current != null ? "TAP RIGHT     Skip shot" : "ENTER   /   TAP RIGHT     Skip shot";
             for (float t=0; t<seconds; t+=Time.deltaTime)
             {
                 float u = Mathf.SmoothStep(0,1,t/seconds);
@@ -83,7 +83,9 @@ namespace Source.UI
 
         IEnumerator Walk(Vector3 origin, Vector3 goal, string prompt, bool garden)
         {
-            controls.text = "WASD / DRAG LEFT     Walk          E / TAP RIGHT     Interact";
+            controls.text = Touchscreen.current != null
+                ? "DRAG LEFT     Walk          TAP RIGHT     Interact"
+                : "WASD / DRAG LEFT     Walk          E / TAP RIGHT     Interact";
             marker.position = goal + Up*.06f;
             marker.gameObject.SetActive(true);
             int previous = -1;
