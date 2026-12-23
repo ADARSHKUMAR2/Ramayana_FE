@@ -1,0 +1,30 @@
+pluginManagement {
+    repositories {
+        **ARTIFACTORYREPOSITORY**
+        google {
+            content {
+                includeGroupByRegex("com[.]android([.].*)?")
+                includeGroupByRegex("androidx[.].*")
+                includeGroupByRegex("com[.]google[.]testing[.].*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+include ':launcher'
+include ':unityLibrary'
+**INCLUDES**
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        **ARTIFACTORYREPOSITORY**
+        google()
+        mavenCentral()
+        flatDir {
+            dirs "${project(':unityLibrary').projectDir}/libs"
+        }
+    }
+}

@@ -94,7 +94,7 @@ namespace Source.Editor
             Material swordMat = CreateUrpLitMaterial("Ravana_Chandrahas", TexturesFolder + "/Ravana_Chandrahas.png", 0.78f, 0.58f);
 
             Mesh ravanaMesh = SaveMeshAsset(ravanaSpec, MeshesFolder + "/Ravana_Mesh.asset");
-            Mesh swordMesh = SaveMeshAsset(swordSpec, MeshesFolder + "/RavanaChandrahas_Mesh.asset");
+            Mesh swordMesh = SaveMeshAsset(swordSpec, MeshesFolder + "/RavanaChandrahas_Mesh.asset", false);
 
             GameObject swordPrefab = BuildSwordPrefab(swordMesh, swordMat);
             Dictionary<string, AnimationClip> clipMap = BuildAnimationClips(animations);
@@ -285,22 +285,24 @@ namespace Source.Editor
             return mat;
         }
 
-        private static Mesh SaveMeshAsset(MeshSpec spec, string assetPath)
+        private static Mesh SaveMeshAsset(MeshSpec spec, string assetPath, bool skinned = true)
         {
             Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(assetPath);
             Mesh mesh = existing != null ? existing : new Mesh();
-            mesh.Clear();
+            mesh.Clear(false);
             mesh.name = spec.Name;
             mesh.vertices = spec.Positions;
             mesh.normals = spec.Normals;
             mesh.uv = spec.UVs;
-            mesh.boneWeights = spec.Weights;
             mesh.subMeshCount = spec.Submeshes.Length;
             for (int s = 0; s < spec.Submeshes.Length; s++) mesh.SetTriangles(spec.Submeshes[s], s);
 
-            Matrix4x4[] bindPoses = new Matrix4x4[spec.Bones.Length];
-            for (int b = 0; b < spec.Bones.Length; b++) bindPoses[b] = spec.Bones[b].InvBindPose;
+            // Chandrahas follows the hand socket through its transform alone.
+            Matrix4x4[] bindPoses = new Matrix4x4[skinned ? spec.Bones.Length : 0];
+            for (int b = 0; b < bindPoses.Length; b++) bindPoses[b] = spec.Bones[b].InvBindPose;
             mesh.bindposes = bindPoses;
+            if (skinned) mesh.boneWeights = spec.Weights;
+            else mesh.RecalculateTangents();
             mesh.RecalculateBounds();
 
             if (existing == null) AssetDatabase.CreateAsset(mesh, assetPath);
