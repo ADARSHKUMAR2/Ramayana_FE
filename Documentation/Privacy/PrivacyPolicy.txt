@@ -1,0 +1,47 @@
+AKStudios · Project Ayodhya: Ramayana
+
+Privacy Policy
+
+Last updated 23 December 2026
+
+You can play without an account. Your chapter progress and sound preferences are saved on your device. Clearing the game's storage will reset them.
+
+What the game saves
+
+This policy covers the Android game Project Ayodhya: Ramayana (com.Adarsh.Ramayana), developed by AKStudios. The game remembers which chapters you have unlocked and completed, whether sound and music are on, and your music volume. It uses these settings to resume your adventure and restore your preferences.
+
+We do not upload your saves to an AKStudios server. Android may back up or transfer app data according to your device settings. A restored backup may bring back a previous save.
+
+Device access
+
+The game processes taps and gestures on your device to control characters and navigate scenes. The Android app includes vibration permission for haptic feedback and internet permission for network access. It does not request access to your contacts, location, camera or microphone.
+
+Unity and Google Play
+
+We use the Unity game engine. If diagnostic reporting is enabled for a release, Unity may process technical information on our behalf to help identify crashes, freezes and performance problems. This can include the game version, device model, operating system, crash logs and error traces. We use diagnostic reports only to investigate and fix technical issues and retain them only as needed for that purpose, subject to Unity's retention limits. See Unity’s privacy policy (https://unity.com/legal/privacy-policy).
+
+Google Play handles downloads and updates. Google may process device information and provide crash and performance reports according to your settings. See Google’s privacy policy (https://policies.google.com/privacy) for details about its services.
+
+Support and sharing
+
+If you email us, we receive your email address, any name shown by your email account, and the message and attachments you choose to send. We use them to respond and resolve your request. Please leave out passwords, payment details and other sensitive information.
+
+We do not sell personal information, display ads or use player data for advertising. Our email provider processes correspondence to deliver and store it. We may disclose information if required by law.
+
+Security, retention and deletion
+
+Local saves use Android app storage. We limit access to support correspondence to those handling your request and keep it only until the issue and any necessary follow-up are resolved, unless a longer period is required by law.
+
+To erase your local save, open Android Settings → Apps → Project Ayodhya: Ramayana → Storage → Clear storage. Menu names vary by device. Uninstalling also removes the local copy. This resets chapter progress and preferences. Manage any separate backups in your device’s backup settings.
+
+You can ask us to access, correct or delete information we hold about you by emailing us below. We may need to verify your request. We cannot access or erase saves stored only on your device.
+
+Children’s privacy
+
+We do not ask children to provide personal details to play. If you are a parent or guardian and believe your child has sent us personal information, contact us so we can review and delete it as appropriate.
+
+Changes and contact
+
+We will post updates to this policy here and revise the date above when our practices change.
+
+For privacy questions or deletion requests, email AKStudios at adarshkumar124@gmail.com.
