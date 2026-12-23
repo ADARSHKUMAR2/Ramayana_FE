@@ -47,6 +47,7 @@ namespace Source.Interaction
         private float _direction = 1f;
         private float _sweetSpotCenter = 0.5f;
         private bool _awaitingInput;
+        private float _inputReadyTime;
 
         private void Awake()
         {
@@ -86,6 +87,7 @@ namespace Source.Interaction
             _direction = 1f;
             _sweetSpotCenter = 0.52f;
             _awaitingInput = true;
+            _inputReadyTime = Time.unscaledTime + 0.22f;
 
             LockPlayer(true);
             BuildChallengeUi();
@@ -115,7 +117,7 @@ namespace Source.Interaction
                 _indicatorRect.anchoredPosition = new Vector2((_cursorNorm - 0.5f) * barWidth, 0f);
             }
 
-            if (WasStrikePressed())
+            if (Time.unscaledTime >= _inputReadyTime && WasStrikePressed())
             {
                 EvaluateAttempt();
             }
@@ -256,6 +258,17 @@ namespace Source.Interaction
                 return true;
             }
 
+            if (Touchscreen.current != null)
+            {
+                foreach (var touch in Touchscreen.current.touches)
+                {
+                    if (touch.press.wasPressedThisFrame)
+                    {
+                        return true;
+                    }
+                }
+            }
+
             return false;
         }
 
@@ -283,7 +296,9 @@ namespace Source.Interaction
 
             _titleText = CreateText("Title", panel.transform, new Vector2(0f, 64f), 22, new Color(0.98f, 0.82f, 0.36f, 1f));
             _instructionText = CreateText("Instruction", panel.transform, new Vector2(0f, 28f), 17, new Color(0.94f, 0.90f, 0.82f, 1f));
-            _instructionText.text = "Press SPACE or LEFT CLICK inside the golden zone";
+            _instructionText.text = Touchscreen.current != null
+                ? "TAP THE SCREEN inside the golden zone"
+                : "Press SPACE, LEFT CLICK, or TAP inside the golden zone";
 
             GameObject track = new GameObject("Track", typeof(RectTransform), typeof(Image));
             track.transform.SetParent(panel.transform, false);
