@@ -123,6 +123,7 @@ namespace Source.UI
 
         void OnDestroy()
         {
+            if(mobileInteractGo!=null) Destroy(mobileInteractGo);
             foreach(var mat in fireMaterials) if(mat) Destroy(mat);
         }
     }

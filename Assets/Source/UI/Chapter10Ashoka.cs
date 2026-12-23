@@ -143,11 +143,6 @@ namespace Source.UI
             mobileInteractGo.SetActive(false);
         }
 
-        void OnDestroy()
-        {
-            if (mobileInteractGo != null) Destroy(mobileInteractGo);
-        }
-
         void UpdateMobileInteractVisual()
         {
             if (mobileInteractGo == null) return;
