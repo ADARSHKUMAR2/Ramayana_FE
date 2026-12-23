@@ -80,6 +80,8 @@ namespace Source.Player
 
         private void OnDisable()
         {
+            MoveInput = Vector2.zero;
+            IsSprinting = false;
             MobileInputController.OnMoveInputChanged -= OnMobileMoveInputChanged;
             MobileInputController.OnJumpRequested -= OnMobileJumpRequested;
             MobileInputController.OnSprintStateChanged -= OnMobileSprintStateChanged;

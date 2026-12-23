@@ -65,7 +65,7 @@ namespace Source.UI
         {
             if (!IsPlaying) return;
             Keyboard kb = Keyboard.current;
-            if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame))
+            if (AdventureTouchControls.Tapped || (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)))
             {
                 _skipRequested = true;
             }

@@ -433,6 +433,14 @@
 			"extractors": {
 				"skills": 3
 			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/23/rollout-2026-12-23T11-44-52-01a2a189-cdae-7261-b2e9-1505c80e3a98.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/23/rollout-2026-12-23T11-44-52-01a2a189-cdae-7261-b2e9-1505c80e3a98.jsonl",
+			"lineNumber": 267,
+			"updatedAt": "2026-12-23T06:55:34.425Z",
+			"extractors": {
+				"skills": 267
+			}
 		}
 	}
 }

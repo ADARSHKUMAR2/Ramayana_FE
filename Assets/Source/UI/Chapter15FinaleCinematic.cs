@@ -104,7 +104,9 @@ namespace Source.UI
             // Gently lower BGM slightly during poetic climax so bells & mood breathe cleanly
             GameAudioManager.Instance?.SetDialogueDuck(false);
             if (_header != null) _header.text = "EPILOGUE   •   RAMA RAJYA";
-            if (_controls != null) _controls.text = "ENTER   Skip Beat       •       SPACE   Skip to End";
+            if (_controls != null) _controls.text = Touchscreen.current != null
+                ? "TAP LEFT   Skip beat       •       TAP RIGHT   Skip to end"
+                : "ENTER   Skip Beat       •       SPACE   Skip to End";
             _targetBar = 1f;
             float baseFov = _cam.fieldOfView;
 
@@ -362,6 +364,11 @@ namespace Source.UI
 
         private void ReadSkipKeys()
         {
+            if (AdventureTouchControls.Tapped)
+            {
+                if (Touchscreen.current.primaryTouch.position.ReadValue().x >= Screen.width*.5f) _skipAll = true;
+                else _skipShot = true;
+            }
             var k = Keyboard.current;
             if (k != null)
             {

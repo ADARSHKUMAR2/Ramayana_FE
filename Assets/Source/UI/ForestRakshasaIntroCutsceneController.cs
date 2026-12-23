@@ -127,7 +127,7 @@ namespace Source.UI
                 _skipRequested = true;
             }
 
-            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            if (AdventureTouchControls.Tapped || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame))
             {
                 _skipRequested = true;
             }
@@ -711,7 +711,7 @@ namespace Source.UI
                 _skipGroup = skip.GetComponent<CanvasGroup>();
                 _skipGroup.alpha = 0.78f;
                 TMP_Text skipText = skip.GetComponent<TextMeshProUGUI>();
-                skipText.text = "Press Space or Click to Skip";
+                skipText.text = Touchscreen.current != null ? "Tap to skip" : "Press Space or Click to Skip";
                 skipText.fontSize = 18f;
                 skipText.alignment = TextAlignmentOptions.Right;
                 skipText.color = new Color(0.92f, 0.86f, 0.72f, 0.9f);

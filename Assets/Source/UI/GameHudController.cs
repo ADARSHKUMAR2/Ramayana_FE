@@ -67,6 +67,10 @@ namespace Source.UI
 
         private void Start()
         {
+            var player = _playerCombatComponent ? _playerCombatComponent.GetComponent<Source.Player.PlayerController>()
+                : Object.FindAnyObjectByType<Source.Player.PlayerController>();
+            if (player)
+                gameObject.AddComponent<AdventureTouchControls>().Initialize(player, _interactionPromptPanel, _interactionPromptText);
             if (_playerHealthComponent != null)
             {
                 UpdateHealth(_playerHealthComponent.CurrentHealth, _playerHealthComponent.MaximumHealth, snapImmediately: true);

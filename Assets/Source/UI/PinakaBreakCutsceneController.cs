@@ -270,8 +270,10 @@ namespace Source.UI
             bone.rotation = Quaternion.Slerp(bone.rotation, aimed, Mathf.Clamp01(weight));
         }
 
+        private bool skipFilm;
         private IEnumerator CutsceneRoutine(Action onCompleted)
         {
+            skipFilm = false;
             IsPlaying = true;
             ResolveReferences();
 
@@ -386,7 +388,8 @@ namespace Source.UI
             while (elapsed < _liftDuration)
             {
                 float dt = Time.deltaTime;
-                elapsed += dt;
+                skipFilm |= AdventureTouchControls.Tapped;
+                elapsed += skipFilm ? 1000f : dt;
                 float u = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, _liftDuration));
                 float s = Mathf.SmoothStep(0f, 1f, u);
 
@@ -448,7 +451,8 @@ namespace Source.UI
             while (elapsed < _bendDuration)
             {
                 float dt = Time.deltaTime;
-                elapsed += dt;
+                skipFilm |= AdventureTouchControls.Tapped;
+                elapsed += skipFilm ? 1000f : dt;
                 float u = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, _bendDuration));
                 float bend = Mathf.Pow(u, 1.25f);
                 float shudder = u > 0.45f ? Mathf.Sin(elapsed * 58f) * 0.016f * ((u - 0.45f) / 0.55f) : 0f;
@@ -562,7 +566,8 @@ namespace Source.UI
             while (elapsed < _snapAirDuration)
             {
                 float dt = Time.deltaTime;
-                elapsed += dt;
+                skipFilm |= AdventureTouchControls.Tapped;
+                elapsed += skipFilm ? 1000f : dt;
                 float u = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, _snapAirDuration));
 
                 _leftHandTarget = recoilLeftHand;
@@ -610,7 +615,8 @@ namespace Source.UI
             while (elapsed < _aftermathHoldDuration)
             {
                 float dt = Time.deltaTime;
-                elapsed += dt;
+                skipFilm |= AdventureTouchControls.Tapped;
+                elapsed += skipFilm ? 1000f : dt;
                 float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / Mathf.Max(0.01f, _aftermathHoldDuration)));
                 UpdateSparks(dt);
 

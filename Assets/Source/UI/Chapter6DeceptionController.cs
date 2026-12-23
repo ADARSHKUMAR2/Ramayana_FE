@@ -147,8 +147,19 @@ namespace Source.UI
             if (manager != quest) return;
             if (id == QuestObjectiveId.PursueGoldenDeer) StartCoroutine(Abduction());
         }
+        private bool skipFilm;
+        private float FilmStep
+        {
+            get
+            {
+                skipFilm |= AdventureTouchControls.Tapped;
+                return skipFilm ? 1000f : Time.unscaledDeltaTime;
+            }
+        }
+
         private void BeginFilm()
         {
+            skipFilm = false;
             IsPlaying = true;
             SuppressInteractions();
             cameraPosition = cam.transform.position; cameraRotation = cam.transform.rotation;
@@ -175,7 +186,7 @@ namespace Source.UI
             float elapsed = 0;
             while (elapsed < shotDuration)
             {
-                elapsed += Time.unscaledDeltaTime;
+                elapsed += FilmStep;
                 Vector3 target = focus.position + Vector3.up;
                 cam.transform.position = target + Quaternion.Euler(0, Mathf.Lerp(-8, 8, elapsed / shotDuration), 0) * offset;
                 cam.transform.LookAt(target);
@@ -201,7 +212,7 @@ namespace Source.UI
 
             while (elapsed < duration)
             {
-                elapsed += Time.unscaledDeltaTime;
+                elapsed += FilmStep;
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
                 cam.transform.SetPositionAndRotation(
                     Vector3.Lerp(startPosition, cameraPosition, t),
@@ -243,7 +254,7 @@ namespace Source.UI
             float elapsed = 0;
             while (elapsed < shotDuration * 1.5f)
             {
-                elapsed += Time.unscaledDeltaTime;
+                elapsed += FilmStep;
                 float u = Mathf.Clamp01(elapsed / (shotDuration * 1.5f));
                 float lift = Mathf.Sin(u * Mathf.PI * .5f) * 10f;
                 Vector3 flight = departure + new Vector3(0, lift, -u * 32f);
@@ -355,7 +366,7 @@ namespace Source.UI
                 SetAnimFloat(lakshAnim, "MoveSpeed", 0.55f);
 
                 float approachDur = 0.75f;
-                for (float e = 0f; e < approachDur; e += Time.unscaledDeltaTime)
+                for (float e = 0f; e < approachDur; e += FilmStep)
                 {
                     float u = Mathf.Clamp01(e / approachDur);
                     Vector3 nextPos = Vector3.Lerp(approachStart, startEdge, Mathf.SmoothStep(0f, 1f, u));
@@ -369,7 +380,7 @@ namespace Source.UI
             // Orbit 360 degrees around Sita while tracing the glowing Rekha circle
             const int totalSegments = 64;
             float drawDur = 3.2f;
-            for (float e = 0f; e < drawDur; e += Time.unscaledDeltaTime)
+            for (float e = 0f; e < drawDur; e += FilmStep)
             {
                 float u = Mathf.Clamp01(e / drawDur);
                 float currentAngle = u * Mathf.PI * 2f;
@@ -414,7 +425,7 @@ namespace Source.UI
                 FaceHorizontal(lakshmana, sitaOrigin - lakshmana.position);
                 SetAnimFloat(sitaAnim, "MoveSpeed", 0f);
 
-                for (float e = 0f; e < 0.75f; e += Time.unscaledDeltaTime)
+                for (float e = 0f; e < 0.75f; e += FilmStep)
                 {
                     FrameCamera(Vector3.Lerp(sitaOrigin, lakshmana.position, 0.5f) + Vector3.up * 1.15f, new Vector3(3.6f, 1.9f, -3.8f));
                     yield return null;
@@ -425,7 +436,7 @@ namespace Source.UI
                 Vector3 departFrom = lakshmana.position;
                 Vector3 departTo = departFrom + new Vector3(4.5f, 0f, -9.5f);
                 FaceHorizontal(lakshmana, departTo - departFrom);
-                for (float e = 0f; e < 1.1f; e += Time.unscaledDeltaTime)
+                for (float e = 0f; e < 1.1f; e += FilmStep)
                 {
                     lakshmana.position = Vector3.Lerp(departFrom, departTo, e / 1.1f);
                     FrameCamera(sitaOrigin + Vector3.up * 1.2f, new Vector3(4.2f, 2.2f, -4.8f));
@@ -452,7 +463,7 @@ namespace Source.UI
             // Sage approaches up to just outside the Rekha boundary
             caption.text = "THE ASCETIC AT THE THRESHOLD\nDisguised as a wandering mendicant, Ravana approaches the hermitage—unable to cross the glowing Lakshmana Rekha.";
             float walkDur = 2.0f;
-            for (float e = 0f; e < walkDur; e += Time.unscaledDeltaTime)
+            for (float e = 0f; e < walkDur; e += FilmStep)
             {
                 float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(e / walkDur));
                 ravanaSage.position = Vector3.Lerp(sageStartPos, sageStopPos, u);
@@ -466,7 +477,7 @@ namespace Source.UI
             // Beat 1: Sage Ravana speaks, convincing Sita to step outside for alms
             caption.text = "RAVANA IN DISGUISE\n'Noble lady, a sage's vow forbids crossing drawn lines. Step forth beyond the ring to bestow your alms.'";
             Quaternion sageBaseRot = ravanaSage.rotation;
-            for (float e = 0f; e < 2.6f; e += Time.unscaledDeltaTime)
+            for (float e = 0f; e < 2.6f; e += FilmStep)
             {
                 float talkNod = Mathf.Sin(e * 6.5f) * 4.5f;
                 ravanaSage.rotation = sageBaseRot * Quaternion.Euler(talkNod, 0f, 0f);
@@ -480,7 +491,7 @@ namespace Source.UI
             caption.text = "SITA'S COMPASSION\nMoved by dharma and hospitality, Sita resolves to offer alms to the revered ascetic.";
             Animator sitaAnim = sita != null ? sita.GetComponent<Animator>() : null;
             SetAnimInt(sitaAnim, "PoseState", 1); // Namaste
-            for (float e = 0f; e < 2.1f; e += Time.unscaledDeltaTime)
+            for (float e = 0f; e < 2.1f; e += FilmStep)
             {
                 FrameCamera(sita.position + Vector3.up * 1.35f, new Vector3(-1.8f, 0.45f, 2.5f));
                 yield return null;
@@ -566,7 +577,7 @@ namespace Source.UI
 
             SetAnimFloat(sitaAnim, "MoveSpeed", 0.45f);
             float walkDur = 2.0f;
-            for (float e = 0f; e < walkDur; e += Time.unscaledDeltaTime)
+            for (float e = 0f; e < walkDur; e += FilmStep)
             {
                 float u = Mathf.Clamp01(e / walkDur);
                 if (sita != null)
@@ -629,7 +640,7 @@ namespace Source.UI
                 new Color(0.95f, 0.22f, 0.14f, 1f));
 
             // Brief flash build-up before swapping Sage -> Ravana_Boss
-            for (float e = 0f; e < 0.24f; e += Time.unscaledDeltaTime)
+            for (float e = 0f; e < 0.24f; e += FilmStep)
             {
                 FrameCamera(burstOrigin, new Vector3(3.6f, 1.5f, -3.4f));
                 yield return null;
@@ -654,7 +665,7 @@ namespace Source.UI
             recoilBack = recoilBack.sqrMagnitude > 0.001f ? recoilBack.normalized : Vector3.back;
             Vector3 sitaAfter = sitaBefore + recoilBack * 0.65f;
 
-            for (float e = 0f; e < 2.2f; e += Time.unscaledDeltaTime)
+            for (float e = 0f; e < 2.2f; e += FilmStep)
             {
                 float u = Mathf.Clamp01(e / 0.55f);
                 if (sita != null) sita.position = Vector3.Lerp(sitaBefore, sitaAfter, u);

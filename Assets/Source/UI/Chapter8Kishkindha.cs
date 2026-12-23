@@ -45,7 +45,7 @@ namespace Source.UI
 
         void Update()
         {
-            if (filming && ((Keys != null && Keys.enterKey.wasPressedThisFrame) || (Tap && Point.y < .1f)))
+            if (filming && ((Keys != null && Keys.enterKey.wasPressedThisFrame) || AdventureTouchControls.Tapped || (Tap && Point.y < .1f)))
                 skip = true;
             if (!finished) return;
             if ((Keys != null && Keys.spaceKey.wasPressedThisFrame) || (Tap && Point.x < .5f))

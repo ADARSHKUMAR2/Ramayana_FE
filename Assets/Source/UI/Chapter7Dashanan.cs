@@ -38,7 +38,7 @@ namespace Source.UI
         bool Secondary => (Keys != null && Keys.fKey.wasPressedThisFrame) || (Tap && Point.x >= .78f);
         void Update()
         {
-            if (film && ((Keys != null && Keys.enterKey.wasPressedThisFrame) || (Tap && Point.y < .18f)))
+            if (film && ((Keys != null && Keys.enterKey.wasPressedThisFrame) || AdventureTouchControls.Tapped || (Tap && Point.y < .18f)))
                 skip = true;
             if (finished)
             {

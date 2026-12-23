@@ -398,6 +398,7 @@ namespace Source.UI
 
         private static bool WasSkipInputPressed()
         {
+            if (AdventureTouchControls.Tapped) return true;
             if (Keyboard.current != null)
             {
                 if (Keyboard.current.spaceKey.wasPressedThisFrame ||
@@ -504,7 +505,7 @@ namespace Source.UI
                 _skipGroup.alpha = 0f;
 
                 TextMeshProUGUI skipTmp = skipGo.GetComponent<TextMeshProUGUI>();
-                skipTmp.text = "Press Space or Click to Skip";
+                skipTmp.text = Touchscreen.current != null ? "Tap to skip" : "Press Space or Click to Skip";
                 skipTmp.fontSize = 18f;
                 skipTmp.alignment = TextAlignmentOptions.Right;
                 skipTmp.color = new Color(0.92f, 0.86f, 0.72f, 0.9f);
