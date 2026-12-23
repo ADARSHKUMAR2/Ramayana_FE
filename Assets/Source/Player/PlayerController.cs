@@ -27,13 +27,17 @@ namespace Source.Player
         [SerializeField] private Transform _cameraTransform;
 
         public bool IsGrounded { get; private set; }
-        public bool IsSprinting { get; private set; }
-        public Vector2 MoveInput { get; private set; }
+        public bool IsSprinting => !IsAimLocked && _isSprinting;
+        public bool IsAimLocked => _aimingState != null && _aimingState.IsAiming;
+        public Vector2 MoveInput => IsAimLocked ? Vector2.zero : _rawMoveInput;
 
         private CharacterController _characterControllerComponent;
+        private IPlayerAimingState _aimingState;
         private InputAction _moveAction;
         private InputAction _jumpAction;
         private InputAction _sprintAction;
+        private Vector2 _rawMoveInput;
+        private bool _isSprinting;
 
         private Vector3 _velocity;
         private bool _wasGrounded;
@@ -42,6 +46,7 @@ namespace Source.Player
         private void Awake()
         {
             _characterControllerComponent = GetComponent<CharacterController>();
+            _aimingState = GetComponentInChildren<IPlayerAimingState>();
 
             if (_cameraTransform == null && Camera.main != null)
             {
@@ -80,8 +85,8 @@ namespace Source.Player
 
         private void OnDisable()
         {
-            MoveInput = Vector2.zero;
-            IsSprinting = false;
+            _rawMoveInput = Vector2.zero;
+            _isSprinting = false;
             MobileInputController.OnMoveInputChanged -= OnMobileMoveInputChanged;
             MobileInputController.OnJumpRequested -= OnMobileJumpRequested;
             MobileInputController.OnSprintStateChanged -= OnMobileSprintStateChanged;
@@ -126,17 +131,17 @@ namespace Source.Player
 
         private void OnMovePerformed(InputAction.CallbackContext context)
         {
-            MoveInput = context.ReadValue<Vector2>();
+            _rawMoveInput = context.ReadValue<Vector2>();
         }
 
         private void OnMoveCanceled(InputAction.CallbackContext context)
         {
-            MoveInput = Vector2.zero;
+            _rawMoveInput = Vector2.zero;
         }
 
         private void OnJumpPerformed(InputAction.CallbackContext context)
         {
-            if (!IsGrounded) return;
+            if (!IsGrounded || IsAimLocked) return;
 
             _velocity.y = Mathf.Sqrt(_jumpHeight * -2f * _gravity);
             RaisePlayerJumped();
@@ -144,22 +149,22 @@ namespace Source.Player
 
         private void OnSprintPerformed(InputAction.CallbackContext context)
         {
-            IsSprinting = true;
+            _isSprinting = true;
         }
 
         private void OnSprintCanceled(InputAction.CallbackContext context)
         {
-            IsSprinting = false;
+            _isSprinting = false;
         }
 
         private void OnMobileMoveInputChanged(Vector2 input)
         {
-            MoveInput = input;
+            _rawMoveInput = input;
         }
 
         private void OnMobileJumpRequested()
         {
-            if (!IsGrounded) return;
+            if (!IsGrounded || IsAimLocked) return;
 
             _velocity.y = Mathf.Sqrt(_jumpHeight * -2f * _gravity);
             RaisePlayerJumped();
@@ -167,7 +172,7 @@ namespace Source.Player
 
         private void OnMobileSprintStateChanged(bool isSprinting)
         {
-            IsSprinting = isSprinting;
+            _isSprinting = isSprinting;
         }
 
         private void UpdateGroundedState()
@@ -191,7 +196,8 @@ namespace Source.Player
 
         private void MovePlayer()
         {
-            if (MoveInput.sqrMagnitude < 0.01f) return;
+            if (IsAimLocked) return;
+            if (_rawMoveInput.sqrMagnitude < 0.01f) return;
 
             Vector3 forward = _cameraTransform != null ? _cameraTransform.forward : Vector3.forward;
             Vector3 right = _cameraTransform != null ? _cameraTransform.right : Vector3.right;
@@ -201,8 +207,8 @@ namespace Source.Player
             forward.Normalize();
             right.Normalize();
 
-            Vector3 moveDirection = (forward * MoveInput.y + right * MoveInput.x).normalized;
-            float targetSpeed = IsSprinting ? _sprintSpeed : _walkSpeed;
+            Vector3 moveDirection = (forward * _rawMoveInput.y + right * _rawMoveInput.x).normalized;
+            float targetSpeed = _isSprinting ? _sprintSpeed : _walkSpeed;
 
             _characterControllerComponent.Move(moveDirection * (targetSpeed * Time.deltaTime));
 

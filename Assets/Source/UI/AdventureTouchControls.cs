@@ -10,8 +10,9 @@ namespace Source.UI
     /// <summary>
     /// Royal circular mobile touch controls for Chapters I-VI (PlayerController + PlayerCombat).
     /// Features a floating lotus compass joystick with auto-sprint threshold, a dedicated Sprint
-    /// toggle medallion, and a curved thumb action arc (Fire Bow, Aim, Jump, Interact, Guard,
-    /// Astra Strike, and Surya Arrow) with live radial cooldown sweeps and tactile press bounce.
+    /// toggle medallion, and a curved thumb action arc (Fire Bow, Aim, Jump, Interact) with
+    /// tactile press bounce. Combat abilities (Guard, Astra Strike, Surya Arrow) are tapped
+    /// directly on the top-right HUD AbilitySlotUI medallions.
     /// </summary>
     [DefaultExecutionOrder(-50)]
     public sealed class AdventureTouchControls : MonoBehaviour
@@ -35,9 +36,6 @@ namespace Source.UI
         private TouchBtn _jump;
         private TouchBtn _interact;
         private TouchBtn _sprint;
-        private TouchBtn _guard;
-        private TouchBtn _astra;
-        private TouchBtn _surya;
 
         private int _moveId;
         private int _lookId;
@@ -52,9 +50,6 @@ namespace Source.UI
         private bool _aimToggle;
         private bool _forcePreview;
         private bool _initializedSprites;
-        private int _guardTenths = -1;
-        private int _astraTenths = -1;
-        private int _suryaTenths = -1;
 
         private Sprite _sprJoyRing;
         private Sprite _sprJoyThumb;
@@ -261,11 +256,6 @@ namespace Source.UI
             _interact = CreateButton("UseBtn", "USE", "icon_use", 104f, new Color(1f, 0.86f, 0.34f));
             _aim = CreateButton("AimBtn", "AIM", "icon_aim", 104f, new Color(1f, 0.82f, 0.34f));
             _jump = CreateButton("JumpBtn", "JUMP", "icon_jump", 104f, new Color(0.95f, 0.86f, 0.62f));
-
-            // Combat Abilities Arc — directly playable by thumb on mobile!
-            _guard = CreateButton("GuardBtn", "GUARD", "icon_guard", 92f, new Color(1f, 0.78f, 0.24f));
-            _astra = CreateButton("AstraBtn", "ASTRA", "icon_astra", 92f, new Color(0.42f, 0.88f, 1.0f));
-            _surya = CreateButton("SuryaBtn", "SURYA", "icon_surya", 92f, new Color(1f, 0.60f, 0.18f));
         }
 
         private void LayoutControls()
@@ -287,17 +277,11 @@ namespace Source.UI
             _fire.Rect.sizeDelta = Vector2.one * (158f * k);
             _fire.Rect.anchoredPosition = fireCenter;
 
-            // Inner ergonomic arc (USE, AIM, JUMP) around FIRE
+            // Ergonomic arc (USE, AIM, JUMP) around FIRE
             float innerR = 164f * k;
             PlaceArc(_interact, fireCenter, innerR, 178f, 102f * k); // Left of FIRE
             PlaceArc(_aim,      fireCenter, innerR, 134f, 102f * k); // Up-Left diagonal
             PlaceArc(_jump,     fireCenter, innerR,  90f, 102f * k); // Directly above FIRE
-
-            // Outer Combat Ability arc (GUARD, ASTRA, SURYA) — easy thumb reach above/left of inner arc!
-            float outerR = 292f * k;
-            PlaceArc(_guard, fireCenter, outerR, 168f, 92f * k);
-            PlaceArc(_astra, fireCenter, outerR, 134f, 92f * k);
-            PlaceArc(_surya, fireCenter, outerR,  99f, 92f * k);
         }
 
         private static void PlaceArc(TouchBtn btn, Vector2 origin, float radius, float angleDeg, float size)
@@ -413,22 +397,6 @@ namespace Source.UI
                         PulseBtn(_fire);
                         MobileInputController.RaiseFireRequested();
                     }
-                    else if (Hit(_guard, p))
-                    {
-                        PulseBtn(_guard);
-                        _combat?.TryGuard();
-                    }
-                    else if (Hit(_astra, p))
-                    {
-                        PulseBtn(_astra);
-                        _combat?.TryTriggerDivineAstra();
-                    }
-                    else if (Hit(_surya, p))
-                    {
-                        PulseBtn(_surya);
-                        if (_combat != null && _combat.HasSpecialArrowUnlocked)
-                            _combat.TryFireSpecialArrow();
-                    }
                     else if (Hit(_jump, p))
                     {
                         PulseBtn(_jump);
@@ -451,9 +419,10 @@ namespace Source.UI
                         PulseBtn(_aim);
                         _aimId = id;
                         _aimToggle = !_aimToggle;
+                        if (_aimToggle && _moveId != 0) ResetStick();
                         MobileInputController.RaiseAimStateChanged(_aimToggle);
                     }
-                    else if (p.y < _safe.yMin + _safe.height * 0.72f && p.x < _width * 0.48f && _moveId == 0)
+                    else if (!_aimToggle && p.y < _safe.yMin + _safe.height * 0.72f && p.x < _width * 0.48f && _moveId == 0)
                     {
                         _moveId = id;
                         _origin = p;
@@ -513,7 +482,7 @@ namespace Source.UI
             float breath = 0.5f + 0.5f * Mathf.Sin(t * 3.0f);
 
             // Spring button press bounce back to 1.0
-            foreach (var b in new[] { _fire, _aim, _jump, _interact, _sprint, _guard, _astra, _surya })
+            foreach (var b in new[] { _fire, _aim, _jump, _interact, _sprint })
             {
                 if (b == null) continue;
                 b.PressScale = Mathf.MoveTowards(b.PressScale, b.TargetScale, dt * 4.5f);
@@ -525,27 +494,27 @@ namespace Source.UI
             SetGlow(_sprint, sprinting ? 0.82f : 0f, sprinting ? new Color(1f, 0.86f, 0.30f) : Color.white);
             if (_sprint != null) _sprint.Icon.color = sprinting ? new Color(1f, 0.90f, 0.36f) : Color.white;
 
-            // Aim glow feedback
+            // Aim glow feedback & dim movement controls while movement is locked in aim mode
             bool aiming = _aimToggle || (_combat != null && _combat.IsAiming);
             SetGlow(_aim, aiming ? 0.85f : 0f, new Color(1f, 0.82f, 0.32f));
             if (_aim != null) _aim.Icon.color = aiming ? new Color(1f, 0.88f, 0.36f) : Color.white;
+            if (_padGroup) _padGroup.alpha = aiming ? 0.32f : (_moveId != 0 ? 1f : 0.78f);
+            if (_sprint != null)
+            {
+                _sprint.Frame.color = aiming ? new Color(0.65f, 0.62f, 0.62f, 0.55f) : Color.white;
+                if (aiming) _sprint.Icon.color = new Color(0.55f, 0.55f, 0.55f, 0.55f);
+            }
+            if (_jump != null)
+            {
+                _jump.Frame.color = aiming ? new Color(0.65f, 0.62f, 0.62f, 0.55f) : Color.white;
+                _jump.Icon.color = aiming ? new Color(0.55f, 0.55f, 0.55f, 0.55f) : Color.white;
+            }
 
             // Interact button pulses bright golden whenever an interactable prompt is visible!
             bool canUse = _prompt != null && _prompt.activeInHierarchy;
             SetGlow(_interact, canUse ? Mathf.Lerp(0.40f, 0.90f, breath) : 0f, new Color(1f, 0.86f, 0.32f));
             if (_interact != null)
                 _interact.Icon.color = canUse ? new Color(1f, 0.96f, 0.65f) : new Color(0.88f, 0.84f, 0.76f, 0.85f);
-
-            // Live combat ability cooldown radial sweeps
-            if (_combat != null)
-            {
-                UpdateAbilityBtn(_guard, true, _combat.IsGuarding, _combat.GuardCooldownRemaining, _combat.GuardRecovery,
-                    _combat.GuardRemaining, _combat.GuardDuration, ref _guardTenths, breath);
-                UpdateAbilityBtn(_astra, !_combat.IsGuarding, _combat.IsExecutingAstra, _combat.AstraCooldownRemaining, _combat.AstraCooldown,
-                    0f, 0f, ref _astraTenths, breath);
-                UpdateAbilityBtn(_surya, _combat.HasSpecialArrowUnlocked, _combat.IsDrawingSpecialArrow, _combat.SpecialArrowCooldownRemaining,
-                    _combat.SpecialArrowCooldown, 0f, 0f, ref _suryaTenths, breath);
-            }
         }
 
         private static void SetGlow(TouchBtn btn, float alpha, Color color)
@@ -553,60 +522,6 @@ namespace Source.UI
             if (btn == null || btn.ActiveGlow == null) return;
             color.a = alpha;
             btn.ActiveGlow.color = color;
-        }
-
-        private static void UpdateAbilityBtn(
-            TouchBtn btn, bool unlocked, bool active, float cdRemaining, float cdTotal,
-            float activeRemaining, float activeTotal, ref int cachedTenths, float breath)
-        {
-            if (btn == null) return;
-            if (!unlocked)
-            {
-                btn.Icon.color = new Color(0.55f, 0.55f, 0.58f, 0.58f);
-                btn.Frame.color = new Color(0.78f, 0.75f, 0.75f, 0.88f);
-                btn.CooldownFill.fillAmount = 0f;
-                btn.Countdown.enabled = false;
-                SetGlow(btn, 0f, btn.BaseAccent);
-                cachedTenths = -1;
-                return;
-            }
-
-            btn.Frame.color = Color.white;
-            bool cooling = !active && cdRemaining > 0.01f;
-            if (active && activeTotal > 0f)
-            {
-                btn.Icon.color = Color.white;
-                btn.CooldownFill.fillAmount = Mathf.Clamp01(activeRemaining / activeTotal);
-                btn.Countdown.enabled = true;
-                int tenths = Mathf.Max(1, Mathf.CeilToInt(activeRemaining * 10f));
-                if (tenths != cachedTenths)
-                {
-                    cachedTenths = tenths;
-                    btn.Countdown.SetText("{0}.{1}", (float)(tenths / 10), (float)(tenths % 10));
-                }
-                SetGlow(btn, 0.90f, btn.BaseAccent);
-            }
-            else if (cooling)
-            {
-                btn.Icon.color = new Color(0.55f, 0.55f, 0.55f, 0.70f);
-                btn.CooldownFill.fillAmount = Mathf.Clamp01(cdRemaining / Mathf.Max(0.01f, cdTotal));
-                btn.Countdown.enabled = true;
-                int tenths = Mathf.Max(1, Mathf.CeilToInt(cdRemaining * 10f));
-                if (tenths != cachedTenths)
-                {
-                    cachedTenths = tenths;
-                    btn.Countdown.SetText("{0}.{1}", (float)(tenths / 10), (float)(tenths % 10));
-                }
-                SetGlow(btn, 0f, btn.BaseAccent);
-            }
-            else
-            {
-                btn.Icon.color = Color.white;
-                btn.CooldownFill.fillAmount = 0f;
-                btn.Countdown.enabled = false;
-                cachedTenths = -1;
-                SetGlow(btn, active ? 0.95f : Mathf.Lerp(0.18f, 0.52f, breath), btn.BaseAccent);
-            }
         }
     }
 }

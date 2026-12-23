@@ -176,8 +176,11 @@ namespace Source.Player
         private void ApplyLookDelta(Vector2 lookDelta)
         {
             _yaw += lookDelta.x;
-            _pitch -= lookDelta.y;
-            _pitch = Mathf.Clamp(_pitch, _minPitch, _maxPitch);
+            if (!IsAiming)
+            {
+                _pitch -= lookDelta.y;
+                _pitch = Mathf.Clamp(_pitch, _minPitch, _maxPitch);
+            }
         }
 
         private void UpdatePosition()
