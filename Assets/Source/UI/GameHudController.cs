@@ -63,6 +63,35 @@ namespace Source.UI
                 Color.white,
                 new Color(1.0f, 0.55f, 0.50f, 1f));
             InitializeHud();
+            WireTopRightAbilityClicks();
+        }
+
+        private void WireTopRightAbilityClicks()
+        {
+            void Hook(AbilitySlotUI slot, UnityEngine.Events.UnityAction action)
+            {
+                if (slot == null) return;
+                if (!slot.TryGetComponent<Button>(out var btn))
+                    btn = slot.gameObject.AddComponent<Button>();
+                btn.transition = Selectable.Transition.None;
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(action);
+                // Ensure the slot root graphic receives taps even if child icons have raycastTarget off
+                if (!slot.TryGetComponent<Image>(out var hit))
+                {
+                    hit = slot.gameObject.AddComponent<Image>();
+                    hit.color = new Color(1f, 1f, 1f, 0f);
+                }
+                hit.raycastTarget = true;
+                btn.targetGraphic = hit;
+            }
+            Hook(_guard, () => _playerCombatComponent?.TryGuard());
+            Hook(_astra, () => _playerCombatComponent?.TryTriggerDivineAstra());
+            Hook(_surya, () =>
+            {
+                if (_playerCombatComponent != null && _playerCombatComponent.HasSpecialArrowUnlocked)
+                    _playerCombatComponent.TryFireSpecialArrow();
+            });
         }
 
         private void Start()
