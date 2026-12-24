@@ -104,6 +104,7 @@ namespace Source.UI
 
         private void OnEnable()
         {
+            if (CampaignPurchase.Instance) CampaignPurchase.Instance.Changed += RefreshAccess;
             CampaignProgressionManager.OnChapterStarted += OnChapterStarted;
             ResolveReferences();
             BuildChapterList();
@@ -111,7 +112,18 @@ namespace Source.UI
 
         private void OnDisable()
         {
+            if (CampaignPurchase.Instance) CampaignPurchase.Instance.Changed -= RefreshAccess;
             CampaignProgressionManager.OnChapterStarted -= OnChapterStarted;
+        }
+
+        private void RefreshAccess()
+        {
+            if (_selectedChapter) SelectChapter(_selectedChapter);
+            for (int i = 0; i < _createdChapterButtons.Count; i++)
+            {
+                var chapter = _buttonChapters[i];
+                ConfigureChapterButton(_createdChapterButtons[i], chapter, GetAccessState(FindChapterIndex(chapter)));
+            }
         }
 
         private void ResolveReferences()
@@ -216,7 +228,9 @@ namespace Source.UI
             TMP_Text chapterLabel = chapterButton.GetComponentInChildren<TMP_Text>(true);
             if (chapterLabel != null)
             {
-                string statusMark = accessState == ChapterAccessState.Completed ? "✓  " : string.Empty;
+                string statusMark = CampaignPurchase.RequiresPurchase(FindChapterIndex(chapter))
+                    ? "<color=#FFC767>PREMIUM</color>  "
+                    : accessState == ChapterAccessState.Completed ? "✓  " : string.Empty;
                 chapterLabel.text = statusMark + chapter.ChapterNumber.ToString("00") + "  ·  " + chapter.Title;
                 chapterLabel.color = isLocked
                     ? new Color(0.55f, 0.55f, 0.52f, 1f)
@@ -242,6 +256,7 @@ namespace Source.UI
 
         public ChapterAccessState GetAccessState(int chapterIndex)
         {
+            if (CampaignPurchase.RequiresPurchase(chapterIndex)) return ChapterAccessState.Locked;
             if (chapterIndex < 0) return ChapterAccessState.Locked;
 
             ChapterDefinition[] chapters = _campaignDefinition != null ? _campaignDefinition.Chapters : null;
@@ -298,7 +313,8 @@ namespace Source.UI
             }
 
             if (_chapterSynopsisText != null) _chapterSynopsisText.text = chapter.Synopsis;
-            if (_chapterStatusText != null) _chapterStatusText.text = GetStatusLabel(accessState);
+            bool premium = CampaignPurchase.RequiresPurchase(chapterIndex);
+            if (_chapterStatusText != null) _chapterStatusText.text = premium ? "PREMIUM  ·  FULL GAME" : GetStatusLabel(accessState);
             if (_chapterPreviewImage != null)
             {
                 _chapterPreviewImage.sprite = chapter.ChapterImage ? chapter.ChapterImage : _defaultPreview;
@@ -317,7 +333,9 @@ namespace Source.UI
             if (_continueButton != null)
             {
                 bool hasPlayableQuest = chapter.MainQuests != null && chapter.MainQuests.Length > 0;
-                _continueButton.interactable = !isLocked && hasPlayableQuest;
+                _continueButton.interactable = premium || (!isLocked && hasPlayableQuest);
+                var label = _continueButton.GetComponentInChildren<TMP_Text>(true);
+                if (label) label.text = premium ? "UNLOCK FULL GAME" : "CONTINUE JOURNEY";
             }
 
             UpdateSelectionHighlights(chapter);
@@ -367,6 +385,15 @@ namespace Source.UI
             if (_selectedChapter == null) return;
 
             int chapterIndex = FindChapterIndex(_selectedChapter);
+            if (CampaignPurchase.RequiresPurchase(chapterIndex))
+            {
+                PremiumDialog.Show(_continueButton, _chapterTitleText, () =>
+                {
+                    if (this && GetAccessState(chapterIndex) != ChapterAccessState.Locked)
+                        ContinueSelectedChapter();
+                });
+                return;
+            }
             if (chapterIndex < 0 || GetAccessState(chapterIndex) == ChapterAccessState.Locked) return;
 
             if (_selectedChapter.MainQuests == null || _selectedChapter.MainQuests.Length == 0) return;
@@ -507,7 +534,7 @@ namespace Source.UI
             noBtn.onClick.AddListener(HideQuitConfirmationPopup);
         }
 
-        private static TMP_Text CreatePopupText(
+        internal static TMP_Text CreatePopupText(
             string name, Transform parent, TMP_Text fontSource, string text, Color color, float maxSize, FontStyles style)
         {
             GameObject go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -525,7 +552,7 @@ namespace Source.UI
             return tmp;
         }
 
-        private static Button CreatePopupButton(
+        internal static Button CreatePopupButton(
             string name, Transform parent, TMP_Text fontSource, string label,
             Vector2 anchorMin, Vector2 anchorMax, Color bgColor, bool isPrimary)
         {

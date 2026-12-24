@@ -169,7 +169,9 @@ namespace Source.UI
                 TMP_Text continueLabel = _continueNextChapterButton.GetComponentInChildren<TMP_Text>(true);
                 if (continueLabel != null)
                 {
-                    continueLabel.text = nextChapter != null
+                    continueLabel.text = nextChapter && CampaignPurchase.RequiresPurchase(nextChapter.ChapterNumber - 1)
+                        ? "UNLOCK FULL GAME"
+                        : nextChapter != null
                         ? "CONTINUE TO CHAPTER " + nextChapter.ChapterNumber.ToString("00")
                         : "CAMPAIGN COMPLETE";
                 }
@@ -195,6 +197,13 @@ namespace Source.UI
         {
             if (_campaignProgressionComponent != null)
             {
+                var next = _campaignProgressionComponent.NextChapter;
+                if (next && CampaignPurchase.RequiresPurchase(next.ChapterNumber - 1))
+                {
+                    PremiumDialog.Show(_continueNextChapterButton, _chapterBannerTitle,
+                        _campaignProgressionComponent.ContinueAfterChapterComplete);
+                    return;
+                }
                 _campaignProgressionComponent.ContinueAfterChapterComplete();
                 return;
             }

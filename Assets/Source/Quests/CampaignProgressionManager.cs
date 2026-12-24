@@ -76,6 +76,7 @@ namespace Source.Quests
 
         public static void RequestChapterStart(CampaignDefinition campaignDefinition, int chapterIndex)
         {
+            if (CampaignPurchase.RequiresPurchase(chapterIndex)) return;
             _pendingCampaignDefinition = campaignDefinition;
             _pendingChapterIndex = chapterIndex;
         }
@@ -110,6 +111,7 @@ namespace Source.Quests
 
         public void StartChapter(int chapterIndex)
         {
+            if (CampaignPurchase.RequiresPurchase(chapterIndex)) return;
             if (_campaignDefinition == null) return;
             if (_questManagerComponent == null) return;
 
@@ -191,6 +193,7 @@ namespace Source.Quests
         public void ContinueAfterChapterComplete()
         {
             if (!IsWaitingForChapterContinue) return;
+            if (NextChapter != null && CampaignPurchase.RequiresPurchase(FindChapterIndex(NextChapter))) return;
 
             IsWaitingForChapterContinue = false;
             if (NextChapter == null)
@@ -273,6 +276,7 @@ namespace Source.Quests
 
             while (nextChapterIndex < chapters.Length)
             {
+                if (CampaignPurchase.RequiresPurchase(nextChapterIndex)) return;
                 ChapterDefinition chapter = chapters[nextChapterIndex];
                 if (chapter == null)
                 {

@@ -2,6 +2,9 @@
     "name": "Source.Quests",
     "rootNamespace": "Source.Quests",
     "references": [
+        "Unity.Purchasing",
+        "Unity.Purchasing.Security",
+        "Unity.Purchasing.SecurityCore",
         "Source.Interaction",
         "Source.Combat"
     ],
