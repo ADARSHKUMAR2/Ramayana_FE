@@ -26,6 +26,8 @@ namespace Source.Quests
         public string Message { get; private set; }
         public string Price { get; private set; }
         public bool CanBuy => !Owned && !Busy && ready && !deferred;
+        // Only a successful ownership check can identify a free player.
+        public bool CanShowChapterAds => ready && !Owned && !Busy && !deferred;
         StoreController store;
         bool connected, ready, deferred;
         string cachePath;

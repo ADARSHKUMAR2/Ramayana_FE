@@ -24,6 +24,8 @@ namespace Source.UI
         private CampaignProgressionManager _campaignProgressionComponent;
         private AyodhyaDepartureCutsceneController _departureCutsceneController;
         private bool _hasShown;
+        private bool _adPrepared, _adBreakPassed;
+        private CampaignPurchase _purchase;
 
         private void Awake()
         {
@@ -44,11 +46,56 @@ namespace Source.UI
         private void OnEnable()
         {
             CampaignProgressionManager.OnChapterCompleted += OnChapterCompleted;
+            _purchase = CampaignPurchase.Instance;
+            if (_purchase)
+            {
+                _purchase.Changed += RefreshAd;
+                RefreshAd();
+            }
         }
 
         private void OnDisable()
         {
             CampaignProgressionManager.OnChapterCompleted -= OnChapterCompleted;
+            if (_purchase) _purchase.Changed -= RefreshAd;
+            if (_adPrepared) AdCommand("discard");
+            _adPrepared = false;
+        }
+
+        private void RefreshAd()
+        {
+            bool eligible = !_adBreakPassed && _purchase && _purchase.CanShowChapterAds;
+            if (eligible == _adPrepared) return;
+            _adPrepared = eligible;
+            AdCommand(eligible ? "prepare" : "discard");
+        }
+
+        private bool TakeAdBreak(int chapter)
+        {
+            if (_adBreakPassed) return false;
+            _adBreakPassed = true;
+            bool show = chapter > 0 && chapter <= CampaignPurchase.FreeChapters &&
+                        _adPrepared && _purchase && _purchase.CanShowChapterAds;
+            if (_adPrepared && !show) AdCommand("discard");
+            _adPrepared = false;
+            return show;
+        }
+
+        private static void AdCommand(string command)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                using var ads = new AndroidJavaClass("com.adarsh.ayodhya.ads.ChapterAds");
+                ads.CallStatic(command, activity);
+            }
+            catch (AndroidJavaException error)
+            {
+                Debug.LogWarning("Skipping chapter ad: " + error.Message);
+            }
+#endif
         }
 
         private void ResolveReferences()
@@ -191,6 +238,9 @@ namespace Source.UI
 
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            // Progress has been saved and the closing cinematic has finished.
+            // The completion UI works independently of every ad callback.
+            if (TakeAdBreak(completedChapter.ChapterNumber)) AdCommand("show");
         }
 
         private void OnContinuePressed()
