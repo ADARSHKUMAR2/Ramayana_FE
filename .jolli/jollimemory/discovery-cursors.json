@@ -452,10 +452,10 @@
 		},
 		"/Users/adarsh/.codex/sessions/2026/12/24/rollout-2026-12-24T10-44-55-01a2a679-4739-7470-bc15-0cc28169dc7c.jsonl": {
 			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/24/rollout-2026-12-24T10-44-55-01a2a679-4739-7470-bc15-0cc28169dc7c.jsonl",
-			"lineNumber": 3,
-			"updatedAt": "2026-12-24T08:10:10.485Z",
+			"lineNumber": 130,
+			"updatedAt": "2026-12-24T12:15:06.537Z",
 			"extractors": {
-				"skills": 3
+				"skills": 130
 			}
 		}
 	}
