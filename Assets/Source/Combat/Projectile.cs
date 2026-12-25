@@ -37,6 +37,7 @@ namespace Source.Combat
         private bool _isInitialized;
         private bool _hasImpacted;
         private bool _isEnemyBolt;
+        private bool _precisionShot;
         private bool _isEmpoweredAstra;
         private bool _isSpecialSuryaArrow;
         private EffekseerHandle _trailHandle;
@@ -133,6 +134,8 @@ namespace Source.Combat
             LaunchPosition = transform.position;
             _ownerTransform = ownerTransform;
             _isEnemyBolt = isEnemyBolt;
+            _precisionShot = !isEnemyBolt && ownerTransform &&
+                ownerTransform.TryGetComponent<PlayerCombat>(out var shooter) && shooter.IsAiming;
             _isEmpoweredAstra = isEmpoweredAstra;
             _isSpecialSuryaArrow = isSpecialSuryaArrow;
 
@@ -191,14 +194,17 @@ namespace Source.Combat
         private void OnTriggerEnter(Collider other)
         {
             if (!_isInitialized || _hasImpacted) return;
-            if (!IsValidImpactCollider(other)) return;
+            // The long arrow trigger can overlap before the flight path reaches the surface.
+            if (_precisionShot || !IsValidImpactCollider(other)) return;
 
             HandleImpact(other, transform.position);
         }
 
         private bool TrySweepHit(Vector3 origin, Vector3 direction, float maxDistance, out Collider hitCollider, out Vector3 hitPoint)
         {
-            RaycastHit[] hits = Physics.SphereCastAll(origin, 0.04f, direction, maxDistance, ~0, QueryTriggerInteraction.Collide);
+            RaycastHit[] hits = _precisionShot
+                ? Physics.RaycastAll(origin, direction, maxDistance, ~0, QueryTriggerInteraction.Collide)
+                : Physics.SphereCastAll(origin, 0.04f, direction, maxDistance, ~0, QueryTriggerInteraction.Collide);
             float bestDist = float.MaxValue;
             hitCollider = null;
             hitPoint = origin;
@@ -221,12 +227,9 @@ namespace Source.Combat
 
         private bool IsValidImpactCollider(Collider other)
         {
-            if (other == null || IsOwnedByProjectile(other.transform)) return false;
+            if (!CanHit(other, _ownerTransform)) return false;
 
-            IDamageable damageable = other.GetComponentInParent<IDamageable>();
-            if (other.isTrigger && damageable == null) return false;
-
-            if (_isEnemyBolt && damageable != null)
+            if (_isEnemyBolt && other.GetComponentInParent<IDamageable>() is IDamageable damageable)
             {
                 // Enemy projectiles only strike non-enemy (player) damageables so allies don't friendly-fire.
                 Component dmgComp = damageable as Component;
@@ -317,7 +320,7 @@ namespace Source.Combat
             {
                 Health h = all[i];
                 if (h == null || h == (primaryTarget as Health) || h.CompareTag("Player")) continue;
-                if (IsOwnedByProjectile(h.transform) || h.IsDefeated || h.IsInvulnerable) continue;
+                if ((_ownerTransform && h.transform.IsChildOf(_ownerTransform)) || h.IsDefeated || h.IsInvulnerable) continue;
                 if (Vector3.Distance(h.transform.position + Vector3.up * 1.0f, impactPosition) <= radius)
                 {
                     h.TakeDamage(splashDamage);
@@ -381,10 +384,10 @@ namespace Source.Combat
             }
         }
 
-        private bool IsOwnedByProjectile(Transform targetTransform)
+        internal static bool CanHit(Collider other, Transform owner)
         {
-            return _ownerTransform != null &&
-                   (targetTransform == _ownerTransform || targetTransform.IsChildOf(_ownerTransform));
+            if (!other || (owner && other.transform.IsChildOf(owner))) return false;
+            return !other.isTrigger || other.GetComponentInParent<IDamageable>() != null;
         }
 
         private void ReturnToPool()

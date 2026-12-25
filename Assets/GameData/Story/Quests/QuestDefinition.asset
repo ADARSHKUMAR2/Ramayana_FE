@@ -26,7 +26,11 @@ MonoBehaviour:
   - _objectiveId: 11
     _description: Hit 3 bullseye targets at the Royal Archery Range
     _completionType: 1
+  - _objectiveId: 100
+    _description: Repel the raid at the range. Use Vayu against groups.
+    _completionType: 1
   - _objectiveId: 12
     _description: Speak with Sage Vishvamitra in the courtyard
     _completionType: 4
   _prerequisiteQuests: []
+  _raiderPrefab: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}

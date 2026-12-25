@@ -69,6 +69,12 @@ namespace Source.Combat
             Defeat();
         }
 
+        public void InitializeSpawnHealth(float maximum)
+        {
+            _maximumHealth = Mathf.Max(1, maximum);
+            RestoreFullHealth();
+        }
+
         public void RestoreFullHealth()
         {
             IsDefeated = false;

@@ -9,7 +9,7 @@ namespace Source.Enemies
 {
     [RequireComponent(typeof(CharacterController))]
     [RequireComponent(typeof(Health))]
-    public class RakshasaCombatAI : MonoBehaviour
+    public partial class RakshasaCombatAI : MonoBehaviour, IStormTarget
     {
         public static event UnityAction<RakshasaCombatAI, Transform> OnRakshasaChargeStarted;
         public static event UnityAction<RakshasaCombatAI, Transform> OnRakshasaBoltFired;
@@ -87,7 +87,7 @@ namespace Source.Enemies
             bool combatUnlocked = IsCombatUnlocked();
             if (_health != null)
             {
-                _health.IsInvulnerable = !combatUnlocked;
+                _health.IsInvulnerable = !combatUnlocked || _hidden;
             }
 
             if (!combatUnlocked)
@@ -143,8 +143,8 @@ namespace Source.Enemies
             if (!_isAggroed && dist <= _aggroRadius)
             {
                 _isAggroed = true;
-                _nextRangedBoltTime = Time.time + 1.4f;
-                if (dist > _attackRange)
+                _nextRangedBoltTime = _role == RaiderRole.None ? Time.time + 1.4f : float.PositiveInfinity;
+                if (dist > _attackRange && (_role == RaiderRole.None || _introduceWave))
                 {
                     OnRakshasaChargeStarted?.Invoke(this, _playerTransform);
                 }
@@ -167,6 +167,8 @@ namespace Source.Enemies
                     ? targetRot
                     : Quaternion.Slerp(transform.rotation, targetRot, _turnSpeed * Time.deltaTime);
             }
+
+            if (_role != RaiderRole.None && UseRaiderPower(dist)) return;
 
             if (_isLeapSlamming || _isCastingBolt)
             {
@@ -319,6 +321,8 @@ namespace Source.Enemies
             SpawnDemonFireBolt(spawnPos, dir, targetPos);
         }
 
+        private static Material _boltCore, _boltTrail;
+
         private void SpawnDemonFireBolt(Vector3 spawnPos, Vector3 dir, Vector3 targetPos)
         {
             DivineCombatVfxRuntime.Instance.SpawnLightningBeamStrike(
@@ -339,14 +343,17 @@ namespace Source.Enemies
             Collider col = bolt.GetComponent<Collider>();
             if (col != null) Destroy(col);
 
+            // Give the bolt an independent lifetime if its caster is removed on replay.
+            Destroy(bolt, 1.5f);
             Renderer rend = bolt.GetComponent<Renderer>();
             if (rend != null)
             {
-                Shader sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
-                Material mat = new Material(sh);
-                mat.color = new Color(1.0f, 0.32f, 0.08f, 1f);
-                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", new Color(1.0f, 0.36f, 0.08f, 1f));
-                rend.sharedMaterial = mat;
+                if (!_boltCore)
+                {
+                    var shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
+                    _boltCore = new Material(shader) { color = new Color(1f, .68f, .21f) };
+                }
+                rend.sharedMaterial = _boltCore;
                 rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
 
@@ -356,15 +363,18 @@ namespace Source.Enemies
             tr.endWidth = 0.04f;
             tr.startColor = new Color(1.0f, 0.78f, 0.24f, 1f);
             tr.endColor = new Color(0.95f, 0.14f, 0.02f, 0f);
-            Shader trailShader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
-            Material trailMat = new Material(trailShader);
-            trailMat.SetOverrideTag("RenderType", "Transparent");
-            trailMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            if (trailMat.HasProperty("_Surface")) trailMat.SetFloat("_Surface", 1f);
-            if (trailMat.HasProperty("_Blend")) trailMat.SetFloat("_Blend", 2f);
-            if (trailMat.HasProperty("_ZWrite")) trailMat.SetFloat("_ZWrite", 0f);
-            trailMat.renderQueue = 3150;
-            tr.sharedMaterial = trailMat;
+            if (!_boltTrail)
+            {
+                Shader trailShader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
+                _boltTrail = new Material(trailShader);
+                _boltTrail.SetOverrideTag("RenderType", "Transparent");
+                _boltTrail.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                if (_boltTrail.HasProperty("_Surface")) _boltTrail.SetFloat("_Surface", 1f);
+                if (_boltTrail.HasProperty("_Blend")) _boltTrail.SetFloat("_Blend", 2f);
+                if (_boltTrail.HasProperty("_ZWrite")) _boltTrail.SetFloat("_ZWrite", 0f);
+                _boltTrail.renderQueue = 3150;
+            }
+            tr.sharedMaterial = _boltTrail;
 
             Light boltLight = bolt.AddComponent<Light>();
             boltLight.type = LightType.Point;
@@ -374,7 +384,8 @@ namespace Source.Enemies
             boltLight.shadows = LightShadows.None;
 
             StartCoroutine(MoveDemonBoltRoutine(bolt, dir, speed: 18f, maxLife: 1.4f));
-            OnRakshasaBoltFired?.Invoke(this, bolt.transform);
+            // Keep the camera on the player while a wave is firing from several directions.
+            if (_role == RaiderRole.None) OnRakshasaBoltFired?.Invoke(this, bolt.transform);
         }
 
         private IEnumerator MoveDemonBoltRoutine(GameObject bolt, Vector3 dir, float speed, float maxLife)
@@ -469,6 +480,11 @@ namespace Source.Enemies
         {
             if (defeatedHealth != _health || _isDefeated) return;
             _isDefeated = true;
+            if (_role != RaiderRole.None)
+            {
+                Reveal();
+                Destroy(gameObject, 3f);
+            }
             _pendingStrike = false;
             _isLeapSlamming = false;
             _isCastingBolt = false;

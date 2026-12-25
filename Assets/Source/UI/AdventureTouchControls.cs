@@ -306,9 +306,11 @@ namespace Source.UI
             if (_padRingImg) _padRingImg.color = Color.white;
         }
 
+        private bool SprintActive => !_aimToggle && (_sprintToggle || _autoSprinting);
+
         private void UpdateSprintState()
         {
-            MobileInputController.RaiseSprintStateChanged(_sprintToggle || _autoSprinting);
+            MobileInputController.RaiseSprintStateChanged(SprintActive);
         }
 
         private void ResetInputs()
@@ -411,7 +413,7 @@ namespace Source.UI
                     else if (Hit(_sprint, p))
                     {
                         PulseBtn(_sprint);
-                        _sprintToggle = !_sprintToggle;
+                        if (!_aimToggle) _sprintToggle = !_sprintToggle;
                         UpdateSprintState();
                     }
                     else if (Hit(_aim, p))
@@ -419,10 +421,10 @@ namespace Source.UI
                         PulseBtn(_aim);
                         _aimId = id;
                         _aimToggle = !_aimToggle;
-                        if (_aimToggle && _moveId != 0) ResetStick();
+                        UpdateSprintState();
                         MobileInputController.RaiseAimStateChanged(_aimToggle);
                     }
-                    else if (!_aimToggle && p.y < _safe.yMin + _safe.height * 0.72f && p.x < _width * 0.48f && _moveId == 0)
+                    else if (p.y < _safe.yMin + _safe.height * 0.72f && p.x < _width * 0.48f && _moveId == 0)
                     {
                         _moveId = id;
                         _origin = p;
@@ -458,7 +460,7 @@ namespace Source.UI
                         UpdateSprintState();
                     }
                     if (_padRingImg)
-                        _padRingImg.color = (_sprintToggle || _autoSprinting)
+                        _padRingImg.color = SprintActive
                             ? new Color(1f, 0.88f, 0.46f, 1f)
                             : Color.white;
                 }
@@ -490,7 +492,7 @@ namespace Source.UI
             }
 
             // Sprint glow feedback
-            bool sprinting = _sprintToggle || _autoSprinting;
+            bool sprinting = SprintActive;
             SetGlow(_sprint, sprinting ? 0.82f : 0f, sprinting ? new Color(1f, 0.86f, 0.30f) : Color.white);
             if (_sprint != null) _sprint.Icon.color = sprinting ? new Color(1f, 0.90f, 0.36f) : Color.white;
 
@@ -498,7 +500,7 @@ namespace Source.UI
             bool aiming = _aimToggle || (_combat != null && _combat.IsAiming);
             SetGlow(_aim, aiming ? 0.85f : 0f, new Color(1f, 0.82f, 0.32f));
             if (_aim != null) _aim.Icon.color = aiming ? new Color(1f, 0.88f, 0.36f) : Color.white;
-            if (_padGroup) _padGroup.alpha = aiming ? 0.32f : (_moveId != 0 ? 1f : 0.78f);
+            if (_padGroup) _padGroup.alpha = _moveId != 0 ? 1f : 0.78f;
             if (_sprint != null)
             {
                 _sprint.Frame.color = aiming ? new Color(0.65f, 0.62f, 0.62f, 0.55f) : Color.white;

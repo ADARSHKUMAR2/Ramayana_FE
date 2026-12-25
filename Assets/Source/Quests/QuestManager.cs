@@ -65,6 +65,7 @@ namespace Source.Quests
         [SerializeField] private string _questTitle = "The Disturbance in the Forest";
         [SerializeField] private ObjectiveDefinition[] _objectives;
 
+        public GameObject RaiderPrefab => _questDefinition ? _questDefinition.RaiderPrefab : null;
         public string QuestTitle => _questDefinition != null ? _questDefinition.Title : _questTitle;
         public ObjectiveDefinition[] Objectives => _objectives;
         public bool IsCompleted { get; private set; }

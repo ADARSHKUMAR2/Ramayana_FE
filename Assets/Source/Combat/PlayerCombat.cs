@@ -7,7 +7,7 @@ using Source.Player;
 
 namespace Source.Combat
 {
-    public class PlayerCombat : MonoBehaviour, IPlayerAimingState
+    public partial class PlayerCombat : MonoBehaviour, IPlayerAimingState
     {
         public static event UnityAction<bool> OnAimStateChanged;
         public static event UnityAction OnArrowFired;
@@ -54,7 +54,7 @@ namespace Source.Combat
 
         public void TryGuard()
         {
-            if (!isActiveAndEnabled || Time.timeScale <= 0f || _isExecutingAstra ||
+            if (!isActiveAndEnabled || Time.timeScale <= 0f || DrawingSky || _isExecutingAstra ||
                 Time.time < _nextGuardTime || _playerHealth == null || _playerHealth.IsDefeated) return;
 
             if (_guardDisc == null)
@@ -109,6 +109,7 @@ namespace Source.Combat
 
         private void Awake()
         {
+            HasStormArts = gameObject.scene.name is "Chapter1_Ayodhya" or "Forest" or "Chapter3_Mithila" or "Chapter4_Exile" or "Chapter5_Forest" or "Chapter6_GoldenDeception";
             _playerController = GetComponent<PlayerController>();
             _playerHealth = GetComponent<Health>();
             _spectacle = GetComponent<RamaCombatSpectacle>() ?? gameObject.AddComponent<RamaCombatSpectacle>();
@@ -129,6 +130,7 @@ namespace Source.Combat
         private void Update()
         {
             if (_playerHealth != null && _playerHealth.IsDefeated) return;
+            CheckSkyInput();
             if (_guardDisc != null && _guardDisc.activeSelf && !IsGuarding) _guardDisc.SetActive(false);
             if (Keyboard.current?.gKey.wasPressedThisFrame == true ||
                 Gamepad.current?.leftShoulder.wasPressedThisFrame == true) TryGuard();
@@ -165,6 +167,7 @@ namespace Source.Combat
 
         private void OnDisable()
         {
+            CancelSkyDraw();
             _guardUntil = _nextGuardTime = 0f;
             if (_guardDisc != null) _guardDisc.SetActive(false);
             MobileInputController.OnAimStateChanged -= OnMobileAimStateChanged;
@@ -249,7 +252,7 @@ namespace Source.Combat
 
         public void FireArrow()
         {
-            if (_isExecutingAstra || IsGuarding || IsDrawingSpecialArrow) return;
+            if (DrawingSky || _isExecutingAstra || IsGuarding || IsDrawingSpecialArrow) return;
             if (_playerHealth != null && _playerHealth.IsDefeated) return;
             if (_arrowSpawnPoint == null) return;
             if (_projectilePool == null) return;
@@ -320,7 +323,7 @@ namespace Source.Combat
 
         public void TryFireSpecialArrow()
         {
-            if (!HasSpecialArrowUnlocked || IsGuarding || _isExecutingAstra || IsDrawingSpecialArrow) return;
+            if (DrawingSky || !HasSpecialArrowUnlocked || IsGuarding || _isExecutingAstra || IsDrawingSpecialArrow) return;
             if (Time.time < _nextSpecialArrowTime) return;
             if (_playerHealth != null && _playerHealth.IsDefeated) return;
             if (_arrowSpawnPoint == null || _projectilePool == null) return;
@@ -386,7 +389,7 @@ namespace Source.Combat
 
         public void TryTriggerDivineAstra()
         {
-            if (IsGuarding || _isExecutingAstra || IsDrawingSpecialArrow || Time.time < _nextAstraTime) return;
+            if (DrawingSky || IsGuarding || _isExecutingAstra || IsDrawingSpecialArrow || Time.time < _nextAstraTime) return;
             if (_playerHealth != null && _playerHealth.IsDefeated) return;
 
             StartCoroutine(ExecuteDivineAstraRoutine());
@@ -507,6 +510,29 @@ namespace Source.Combat
             return best;
         }
 
+        private RectTransform _aimReticle;
+        private Canvas _reticleCanvas;
+
+        public void SetAimReticle(RectTransform reticle)
+        {
+            _aimReticle = reticle;
+            _reticleCanvas = reticle ? reticle.GetComponentInParent<Canvas>(true)?.rootCanvas : null;
+        }
+
+        private Ray GetAimRay()
+        {
+            // The safe area can shift the HUD away from the camera viewport center.
+            if (_aimReticle && _aimReticle.gameObject.activeInHierarchy && _reticleCanvas)
+            {
+                Camera uiCamera = _reticleCanvas.renderMode == RenderMode.ScreenSpaceOverlay
+                    ? null : _reticleCanvas.worldCamera;
+                Vector3 center = _aimReticle.TransformPoint(_aimReticle.rect.center);
+                return _mainCameraComponent.ScreenPointToRay(RectTransformUtility.WorldToScreenPoint(uiCamera, center));
+            }
+
+            return _mainCameraComponent.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        }
+
         public Vector3 GetAimDirection()
         {
             if (_mainCameraComponent == null)
@@ -515,17 +541,17 @@ namespace Source.Combat
             }
 
             Vector3 spawnPos = _arrowSpawnPoint != null ? _arrowSpawnPoint.position : transform.position + Vector3.up * 1.42f;
-            Ray ray = _mainCameraComponent.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            Ray ray = GetAimRay();
 
-            RaycastHit[] hits = Physics.RaycastAll(ray, _maxAimDistance, _aimMask, QueryTriggerInteraction.Ignore);
+            RaycastHit[] hits = Physics.RaycastAll(ray, _maxAimDistance, _aimMask, QueryTriggerInteraction.Collide);
             float bestDist = float.MaxValue;
             Vector3 targetPoint = ray.GetPoint(_maxAimDistance);
 
             for (int i = 0; i < hits.Length; i++)
             {
                 RaycastHit hit = hits[i];
-                if (hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
-                if (Vector3.Dot(hit.point - spawnPos, ray.direction) < 1.25f) continue;
+                if (!Projectile.CanHit(hit.collider, transform)) continue;
+                if (Vector3.Dot(hit.point - spawnPos, ray.direction) <= 0f) continue;
 
                 if (hit.distance < bestDist)
                 {

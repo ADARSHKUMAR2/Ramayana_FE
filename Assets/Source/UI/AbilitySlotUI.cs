@@ -43,6 +43,27 @@ namespace Source.UI
             _tenths = -1;
         }
 
+        private StormGlyph _glyph;
+        internal void SetStormArt(bool wind)
+        {
+            _accent = wind ? new Color(.3f,1,.75f) : new Color(.79f,.57f,1);
+            name = wind ? "VAYU" : "VAJRA";
+            foreach (var label in GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (label.name == "Binding") label.text = wind ? "V" : "C";
+                if (label.name == "Name") label.text = name;
+            }
+            _icon.enabled = false;
+            _glyph = new GameObject(name, typeof(RectTransform)).AddComponent<StormGlyph>();
+            var rect = _glyph.rectTransform;
+            rect.SetParent(_icon.transform, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.sizeDelta = Vector2.zero;
+            _glyph.Wind = wind;
+            _glyph.raycastTarget = false;
+        }
+
         public void Activate() => SetState(State.Active);
 
         public void ShowUnavailable()
@@ -85,6 +106,7 @@ namespace Source.UI
             bool cooling = next == State.Cooling;
             Color tint = muted ? _muted : _accent;
             _icon.color = cooling || showDuration ? Color.Lerp(Color.black, tint, _cooldownBrightness) : tint;
+            if (_glyph) _glyph.color = _icon.color;
             _progress.color = _keyBorder.color = _ornament.color = _glow.color = tint;
             _progress.fillAmount = muted ? 0 : 1;
             _status.color = tint;

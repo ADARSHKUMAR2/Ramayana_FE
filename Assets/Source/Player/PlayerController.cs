@@ -15,6 +15,7 @@ namespace Source.Player
 
         [Header("Movement")]
         [SerializeField] private float _walkSpeed = 4.5f;
+        [SerializeField, Range(0.1f, 1f)] private float _aimWalkMultiplier = 0.35f;
         [SerializeField] private float _sprintSpeed = 7.5f;
         [SerializeField] private float _rotationSpeed = 12f;
 
@@ -27,9 +28,11 @@ namespace Source.Player
         [SerializeField] private Transform _cameraTransform;
 
         public bool IsGrounded { get; private set; }
-        public bool IsSprinting => !IsAimLocked && _isSprinting;
+        public bool IsSprinting => !IsAimLocked && (_mobileSprint || _sprintAction?.IsPressed() == true);
         public bool IsAimLocked => _aimingState != null && _aimingState.IsAiming;
-        public Vector2 MoveInput => IsAimLocked ? Vector2.zero : _rawMoveInput;
+        public Vector2 MoveInput => IsAimLocked
+            ? Vector2.ClampMagnitude(_rawMoveInput, 1f) * _aimWalkMultiplier
+            : _rawMoveInput;
 
         private CharacterController _characterControllerComponent;
         private IPlayerAimingState _aimingState;
@@ -37,7 +40,7 @@ namespace Source.Player
         private InputAction _jumpAction;
         private InputAction _sprintAction;
         private Vector2 _rawMoveInput;
-        private bool _isSprinting;
+        private bool _mobileSprint;
 
         private Vector3 _velocity;
         private bool _wasGrounded;
@@ -77,8 +80,6 @@ namespace Source.Player
 
             if (_sprintAction != null)
             {
-                _sprintAction.performed += OnSprintPerformed;
-                _sprintAction.canceled += OnSprintCanceled;
                 _sprintAction.Enable();
             }
         }
@@ -86,7 +87,7 @@ namespace Source.Player
         private void OnDisable()
         {
             _rawMoveInput = Vector2.zero;
-            _isSprinting = false;
+            _mobileSprint = false;
             MobileInputController.OnMoveInputChanged -= OnMobileMoveInputChanged;
             MobileInputController.OnJumpRequested -= OnMobileJumpRequested;
             MobileInputController.OnSprintStateChanged -= OnMobileSprintStateChanged;
@@ -106,8 +107,6 @@ namespace Source.Player
 
             if (_sprintAction != null)
             {
-                _sprintAction.performed -= OnSprintPerformed;
-                _sprintAction.canceled -= OnSprintCanceled;
                 _sprintAction.Disable();
             }
         }
@@ -147,16 +146,6 @@ namespace Source.Player
             RaisePlayerJumped();
         }
 
-        private void OnSprintPerformed(InputAction.CallbackContext context)
-        {
-            _isSprinting = true;
-        }
-
-        private void OnSprintCanceled(InputAction.CallbackContext context)
-        {
-            _isSprinting = false;
-        }
-
         private void OnMobileMoveInputChanged(Vector2 input)
         {
             _rawMoveInput = input;
@@ -172,7 +161,7 @@ namespace Source.Player
 
         private void OnMobileSprintStateChanged(bool isSprinting)
         {
-            _isSprinting = isSprinting;
+            _mobileSprint = isSprinting;
         }
 
         private void UpdateGroundedState()
@@ -196,7 +185,6 @@ namespace Source.Player
 
         private void MovePlayer()
         {
-            if (IsAimLocked) return;
             if (_rawMoveInput.sqrMagnitude < 0.01f) return;
 
             Vector3 forward = _cameraTransform != null ? _cameraTransform.forward : Vector3.forward;
@@ -208,11 +196,13 @@ namespace Source.Player
             right.Normalize();
 
             Vector3 moveDirection = (forward * _rawMoveInput.y + right * _rawMoveInput.x).normalized;
-            float targetSpeed = _isSprinting ? _sprintSpeed : _walkSpeed;
+            float targetSpeed = IsAimLocked
+                ? _walkSpeed * MoveInput.magnitude
+                : (IsSprinting ? _sprintSpeed : _walkSpeed);
 
             _characterControllerComponent.Move(moveDirection * (targetSpeed * Time.deltaTime));
 
-            if (moveDirection.sqrMagnitude > 0.001f)
+            if (!IsAimLocked && moveDirection.sqrMagnitude > 0.001f)
             {
                 Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);

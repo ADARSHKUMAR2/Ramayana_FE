@@ -263,6 +263,8 @@ namespace Source.UI
 
         public void OnPointerClick(PointerEventData eventData)
         {
+            // Button.onClick can close the panel earlier in this same event dispatch.
+            if (!this || !isActiveAndEnabled) return;
             if (!IsInteractable())
             {
                 TriggerLockedFeedback();
@@ -273,6 +275,7 @@ namespace Source.UI
 
         public void TriggerTapEffect(Vector2? screenPosition = null)
         {
+            if (!this || !isActiveAndEnabled) return;
             EnsureInitialized();
             _punchTimer = 0.28f;
             TriggerSheenSweep(0.36f, 0.78f);

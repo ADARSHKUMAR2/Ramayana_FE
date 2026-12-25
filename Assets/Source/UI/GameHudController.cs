@@ -63,7 +63,7 @@ namespace Source.UI
                 Color.white,
                 new Color(1.0f, 0.55f, 0.50f, 1f));
             InitializeHud();
-            WireTopRightAbilityClicks();
+
         }
 
         private void WireTopRightAbilityClicks()
@@ -85,6 +85,20 @@ namespace Source.UI
                 hit.raycastTarget = true;
                 btn.targetGraphic = hit;
             }
+            if (_astra && _playerCombatComponent && _playerCombatComponent.HasStormArts)
+            {
+                var row = (RectTransform)_astra.transform.parent;
+                _wind = Instantiate(_astra, row);
+                _chain = Instantiate(_astra, row);
+                _wind.SetStormArt(true);
+                _chain.SetStormArt(false);
+                var slots = new[] { _guard, _astra, _surya, _wind, _chain };
+                for (int index = 0; index < slots.Length; ++index)
+                    if (slots[index]) ((RectTransform)slots[index].transform).anchoredPosition = new Vector2((index - 2) * 172, 0);
+                if (row.TryGetComponent<AbilityRowLayout>(out var layout)) layout.ExpandForStormArts();
+                Hook(_wind, _playerCombatComponent.CastVayu);
+                Hook(_chain, _playerCombatComponent.CastVajra);
+            }
             Hook(_guard, () => _playerCombatComponent?.TryGuard());
             Hook(_astra, () => _playerCombatComponent?.TryTriggerDivineAstra());
             Hook(_surya, () =>
@@ -94,8 +108,13 @@ namespace Source.UI
             });
         }
 
+        private AbilitySlotUI _wind, _chain;
+        private Source.Enemies.VanguardEncounter _battle;
+        private string _lastHint;
+
         private void Start()
         {
+            WireTopRightAbilityClicks();
             var player = _playerCombatComponent ? _playerCombatComponent.GetComponent<Source.Player.PlayerController>()
                 : Object.FindAnyObjectByType<Source.Player.PlayerController>();
             if (player)
@@ -113,24 +132,35 @@ namespace Source.UI
 
         private void LateUpdate()
         {
+            if (!_battle && _questManagerComponent && _questManagerComponent.RaiderPrefab)
+                _battle = _questManagerComponent.GetComponent<Source.Enemies.VanguardEncounter>();
+            if (_battle && _objectiveText && _battle.Hint != _lastHint)
+            {
+                _lastHint = _battle.Hint;
+                _objectiveText.text = _lastHint ?? _questManagerComponent.GetCurrentObjectiveDescription();
+            }
             var combat = _playerCombatComponent;
             bool available = combat && combat.isActiveAndEnabled && (!_playerHealthComponent || !_playerHealthComponent.IsDefeated);
             if (!available)
             {
+                _wind?.ShowUnavailable();
+                _chain?.ShowUnavailable();
                 _guard?.ShowUnavailable();
                 _astra?.ShowUnavailable();
                 _surya?.ShowUnavailable();
                 return;
             }
 
+            _wind?.Display(combat.CanUseStormArts, combat.DrawingSky, combat.WindRemaining, combat.WindCooldown);
+            _chain?.Display(combat.CanUseStormArts, false, combat.ChainRemaining, combat.ChainCooldown);
             bool guarding = combat.IsGuarding;
             bool casting = combat.IsExecutingAstra;
             bool drawing = combat.IsDrawingSpecialArrow;
-            _guard?.Display(!casting, guarding, combat.GuardCooldownRemaining, combat.GuardRecovery,
+            _guard?.Display(!combat.DrawingSky && !casting, guarding, combat.GuardCooldownRemaining, combat.GuardRecovery,
                 combat.GuardRemaining, combat.GuardDuration);
-            _astra?.Display(!guarding && !drawing, casting, combat.AstraCooldownRemaining, combat.AstraCooldown);
+            _astra?.Display(!combat.DrawingSky && !guarding && !drawing, casting, combat.AstraCooldownRemaining, combat.AstraCooldown);
             if (combat.HasSpecialArrowUnlocked)
-                _surya?.Display(!guarding && !casting, drawing, combat.SpecialArrowCooldownRemaining, combat.SpecialArrowCooldown);
+                _surya?.Display(!combat.DrawingSky && !guarding && !casting, drawing, combat.SpecialArrowCooldownRemaining, combat.SpecialArrowCooldown);
             else
                 _surya?.ShowUnavailable();
         }
@@ -277,6 +307,8 @@ namespace Source.UI
             if (_campaignProgressionManagerComponent == null) _campaignProgressionManagerComponent = Object.FindAnyObjectByType<CampaignProgressionManager>();
             if (_interactionControllerComponent == null) _interactionControllerComponent = Object.FindAnyObjectByType<InteractionController>();
             if (_playerCombatComponent == null) _playerCombatComponent = Object.FindAnyObjectByType<PlayerCombat>();
+            if (_playerCombatComponent && _aimReticle)
+                _playerCombatComponent.SetAimReticle(_aimReticle.transform as RectTransform);
         }
 
         private void InitializeHud()

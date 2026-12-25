@@ -143,7 +143,9 @@ namespace Source.Combat
 
             if (CurrentAimState != RamaAimState.Relaxed)
             {
-                ApplyAimPitch();
+                if (_playerCombatComponent && _playerCombatComponent.DrawingSky && _spineAimTransform)
+                    _spineAimTransform.Rotate(transform.right, -72 * _playerCombatComponent.SkyLift, Space.World);
+                else ApplyAimPitch();
             }
 
             AlignNockedArrow();
@@ -161,6 +163,8 @@ namespace Source.Combat
             if (_isDefeated || _animatorComponent == null) return;
             _animatorComponent.SetBool(IsGroundedHash, true);
         }
+
+        internal void SetSkyAim(bool active) => OnAimStateChanged(active);
 
         private void OnAimStateChanged(bool isAiming)
         {

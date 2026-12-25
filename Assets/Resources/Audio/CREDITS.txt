@@ -1,0 +1,11 @@
+Background Music Attribution (Creative Commons Attribution 4.0 International — CC BY 4.0)
+
+Main Menu Theme (Assets/Resources/Audio/BGM_MainMenu.mp3):
+"Ascending the Vale" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+Gameplay Theme (Assets/Resources/Audio/BGM_Gameplay.mp3):
+"Nu Flute" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/

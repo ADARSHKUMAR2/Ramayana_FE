@@ -13,6 +13,13 @@ namespace Source.UI
         private void OnEnable() => Fit();
         private void OnRectTransformDimensionsChange() => Fit();
 
+        internal void ExpandForStormArts()
+        {
+            _scale = Mathf.Min(.87f, _scale);
+            ((RectTransform)transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 872);
+            Fit();
+        }
+
         private void Fit()
         {
             var row = (RectTransform)transform;

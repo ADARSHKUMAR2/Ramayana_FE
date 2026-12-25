@@ -29,7 +29,11 @@ MonoBehaviour:
   - _objectiveId: 21
     _description: Travel beyond the gates and defeat the border trail Rakshasas
     _completionType: 1
+  - _objectiveId: 103
+    _description: Defeat the pursuit before it reaches the Sarayu.
+    _completionType: 1
   - _objectiveId: 22
     _description: Reach the Sarayu River frontier crossing
     _completionType: 2
   _prerequisiteQuests: []
+  _raiderPrefab: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}

@@ -12,6 +12,9 @@ namespace Source.Quests
         [SerializeField] private QuestObjectiveDefinition[] _objectives;
         [SerializeField] private QuestDefinition[] _prerequisiteQuests;
 
+        [SerializeField] private GameObject _raiderPrefab;
+        public GameObject RaiderPrefab => _raiderPrefab;
+
         public string QuestId => _questId;
         public string Title => _title;
         public string Summary => _summary;

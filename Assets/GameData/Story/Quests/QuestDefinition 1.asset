@@ -23,6 +23,9 @@ MonoBehaviour:
   - _objectiveId: 3
     _description: Find signs of the forest disturbance
     _completionType: 0
+  - _objectiveId: 101
+    _description: Survive the ambush. Watch for violet teleport marks.
+    _completionType: 1
   - _objectiveId: 4
     _description: Activate the ancient forest mechanism
     _completionType: 3
@@ -33,3 +36,4 @@ MonoBehaviour:
     _description: Reach the ancient forest shrine
     _completionType: 2
   _prerequisiteQuests: []
+  _raiderPrefab: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}

@@ -90,7 +90,11 @@ namespace Source.Interaction
         ReuniteInAshoka,
         GuidePushpakHome,
         LightAyodhyaLamps,
-        AcceptTheCrown
+        AcceptTheCrown,
+        DefendAyodhyaRange = 100,
+        SurviveForestAmbush = 101,
+        WinMithilaTrial = 102,
+        BreakExilePursuit = 103,
     }
 
     public enum InteractionType

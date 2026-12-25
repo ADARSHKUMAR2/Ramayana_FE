@@ -23,6 +23,9 @@ MonoBehaviour:
   - _objectiveId: 15
     _description: Speak with King Janaka and Sage Vishvamitra
     _completionType: 0
+  - _objectiveId: 102
+    _description: Win the trial of illusions. Escape the jade shockwave.
+    _completionType: 1
   - _objectiveId: 16
     _description: Lift and string the Sacred Shiva Bow (Pinaka)
     _completionType: 3
@@ -30,3 +33,4 @@ MonoBehaviour:
     _description: Approach Goddess Sita at the Swayamvara Mandap
     _completionType: 0
   _prerequisiteQuests: []
+  _raiderPrefab: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}
