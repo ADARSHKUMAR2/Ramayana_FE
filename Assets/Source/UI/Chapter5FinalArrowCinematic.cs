@@ -53,7 +53,7 @@ namespace Source.UI
                 if (!tracker.IsFinalEnemy(target)) continue;
                 _playing = true;
                 _arrow = arrow;
-                _previousScale = Time.timeScale;
+                _previousScale = CombatHitVfxController.StableScale;
                 _combat = player;
                 _combatWasEnabled = player.enabled;
                 _cameraController = Camera.main.GetComponent<CameraController>();

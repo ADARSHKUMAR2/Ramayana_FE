@@ -541,6 +541,7 @@ namespace Source.UI
                             if(evade>0 && active==1)
                             {
                                 open=2; hp-=2; hit=.18f;
+                                CombatHitVfxController.Instance.ConfirmStrike(StrikeKind.Counter,hp<=0,foe.position,true);
                                 Vector3 clashPos=(Hero.position+foe.position)*.5f+Up(1.35f);
                                 DivineCombatVfxRuntime.Instance.SpawnParryClash(clashPos,new Color(1f,.90f,.34f,1f),1.25f);
                                 CombatHitVfxController.Instance.SpawnClashBannerFeedback(clashPos,"PARRY!",new Color(1f,.90f,.32f,1f));
@@ -549,6 +550,7 @@ namespace Source.UI
                             }
                             else if(evade<=0)
                             {
+                                CombatHitVfxController.Instance.BreakChain();
                                 health-=Mathf.RoundToInt((giant?32:storm?24:16)*PunyaSkills.Incoming);
                                 if(defending) line=Mathf.Max(0,line-15);
                                 player.SetTrigger("Hit");
@@ -652,6 +654,7 @@ namespace Source.UI
                         {
                             if(active==1 && open>0) damage+=2;
                             hp-=damage;
+                            CombatHitVfxController.Instance.ConfirmStrike(special?StrikeKind.Divine:StrikeKind.Melee,hp<=0,foe.position,true);
                             hit=.18f;
                             Impact(foe.position,special?.38f:.24f);
                             Vector3 hitPos=foe.position+Up(giant?3.6f:1.35f);
@@ -672,6 +675,7 @@ namespace Source.UI
                     if(flight<=0)
                     {
                         hp-=damage;
+                        CombatHitVfxController.Instance.ConfirmStrike(damage>=5?StrikeKind.Divine:StrikeKind.Arrow,hp<=0,end,true);
                         hit=.18f;
                         Impact(foe.position,damage>=5?.40f:.24f);
                         if(damage>=5)

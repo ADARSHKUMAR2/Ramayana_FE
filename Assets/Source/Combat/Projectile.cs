@@ -285,7 +285,10 @@ namespace Source.Combat
 
         private void ResolveImpact(IDamageable damageable, Vector3 impactPosition, bool cinematic)
         {
-            damageable?.TakeDamage(_damage);
+            if (!_isEnemyBolt && _ownerTransform && _ownerTransform.TryGetComponent<PlayerCombat>(out _) && damageable is Health victim)
+                victim.TakeStrike(_damage, cinematic ? StrikeKind.Scripted : _isSpecialSuryaArrow ? StrikeKind.Solar :
+                    _isEmpoweredAstra ? StrikeKind.Empowered : StrikeKind.Arrow);
+            else damageable?.TakeDamage(_damage);
 
             if (_isSpecialSuryaArrow && !cinematic)
             {
@@ -332,7 +335,7 @@ namespace Source.Combat
                 if ((_ownerTransform && h.transform.IsChildOf(_ownerTransform)) || h.IsDefeated || h.IsInvulnerable) continue;
                 if (Vector3.Distance(h.transform.position + Vector3.up * 1.0f, impactPosition) <= radius)
                 {
-                    h.TakeDamage(splashDamage);
+                    h.TakeStrike(splashDamage, StrikeKind.Solar);
                 }
             }
         }

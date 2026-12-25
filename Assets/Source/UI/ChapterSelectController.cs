@@ -55,19 +55,12 @@ namespace Source.UI
         private bool _isLoadingScene;
         private static readonly string[] Numerals = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV" };
 
+        internal CampaignDefinition Campaign => _campaignDefinition;
+
         private void Awake()
         {
             ResolveReferences();
             ConfigureNavigationButtons();
-            if (_campaignDefinition && _campaignTitleText)
-            {
-                var button = CreatePopupButton("Punya", _campaignTitleText.transform.parent, _campaignTitleText,
-                    "UPGRADES", new Vector2(.647f,.893f),new Vector2(.89f,.99f),Color.white,false);
-                var label = button.GetComponentInChildren<TMP_Text>();
-                void RefreshPunya() => label.text = $"UPGRADES   /   {Mathf.Max(0, ChapterProgressSave.EarnedPunya(_campaignDefinition) - Source.Combat.PunyaSkills.Spent)} PUNYA";
-                RefreshPunya();
-                button.onClick.AddListener(() => JourneyRewards.FromMenu(_campaignDefinition, _chapterTitleText, button, RefreshPunya));
-            }
             if (_chapterTitleText && _chapterTitleText.transform.parent.name == "ChapterDetailsPanel")
                 RoyalFrame.Mount(_chapterTitleText.transform.parent.gameObject);
             RoyalFrame.Type(_chapterNumberText, RoyalFrame.Gold, 28);

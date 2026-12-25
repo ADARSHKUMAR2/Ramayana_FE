@@ -79,6 +79,7 @@ namespace Source.UI
                         if (!smash || range > 4) continue;
                         left--;
                         Burst(hp[i] == 1 ? "CombatDefeatBurst" : "CombatHitSpark", guard.position + Up(1), 1.1f, Solar);
+                        CombatHitVfxController.Instance.ConfirmStrike(StrikeKind.Melee,hp[i]==1,guard.position,true);
                         if (--hp[i] == 0)
                         {
                             soldiers[i].SetFloat("MoveSpeed",0);
@@ -236,6 +237,7 @@ namespace Source.UI
                             particles.Impact(arrow.position, LankaDuelParticles.Gold);
                             arrow.gameObject.SetActive(false);
                             boss = Mathf.Max(floor, boss-3);
+                            CombatHitVfxController.Instance.ConfirmStrike(StrikeKind.Arrow,false,ravana.position,true);
                             sound.PlayOneShot(bell,.16f);
                         }
                     }
@@ -293,6 +295,7 @@ namespace Source.UI
                                 CombatHitVfxController.Instance.SpawnClashBannerFeedback(ward.position + Up(.8f), "COUNTER!", WardLight);
                                 CombatHitVfxController.Instance.TriggerHitStop(.07f, .06f);
                                 boss = Mathf.Max(floor, boss-5);
+                                CombatHitVfxController.Instance.ConfirmStrike(StrikeKind.Counter,false,ravana.position,true);
                                 particles.Impact(ravana.position + Up(1.5f), WardLight);
                                 king.SetTrigger("Hit");
                                 sound.PlayOneShot(bell);
@@ -302,6 +305,7 @@ namespace Source.UI
                             {
                                 Burst("CombatHitSpark", rama.position + Up(1.15f), 1, Crimson);
                                 particles.Impact(rama.position + Up(1.15f), LankaDuelParticles.Fire);
+                                CombatHitVfxController.Instance.BreakChain();
                                 health--;
                                 prince.SetTrigger("Hit");
                                 sound.PlayOneShot(thunder,.3f);

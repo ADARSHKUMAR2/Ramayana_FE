@@ -15,7 +15,7 @@ namespace Source.Combat
     /// renderer hit-flash via MaterialPropertyBlock, floating damage numbers,
     /// camera hit shake, and player screen-edge damage vignette.
     /// </summary>
-    public class CombatHitVfxController : MonoBehaviour
+    public partial class CombatHitVfxController : MonoBehaviour
     {
         private const string ArrowImpactEffectName = "ArrowImpact";
         private const string CombatHitSparkEffectName = "CombatHitSpark";
@@ -36,7 +36,8 @@ namespace Source.Combat
         private CanvasGroup _vignetteGroup;
         private Coroutine _vignetteCoroutine;
         private CameraController _cachedCameraController;
-        private int _hitStopToken;
+        private bool stopping;
+        private float stopEnd, stopScale;
 
         public int TriggeredDamageVfxCount { get; private set; }
         public int TriggeredProjectileVfxCount { get; private set; }
@@ -93,6 +94,7 @@ namespace Source.Combat
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             _cachedCameraController = null;
+            ResetChain();
             _activeFlashes.Clear();
             RestoreTimeScaleImmediately();
             if (_vignetteCoroutine != null)
@@ -103,46 +105,45 @@ namespace Source.Combat
             if (_vignetteGroup != null) _vignetteGroup.alpha = 0f;
         }
 
+        // Pause and scripted cinematics must never save a transient hit-stop speed.
+        public static float StableScale => _instance && _instance.OwnsClock ? 1f : Time.timeScale;
+        bool OwnsClock => stopping && Mathf.Approximately(Time.timeScale, stopScale);
+
         public void BeginArrowReplay()
         {
-            // Cancel any outstanding hit stop before the cinematic takes the clock.
-            _hitStopToken++;
+            stopping = false;
             Time.timeScale = 0f;
         }
 
-        public void TriggerHitStop(float duration = 0.045f, float slowScale = 0.08f)
+        public void TriggerHitStop(float duration = .045f, float slowScale = .08f)
         {
-            if (Time.timeScale == 0f || duration <= 0.005f) return;
-            StartCoroutine(HitStopRoutine(Mathf.Clamp(duration, 0.01f, 0.14f), Mathf.Clamp(slowScale, 0.03f, 0.5f)));
+            if (ReducedImpacts || duration <= .005f || !isActiveAndEnabled) return;
+            if (!OwnsClock && !Mathf.Approximately(Time.timeScale, 1f)) return;
+            float until = Time.unscaledTime + Mathf.Clamp(duration, .01f, .28f);
+            if (OwnsClock && until <= stopEnd) return;
+            stopEnd = until;
+            stopScale = Mathf.Clamp(slowScale, .03f, .5f);
+            stopping = true;
+            Time.timeScale = stopScale;
         }
 
-        public void TriggerCombatCameraPunch(float shakeAmplitude = 0.16f, float fovDelta = 3.2f, float duration = 0.24f)
+        void LateUpdate()
         {
+            if (!stopping) return;
+            if (!OwnsClock || Time.unscaledTime >= stopEnd) RestoreTimeScaleImmediately();
+        }
+
+        public void TriggerCombatCameraPunch(float shakeAmplitude = .16f, float fovDelta = 3.2f, float duration = .24f)
+        {
+            if (ReducedImpacts) return;
             CameraController cam = GetCameraController();
-            if (cam != null && cam.enabled)
-            {
-                cam.AddCombatPunch(shakeAmplitude, fovDelta, duration);
-            }
-        }
-
-        private IEnumerator HitStopRoutine(float duration, float slowScale)
-        {
-            int token = ++_hitStopToken;
-            Time.timeScale = slowScale;
-            yield return new WaitForSecondsRealtime(duration);
-            if (token == _hitStopToken)
-            {
-                Time.timeScale = 1f;
-            }
+            if (cam && cam.enabled) cam.AddCombatPunch(shakeAmplitude, fovDelta, duration);
         }
 
         private void RestoreTimeScaleImmediately()
         {
-            _hitStopToken++;
-            if (!Mathf.Approximately(Time.timeScale, 1f))
-            {
-                Time.timeScale = 1f;
-            }
+            if (OwnsClock) Time.timeScale = 1f;
+            stopping = false;
         }
 
         private CameraController GetCameraController()
@@ -185,6 +186,9 @@ namespace Source.Combat
             TriggeredDamageVfxCount++;
             bool isPlayer = targetHealth.CompareTag("Player");
             Vector3 hitCenter = targetHealth.transform.position + Vector3.up * 1.15f;
+            if (isPlayer) BreakChain();
+            else if (targetHealth.IncomingStrike != StrikeKind.None && targetHealth.GetComponent<IRecoveryEnemy>() != null)
+                ConfirmStrike(targetHealth.IncomingStrike, targetHealth.CurrentHealth <= 0, hitCenter);
 
             Color burstColor = isPlayer
                 ? new Color(1.0f, 0.24f, 0.16f, 1f)
@@ -264,7 +268,7 @@ namespace Source.Combat
 
             SpawnLightFlash(hitCenter, burstColor, intensity: damage >= 35f ? 9.5f : 6.5f, range: 7.5f, duration: 0.24f);
             SpawnFloatingDamageText(hitCenter + Vector3.up * 0.65f, Mathf.CeilToInt(damage), popupColor, damage >= 35f ? 1.35f : 1.0f);
-            TriggerRendererHitFlash(targetHealth, flashTint);
+            if (!ReducedImpacts) TriggerRendererHitFlash(targetHealth, flashTint);
 
             if (isPlayer)
             {
@@ -294,7 +298,8 @@ namespace Source.Combat
                 SpawnExpandingRing(burstPos, color, maxScale: 3.1f, duration: 0.42f);
             }
 
-            if (!isPlayer)
+            if (!isPlayer && !ReducedImpacts && (defeatedHealth.IncomingStrike == StrikeKind.None ||
+                defeatedHealth.IncomingStrike == StrikeKind.Scripted))
             {
                 DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(
                     defeatedHealth.transform.position,
@@ -536,6 +541,7 @@ namespace Source.Combat
 
         private void SpawnLightFlash(Vector3 worldPos, Color color, float intensity, float range, float duration)
         {
+            if (ReducedImpacts) return;
             GameObject go = new GameObject("VfxCombatLightFlash");
             go.transform.position = worldPos;
             Light l = go.AddComponent<Light>();

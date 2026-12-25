@@ -170,8 +170,11 @@ namespace Source.UI
             var combat = FindAnyObjectByType<PlayerCombat>(FindObjectsInactive.Include);
             if (combat && chapter.ChapterNumber <= 6)
                 record += $"\n{manager.HostilesDefeated} enemies defeated   •   {combat.PerfectGuardCount} perfect guards";
-            Text(reward, "Run", record, .035f, .445f, .965f, .607f, 24, Gold);
-            Text(reward, "Aftermath", chapter.CompletionSummary, .065f, .075f, .935f, .43f, 25, Ivory);
+            var hits = CombatHitVfxController.Instance;
+            if (hits.BestChain > 0)
+                record += $"\nBest chain  x{hits.BestChain}   •   Finishers  {hits.Finishers}";
+            Text(reward, "Run", record, .035f, .405f, .965f, .607f, 24, Gold);
+            Text(reward, "Aftermath", chapter.CompletionSummary, .065f, .075f, .935f, .39f, 25, Ivory);
             var preview = Panel(summary, "Preview", .465f, .195f, 1, .75f, true);
             var window = Panel(preview, "Window", .018f, .343f, .982f, .97f);
             window.gameObject.AddComponent<RectMask2D>();

@@ -61,6 +61,7 @@ namespace Source.UI
                 Fit(hud.chapter.rectTransform,.055f,.59f,.95f,.94f);
                 Fit(title.rectTransform,.055f,.045f,.96f,.54f);
             }
+            if (hud.battle) CombatChainHud.Install(title);
             if (roman=="X") hud.BuildRoute();
             return hud;
         }

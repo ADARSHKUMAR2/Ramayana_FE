@@ -1,4 +1,5 @@
 using Source.Audio;
+using Source.Quests;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -31,6 +32,9 @@ namespace Source.UI
         private RectTransform _modalCard;
         private TMP_Text _titleText;
         private Button _resumeButton;
+        private Button _upgradesButton;
+        private TMP_Text _upgradesLabel;
+        private CampaignDefinition _upgradesCampaign;
         private Button _soundButton;
         private TMP_Text _soundLabel;
         private Image _soundAccent;
@@ -127,12 +131,14 @@ namespace Source.UI
             }
             if (_titleText != null)
                 _titleText.text = _isMenuScene ? "SETTINGS" : "PAUSED";
+            _upgradesCampaign = null;
+            _upgradesButton.gameObject.SetActive(false);
             if (_restartButton != null)
                 _restartButton.gameObject.SetActive(!_isMenuScene);
             if (_menuButton != null)
                 _menuButton.gameObject.SetActive(!_isMenuScene);
             if (_modalCard != null)
-                _modalCard.sizeDelta = new Vector2(540f, _isMenuScene ? 450f : 590f);
+                _modalCard.sizeDelta = new Vector2(540f, _isMenuScene ? 610f : 684f);
         }
 
         private void Update()
@@ -169,7 +175,7 @@ namespace Source.UI
 
             if (!_isMenuScene)
             {
-                _savedTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
+                _savedTimeScale = Time.timeScale > 0f ? Source.Combat.CombatHitVfxController.StableScale : 1f;
                 Time.timeScale = 0f;
                 _savedCursorLock = Cursor.lockState;
                 _savedCursorVisible = Cursor.visible;
@@ -178,10 +184,24 @@ namespace Source.UI
                 GameAudioManager.Instance?.SetPausedDuck(true);
             }
 
+            if (_isMenuScene)
+            {
+                var chapters = FindAnyObjectByType<ChapterSelectController>(FindObjectsInactive.Include);
+                _upgradesCampaign = chapters ? chapters.Campaign : null;
+                _upgradesButton.gameObject.SetActive(_upgradesCampaign != null);
+                RefreshPunya();
+            }
             RefreshAudioLabels();
             if (_modalBackdrop != null) _modalBackdrop.SetActive(true);
             if (_resumeButton != null && EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(_resumeButton.gameObject);
+        }
+
+        private void RefreshPunya()
+        {
+            if (!_upgradesCampaign) return;
+            int balance = Mathf.Max(0, ChapterProgressSave.EarnedPunya(_upgradesCampaign) - Source.Combat.PunyaSkills.Spent);
+            _upgradesLabel.text = $"UPGRADES   /   {balance} PUNYA";
         }
 
         public void Close()
@@ -380,6 +400,13 @@ namespace Source.UI
             _resumeButton = CreateRoyalButton(stackGo.transform, "ResumeBtn", "RESUME", new Vector2(0f, 62f), out _, primary: true);
             _resumeButton.onClick.AddListener(Close);
 
+            _upgradesButton = CreateRoyalButton(stackGo.transform, "Punya", "UPGRADES", new Vector2(0f, 56f), out _upgradesLabel, primary: false);
+            _upgradesButton.onClick.AddListener(() =>
+            {
+                if (_isMenuScene && _upgradesCampaign)
+                    JourneyRewards.FromMenu(_upgradesCampaign, _upgradesLabel, _upgradesButton, RefreshPunya);
+            });
+
             // All Sound Toggle
             _soundButton = CreateToggleButton(stackGo.transform, "SoundToggleBtn", "ALL SOUND   •   ON", out _soundLabel, out _soundAccent);
             _soundButton.onClick.AddListener(OnToggleSound);
@@ -387,6 +414,20 @@ namespace Source.UI
             // Background Music Toggle
             _musicButton = CreateToggleButton(stackGo.transform, "MusicToggleBtn", "BACKGROUND MUSIC   •   ON", out _musicLabel, out _musicAccent);
             _musicButton.onClick.AddListener(OnToggleMusic);
+
+            var impact = CreateToggleButton(stackGo.transform, "CombatMotion", "", out var impactText, out var accent);
+            void RefreshImpact()
+            {
+                bool reduced = Source.Combat.CombatHitVfxController.ReducedImpacts;
+                impactText.text = reduced ? "IMPACTS   •   REDUCED" : "IMPACTS   •   FULL";
+                accent.color = reduced ? Color.gray : RoyalFrame.Gold;
+            }
+            impact.onClick.AddListener(() =>
+            {
+                Source.Combat.CombatHitVfxController.ReducedImpacts = !Source.Combat.CombatHitVfxController.ReducedImpacts;
+                RefreshImpact();
+            });
+            RefreshImpact();
 
             // Volume Slider Row
             BuildVolumeRow(stackGo.transform);

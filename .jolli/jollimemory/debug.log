@@ -9440,3 +9440,64 @@
 [2026-12-25T15:29:55.715Z] INFO  [QueueWorker] [trace=2cc1e842ac8396d070d7f312f80234f0] === Queue worker finished ===
 [2026-12-25T15:29:55.715Z] INFO  [SessionStartHook] [trace=2cc1e842ac8396d070d7f312f80234f0] Briefing cache not warmed — nothing to brief on this branch
 [2026-12-25T15:29:55.717Z] INFO  [SessionSync] [trace=2cc1e842ac8396d070d7f312f80234f0] session sync: not uploading — no API key configured
+[2026-12-25T15:51:27.161Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook started (source: message) ===
+[2026-12-25T15:51:27.172Z] INFO  [RepoProfile] manual-disable read → false (by=manuallyDisabled, pid=22329, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-25T15:51:27.200Z] INFO  [PrepareMsgHook] === Prepare-commit-msg hook finished ===
+[2026-12-25T15:51:27.524Z] INFO  [RepoProfile] [trace=38260cb892bd6990fa8d9040aac86ffe] manual-disable read → false (by=manuallyDisabled, pid=22350, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-25T15:51:27.532Z] INFO  [PostCommitHook] [trace=38260cb892bd6990fa8d9040aac86ffe] Detected operation: commit
+[2026-12-25T15:51:27.544Z] INFO  [PostCommitHook] [trace=38260cb892bd6990fa8d9040aac86ffe] Enqueued: type=commit hash=1197784f
+[2026-12-25T15:51:27.544Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Launching background worker
+[2026-12-25T15:51:27.545Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Background worker spawned (PID: 22355)
+[2026-12-25T15:51:27.546Z] INFO  [EnsureGlobalDaemon] [trace=38260cb892bd6990fa8d9040aac86ffe] spawned global daemon ensure helper (pid 22356)
+[2026-12-25T15:51:27.658Z] INFO  [RepoProfile] [trace=38260cb892bd6990fa8d9040aac86ffe] manual-disable read → false (by=manuallyDisabled, pid=22355, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-25T15:51:27.698Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] === Queue worker started === node=24.13.0 kind=vscode-plugin source=vscode pkgVer=0.99.18 cliVer=0.99.18 dist=/Users/adarsh/.vscode/extensions/jolli.jollimemory-vscode-0.99.18/dist
+[2026-12-25T15:51:27.706Z] INFO  [StorageFactory] [trace=38260cb892bd6990fa8d9040aac86ffe] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-25T15:51:28.548Z] INFO  [CursorDiscovery] [trace=38260cb892bd6990fa8d9040aac86ffe] Cursor discovery pass: 1 conversation(s) scanned
+[2026-12-25T15:51:30.283Z] INFO  [CodexDiscovery] [trace=38260cb892bd6990fa8d9040aac86ffe] Codex discovery pass: 11 session(s) scanned, 1 advanced
+[2026-12-25T15:51:30.284Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Processing queue entry: type=commit hash=1197784f
+[2026-12-25T15:51:30.300Z] INFO  [GitOps] [trace=38260cb892bd6990fa8d9040aac86ffe] Commit 1197784f: weapon system
+[2026-12-25T15:51:30.300Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Commit: 1197784f - weapon system (10ms)
+[2026-12-25T15:51:30.301Z] INFO  [SessionTracker] [trace=38260cb892bd6990fa8d9040aac86ffe] Pruning stale session d95057eb-2831-461b-b70e-b0bc1845040f (age: 342h)
+[2026-12-25T15:51:30.304Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Discovered 11 Codex session(s)
+[2026-12-25T15:51:30.483Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Discovered 1 Cursor session(s)
+[2026-12-25T15:51:30.592Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Discovered 6 Antigravity session(s)
+[2026-12-25T15:51:31.195Z] ERROR [TranscriptReader] [trace=38260cb892bd6990fa8d9040aac86ffe] Cannot read transcript: /Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl (Invalid string length)
+[2026-12-25T15:51:31.196Z] ERROR [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Skipping codex session 01a263a0-f8ed-7c21-a1e6-873567840344: Cannot read transcript: /Users/adarsh/.codex/sessions/2026/12/11/rollout-2026-12-11T11-13-43-01a263a0-f8ed-7c21-a1e6-873567840344.jsonl
+[2026-12-25T15:51:31.207Z] WARN  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Transcript source read to zero conversation entries: source=codex path=/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T11-50-25-01a2abdb-99aa-7fd0-8cc0-2329ba675b48.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-25T15:51:31.207Z] WARN  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Not advancing read cursor: unrecognized conversation shape in consumed lines: source=codex path=/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T11-50-25-01a2abdb-99aa-7fd0-8cc0-2329ba675b48.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-25T15:51:31.308Z] WARN  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Transcript source read to zero conversation entries: source=codex path=/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T16-05-29-01a2acc5-20c1-72b0-8b5c-ded50e3d72fa.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-25T15:51:31.308Z] WARN  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Not advancing read cursor: unrecognized conversation shape in consumed lines: source=codex path=/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T16-05-29-01a2acc5-20c1-72b0-8b5c-ded50e3d72fa.jsonl lines=0→3 unrecognizedRows=1
+[2026-12-25T15:51:31.341Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Transcript source: session=01a2adc1-1de4-7251-8c5b-beeb7ce6704d, lines=191→487, entries=50
+[2026-12-25T15:51:31.520Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Git diff: 14 files changed, +368 -42 (99ms)
+[2026-12-25T15:51:31.607Z] INFO  [TranscriptReader] [trace=38260cb892bd6990fa8d9040aac86ffe] Conversation budget reached: kept 49/50 transcript entries (~128871/150000 chars); older turns dropped
+[2026-12-25T15:51:31.684Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Prompt blocks: plans=0 notes=0 references=0 (+0 track-only archived, not prompted) (AI soft-excluded 0)
+[2026-12-25T15:51:31.685Z] INFO  [Summarizer] [trace=38260cb892bd6990fa8d9040aac86ffe] Generating summary for commit 1197784f
+[2026-12-25T15:51:31.685Z] INFO  [Summarizer] [trace=38260cb892bd6990fa8d9040aac86ffe] Context: transcript=50, files=14, lines=368+42
+[2026-12-25T15:51:31.685Z] WARN  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] First API attempt failed: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).. Retrying in 2000ms...
+[2026-12-25T15:51:32.162Z] INFO  [PrePushHook] [trace=2ac32f5bb1facee183d41d04791071ad] pre-push hook: remote=origin budget=3000ms
+[2026-12-25T15:51:32.168Z] INFO  [RepoProfile] [trace=2ac32f5bb1facee183d41d04791071ad] manual-disable read → false (by=manuallyDisabled, pid=22459, cwd=/Users/adarsh/Ramayana_FE, profile=/Users/adarsh/Ramayana_FE/.jolli/jollimemory/profile.json, raw: userDisabled=undefined manuallyDisabled=false fence=2026-12-01T09:21:36.904Z)
+[2026-12-25T15:51:33.687Z] INFO  [Summarizer] [trace=38260cb892bd6990fa8d9040aac86ffe] Generating summary for commit 1197784f
+[2026-12-25T15:51:33.693Z] INFO  [Summarizer] [trace=38260cb892bd6990fa8d9040aac86ffe] Context: transcript=50, files=14, lines=368+42
+[2026-12-25T15:51:33.694Z] ERROR [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] API call failed after retry: No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey).
+[2026-12-25T15:51:33.696Z] WARN  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Saving summary with empty topics + llm-failed marker for commit 1197784f
+[2026-12-25T15:51:33.697Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] API summary generated (2.0s)
+[2026-12-25T15:51:33.700Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Plan registry scan: found 0 uncommitted slug(s) on main: []
+[2026-12-25T15:51:33.703Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Plan association: detected 0 slug(s) from transcripts: []
+[2026-12-25T15:51:33.704Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Note registry scan: found 0 uncommitted note(s) on main: []
+[2026-12-25T15:51:33.704Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Note association: detected 0 note(s): []
+[2026-12-25T15:51:33.705Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Reference association: detected 0 ref(s) for branch main
+[2026-12-25T15:51:33.710Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Summary built for 1197784f: recap=no, topics=0, plans=absent, notes=absent, references=absent
+[2026-12-25T15:51:33.851Z] INFO  [MetadataManager] [trace=38260cb892bd6990fa8d9040aac86ffe] Manifest updated: main/weapon-system-1197784f.md (commit)
+[2026-12-25T15:51:33.851Z] INFO  [FolderStorage] [trace=38260cb892bd6990fa8d9040aac86ffe] Markdown generated: main/weapon-system-1197784f.md
+[2026-12-25T15:51:33.853Z] INFO  [FolderStorage] [trace=38260cb892bd6990fa8d9040aac86ffe] Wrote 4 files, deleted 0 (Add summary for 1197784f: weapon system)
+[2026-12-25T15:51:33.853Z] INFO  [SummaryStore] [trace=38260cb892bd6990fa8d9040aac86ffe] Summary stored successfully for commit 1197784f
+[2026-12-25T15:51:33.868Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Summary stored successfully for commit 1197784f (158ms, 0 plans, 0 notes, 0 references)
+[2026-12-25T15:51:33.868Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] === Pipeline completed in 3.6s ===
+[2026-12-25T15:51:33.868Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] === Summary content (0 topics) ===
+[2026-12-25T15:51:33.871Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] Processed 1 queue entries
+[2026-12-25T15:51:33.872Z] INFO  [PushExecutor] [trace=38260cb892bd6990fa8d9040aac86ffe] Post-queue push trigger: scheduling drain for 1 newly generated summar(ies)
+[2026-12-25T15:51:33.936Z] INFO  [GitOps] [trace=38260cb892bd6990fa8d9040aac86ffe] Commit 1197784f: weapon system
+[2026-12-25T15:51:34.024Z] INFO  [StorageFactory] [trace=38260cb892bd6990fa8d9040aac86ffe] StorageFactory.create: route=cutover, projectPath=/Users/adarsh/Ramayana_FE
+[2026-12-25T15:51:34.084Z] INFO  [QueueWorker] [trace=38260cb892bd6990fa8d9040aac86ffe] === Queue worker finished ===
+[2026-12-25T15:51:34.085Z] INFO  [SessionStartHook] [trace=38260cb892bd6990fa8d9040aac86ffe] Briefing cache not warmed — nothing to brief on this branch
+[2026-12-25T15:51:34.087Z] INFO  [SessionSync] [trace=38260cb892bd6990fa8d9040aac86ffe] session sync: not uploading — no API key configured

@@ -140,7 +140,7 @@ namespace Source.Combat
                 var point = next.transform.position + Vector3.up * 1.3f;
                 DivineCombatVfxRuntime.Instance.SpawnLightningBeamStrike(origin, point,
                     violet, Color.white, .16f, .26f, i == 0, false);
-                next.TakeDamage(48 - i * 5);
+                next.TakeStrike(48 - i * 5, StrikeKind.Storm);
                 origin = point;
                 float distance = 12 * 12;
                 Health closest = null;
@@ -172,7 +172,7 @@ namespace Source.Combat
                 delta.y = 0;
                 if (delta.sqrMagnitude > radius * radius) continue;
                 controller.Move(-Vector3.ClampMagnitude(delta, .85f));
-                h.TakeDamage(14);
+                h.TakeStrike(14, StrikeKind.Storm);
             }
         }
     }

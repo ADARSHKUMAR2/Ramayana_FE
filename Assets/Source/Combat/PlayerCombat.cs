@@ -498,7 +498,7 @@ namespace Source.Combat
 
                 if (primaryTarget != null && !primaryTarget.IsDefeated && !primaryTarget.IsInvulnerable)
                 {
-                    primaryTarget.TakeDamage(_astraDamage);
+                    primaryTarget.TakeStrike(_astraDamage, StrikeKind.Divine);
                 }
 
                 // AoE celestial shockwave damage to surrounding evil characters
@@ -510,7 +510,7 @@ namespace Source.Combat
                     if (h.CompareTag("Player") || h.IsDefeated || h.IsInvulnerable) continue;
                     if (Vector3.Distance(h.transform.position + Vector3.up * 1.0f, targetPoint) <= _astraAoERadius)
                     {
-                        h.TakeDamage(_astraAoEDamage);
+                        h.TakeStrike(_astraAoEDamage, StrikeKind.Divine);
                     }
                 }
             }

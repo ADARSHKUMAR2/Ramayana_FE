@@ -351,7 +351,7 @@ namespace Source.UI
             _strikePoint = point;
             _finalArrow = arrow;
             arrow.HoldForFinisher(target, point);
-            _previousScale = Time.timeScale;
+            _previousScale = CombatHitVfxController.StableScale;
             _replaying = true;
             CombatHitVfxController.Instance.BeginArrowReplay();
             StartCoroutine(PlayDefeatCutscene());

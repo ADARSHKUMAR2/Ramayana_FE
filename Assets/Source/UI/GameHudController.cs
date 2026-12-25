@@ -151,6 +151,7 @@ namespace Source.UI
         private void Start()
         {
             WireTopRightAbilityClicks();
+            CombatChainHud.Install(_chapterTitleText ? _chapterTitleText : _objectiveText);
             if (_astra && _playerCombatComponent) _astra.SetDivineArt(_playerCombatComponent.ActiveAstra);
             var player = _playerCombatComponent ? _playerCombatComponent.GetComponent<Source.Player.PlayerController>()
                 : Object.FindAnyObjectByType<Source.Player.PlayerController>();

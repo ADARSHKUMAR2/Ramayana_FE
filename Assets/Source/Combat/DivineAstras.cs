@@ -77,8 +77,8 @@ namespace Source.Combat
                 hit = true;
                 if (water) h.GetComponent<IRecoveryEnemy>().Stagger(1.4f);
                 float damage = h == primary ? _astraDamage : _astraAoEDamage;
-                h.TakeDamage(fire ? damage + _astraAoEDamage : water ? damage * .75f :
-                    h == primary ? damage * 2.5f : damage);
+                h.TakeStrike(fire ? damage + _astraAoEDamage : water ? damage * .75f :
+                    h == primary ? damage * 2.5f : damage, StrikeKind.Divine);
             }
             if (water && hit && _playerHealth && !_playerHealth.IsDefeated)
             {
