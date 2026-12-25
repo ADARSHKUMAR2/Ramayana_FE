@@ -18,6 +18,7 @@ namespace Source.Combat
         [SerializeField, Min(0)] private float _guardHeal = 8;
         private float _guardStarted, _herbStart, _herbReady, _prayerUntil;
         private bool _perfectAwarded;
+        public int PerfectGuardCount { get; private set; }
         private int _delivered;
         private GameObject _vines;
         public static readonly Color Jade = new Color(.2f,1,.53f);
@@ -102,6 +103,7 @@ namespace Source.Combat
         {
             if (_perfectAwarded || Time.time - _guardStarted > _perfectWindow) return;
             _perfectAwarded = true;
+            PerfectGuardCount++;
             float amount = _playerHealth.Heal(_guardHeal);
             var fx = DivineCombatVfxRuntime.Instance;
             fx.SpawnParryClash(transform.position + Vector3.up + transform.forward*.7f, Amber);

@@ -219,7 +219,7 @@ namespace Source.UI
         bool Use(int i, float cooldown)
         {
             if (!hud.Action(i) || Time.time < ready[i]) return false;
-            ready[i] = Time.time + cooldown;
+            ready[i] = Time.time + cooldown * Source.Combat.PunyaSkills.Recharge;
             return true;
         }
 
@@ -260,7 +260,7 @@ namespace Source.UI
             }
             else if (danger && clock >= dash)
             {
-                birdLife -= 14;
+                birdLife -= 14 * Source.Combat.PunyaSkills.Incoming;
                 hit = clock + .32f;
                 Fx.SpawnParryClash(skyBird.position, Violet);
             }

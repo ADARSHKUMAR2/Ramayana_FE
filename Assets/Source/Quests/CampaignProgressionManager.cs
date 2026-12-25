@@ -1,3 +1,4 @@
+using Source.Combat;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
@@ -30,6 +31,15 @@ namespace Source.Quests
         public int CurrentQuestIndex { get; private set; } = -1;
         public bool IsCampaignCompleted { get; private set; }
         public ChapterDefinition NextChapter { get; private set; }
+        public int HostilesDefeated { get; private set; }
+        private void RecordDefeat(Health target)
+        {
+            if (CurrentChapter && !IsWaitingForChapterContinue && target && target.gameObject.scene == gameObject.scene &&
+                target.GetComponent<IRecoveryEnemy>() != null) HostilesDefeated++;
+        }
+
+        public int LastPunyaAward { get; private set; }
+        public float ChapterStartedAt { get; private set; }
         public bool IsWaitingForChapterContinue { get; private set; }
 
         private void Awake()
@@ -42,11 +52,13 @@ namespace Source.Quests
 
         private void OnEnable()
         {
+            Health.OnDefeated += RecordDefeat;
             QuestManager.OnQuestCompleted += OnQuestCompleted;
         }
 
         private void OnDisable()
         {
+            Health.OnDefeated -= RecordDefeat;
             QuestManager.OnQuestCompleted -= OnQuestCompleted;
         }
 
@@ -130,6 +142,9 @@ namespace Source.Quests
             IsWaitingForChapterContinue = false;
             ChapterProgressSave.UnlockChapter(chapter, chapterIndex);
 
+            HostilesDefeated = 0;
+            ChapterStartedAt = Time.time;
+            LastPunyaAward = 0;
             RaiseChapterStarted(CurrentChapter);
             _questManagerComponent.BeginQuest(CurrentQuest);
             RaiseCampaignQuestStarted(CurrentQuest);
@@ -179,6 +194,8 @@ namespace Source.Quests
                 return;
             }
 
+            LastPunyaAward = ChapterProgressSave.IsChapterCompleted(CurrentChapter, CurrentChapterIndex)
+                ? 0 : ChapterProgressSave.FirstClearPunya;
             ChapterProgressSave.MarkChapterCompleted(CurrentChapter, CurrentChapterIndex);
             NextChapter = FindNextPlayableChapter(CurrentChapterIndex + 1);
             if (NextChapter != null)
@@ -313,6 +330,9 @@ namespace Source.Quests
 
                     if (chapterChanged)
                     {
+                        HostilesDefeated = 0;
+                        ChapterStartedAt = Time.time;
+                        LastPunyaAward = 0;
                         RaiseChapterStarted(CurrentChapter);
                     }
 

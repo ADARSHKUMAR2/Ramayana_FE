@@ -207,6 +207,7 @@ namespace Source.UI
             yield return Cut("HANUMAN     My lord, I have seen Mother Sita. She sends you this message.",4,
                 landing+new Vector3(-5,2,0),landing+new Vector3(-3,1.4f,-1.5f),landing+Up*1.3f-Vector3.forward);
             quest.CompleteObjective(LeaveLankaWithMessage);
+            if (JourneyRewards.ShowEnding(header)) { enabled=false; yield break; }
             Begin(Stage.Complete);
             header.text="LANKA DAHAN    /    COMPLETE";
             caption.text="Sita is safe. Hanuman has brought her Chudamani across the sea. Ahead lies Ram Setu.";

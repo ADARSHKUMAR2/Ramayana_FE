@@ -221,7 +221,7 @@ namespace Source.UI
                 ? "TAP LEFT   •   REPLAY                         TAP RIGHT   •   MENU"
                 : "SPACE   •   REPLAY                         F   •   MENU";
             shade.alpha=0;
-            finished=true;
+            finished=!JourneyRewards.ShowEnding(header);
         }
 
         void Move(Vector3 destination)
@@ -362,7 +362,7 @@ namespace Source.UI
                     if(Time.time>=cooldown && (Primary||magic))
                     {
                         if(distance>.01f) King.forward=-dir.normalized;
-                        cooldown=Time.time+.72f;
+                        cooldown=Time.time+.72f*Source.Combat.PunyaSkills.Recharge;
                         if(magic)
                         {
                             ready=Time.time+5;

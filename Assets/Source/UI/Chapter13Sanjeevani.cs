@@ -164,7 +164,7 @@ namespace Source.UI
                     if(press && cooldown<=0)
                     {
                         dash=.7f;
-                        cooldown=2.4f;
+                        cooldown=2.4f*Source.Combat.PunyaSkills.Recharge;
                         sound.PlayOneShot(bell,.5f);
                     }
                     velocity=Vector2.Lerp(velocity,move*(carry?10:14),1-Mathf.Exp(-9*Dt));
@@ -366,6 +366,7 @@ namespace Source.UI
             caption.text="RAMA     At sunrise, I will face him.";
             controls.text = Touchscreen.current != null ? "TAP     Return to chapters" : "ENTER / TAP     Return to chapters";
             quest.CompleteObjective(ReviveLakshmana);
+            if (JourneyRewards.ShowEnding(header)) yield break;
             do { yield return null; } while(!skip);
             SceneManager.LoadScene("Menu");
         }

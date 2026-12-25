@@ -73,6 +73,22 @@ namespace Source.Quests
             MarkChapterCompleted(chapter, chapterIndex);
         }
 
+        // Old saves and new clears use the same source of truth, including after a replay.
+        public const int FirstClearPunya = 100;
+        public static int EarnedPunya(CampaignDefinition campaign)
+        {
+            if (!campaign || campaign.Chapters == null) return 0;
+            int total = 0;
+            var seen = new System.Collections.Generic.HashSet<string>();
+            for (int i = 0; i < campaign.Chapters.Length; i++)
+            {
+                var chapter = campaign.Chapters[i];
+                if (chapter && seen.Add(GetChapterKey(chapter, i)) && IsChapterCompleted(chapter, i))
+                    total += FirstClearPunya;
+            }
+            return total;
+        }
+
         public static void ResetProgress()
         {
             PlayerPrefs.DeleteKey(HighestUnlockedIndexKey);

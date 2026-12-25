@@ -147,6 +147,8 @@ namespace Source.Combat
             _speed = speedOverride > 0f ? speedOverride : (_defaultSpeed > 0f ? _defaultSpeed : 35f);
             _damage = damageOverride > 0f ? damageOverride : (_defaultDamage > 0f ? _defaultDamage : 25f);
 
+            if (!isEnemyBolt && ownerTransform && ownerTransform.TryGetComponent<PlayerCombat>(out _))
+                _damage *= PunyaSkills.ArrowPower;
             _remainingLifetime = _lifetime;
             _hasImpacted = false;
             _isInitialized = true;

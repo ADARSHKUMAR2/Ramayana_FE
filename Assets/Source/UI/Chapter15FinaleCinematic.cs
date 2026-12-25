@@ -276,15 +276,15 @@ namespace Source.UI
             if (_header != null) _header.text = "CAMPAIGN COMPLETE";
             if (_caption != null) _caption.text = "Rama and Sita reign in Ayodhya — light endures.";
             if (_controls != null) _controls.text = Touchscreen.current != null
-                ? "TAP LEFT   •   RETURN TO MENU          TAP RIGHT   •   REPLAY CHAPTER XV"
-                : "ENTER / E / TAP   •   RETURN TO MENU          R   •   REPLAY CHAPTER XV";
+                ? "TAP   •   VIEW REWARDS"
+                : "ENTER / E   •   VIEW REWARDS          R   •   REPLAY CHAPTER XV";
             if (_centerTitle != null) _centerTitle.text = "JAI SHREE RAM";
             if (_centerSubtitle != null) _centerSubtitle.text = "DHARMA TRIUMPHS";
 
             Vector3 finalFrom = _dais + new Vector3(0f, 3.8f, -12.0f);
             Vector3 finalTo = _dais + new Vector3(0f, 5.2f, -16.5f);
             float tEnd = 0f;
-            while (true)
+            while (tEnd < 10f)
             {
                 tEnd += Time.deltaTime;
                 float u = Mathf.Clamp01(tEnd / 10f);
@@ -303,7 +303,6 @@ namespace Source.UI
                 }
                 if (tEnd > 0.8f && ((k != null && (k.enterKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame)) || PointerTapped()))
                 {
-                    SceneManager.LoadScene("Menu");
                     yield break;
                 }
                 yield return null;

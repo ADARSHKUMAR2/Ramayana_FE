@@ -508,6 +508,7 @@ namespace Source.UI
                 : "SPACE   /   REPLAY                         F   /   MENU";
             sound.PlayOneShot(chime);
             quest.CompleteObjective(Source.Interaction.QuestObjectiveId.LandAtLanka);
+            if (JourneyRewards.ShowEnding(header)) enabled=false;
         }
 
         void LateUpdate()

@@ -190,7 +190,11 @@ namespace Source.UI
             if (completedChapter == null) return;
 
             _hasShown = true;
-            if (_chapterCompletePanel != null) _chapterCompletePanel.SetActive(true);
+            if (JourneyRewards.ShowEnding(_chapterBannerTitle))
+            {
+                if (_chapterCompletePanel) _chapterCompletePanel.SetActive(false);
+            }
+            else if (_chapterCompletePanel != null) _chapterCompletePanel.SetActive(true);
 
             if (_chapterBannerTitle != null)
             {

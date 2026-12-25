@@ -111,6 +111,10 @@ namespace Source.Combat
 
         private void Awake()
         {
+            _astraCooldown *= PunyaSkills.Recharge;
+            _specialArrowCooldown *= PunyaSkills.Recharge;
+            _vayuCooldown *= PunyaSkills.Recharge;
+            _vajraCooldown *= PunyaSkills.Recharge;
             HasStormArts = gameObject.scene.name is "Chapter1_Ayodhya" or "Forest" or "Chapter3_Mithila" or "Chapter4_Exile" or "Chapter5_Forest" or "Chapter6_GoldenDeception";
             _playerController = GetComponent<PlayerController>();
             _playerHealth = GetComponent<Health>();

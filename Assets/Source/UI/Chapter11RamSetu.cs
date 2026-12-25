@@ -257,7 +257,7 @@ namespace Source.UI
             if(Body.position.z>Shore+Span-7)
                 caption.text=target?"STRIKE NOW     •     Two hits drive off a Rakshasa":"Hold the line beside Nala and Nila";
             if(!attack || recovery>0) return;
-            recovery=.54f;
+            recovery=.54f*Source.Combat.PunyaSkills.Recharge;
             hero.TriggerAttack();
             pulse.position=Body.position+Vector3.up*.4f;
             pulse.gameObject.SetActive(true);
@@ -381,6 +381,7 @@ namespace Source.UI
                     Enter(Phase.Finish);
                     hero.SetVictoryPose(true);
                     quest.CompleteObjective(LeadSetu);
+                    if (JourneyRewards.ShowEnding(header)) { enabled=false; break; }
                     Shot(Body.position+new Vector3(8,5,5),army.position+Vector3.up,55);
                     header.text="THE BRIDGE TO LANKA     •     COMPLETE";
                     caption.text="Across Ram Setu, the army of Shri Ram reaches the gates of Lanka.";

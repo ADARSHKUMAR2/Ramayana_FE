@@ -308,7 +308,7 @@ namespace Source.UI
                 if(shrink && cooldown<=0)
                 {
                     small=smallDuration;
-                    cooldown=smallDuration+recharge;
+                    cooldown=smallDuration+recharge*Source.Combat.PunyaSkills.Recharge;
                     sound.PlayOneShot(bell);
                 }
                 Patrol(dt);

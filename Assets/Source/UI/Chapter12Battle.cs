@@ -40,6 +40,8 @@ namespace Source.UI
         AnimatedHealthBarEffect enemyBarFx;
         int shownHp;
 
+        float powerCooldown;
+
         void PrepareEnemyBar()
         {
             enemyPanel=(RectTransform)Instantiate(header.transform.parent,header.transform.parent.parent);
@@ -231,12 +233,12 @@ namespace Source.UI
                 float maxSwing=active==1?.35f:active==2?.78f:.56f;
                 if(attackSlot!=null) attackSlot.Display(true,false,Mathf.Max(0,swing),maxSwing);
                 if(guardSlot!=null) guardSlot.Display(true,evade>0,Mathf.Max(0,evade+.5f),.88f,Mathf.Max(0,evade),.38f);
-                if(specialSlot!=null) specialSlot.Display(true,false,Mathf.Max(0,cooldown),4f);
+                if(specialSlot!=null) specialSlot.Display(true,false,Mathf.Max(0,cooldown),powerCooldown);
                 if(mobileHud!=null)
                 {
                     mobileHud.SetCooldown(0,Mathf.Max(0,swing),maxSwing);
                     mobileHud.SetCooldown(1,Mathf.Max(0,evade+.5f),.88f,evade>0);
-                    mobileHud.SetCooldown(2,Mathf.Max(0,cooldown),4f);
+                    mobileHud.SetCooldown(2,Mathf.Max(0,cooldown),powerCooldown);
                 }
             }
             if(!war) return;
@@ -547,7 +549,7 @@ namespace Source.UI
                             }
                             else if(evade<=0)
                             {
-                                health-=giant?32:storm?24:16;
+                                health-=Mathf.RoundToInt((giant?32:storm?24:16)*PunyaSkills.Incoming);
                                 if(defending) line=Mathf.Max(0,line-15);
                                 player.SetTrigger("Hit");
                                 DivineCombatVfxRuntime.Instance.SpawnDirectionalSparkShower(
@@ -596,7 +598,7 @@ namespace Source.UI
                 }
                 if(swing<=0 && flight<=0 && (special || attack && (active!=0 || aim)))
                 {
-                    if(special) cooldown=4;
+                    if(special) cooldown=powerCooldown;
                     swing=active==1?.35f:active==2?.78f:.56f;
                     damage=special?5:active==2?3:2;
                     if(active==0)
@@ -812,12 +814,14 @@ namespace Source.UI
             header.text="NEXT     •     THE SEARCH FOR SANJEEVANI";
             controls.text="E / TAP     Return to chapters";
             quest.CompleteObjective(SeekSanjeevani);
+            if (JourneyRewards.ShowEnding(header)) yield break;
             do { yield return null; } while(!confirm);
             SceneManager.LoadScene("Menu");
         }
 
         IEnumerator Start()
         {
+            powerCooldown = 4f * PunyaSkills.Recharge;
             PrepareBattle();
             ChapterHud.Install(header, caption, controls, "XII");
             foreach(var driver in gameObject.scene.GetRootGameObjects())

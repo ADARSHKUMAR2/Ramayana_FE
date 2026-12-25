@@ -138,6 +138,12 @@ namespace Source.UI
 
         public bool IsActive => _active;
 
+        private void Awake()
+        {
+            for (int i = 1; i < _cooldowns.Length; i++)
+                _cooldowns[i] *= Source.Combat.PunyaSkills.Recharge;
+        }
+
         public void BeginBattle(
             Transform hero,
             HanumanAnimationDriver driver,
@@ -719,7 +725,7 @@ namespace Source.UI
         private void DamageHero(float dmg)
         {
             if (_defeated || Time.time < _invulnUntil) return;
-            _hp = Mathf.Max(0f, _hp - dmg);
+            _hp = Mathf.Max(0f, _hp - dmg * Source.Combat.PunyaSkills.Incoming);
             _driver?.TriggerHit();
             TriggerImpactFeel(0.24f, 0.04f);
             if (_hp <= 0f) ShowDefeatOverlay();

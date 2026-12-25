@@ -250,10 +250,11 @@ namespace Source.UI
                 lens.transform.position,new Vector3(0,4.5f,13),new Vector3(0,3,22));
             quest.CompleteObjective(AcceptTheCrown);
             var campaign = GetComponent<CampaignProgressionManager>();
-            if (campaign.IsWaitingForChapterContinue && !campaign.NextChapter)
-                campaign.ContinueAfterChapterComplete();
             yield return Chapter15FinaleCinematic.Play(
                 this, lens, header, caption, controls, fade, sound, bell, rama, sita, crown, dais);
+            JourneyRewards.ShowEnding(header);
+            if (campaign.IsWaitingForChapterContinue && !campaign.NextChapter)
+                campaign.ContinueAfterChapterComplete();
         }
 
         void OnDestroy() => glow?.Dispose();

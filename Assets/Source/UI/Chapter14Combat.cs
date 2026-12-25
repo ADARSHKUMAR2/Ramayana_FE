@@ -245,7 +245,7 @@ namespace Source.UI
                         origin = rama.position + Up(1.45f) + rama.forward;
                         Burst("CombatHitSpark", origin, .55f, Solar);
                         Launch(arrow,origin,ravana.position + Up(1.5f));
-                        attack = shotInterval;
+                        attack = shotInterval / PunyaSkills.ArrowPower;
                         flight = .3f;
                     }
                     if (!marked && clock >= 0)
@@ -325,10 +325,10 @@ namespace Source.UI
                         counterSlot.Display(true, block > 0f, blockCd, .81f, Mathf.Max(0f, block), .46f);
                     }
                     if (primarySlot != null)
-                        primarySlot.Display(true, false, Mathf.Max(0f, attack), shotInterval);
+                        primarySlot.Display(true, false, Mathf.Max(0f, attack), shotInterval / PunyaSkills.ArrowPower);
                     if (mobileHud != null)
                     {
-                        mobileHud.SetCooldown(0, Mathf.Max(0f, attack), shotInterval);
+                        mobileHud.SetCooldown(0, Mathf.Max(0f, attack), shotInterval / PunyaSkills.ArrowPower);
                         mobileHud.SetCooldown(1, Mathf.Max(0f, evade + .55f), .87f, evade > 0f);
                         mobileHud.SetCooldown(2, Mathf.Max(0f, block + .35f), .81f, block > 0f);
                     }

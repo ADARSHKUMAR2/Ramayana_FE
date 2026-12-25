@@ -67,6 +67,7 @@ namespace Source.Combat
                 return;
             }
 
+            if (player) damage *= PunyaSkills.Incoming;
             if (damage >= CurrentHealth && TryCheckpointRetry?.Invoke() == true) return;
             CurrentHealth = Mathf.Max(CurrentHealth - damage, 0f);
             RaiseDamageReceived(this, damage);

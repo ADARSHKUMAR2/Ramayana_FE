@@ -242,6 +242,7 @@ namespace Source.UI
             quest.CompleteObjective(ReleaseDivineArrow);
             yield return Farewell();
             quest.CompleteObjective(EntrustLanka);
+            if (JourneyRewards.ShowEnding(header)) yield break;
             controls.text = "E   /   TAP     Return to chapters";
             do { yield return null; } while (!confirm);
             SceneManager.LoadScene("Menu");

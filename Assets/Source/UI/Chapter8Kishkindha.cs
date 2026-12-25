@@ -335,7 +335,7 @@ namespace Source.UI
                 : "SPACE   /   REPLAY                              F   /   MENU";
             Frame(City+new Vector3(7,5,-10),City,55);
             yield return Fade(0);
-            finished=true;
+            finished=!JourneyRewards.ShowEnding(header);
         }
     }
 }
