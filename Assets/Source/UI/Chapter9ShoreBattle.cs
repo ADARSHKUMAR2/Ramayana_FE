@@ -45,6 +45,7 @@ namespace Source.UI
             public Quaternion ArmLBase, ArmRBase;
             public Transform HpBar;
             public Image HpFill;
+            public LankaEnemyAnimator Anim;
             public LankaEnemyType Type;
             public float Hp, MaxHp;
             public float NextAttack;
@@ -295,6 +296,9 @@ namespace Source.UI
             float maxHp = type == LankaEnemyType.Sentinel ? 70f : type == LankaEnemyType.Mayavi ? 62f : 210f;
             Color accent = AccentFor(type);
 
+            var anim = go.GetComponent<LankaEnemyAnimator>() ?? go.AddComponent<LankaEnemyAnimator>();
+            anim.Init(type);
+
             var unit = new EnemyUnit
             {
                 Go = go,
@@ -306,6 +310,7 @@ namespace Source.UI
                 Orb2 = FindPart(model, "_Brazier2"),
                 HpBar = go.transform.Find("WorldHealthBar"),
                 HpFill = FindFill(go.transform),
+                Anim = anim,
                 Type = type,
                 Hp = maxHp,
                 MaxHp = maxHp,
@@ -559,6 +564,7 @@ namespace Source.UI
             if (e.Dead) return;
             e.Hp = Mathf.Max(0f, e.Hp - dmg);
             e.StunTimer = Mathf.Max(e.StunTimer, stun);
+            e.Anim?.TriggerHit();
             if (e.HpFill != null) e.HpFill.fillAmount = e.Hp / e.MaxHp;
 
             Vector3 next = e.Go.transform.position + knockVec * 0.45f;
@@ -572,29 +578,11 @@ namespace Source.UI
             if (e.Hp <= 0f)
             {
                 e.Dead = true;
+                e.Anim?.TriggerDeath();
                 PlayBurstSafe("CombatDefeatBurst", e.Go.transform.position + Vector3.up * 1.2f, 1.35f, e.Accent, 1.35f);
                 DivineCombatVfxRuntime.Instance.SpawnShockwaveDome(e.Go.transform.position, e.Accent, 3.0f);
-                StartCoroutine(CollapseUnitRoutine(e));
+                Destroy(e.Go, 0.62f);
             }
-        }
-
-        private static IEnumerator CollapseUnitRoutine(EnemyUnit e)
-        {
-            float t = 0f;
-            Quaternion sRot = e.Model.localRotation;
-            Vector3 sScale = e.Model.localScale;
-            while (t < 0.55f)
-            {
-                t += Time.deltaTime;
-                float u = t / 0.55f;
-                if (e.Model != null)
-                {
-                    e.Model.localRotation = sRot * Quaternion.Euler(u * 85f, 0f, 0f);
-                    e.Model.localScale = sScale * Mathf.Lerp(1f, 0.04f, u * u);
-                }
-                yield return null;
-            }
-            if (e.Go != null) Destroy(e.Go);
         }
 
         private EnemyUnit FindNearestEnemy(float maxDist)
@@ -629,17 +617,13 @@ namespace Source.UI
                         e.HpBar.rotation = Quaternion.LookRotation(awayFromCam);
                 }
 
-                // Passive levitation & orbiting storm orbs for Sagara Mayavi
-                if (e.Type == LankaEnemyType.Mayavi)
+                if (e.StunTimer > 0f)
                 {
-                    e.Model.localPosition = e.BaseLocalPos + Vector3.up * (Mathf.Sin(t * 2.5f + i) * 0.14f);
-                    if (e.Orb1 != null)
-                        e.Orb1.localPosition = new Vector3(Mathf.Cos(t * 2.0f) * 0.95f, Mathf.Sin(t * 2.0f) * 0.95f, 2.0f);
-                    if (e.Orb2 != null)
-                        e.Orb2.localPosition = new Vector3(Mathf.Cos(t * 2.0f + Mathf.PI) * 0.95f, Mathf.Sin(t * 2.0f + Mathf.PI) * 0.95f, 2.0f);
+                    e.StunTimer -= dt;
+                    e.Anim?.SetStunned(true);
+                    continue;
                 }
-
-                if (e.StunTimer > 0f) { e.StunTimer -= dt; continue; }
+                e.Anim?.SetStunned(false);
                 if (e.IsBusy) continue;
 
                 Vector3 to = _hero.position - e.Go.transform.position; to.y = 0f;
@@ -649,15 +633,8 @@ namespace Source.UI
 
                 float pref = e.Type == LankaEnemyType.Mayavi ? 8.0f : e.Type == LankaEnemyType.Asura ? 3.4f : 2.6f;
                 float spd = e.Type == LankaEnemyType.Sentinel ? 4.2f : e.Type == LankaEnemyType.Mayavi ? 2.6f : 2.4f;
-                Vector3 moveDir = Vector3.zero;
-                if (dist > pref)
-                {
-                    moveDir = to.normalized * spd;
-                    e.WalkPhase += dt * (e.Type == LankaEnemyType.Sentinel ? 9f : 5f);
-                    float swing = Mathf.Sin(e.WalkPhase) * 20f;
-                    if (e.ArmL != null) e.ArmL.localRotation = e.ArmLBase * Quaternion.Euler(swing, 0f, 0f);
-                    if (e.ArmR != null) e.ArmR.localRotation = e.ArmRBase * Quaternion.Euler(-swing * 0.7f, 0f, 0f);
-                }
+                Vector3 moveDir = dist > pref ? to.normalized * spd : Vector3.zero;
+                e.Anim?.SetLocomotion(moveDir.sqrMagnitude > 0.01f);
 
                 // Soft enemy-to-enemy separation so enemies fan out naturally instead of stacking
                 for (int j = 0; j < _enemies.Count; j++)
@@ -693,6 +670,7 @@ namespace Source.UI
         private IEnumerator EnemyAttackRoutine(EnemyUnit e)
         {
             e.IsBusy = true;
+            e.Anim?.TriggerWindup();
             if (e.Type == LankaEnemyType.Mayavi)
             {
                 Vector3 target = _hero.position;
@@ -700,8 +678,10 @@ namespace Source.UI
                 yield return new WaitForSeconds(0.95f);
                 if (!e.Dead && !_defeated)
                 {
+                    e.Anim?.TriggerStrike();
                     PlayBurstSafe("RakshasaInfernoSlam", target, 0.8f, e.Accent, 0.9f);
                     if (Vector3.Distance(_hero.position, target) <= 2.3f) DamageHero(11f);
+                    yield return new WaitForSeconds(0.24f);
                 }
             }
             else if (e.Type == LankaEnemyType.Asura)
@@ -712,9 +692,11 @@ namespace Source.UI
                 yield return new WaitForSeconds(1.05f);
                 if (!e.Dead && !_defeated)
                 {
+                    e.Anim?.TriggerStrike();
                     PlayBurstSafe("HeavyGroundSlam", pos, 1.2f, e.Accent, 1.1f);
                     DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(pos, 5.0f, e.Accent);
                     if (Vector3.Distance(_hero.position, pos) <= 4.7f) DamageHero(18f);
+                    yield return new WaitForSeconds(0.28f);
                 }
             }
             else
@@ -724,10 +706,13 @@ namespace Source.UI
                 yield return new WaitForSeconds(0.55f);
                 if (!e.Dead && !_defeated)
                 {
+                    e.Anim?.TriggerStrike();
                     e.Go.transform.position += dir * 1.8f;
                     if (Vector3.Distance(_hero.position, e.Go.transform.position) <= 2.6f) DamageHero(7f);
+                    yield return new WaitForSeconds(0.22f);
                 }
             }
+            e.Anim?.EndAttack();
             e.IsBusy = false;
         }
 

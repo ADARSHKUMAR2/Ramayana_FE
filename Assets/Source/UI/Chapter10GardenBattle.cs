@@ -31,6 +31,7 @@ namespace Source.UI
             public Transform ArmL, ArmR, Orb1, Orb2, HpBar;
             public Quaternion ArmLBase, ArmRBase;
             public Image HpFill;
+            public LankaEnemyAnimator Anim;
             public LankaEnemyType Type;
             public float Hp, MaxHp, NextAttack, StunTimer, WalkPhase;
             public bool IsBusy, Dead;
@@ -233,6 +234,9 @@ namespace Source.UI
                 fill.fillOrigin = (int)Image.OriginHorizontal.Left;
                 fill.fillAmount = 1f;
             }
+            var anim = go.GetComponent<LankaEnemyAnimator>() ?? go.AddComponent<LankaEnemyAnimator>();
+            anim.Init(type);
+
             var unit = new Unit
             {
                 Go = go,
@@ -243,6 +247,7 @@ namespace Source.UI
                 Orb2 = FindPart(model, "_Brazier2"),
                 HpBar = go.transform.Find("WorldHealthBar"),
                 HpFill = fill,
+                Anim = anim,
                 Type = type,
                 Hp = maxHp,
                 MaxHp = maxHp,
@@ -433,33 +438,18 @@ namespace Source.UI
         {
             e.Hp = Mathf.Max(0f, e.Hp - dmg);
             e.StunTimer = Mathf.Max(e.StunTimer, stun);
+            e.Anim?.TriggerHit();
             if (e.HpFill != null) e.HpFill.fillAmount = Mathf.Clamp01(e.Hp / Mathf.Max(1f, e.MaxHp));
             e.Go.transform.position = ClampArena(e.Go.transform.position + push * 0.4f);
             PlayBurstSafe("CombatHitSpark", e.Go.transform.position + Vector3.up * 1.25f, 0.9f, e.Accent, 0.5f);
             if (e.Hp <= 0f)
             {
                 e.Dead = true;
+                e.Anim?.TriggerDeath();
                 PlayBurstSafe("CombatDefeatBurst", e.Go.transform.position + Vector3.up * 1.2f, 1.3f, e.Accent, 1.25f);
                 DivineCombatVfxRuntime.Instance.SpawnShockwaveDome(e.Go.transform.position, e.Accent, 2.8f);
-                StartCoroutine(CollapseRoutine(e));
+                Destroy(e.Go, 0.62f);
             }
-        }
-
-        private static IEnumerator CollapseRoutine(Unit e)
-        {
-            Quaternion sRot = e.Model.localRotation;
-            Vector3 sScale = e.Model.localScale;
-            for (float t = 0f; t < 0.5f; t += Time.deltaTime)
-            {
-                float u = t / 0.5f;
-                if (e.Model != null)
-                {
-                    e.Model.localRotation = sRot * Quaternion.Euler(u * 85f, 0f, 0f);
-                    e.Model.localScale = sScale * Mathf.Lerp(1f, 0.04f, u * u);
-                }
-                yield return null;
-            }
-            if (e.Go != null) Destroy(e.Go);
         }
 
         private Unit Nearest(float maxDist)
@@ -486,13 +476,13 @@ namespace Source.UI
                     Vector3 away = e.HpBar.position - _lens.transform.position;
                     if (away.sqrMagnitude > 0.001f) e.HpBar.rotation = Quaternion.LookRotation(away);
                 }
-                if (e.Type == LankaEnemyType.Mayavi)
+                if (e.StunTimer > 0f)
                 {
-                    e.Model.localPosition = e.BaseLocalPos + Vector3.up * (Mathf.Sin(t * 2.5f + i) * 0.14f);
-                    if (e.Orb1 != null) e.Orb1.localPosition = new Vector3(Mathf.Cos(t * 2f) * 0.95f, Mathf.Sin(t * 2f) * 0.95f, 2f);
-                    if (e.Orb2 != null) e.Orb2.localPosition = new Vector3(Mathf.Cos(t * 2f + Mathf.PI) * 0.95f, Mathf.Sin(t * 2f + Mathf.PI) * 0.95f, 2f);
+                    e.StunTimer -= dt;
+                    e.Anim?.SetStunned(true);
+                    continue;
                 }
-                if (e.StunTimer > 0f) { e.StunTimer -= dt; continue; }
+                e.Anim?.SetStunned(false);
                 if (e.IsBusy) continue;
 
                 Vector3 to = _hero.position - e.Go.transform.position; to.y = 0f;
@@ -502,13 +492,7 @@ namespace Source.UI
                 float pref = e.Type == LankaEnemyType.Mayavi ? 5.2f : e.Type == LankaEnemyType.Asura ? 3.1f : 2.3f;
                 float spd = e.Type == LankaEnemyType.Sentinel ? 4.0f : 2.4f;
                 Vector3 mv = dist > pref ? to.normalized * spd : Vector3.zero;
-                if (mv.sqrMagnitude > 0.01f)
-                {
-                    e.WalkPhase += dt * 8f;
-                    float sw = Mathf.Sin(e.WalkPhase) * 20f;
-                    if (e.ArmL != null) e.ArmL.localRotation = e.ArmLBase * Quaternion.Euler(sw, 0f, 0f);
-                    if (e.ArmR != null) e.ArmR.localRotation = e.ArmRBase * Quaternion.Euler(-sw * 0.7f, 0f, 0f);
-                }
+                e.Anim?.SetLocomotion(mv.sqrMagnitude > 0.01f);
                 for (int j = 0; j < _enemies.Count; j++)
                 {
                     if (i == j || _enemies[j].Dead || _enemies[j].Go == null) continue;
@@ -530,6 +514,7 @@ namespace Source.UI
         private IEnumerator EnemyAttack(Unit e)
         {
             e.IsBusy = true;
+            e.Anim?.TriggerWindup();
             if (e.Type == LankaEnemyType.Mayavi)
             {
                 Vector3 target = _hero.position;
@@ -537,8 +522,10 @@ namespace Source.UI
                 yield return new WaitForSeconds(0.95f);
                 if (!e.Dead && !_defeated && _active)
                 {
+                    e.Anim?.TriggerStrike();
                     PlayBurstSafe("RakshasaInfernoSlam", target, 0.75f, e.Accent, 0.85f);
                     if (Vector3.Distance(_hero.position, target) <= 2.1f) HurtHero(10f);
+                    yield return new WaitForSeconds(0.24f);
                 }
             }
             else if (e.Type == LankaEnemyType.Asura)
@@ -549,9 +536,11 @@ namespace Source.UI
                 yield return new WaitForSeconds(1.0f);
                 if (!e.Dead && !_defeated && _active)
                 {
+                    e.Anim?.TriggerStrike();
                     PlayBurstSafe("HeavyGroundSlam", p, 1.1f, e.Accent, 1.0f);
                     DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(p, 4.2f, e.Accent);
                     if (Vector3.Distance(_hero.position, p) <= 4.0f) HurtHero(15f);
+                    yield return new WaitForSeconds(0.28f);
                 }
             }
             else
@@ -561,10 +550,13 @@ namespace Source.UI
                 yield return new WaitForSeconds(0.55f);
                 if (!e.Dead && !_defeated && _active)
                 {
+                    e.Anim?.TriggerStrike();
                     e.Go.transform.position = ClampArena(e.Go.transform.position + dir * 1.4f);
                     if (Vector3.Distance(_hero.position, e.Go.transform.position) <= 2.5f) HurtHero(7f);
+                    yield return new WaitForSeconds(0.22f);
                 }
             }
+            e.Anim?.EndAttack();
             e.IsBusy = false;
         }
 
