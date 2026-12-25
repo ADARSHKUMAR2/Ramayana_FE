@@ -50,6 +50,27 @@ namespace Source.UI
             hero.enabled=false; // Scripted movement owns the animator until the end of the chapter.
             var garden=Body.position;
             header.text="LANKA DAHAN";
+            alarmGuard.gameObject.SetActive(false);
+
+            // Battle 1: Ashoka Vatika Stand against Ravana's Kinkaras & Akshakumara's Champion!
+            var battle = GetComponent<Chapter10GardenBattle>();
+            if (battle != null)
+            {
+                yield return battle.RunBattle(
+                    "ASHOKA VATIKA  •  STAND YOUR GROUND",
+                    Body, animator, lens,
+                    new Vector3(-83.5f, 15.25f, -88.25f), 2.1f, 6.8f,
+                    new Vector3(-1.4f, 5.2f, -6.8f),
+                    false,
+                    header, caption, controls, sound, bell, alarm,
+                    new[]
+                    {
+                        ("WAVE 1 / 2  •  KINKARA PATROL", new[] { LankaEnemyType.Sentinel, LankaEnemyType.Sentinel }),
+                        ("WAVE 2 / 2  •  AKSHAKUMARA'S CHAMPION", new[] { LankaEnemyType.Asura, LankaEnemyType.Mayavi }),
+                    });
+                garden = Body.position;
+            }
+
             for(int i=0;i<4;i++)
             {
                 guards[i].GetComponentInChildren<LineRenderer>(true).gameObject.SetActive(false);
@@ -58,7 +79,6 @@ namespace Source.UI
             yield return Cut("HANUMAN     Take me to your king. I carry a message for him too.",3.5f,
                 garden+new Vector3(5,6,-6),garden+new Vector3(3,2,-4),garden+Up,Escort);
             bindings.gameObject.SetActive(true);
-            alarmGuard.gameObject.SetActive(false);
             shade.alpha=1;
             Body.SetPositionAndRotation(Carpet,Quaternion.identity);
             for(int i=0;i<4;i++)
@@ -106,13 +126,27 @@ namespace Source.UI
             hero.TriggerAttack();
             sound.PlayOneShot(alarm,.45f);
             DivineCombatVfxRuntime.Instance.SpawnMandalaPulse(Carpet+Up*.14f,Color.yellow,3.8f);
+            foreach(var g in guards) g.gameObject.SetActive(false);
+
+            // Battle 2: Blazing-tail Breakout inside Ravana's golden Throne Hall!
+            if (battle != null)
+            {
+                yield return battle.RunBattle(
+                    "COURT OF LANKA  •  BREAK FREE!",
+                    Body, animator, lens,
+                    new Vector3(175f, 3.59f, 36.5f), 9.0f, 6.2f,
+                    new Vector3(0f, 6.8f, -10.5f),
+                    true,
+                    header, caption, controls, sound, bell, alarm,
+                    new[]
+                    {
+                        ("THRONE HALL  •  BLAZING TAIL BREAKOUT", new[] { LankaEnemyType.Sentinel, LankaEnemyType.Mayavi, LankaEnemyType.Sentinel }),
+                    });
+            }
+
             quest.CompleteObjective(EscapeRavanasCourt);
             yield return Cut("HANUMAN     The watchtowers and war stores. Leave the homes untouched.",2.8f,
-                Carpet+new Vector3(-4,3,-3),Carpet+new Vector3(-6,5,-5),Carpet+Up, u=>{
-                    for(int i=0;i<4;i++)
-                        guards[i].position=Carpet+new Vector3(i%2==0?-2:2,0,i<2?-1:1)*(1+u);
-                });
-            foreach(var g in guards)g.gameObject.SetActive(false);
+                Carpet+new Vector3(-4,3,-3),Carpet+new Vector3(-6,5,-5),Carpet+Up);
             district.SetActive(true);
             shade.alpha=1;
             Body.position=roofs[4].position;

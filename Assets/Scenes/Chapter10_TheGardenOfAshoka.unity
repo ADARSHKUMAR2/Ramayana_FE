@@ -46989,6 +46989,14 @@ MonoBehaviour:
   _inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   _cameraControllerComponent: {fileID: 0}
   _mainCameraComponent: {fileID: 0}
+  _herbCooldown: 45
+  _herbDuration: 3
+  _herbAmount: 35
+  _perfectWindow: 0.4
+  _guardHeal: 8
+  _vayuCooldown: 15
+  _vajraCooldown: 9
+  _windRadius: 5
 --- !u!114 &816012228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47016,6 +47024,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Source.Player::Source.Player.PlayerController
   _walkSpeed: 3
+  _aimWalkMultiplier: 0.35
   _sprintSpeed: 6
   _rotationSpeed: 12
   _jumpHeight: 1.6
@@ -78116,6 +78125,7 @@ GameObject:
   - component: {fileID: 1335681421}
   - component: {fileID: 1335681420}
   - component: {fileID: 1335681425}
+  - component: {fileID: 1335681426}
   m_Layer: 0
   m_Name: Chapter 10
   m_TagString: Untagged
@@ -78463,6 +78473,21 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1335681426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335681419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f267c7ac496f4ac9b893fd7876a9ee8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Source.UI::Source.UI.Chapter10GardenBattle
+  sentinelPrefab: {fileID: 1962772555593471350, guid: b12e51aba8c124db7879d3f5d4aeecd3, type: 3}
+  mayaviPrefab: {fileID: 531792361103875410, guid: 33c6cbd6256e740abb24fdc74da41b5b, type: 3}
+  asuraPrefab: {fileID: 3910964189838412836, guid: 519706b540e1d4d45af5d80df7e520d9, type: 3}
 --- !u!1 &1337962691
 GameObject:
   m_ObjectHideFlags: 0
