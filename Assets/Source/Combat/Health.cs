@@ -58,7 +58,11 @@ namespace Source.Combat
         {
             if (IsDefeated || IsInvulnerable) return;
             if (damage <= 0f) return;
-            if (TryGetComponent<PlayerCombat>(out var player) && player.IsGuarding) return;
+            if (TryGetComponent<PlayerCombat>(out var player) && player.IsGuarding)
+            {
+                player.BlockHit();
+                return;
+            }
 
             CurrentHealth = Mathf.Max(CurrentHealth - damage, 0f);
             RaiseDamageReceived(this, damage);
@@ -67,6 +71,15 @@ namespace Source.Combat
             if (CurrentHealth > 0f) return;
 
             Defeat();
+        }
+
+        public float Heal(float amount)
+        {
+            if (amount <= 0 || IsDefeated || CurrentHealth <= 0 || CurrentHealth >= MaximumHealth) return 0;
+            float gain = Mathf.Min(amount, MaximumHealth - CurrentHealth);
+            CurrentHealth += gain;
+            RaiseHealthChanged(this, CurrentHealth, MaximumHealth);
+            return gain;
         }
 
         public void InitializeSpawnHealth(float maximum)

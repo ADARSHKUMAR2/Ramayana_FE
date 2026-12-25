@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Source.Combat;
@@ -24,8 +25,16 @@ namespace Source.UI
         [SerializeField] private float _showDelaySeconds = 1.8f;
         [SerializeField] private string _menuSceneName = "Menu";
 
+        [Header("Watch Ad to Revive")]
+        [SerializeField, Min(0)] private int _maxRevivesPerChapter = 2;
+        [SerializeField] private float _reviveInvulnerableSeconds = 3.0f;
+
         private Health _playerHealth;
+        private Button _reviveButton;
+        private TMP_Text _reviveButtonLabel;
+        private int _revivesUsed;
         private bool _hasTriggered;
+        private bool _isShowingAd;
 
         private void Awake()
         {
@@ -40,6 +49,68 @@ namespace Source.UI
             if (_mainMenuButton != null)
             {
                 _mainMenuButton.onClick.AddListener(OnMainMenuPressed);
+            }
+
+            RewardedAdManager.EnsureInstance();
+            EnsureReviveButton();
+        }
+
+        private void EnsureReviveButton()
+        {
+            if (_defeatPanel == null || _reviveButton != null) return;
+
+            Transform existing = _defeatPanel.transform.Find("WatchAdReviveButton");
+            if (existing != null)
+            {
+                _reviveButton = existing.GetComponent<Button>();
+                _reviveButtonLabel = existing.GetComponentInChildren<TMP_Text>(true);
+                if (_reviveButton != null) _reviveButton.onClick.AddListener(OnWatchAdRevivePressed);
+                return;
+            }
+
+            var go = new GameObject("WatchAdReviveButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(_defeatPanel.transform, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(0f, 118f);
+            rt.sizeDelta = new Vector2(440f, 66f);
+
+            var img = go.GetComponent<Image>();
+            img.color = new Color(0.56f, 0.24f, 0.08f, 0.96f);
+            RoyalFrame.Mount(go, RoyalFrame.Kind.Key);
+
+            _reviveButton = go.GetComponent<Button>();
+            _reviveButton.targetGraphic = img;
+            _reviveButton.onClick.AddListener(OnWatchAdRevivePressed);
+            var juice = go.AddComponent<MenuUiButtonJuice>();
+            juice.Configure(isPrimaryCta: true, hoverScale: 1.07f);
+
+            var lblGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            lblGo.transform.SetParent(go.transform, false);
+            RoyalFrame.Fit(lblGo.GetComponent<RectTransform>(), 0.06f, 0.08f, 0.94f, 0.92f);
+            _reviveButtonLabel = lblGo.GetComponent<TextMeshProUGUI>();
+            if (_headingText != null) _reviveButtonLabel.font = _headingText.font;
+            _reviveButtonLabel.color = RoyalFrame.Ivory;
+            _reviveButtonLabel.fontStyle = FontStyles.Bold;
+            _reviveButtonLabel.alignment = TextAlignmentOptions.Center;
+            _reviveButtonLabel.enableAutoSizing = true;
+            _reviveButtonLabel.fontSizeMin = 14f;
+            _reviveButtonLabel.fontSizeMax = 24f;
+            _reviveButtonLabel.raycastTarget = false;
+            RefreshReviveButton();
+        }
+
+        private void RefreshReviveButton()
+        {
+            if (_reviveButton == null) return;
+            int remaining = Mathf.Max(0, _maxRevivesPerChapter - _revivesUsed);
+            bool canRevive = remaining > 0 && RewardedAdManager.IsAdAvailable;
+            _reviveButton.gameObject.SetActive(remaining > 0);
+            _reviveButton.interactable = canRevive && !_isShowingAd;
+            if (_reviveButtonLabel != null)
+            {
+                _reviveButtonLabel.text = $"WATCH AD  •  REVIVE  ({remaining} LEFT)";
             }
         }
 
@@ -134,10 +205,89 @@ namespace Source.UI
             if (_titleText != null) _titleText.text = "THE TRIAL PAUSES";
             if (_bodyText != null)
             {
-                _bodyText.text = "Lord Rama has fallen before the trial was complete. Rise once more and reclaim your path.";
+                int remaining = Mathf.Max(0, _maxRevivesPerChapter - _revivesUsed);
+                _bodyText.text = remaining > 0
+                    ? "Lord Rama has fallen before the trial was complete. Watch a short ad to revive right here with full health, or replay the chapter."
+                    : "Lord Rama has fallen before the trial was complete. Rise once more and reclaim your path.";
             }
 
+            EnsureReviveButton();
+            RefreshReviveButton();
             if (_defeatPanel != null) _defeatPanel.SetActive(true);
+        }
+
+        private void OnWatchAdRevivePressed()
+        {
+            if (_isShowingAd || _revivesUsed >= _maxRevivesPerChapter) return;
+            _isShowingAd = true;
+            RefreshReviveButton();
+
+            RewardedAdManager.EnsureInstance();
+            RewardedAdManager.Instance.ShowRewardedReviveAd(
+                onRewardEarned: () =>
+                {
+                    _isShowingAd = false;
+                    _revivesUsed++;
+                    RevivePlayerInPlace();
+                },
+                onClosedWithoutReward: () =>
+                {
+                    _isShowingAd = false;
+                    RefreshReviveButton();
+                });
+        }
+
+        private void RevivePlayerInPlace()
+        {
+            Time.timeScale = 1f;
+            if (_defeatPanel != null) _defeatPanel.SetActive(false);
+            _hasTriggered = false;
+
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player != null)
+            {
+                if (_playerHealth == null) _playerHealth = player.GetComponent<Health>();
+                if (_playerHealth != null)
+                {
+                    _playerHealth.RestoreFullHealth();
+                    StartCoroutine(TemporaryReviveShieldRoutine(_playerHealth, _reviveInvulnerableSeconds));
+                }
+
+                // Golden divine revival burst
+                try
+                {
+                    DivineCombatVfxRuntime.Instance.SpawnShockwaveDome(player.transform.position, new Color(1f, 0.84f, 0.28f, 1f), 4.2f);
+                    DivineCombatVfxRuntime.Instance.SpawnMandalaPulse(player.transform.position, new Color(1f, 0.84f, 0.28f, 1f), 4.5f, 1.1f);
+                }
+                catch { }
+
+                PlayerController pc = player.GetComponent<PlayerController>();
+                PlayerCombat combat = player.GetComponent<PlayerCombat>();
+                InteractionController inter = player.GetComponent<InteractionController>();
+                if (pc != null) pc.enabled = true;
+                if (combat != null) combat.enabled = true;
+                if (inter != null) inter.enabled = true;
+            }
+
+            CameraController cam = FindAnyObjectByType<CameraController>();
+            if (cam != null) cam.enabled = true;
+
+            if (Touchscreen.current == null)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+        }
+
+        private static IEnumerator TemporaryReviveShieldRoutine(Health health, float seconds)
+        {
+            if (health == null) yield break;
+            health.IsInvulnerable = true;
+            yield return new WaitForSeconds(seconds);
+            if (health != null && !health.IsDefeated)
+            {
+                health.IsInvulnerable = false;
+            }
         }
 
         private void OnReplayPressed()

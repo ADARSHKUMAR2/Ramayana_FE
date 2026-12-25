@@ -162,7 +162,14 @@ namespace Source.Interaction
             IsQuestAvailable = _availability == InteractionAvailability.AlwaysAvailable;
         }
 
-        public bool CanInteract(GameObject interactor)
+        protected void ConfigureOptionalInteraction(string prompt, string description)
+        {
+            _interactionPrompt = prompt;
+            _interactionDescription = description;
+            _autoCompleteObjectiveOnInteract = false;
+        }
+
+        public virtual bool CanInteract(GameObject interactor)
         {
             if (_availability == InteractionAvailability.WhenObjectiveIsActive && !IsQuestAvailable) return false;
             if (!_canInteractMultipleTimes && HasBeenInteracted) return false;

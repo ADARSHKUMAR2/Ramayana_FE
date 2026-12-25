@@ -87,6 +87,17 @@ namespace Source.UI
             }
             if (_astra && _playerCombatComponent && _playerCombatComponent.HasStormArts)
             {
+                if (_healthPanel)
+                {
+                    _herb = Instantiate(_astra, _healthPanel.transform);
+                    _herb.SetStormArt(false, true);
+                    var rect = (RectTransform)_herb.transform;
+                    rect.anchorMin = rect.anchorMax = new Vector2(1,.5f);
+                    rect.anchoredPosition = new Vector2(82,-9);
+                    rect.localScale = Vector3.one * .81f;
+                    Hook(_herb, _playerCombatComponent.TrySanjeevani);
+                    _playerCombatComponent.RecoveryChime += _herb.PlayRecoveryChime;
+                }
                 var row = (RectTransform)_astra.transform.parent;
                 _wind = Instantiate(_astra, row);
                 _chain = Instantiate(_astra, row);
@@ -108,7 +119,32 @@ namespace Source.UI
             });
         }
 
-        private AbilitySlotUI _wind, _chain;
+        private AbilitySlotUI _wind, _chain, _herb;
+        private bool _placedShrine;
+        private float _nextShrineCheck;
+
+        private void OnDestroy()
+        {
+            if (_playerCombatComponent && _herb != null)
+                _playerCombatComponent.RecoveryChime -= _herb.PlayRecoveryChime;
+        }
+
+        private void TryPlaceShrine()
+        {
+            if (_placedShrine || !_questManagerComponent || Time.time < _nextShrineCheck || _isDialogueOpen) return;
+            _nextShrineCheck = Time.time + .75f;
+            var q = _questManagerComponent;
+            if (q.CompletedObjectiveCount >= q.TotalObjectiveCount) return;
+            var id = q.Objectives[q.CompletedObjectiveCount].Id;
+            if (id != QuestObjectiveId.DefendAyodhyaRange && id != QuestObjectiveId.SurviveForestAmbush &&
+                id != QuestObjectiveId.WinMithilaTrial && id != QuestObjectiveId.BreakExilePursuit &&
+                id != QuestObjectiveId.DefendPanchavatiHermitage && id != QuestObjectiveId.PursueGoldenDeer &&
+                !_playerCombatComponent.Wounded) return;
+            var player = _playerCombatComponent.transform;
+            if (!Source.Enemies.VanguardEncounter.FindOpening(player, -50, 8, out var spot, shrine: true)) return;
+            SacredShrine.Place(spot, player);
+            _placedShrine = true;
+        }
         private Source.Enemies.VanguardEncounter _battle;
         private string _lastHint;
 
@@ -118,7 +154,7 @@ namespace Source.UI
             var player = _playerCombatComponent ? _playerCombatComponent.GetComponent<Source.Player.PlayerController>()
                 : Object.FindAnyObjectByType<Source.Player.PlayerController>();
             if (player)
-                gameObject.AddComponent<AdventureTouchControls>().Initialize(player, _interactionPromptPanel, _interactionPromptText);
+                gameObject.AddComponent<AdventureTouchControls>().Initialize(player, _interactionPromptPanel, _interactionPromptText, _herb, _guard);
             if (_playerHealthComponent != null)
             {
                 UpdateHealth(_playerHealthComponent.CurrentHealth, _playerHealthComponent.MaximumHealth, snapImmediately: true);
@@ -143,6 +179,7 @@ namespace Source.UI
             bool available = combat && combat.isActiveAndEnabled && (!_playerHealthComponent || !_playerHealthComponent.IsDefeated);
             if (!available)
             {
+                _herb?.ShowUnavailable();
                 _wind?.ShowUnavailable();
                 _chain?.ShowUnavailable();
                 _guard?.ShowUnavailable();
@@ -151,6 +188,12 @@ namespace Source.UI
                 return;
             }
 
+            if (_herb)
+            {
+                TryPlaceShrine();
+                _herb.Display(combat.CanHeal, combat.Healing, combat.HerbRemaining, combat.HerbCooldown,
+                    combat.ChannelRemaining, combat.HerbDuration);
+            }
             _wind?.Display(combat.CanUseStormArts, combat.DrawingSky, combat.WindRemaining, combat.WindCooldown);
             _chain?.Display(combat.CanUseStormArts, false, combat.ChainRemaining, combat.ChainCooldown);
             bool guarding = combat.IsGuarding;

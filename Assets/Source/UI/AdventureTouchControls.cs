@@ -73,8 +73,12 @@ namespace Source.UI
         public static bool Tapped => Touchscreen.current != null &&
             Touchscreen.current.primaryTouch.press.wasPressedThisFrame;
 
-        public void Initialize(PlayerController owner, GameObject panel, TMP_Text fontSource)
+        private RectTransform _herbSlot, _guardSlot;
+        public void Initialize(PlayerController owner, GameObject panel, TMP_Text fontSource,
+            AbilitySlotUI herb = null, AbilitySlotUI guard = null)
         {
+            _herbSlot = herb ? (RectTransform)herb.transform : null;
+            _guardSlot = guard ? (RectTransform)guard.transform : null;
             _player = owner;
             _combat = owner != null ? owner.GetComponent<PlayerCombat>() : FindAnyObjectByType<PlayerCombat>();
             _prompt = panel;
@@ -394,7 +398,14 @@ namespace Source.UI
 
                 if (touch.press.wasPressedThisFrame)
                 {
-                    if (Hit(_fire, p))
+                    // Use touch-down timing for recovery and precision blocks, even without a UI raycast.
+                    if (_combat && _combat.isActiveAndEnabled && _herbSlot && _herbSlot.gameObject.activeInHierarchy &&
+                        RectTransformUtility.RectangleContainsScreenPoint(_herbSlot, p, null))
+                        _combat.TrySanjeevani();
+                    else if (_combat && _combat.isActiveAndEnabled && _guardSlot && _guardSlot.gameObject.activeInHierarchy &&
+                        RectTransformUtility.RectangleContainsScreenPoint(_guardSlot, p, null))
+                        _combat.TryGuard();
+                    else if (Hit(_fire, p))
                     {
                         PulseBtn(_fire);
                         MobileInputController.RaiseFireRequested();

@@ -4,7 +4,9 @@
     "references": [
         "Source.Combat",
         "Source.Interaction",
+        "Source.Player",
         "Source.Quests",
+        "Effekseer",
         "Unity.TextMeshPro"
     ],
     "includePlatforms": [],

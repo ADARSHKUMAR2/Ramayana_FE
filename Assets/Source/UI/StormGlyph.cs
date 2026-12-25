@@ -6,7 +6,7 @@ namespace Source.UI
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class StormGlyph : MaskableGraphic
     {
-        public bool Wind;
+        public bool Wind, Herb;
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
@@ -14,6 +14,23 @@ namespace Source.UI
             var r = rectTransform.rect;
             float size = Mathf.Min(r.width, r.height);
             void Vertex(float x, float y) => mesh.AddVert(r.center + size * new Vector2(x,y), color, Vector2.zero);
+            if (Herb)
+            {
+                for (int side = -1; side <= 1; side += 2)
+                for (int i = 0; i <= 18; i++)
+                {
+                    float t = i/18f;
+                    float x = Mathf.Lerp(-.34f,.38f,t), y = Mathf.Lerp(-.31f,.39f,t);
+                    float d = side * .214f * Mathf.Sin(t*Mathf.PI);
+                    Vertex(x - side*.018f, y + side*.018f);
+                    Vertex(x-d, y+d);
+                    if (i == 0) continue;
+                    int k = mesh.currentVertCount-4;
+                    mesh.AddTriangle(k,k+1,k+2);
+                    mesh.AddTriangle(k+1,k+3,k+2);
+                }
+                return;
+            }
             if (!Wind)
             {
                 Vertex(.05f,.47f); Vertex(.32f,.47f); Vertex(.034f,.06f);

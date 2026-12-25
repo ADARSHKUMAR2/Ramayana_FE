@@ -44,13 +44,30 @@ namespace Source.UI
         }
 
         private StormGlyph _glyph;
-        internal void SetStormArt(bool wind)
+        internal void PlayRecoveryChime()
+        {
+            if (_audio && _chime && _audio.isActiveAndEnabled) _audio.PlayOneShot(_chime, .26f);
+        }
+
+        internal void SetStormArt(bool wind, bool herb = false)
         {
             _accent = wind ? new Color(.3f,1,.75f) : new Color(.79f,.57f,1);
             name = wind ? "VAYU" : "VAJRA";
+            if (herb)
+            {
+                name = "SANJEEVANI";
+                _accent = new Color(.41f,1,.48f);
+                _activeLabel = "HEALING";
+            }
             foreach (var label in GetComponentsInChildren<TMP_Text>(true))
             {
-                if (label.name == "Binding") label.text = wind ? "V" : "C";
+                if (herb && (label.name == "Name" || label.name == "Status"))
+                {
+                    var shadow = label.gameObject.AddComponent<Shadow>();
+                    shadow.effectColor = Color.black;
+                    shadow.effectDistance = new Vector2(1.5f,-2);
+                }
+                if (label.name == "Binding") label.text = herb ? "H" : wind ? "V" : "C";
                 if (label.name == "Name") label.text = name;
             }
             _icon.enabled = false;
@@ -60,6 +77,7 @@ namespace Source.UI
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.sizeDelta = Vector2.zero;
+            _glyph.Herb = herb;
             _glyph.Wind = wind;
             _glyph.raycastTarget = false;
         }

@@ -123,7 +123,7 @@ namespace Source.Enemies
         }
 
         // Probe multiple bearings and shorter radii before placing anyone near walls or trees.
-        internal static bool FindOpening(Transform player, float bearing, float range, out Vector3 spot)
+        public static bool FindOpening(Transform player, float bearing, float range, out Vector3 spot, bool shrine = false)
         {
             Vector3 from = player.position;
             for (int ring = 0; ring < 3; ring++)
@@ -134,7 +134,23 @@ namespace Source.Enemies
                 Vector3 point = from + dir * (range * (1 - ring * .31f));
                 if (!Physics.Raycast(point + Vector3.up * 2, Vector3.down, out var hit, 4, ~0, QueryTriggerInteraction.Ignore)
                     || hit.normal.y < .82f || hit.collider.GetComponentInParent<Health>()) continue;
-                spot = hit.point + Vector3.up * .06f;
+                if (shrine)
+                {
+                    if (Mathf.Abs(hit.point.y - from.y) > .7f || hit.normal.y < .96f ||
+                        (hit.point - from).sqrMagnitude < 16) continue;
+                    if (Physics.CheckBox(hit.point + Vector3.up * 1.35f, new Vector3(1,1.16f,1),
+                        Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    bool supported = true;
+                    for (int edge = 0; edge < 8; edge++)
+                    {
+                        Vector3 test = hit.point + Quaternion.Euler(0,45*edge,0)*Vector3.forward*.92f;
+                        if (Physics.Raycast(test + Vector3.up*.18f,Vector3.down,.34f,~0,QueryTriggerInteraction.Ignore)) continue;
+                        supported = false;
+                        break;
+                    }
+                    if (!supported) continue;
+                }
+                spot = hit.point + Vector3.up * (shrine ? .005f : .06f);
                 if (Physics.CheckCapsule(spot + Vector3.up * .6f, spot + Vector3.up * 2.15f, .51f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 if (!Physics.Linecast(from + Vector3.up, spot + Vector3.up, ~0, QueryTriggerInteraction.Ignore)) return true;
             }

@@ -9,7 +9,7 @@ namespace Source.Enemies
 {
     [RequireComponent(typeof(CharacterController))]
     [RequireComponent(typeof(Health))]
-    public partial class RakshasaCombatAI : MonoBehaviour, IStormTarget
+    public partial class RakshasaCombatAI : MonoBehaviour, IStormTarget, IRecoveryEnemy
     {
         public static event UnityAction<RakshasaCombatAI, Transform> OnRakshasaChargeStarted;
         public static event UnityAction<RakshasaCombatAI, Transform> OnRakshasaBoltFired;
@@ -78,6 +78,16 @@ namespace Source.Enemies
         {
             Health.OnDamageReceived -= OnAnyDamageReceived;
             Health.OnDefeated -= OnAnyDefeated;
+        }
+
+        public void Stagger(float seconds)
+        {
+            _pendingStrike = false;
+            _lungeVelocity = Vector3.zero;
+            _knockbackUntil = Time.time + seconds;
+            _nextAttackTime = Mathf.Max(_nextAttackTime, _knockbackUntil + .35f);
+            _knockbackVelocity = -transform.forward * 6;
+            _animDriver?.SetMoveSpeed(0);
         }
 
         private void Update()

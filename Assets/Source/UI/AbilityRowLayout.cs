@@ -16,6 +16,7 @@ namespace Source.UI
         internal void ExpandForStormArts()
         {
             _scale = Mathf.Min(.87f, _scale);
+            _leftPanelsWidth = Mathf.Max(616, _leftPanelsWidth);
             ((RectTransform)transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 872);
             Fit();
         }

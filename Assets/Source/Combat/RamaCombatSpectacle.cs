@@ -104,6 +104,15 @@ namespace Source.Combat
         {
             if (_health != null && _health.IsDefeated) return;
 
+            if (_playerCombat && (_playerCombat.Healing || _playerCombat.Praying) && !_playerCombat.IsAiming &&
+                !_playerCombat.DrawingSky && !_playerCombat.IsExecutingAstra && !_playerCombat.IsDrawingSpecialArrow)
+            {
+                float breath = 1f + .12f * Mathf.Sin(Time.time * 6);
+                if (_upperChestBone) _upperChestBone.Rotate(transform.right, (_playerCombat.Praying ? 19 : -8) * breath, Space.World);
+                if (_rightArmBone) _rightArmBone.Rotate(transform.right, -41 * breath, Space.World);
+                if (_leftArmBone) _leftArmBone.Rotate(transform.right, -32 * breath, Space.World);
+            }
+
             if (_suryaDrawTimer > 0f && _suryaDrawDuration > 0.01f && _spineBone != null)
             {
                 // Distinct deep heroic archery draw stance for Agastya's Surya Arrow

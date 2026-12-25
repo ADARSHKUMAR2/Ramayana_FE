@@ -70,6 +70,8 @@ namespace Source.Combat
                     if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", texture);
                 }
             }
+            _guardStarted = Time.time;
+            _perfectAwarded = false;
             _guardUntil = Time.time + _guardDuration;
             _nextGuardTime = _guardUntil + _guardRecovery;
             _guardDisc.SetActive(true);
@@ -130,6 +132,7 @@ namespace Source.Combat
         private void Update()
         {
             if (_playerHealth != null && _playerHealth.IsDefeated) return;
+            TickRecovery();
             CheckSkyInput();
             if (_guardDisc != null && _guardDisc.activeSelf && !IsGuarding) _guardDisc.SetActive(false);
             if (Keyboard.current?.gKey.wasPressedThisFrame == true ||
@@ -148,6 +151,8 @@ namespace Source.Combat
 
         private void OnEnable()
         {
+            Health.OnDamageReceived += InterruptHeal;
+            Health.OnDefeated += DropPrana;
             MobileInputController.OnAimStateChanged += OnMobileAimStateChanged;
             MobileInputController.OnFireRequested += OnMobileFireRequested;
 
@@ -167,6 +172,9 @@ namespace Source.Combat
 
         private void OnDisable()
         {
+            Health.OnDamageReceived -= InterruptHeal;
+            Health.OnDefeated -= DropPrana;
+            EndChannel();
             CancelSkyDraw();
             _guardUntil = _nextGuardTime = 0f;
             if (_guardDisc != null) _guardDisc.SetActive(false);
