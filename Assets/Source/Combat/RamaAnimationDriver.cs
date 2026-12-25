@@ -230,6 +230,28 @@ namespace Source.Combat
             _animatorComponent.SetTrigger(DefeatTriggerHash);
         }
 
+        public void Revive()
+        {
+            _isDefeated = false;
+            _smoothedMoveSpeed = 0f;
+            _renockTimer = 0f;
+            CurrentAimState = RamaAimState.Relaxed;
+            UpdateNockedArrowVisibility(false);
+
+            if (_animatorComponent != null)
+            {
+                _animatorComponent.ResetTrigger(DefeatTriggerHash);
+                _animatorComponent.ResetTrigger(HitTriggerHash);
+                _animatorComponent.ResetTrigger(ShootTriggerHash);
+                _animatorComponent.ResetTrigger(JumpTriggerHash);
+                _animatorComponent.Rebind();
+                _animatorComponent.SetFloat(MoveSpeedHash, 0f);
+                _animatorComponent.SetBool(IsGroundedHash, true);
+                _animatorComponent.SetBool(IsAimingHash, false);
+                _animatorComponent.Update(0f);
+            }
+        }
+
         private void RotateTowardAimDirection()
         {
             if (_cameraTransform == null) return;

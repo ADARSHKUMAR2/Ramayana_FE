@@ -253,6 +253,23 @@ namespace Source.UI
                     StartCoroutine(TemporaryReviveShieldRoutine(_playerHealth, _reviveInvulnerableSeconds));
                 }
 
+                // Reset Rama's Animator & RamaAnimationDriver cleanly out of the Defeat pose
+                RamaAnimationDriver animDriver = player.GetComponent<RamaAnimationDriver>();
+                if (animDriver != null)
+                {
+                    animDriver.Revive();
+                }
+                else
+                {
+                    Animator fallbackAnim = player.GetComponent<Animator>();
+                    if (fallbackAnim != null)
+                    {
+                        fallbackAnim.ResetTrigger("Defeat");
+                        fallbackAnim.Rebind();
+                        fallbackAnim.Update(0f);
+                    }
+                }
+
                 // Golden divine revival burst
                 try
                 {

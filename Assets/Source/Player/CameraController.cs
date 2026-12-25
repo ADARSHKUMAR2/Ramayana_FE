@@ -160,7 +160,8 @@ namespace Source.Player
 
         private void OnLookPerformed(InputAction.CallbackContext context)
         {
-            if (Touchscreen.current != null) return;
+            // Ignore only actual Touchscreen events (not Mouse events when Input Debugger simulates touch!)
+            if (context.control?.device is Touchscreen) return;
 
             Vector2 input = context.ReadValue<Vector2>();
             ApplyLookDelta(input * _sensitivity);
