@@ -150,7 +150,14 @@ namespace Source.UI
         void BuildSummary(ChapterDefinition chapter)
         {
             summary = Panel(safe, "Chapter complete", .035f, .045f, .965f, .955f);
-            Text(summary, "Kicker", next ? $"CHAPTER  {chapter.ChapterNumber:00}   /   COMPLETE" : "CAMPAIGN COMPLETE", 0, .91f, 1, 1, 30, Gold);
+            var kicker = Text(summary, "Kicker", next ? $"CHAPTER  {chapter.ChapterNumber:00}   /   COMPLETE" : "CAMPAIGN COMPLETE", 0, .91f, 1, 1, 30, Gold);
+            if (manager.LastPunyaAward > 0)
+                foreach (DivineAstra art in Enum.GetValues(typeof(DivineAstra)))
+                    if (AstraProgress.RequiredChapter(art) == chapter.ChapterNumber)
+                    {
+                        kicker.text += $"     •     {DivineAstras.Title(art).ToUpperInvariant()} UNLOCKED";
+                        kicker.color = DivineAstras.Tint(art);
+                    }
             Text(summary, "Chapter", chapter.Title, .01f, .79f, .99f, .91f, 62, Ivory);
             var reward = Panel(summary, "Reward", 0, .195f, .445f, .75f, true);
             shownAt = Time.unscaledTime;
@@ -274,10 +281,71 @@ namespace Source.UI
                     buy[i] = Button(card, "Advance", .06f, .045f, .94f, .26f, () => Advance(index), true);
                 }
                 hint = Text(skills, "Hint", "", 0, .13f, 1, .225f, 24, Ivory);
-                Button(skills, "BACK", .365f, 0, .635f, .126f, CloseSkills);
+                Button(skills, "BACK", .18f, 0, .46f, .126f, CloseSkills);
+                astrasButton = Button(skills, "DIVINE ASTRAS", .48f, 0, .82f, .126f, OpenAstras, true);
             }
             skills.gameObject.SetActive(true);
             RefreshRanks();
+            astrasButton.Select();
+        }
+
+        RectTransform astras;
+        UnityEngine.UI.Button astrasButton;
+        readonly UnityEngine.UI.Button[] equip = new UnityEngine.UI.Button[4];
+        static readonly string[] PowerText = {
+            "Leap and fire a beam that strikes nearby enemies.",
+            "Engulf a wider area in flame and deal extra damage.",
+            "Stagger nearby foes. A hit restores 15% of Rama’s health.",
+            "Call down lightning for 2.5x damage to the main target."
+        };
+
+        void OpenAstras()
+        {
+            skills.gameObject.SetActive(false);
+            if (!astras)
+            {
+                astras = Panel(safe, "Astras", .035f, .05f, .965f, .95f);
+                Text(astras, "Heading", "Divine Astras", 0, .855f, 1, 1, 55, Ivory);
+                Text(astras, "Controls", "Choose Rama’s Astra for Chapters 1–6. Tap the Astra icon or press F / Q to cast.", 0, .755f, 1, .855f, 25, Gold);
+                for (int i = 0; i < equip.Length; i++)
+                {
+                    var art = (DivineAstra)i;
+                    float left = .253f * i;
+                    var card = Panel(astras, DivineAstras.Title(art), left, .18f, left + .241f, .715f, true);
+                    var color = DivineAstras.Tint(art);
+                    Text(card, "Element", DivineAstras.Title(art), .03f, .74f, .97f, .95f, 36, color);
+                    Text(card, "Power", PowerText[i], .065f, .385f, .935f, .74f, 25, Ivory);
+                    float cooldown = art == DivineAstra.Strike ? 0 : PlayerCombat.BaseElementCooldown(art);
+                    Text(card, "Recharge", cooldown > 0 ? $"{cooldown * PunyaSkills.Recharge:0.##}s cooldown" : "Original ability", .03f, .265f, .97f, .395f, 22, color);
+                    equip[i] = Button(card, "Equip " + art, .05f, .04f, .95f, .255f, () =>
+                    {
+                        if (AstraProgress.Equip(campaign, art)) RefreshAstras();
+                    }, true);
+                }
+                Button(astras, "BACK", .34f, 0, .66f, .13f, CloseAstras);
+            }
+            astras.gameObject.SetActive(true);
+            RefreshAstras();
+        }
+
+        void RefreshAstras()
+        {
+            var selected = AstraProgress.Selected(campaign);
+            for (int i = 0; i < equip.Length; i++)
+            {
+                var art = (DivineAstra)i;
+                bool available = AstraProgress.Unlocked(campaign, art);
+                equip[i].interactable = available;
+                equip[i].GetComponentInChildren<TMP_Text>().text = !available
+                    ? $"CLEAR CH. {AstraProgress.RequiredChapter(art)}" : selected == art ? "EQUIPPED" : "EQUIP";
+            }
+            equip[(int)selected].Select();
+        }
+
+        void CloseAstras()
+        {
+            astras.gameObject.SetActive(false);
+            OpenSkills();
         }
 
         void Advance(int index)
@@ -336,6 +404,11 @@ namespace Source.UI
         void Update()
         {
             FitScreen();
+            if (astras && astras.gameObject.activeSelf)
+            {
+                if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) CloseAstras();
+                return;
+            }
             if (skills && skills.gameObject.activeSelf)
             {
                 if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) CloseSkills();

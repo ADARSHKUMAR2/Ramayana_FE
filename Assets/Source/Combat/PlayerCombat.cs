@@ -89,9 +89,17 @@ namespace Source.Combat
 
         public bool IsAiming { get; private set; }
         public bool IsExecutingAstra => _isExecutingAstra;
-        public float AstraCooldown => _astraCooldown;
+        private float _astraRecharge = 1f;
+        public static float BaseElementCooldown(DivineAstra art) => art switch
+        {
+            DivineAstra.Agni => 5f,
+            DivineAstra.Varuna => 10f,
+            DivineAstra.Indra => 7f,
+            _ => 0
+        };
+        public float AstraCooldown => ActiveAstra == DivineAstra.Strike ? _astraCooldown : BaseElementCooldown(ActiveAstra) * _astraRecharge;
         public float AstraCooldownRemaining => Mathf.Max(0f, _nextAstraTime - Time.time);
-        public float AstraCooldownNormalized => Mathf.Clamp01((_nextAstraTime - Time.time) / Mathf.Max(0.1f, _astraCooldown));
+        public float AstraCooldownNormalized => Mathf.Clamp01((_nextAstraTime - Time.time) / Mathf.Max(0.1f, AstraCooldown));
         public bool HasSpecialArrowUnlocked { get; private set; }
         public bool IsDrawingSpecialArrow { get; private set; }
         public float SpecialArrowCooldown => _specialArrowCooldown;
@@ -111,7 +119,8 @@ namespace Source.Combat
 
         private void Awake()
         {
-            _astraCooldown *= PunyaSkills.Recharge;
+            _astraRecharge = PunyaSkills.Recharge;
+            _astraCooldown *= _astraRecharge;
             _specialArrowCooldown *= PunyaSkills.Recharge;
             _vayuCooldown *= PunyaSkills.Recharge;
             _vajraCooldown *= PunyaSkills.Recharge;
@@ -431,9 +440,10 @@ namespace Source.Combat
         private IEnumerator ExecuteDivineAstraRoutine()
         {
             _isExecutingAstra = true;
-            _nextAstraTime = Time.time + _astraCooldown;
+            var art = ActiveAstra;
+            _nextAstraTime = Time.time + AstraCooldown;
 
-            Health primaryTarget = FindNearestActiveEnemy(34f);
+            Health primaryTarget = art == DivineAstra.Strike ? FindNearestActiveEnemy(34f) : ClosestAstraTarget();
             Vector3 targetPoint = primaryTarget != null
                 ? primaryTarget.transform.position + Vector3.up * 1.15f
                 : transform.position + transform.forward * 14f + Vector3.up * 1.0f;
@@ -471,32 +481,37 @@ namespace Source.Combat
                 ? _arrowSpawnPoint.position
                 : transform.position + Vector3.up * 1.55f;
 
-            DivineCombatVfxRuntime.Instance.SpawnBlueLightningCleave(
-                beamOrigin,
-                targetPoint,
-                radius: _astraAoERadius * 0.9f,
-                coreOverride: new Color(0.45f, 0.92f, 1.0f, 1f));
-            DivineCombatVfxRuntime.Instance.SpawnDebrisBurst(
-                targetPoint + Vector3.down * 0.7f,
-                count: 10,
-                radius: 2.2f,
-                launchSpeed: 9.0f);
-
-            if (primaryTarget != null && !primaryTarget.IsDefeated && !primaryTarget.IsInvulnerable)
+            if (art != DivineAstra.Strike)
+                ElementalImpact(art, beamOrigin, targetPoint, primaryTarget);
+            else
             {
-                primaryTarget.TakeDamage(_astraDamage);
-            }
+                DivineCombatVfxRuntime.Instance.SpawnBlueLightningCleave(
+                    beamOrigin,
+                    targetPoint,
+                    radius: _astraAoERadius * 0.9f,
+                    coreOverride: new Color(0.45f, 0.92f, 1.0f, 1f));
+                DivineCombatVfxRuntime.Instance.SpawnDebrisBurst(
+                    targetPoint + Vector3.down * 0.7f,
+                    count: 10,
+                    radius: 2.2f,
+                    launchSpeed: 9.0f);
 
-            // AoE celestial shockwave damage to surrounding evil characters
-            Health[] allHealths = FindObjectsByType<Health>(FindObjectsSortMode.None);
-            for (int i = 0; i < allHealths.Length; i++)
-            {
-                Health h = allHealths[i];
-                if (h == null || h == primaryTarget || h == _playerHealth) continue;
-                if (h.CompareTag("Player") || h.IsDefeated || h.IsInvulnerable) continue;
-                if (Vector3.Distance(h.transform.position + Vector3.up * 1.0f, targetPoint) <= _astraAoERadius)
+                if (primaryTarget != null && !primaryTarget.IsDefeated && !primaryTarget.IsInvulnerable)
                 {
-                    h.TakeDamage(_astraAoEDamage);
+                    primaryTarget.TakeDamage(_astraDamage);
+                }
+
+                // AoE celestial shockwave damage to surrounding evil characters
+                Health[] allHealths = FindObjectsByType<Health>(FindObjectsSortMode.None);
+                for (int i = 0; i < allHealths.Length; i++)
+                {
+                    Health h = allHealths[i];
+                    if (h == null || h == primaryTarget || h == _playerHealth) continue;
+                    if (h.CompareTag("Player") || h.IsDefeated || h.IsInvulnerable) continue;
+                    if (Vector3.Distance(h.transform.position + Vector3.up * 1.0f, targetPoint) <= _astraAoERadius)
+                    {
+                        h.TakeDamage(_astraAoEDamage);
+                    }
                 }
             }
 

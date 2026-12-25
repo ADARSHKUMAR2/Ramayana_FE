@@ -516,10 +516,18 @@
 		},
 		"/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T16-34-58-01a2ace0-1dca-7873-9e87-962eb2a7bf6d.jsonl": {
 			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T16-34-58-01a2ace0-1dca-7873-9e87-962eb2a7bf6d.jsonl",
-			"lineNumber": 106,
-			"updatedAt": "2026-12-25T11:15:46.921Z",
+			"lineNumber": 328,
+			"updatedAt": "2026-12-25T15:29:51.906Z",
 			"extractors": {
-				"skills": 106
+				"skills": 328
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T20-40-44-01a2adc1-1de4-7251-8c5b-beeb7ce6704d.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T20-40-44-01a2adc1-1de4-7251-8c5b-beeb7ce6704d.jsonl",
+			"lineNumber": 191,
+			"updatedAt": "2026-12-25T15:29:52.139Z",
+			"extractors": {
+				"skills": 191
 			}
 		}
 	}

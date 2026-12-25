@@ -44,6 +44,7 @@ namespace Source.Quests
 
         private void Awake()
         {
+            DivineAstras.Equipped = AstraProgress.Selected(_campaignDefinition);
             if (_questManagerComponent == null)
             {
                 _questManagerComponent = FindAnyObjectByType<QuestManager>();

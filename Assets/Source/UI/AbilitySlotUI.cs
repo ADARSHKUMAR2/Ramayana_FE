@@ -49,6 +49,19 @@ namespace Source.UI
             if (_audio && _chime && _audio.isActiveAndEnabled) _audio.PlayOneShot(_chime, .26f);
         }
 
+        internal void SetDivineArt(Source.Combat.DivineAstra art)
+        {
+            if (art == Source.Combat.DivineAstra.Strike) return;
+            _accent = Source.Combat.DivineAstras.Tint(art);
+            foreach (var label in GetComponentsInChildren<TMP_Text>(true))
+                if (label.name == "Name")
+                {
+                    label.enableAutoSizing = true;
+                    label.fontSizeMin = 10;
+                    label.text = Source.Combat.DivineAstras.Title(art).ToUpperInvariant();
+                }
+        }
+
         internal void SetStormArt(bool wind, bool herb = false)
         {
             _accent = wind ? new Color(.3f,1,.75f) : new Color(.79f,.57f,1);
