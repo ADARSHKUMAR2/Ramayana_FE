@@ -83,8 +83,9 @@ namespace Source.Quests
             for (int i = 0; i < campaign.Chapters.Length; i++)
             {
                 var chapter = campaign.Chapters[i];
-                if (chapter && seen.Add(GetChapterKey(chapter, i)) && IsChapterCompleted(chapter, i))
-                    total += FirstClearPunya;
+                if (!chapter || !seen.Add(GetChapterKey(chapter, i))) continue;
+                if (IsChapterCompleted(chapter, i)) total += FirstClearPunya;
+                total += RelicJournal.Bonus(chapter.ChapterNumber);
             }
             return total;
         }

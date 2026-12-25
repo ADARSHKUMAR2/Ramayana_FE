@@ -125,6 +125,7 @@ namespace Source.UI
 
         private void OnDestroy()
         {
+            if (trail) Destroy(trail.gameObject);
             if (_playerCombatComponent && _herb != null)
                 _playerCombatComponent.RecoveryChime -= _herb.PlayRecoveryChime;
         }
@@ -148,6 +149,8 @@ namespace Source.UI
         private Source.Enemies.VanguardEncounter _battle;
         private string _lastHint;
 
+        RelicTrail trail;
+        Source.Player.PlayerController explorer;
         private void Start()
         {
             WireTopRightAbilityClicks();
@@ -155,6 +158,8 @@ namespace Source.UI
             if (_astra && _playerCombatComponent) _astra.SetDivineArt(_playerCombatComponent.ActiveAstra);
             var player = _playerCombatComponent ? _playerCombatComponent.GetComponent<Source.Player.PlayerController>()
                 : Object.FindAnyObjectByType<Source.Player.PlayerController>();
+            explorer = player;
+            trail = RelicTrail.Install(_playerCombatComponent, _chapterTitleText ? _chapterTitleText : _objectiveText);
             if (player)
                 gameObject.AddComponent<AdventureTouchControls>().Initialize(player, _interactionPromptPanel, _interactionPromptText, _herb, _guard);
             if (_playerHealthComponent != null)
@@ -166,6 +171,8 @@ namespace Source.UI
         private void Update()
         {
             _healthBarAnimator?.Tick(Time.deltaTime);
+            if (trail) trail.Tick(explorer ? explorer.transform : null, explorer && explorer.isActiveAndEnabled &&
+                !_isDialogueOpen && (!_playerHealthComponent || !_playerHealthComponent.IsDefeated), Time.deltaTime);
         }
 
         private void LateUpdate()
@@ -241,6 +248,7 @@ namespace Source.UI
 
         private void OnDisable()
         {
+            if (trail) trail.Tick(null, false, 0);
             Health.OnHealthChanged -= OnHealthChanged;
             QuestManager.OnQuestStarted -= OnQuestStarted;
             QuestManager.OnObjectiveCompleted -= OnObjectiveCompleted;

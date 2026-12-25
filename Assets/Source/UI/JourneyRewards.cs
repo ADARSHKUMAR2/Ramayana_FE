@@ -162,7 +162,13 @@ namespace Source.UI
             var reward = Panel(summary, "Reward", 0, .195f, .445f, .75f, true);
             shownAt = Time.unscaledTime;
             award = Text(reward, "Award", manager.LastPunyaAward > 0 ? $"+{manager.LastPunyaAward}   PUNYA" : "REPLAY COMPLETE", .045f, .73f, .955f, .96f, 49, Gold);
-            Text(reward, "Source", manager.LastPunyaAward > 0 ? "First completion reward" : "First completion reward already collected", .05f, .61f, .95f, .735f, 24, Ivory);
+            string sourceLine = manager.LastPunyaAward > 0 ? "First completion reward" : "First completion reward already collected";
+            if (chapter.ChapterNumber is >= 1 and <= RelicJournal.Chapters)
+            {
+                int flags = RelicJournal.Flags(chapter.ChapterNumber);
+                sourceLine = $"Relics {(flags&1)+((flags>>1)&1)}/2   •   Trial {((flags&8)!=0 ? "complete" : "open")}   •   {RelicJournal.Bonus(chapter.ChapterNumber)} Punya collected";
+            }
+            Text(reward, "Source", sourceLine, .05f, .61f, .95f, .735f, 24, Ivory);
             var quest = FindAnyObjectByType<QuestManager>();
             string objectives = quest ? $"{quest.CompletedObjectiveCount} / {quest.TotalObjectiveCount} objectives   •   " : "";
             int seconds = Mathf.Max(0, Mathf.FloorToInt(Time.time - manager.ChapterStartedAt));
@@ -284,12 +290,62 @@ namespace Source.UI
                     buy[i] = Button(card, "Advance", .06f, .045f, .94f, .26f, () => Advance(index), true);
                 }
                 hint = Text(skills, "Hint", "", 0, .13f, 1, .225f, 24, Ivory);
-                Button(skills, "BACK", .18f, 0, .46f, .126f, CloseSkills);
-                astrasButton = Button(skills, "DIVINE ASTRAS", .48f, 0, .82f, .126f, OpenAstras, true);
+                Button(skills, "BACK", .035f, 0, .245f, .126f, CloseSkills);
+                journalButton = Button(skills, "RELIC JOURNAL", .635f, 0, .965f, .126f, OpenJournal, true);
+                astrasButton = Button(skills, "DIVINE ASTRAS", .27f, 0, .61f, .126f, OpenAstras, true);
             }
             skills.gameObject.SetActive(true);
             RefreshRanks();
             astrasButton.Select();
+        }
+
+        RectTransform journal;
+        TMP_Text place, clue, sun, lotus, trial;
+        UnityEngine.UI.Button journalButton;
+        int page;
+
+        void OpenJournal()
+        {
+            skills.gameObject.SetActive(false);
+            if (!journal)
+            {
+                page = manager && manager.CurrentChapter ? Mathf.Clamp(manager.CurrentChapter.ChapterNumber-1,0,5) : 0;
+                journal = Panel(safe,"Relic journal",.07f,.055f,.93f,.945f);
+                Text(journal,"Title","Sacred Relics",0,.86f,1,1,54,Ivory);
+                place = Text(journal,"Region","",0,.748f,1,.86f,31,Gold);
+                var frame = Panel(journal,"Discoveries",.04f,.21f,.96f,.725f,true);
+                sun = Text(frame,"Sun","",.03f,.76f,.97f,.94f,29,Gold);
+                lotus = Text(frame,"Lotus","",.03f,.57f,.97f,.75f,29,Gold);
+                trial = Text(frame,"Trial","",.03f,.38f,.97f,.56f,29,new Color(.5f,1,.94f));
+                clue = Text(frame,"Clue","",.065f,.055f,.935f,.35f,26,Ivory);
+                Text(journal,"Help","Walk close to collect. Find the turquoise seal and reach three lights. Each success earns 25 Punya once.",0,.125f,1,.21f,22,Ivory);
+                Button(journal,"PREVIOUS",.04f,0,.32f,.12f,()=>TurnPage(-1));
+                Button(journal,"NEXT",.68f,0,.96f,.12f,()=>TurnPage(1));
+                Button(journal,"BACK",.36f,0,.64f,.12f,CloseJournal).Select();
+            }
+            journal.gameObject.SetActive(true);
+            TurnPage(0);
+            journal.Find("BACK").GetComponent<UnityEngine.UI.Button>().Select();
+        }
+
+        void TurnPage(int delta)
+        {
+            page = (page + delta + RelicJournal.Chapters) % RelicJournal.Chapters;
+            var entry = RelicJournal.All[page];
+            int flags = RelicJournal.Flags(page+1);
+            place.text = $"CHAPTER {page+1:00}    /    {RelicJournal.Bonus(page+1)} OF 75 PUNYA FOUND";
+            sun.text = (flags&1)!=0 ? entry.Sun+"   •   Collected" : "Solar relic   •   Undiscovered";
+            lotus.text = (flags&2)!=0 ? entry.Lotus+"   •   Collected" : "Lotus relic   •   Undiscovered";
+            trial.text = (flags&4)==0 ? "Hidden sanctuary   •   Undiscovered" :
+                entry.Sanctuary + ((flags&8)!=0 ? "   •   Trial complete" : "   •   Trial available");
+            clue.text = entry.Clue;
+        }
+
+        void CloseJournal()
+        {
+            journal.gameObject.SetActive(false);
+            OpenSkills();
+            journalButton.Select();
         }
 
         RectTransform astras;
@@ -407,6 +463,11 @@ namespace Source.UI
         void Update()
         {
             FitScreen();
+            if (journal && journal.gameObject.activeSelf)
+            {
+                if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) CloseJournal();
+                return;
+            }
             if (astras && astras.gameObject.activeSelf)
             {
                 if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) CloseAstras();
