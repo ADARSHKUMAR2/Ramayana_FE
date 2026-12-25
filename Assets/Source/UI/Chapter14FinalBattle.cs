@@ -34,6 +34,7 @@ namespace Source.UI
         [Range(1.2f, 3)] public float focusSeconds = 2;
         Animator prince, king, vanara;
         Source.Combat.AnimatedHealthBarEffect allyBarFx, enemyBarFx;
+        RoyalMobileBattleControls mobileHud;
         Vector2 move;
         bool aim, fire, dodge, counter, confirm, skip;
         bool Touch => Touchscreen.current != null;
@@ -103,20 +104,18 @@ namespace Source.UI
             skip = k != null && k.enterKey.wasPressedThisFrame;
             confirm = skip || (k != null && k.eKey.wasPressedThisFrame) ||
                 (mouse != null && mouse.leftButton.wasPressedThisFrame);
-            if (Touch)
+            if (Touch && mobileHud != null)
             {
-                foreach (var t in Touchscreen.current.touches)
-                {
-                    if (!t.press.isPressed) continue;
-                    var start = t.startPosition.ReadValue();
-                    float x = start.x / Screen.width;
-                    bool down = t.press.wasPressedThisFrame;
-                    confirm |= down;
-                    if (x < .4f) move = (t.position.ReadValue() - start) / (Screen.height * .11f);
-                    else if (x < .58f) dodge |= down;
-                    else if (x < .76f) counter |= down;
-                    else aim = fire = true;
-                }
+                mobileHud.PollInput();
+                if (mobileHud.Move.sqrMagnitude > 0.001f) move = mobileHud.Move;
+                dodge |= mobileHud.GuardPressed;
+                counter |= mobileHud.SpecialPressed;
+                if (mobileHud.PrimaryHeld || mobileHud.PrimaryPressed) aim = fire = true;
+                confirm |= mobileHud.AnyTouchPressedThisFrame;
+            }
+            else if (mobileHud != null)
+            {
+                mobileHud.PollInput();
             }
             move = Vector2.ClampMagnitude(move, 1);
         }
@@ -139,10 +138,32 @@ namespace Source.UI
             }
             controls.transform.parent.gameObject.SetActive(!playing || !Touch);
             controls.text = playing ? keys : (Touch ? "" : "ENTER     Skip shot");
+            // Legacy rectangular touch slabs stay hidden; RoyalMobileBattleControls renders ornate circular medallions
             for (int i = 0; i < touchButtons.Length; i++)
-                touchButtons[i].transform.parent.gameObject.SetActive(playing && Touch && (i == 3 || i == 0 || defense));
-            touchButtons[3].text = action;
-            touchButtons[0].text = action == "DRAW" ? "HOLD DRAW" : "DRAG TO MOVE";
+                if (touchButtons[i] != null && touchButtons[i].transform.parent != null)
+                    touchButtons[i].transform.parent.gameObject.SetActive(false);
+            if (mobileHud != null)
+            {
+                mobileHud.SetVisible(playing);
+                if (playing)
+                {
+                    if (action == "GADA")
+                    {
+                        mobileHud.ConfigureSlots("GADA", "icon_ch12_gada", null, null, null, null, false);
+                        mobileHud.SetJoystickVisible(true);
+                    }
+                    else if (action == "DRAW")
+                    {
+                        mobileHud.ConfigureSlots("HOLD DRAW", "icon_ch14_shoot", null, null, null, null, false);
+                        mobileHud.SetJoystickVisible(false);
+                    }
+                    else
+                    {
+                        mobileHud.ConfigureSlots("SHOOT", "icon_ch14_shoot", "DODGE", "icon_ch14_dodge", "COUNTER", "icon_ch14_counter", true);
+                        mobileHud.SetJoystickVisible(true);
+                    }
+                }
+            }
         }
 
         void Frame(Vector3 eye, Vector3 target, float fov = 48)
@@ -171,6 +192,7 @@ namespace Source.UI
         {
             ChapterHud.Install(header, caption, controls, "XIV");
             SetupBattleHudFx();
+            mobileHud = RoyalMobileBattleControls.Install(transform, controls != null ? controls.font : null);
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
             fade.alpha = 0;

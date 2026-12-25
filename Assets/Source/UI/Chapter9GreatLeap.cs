@@ -23,7 +23,7 @@ namespace Source.UI
         public AudioClip chime, impact;
         public float runSpeed=8, flightSpeed=17, jumpSpeed=11, gravity=19;
         public int firstSeal=5;
-        enum Phase { Intro, Climb, Launch, Flight, Landing, End }
+        enum Phase { Intro, Climb, Launch, Flight, Landing, ShoreBattle, End }
         Phase phase;
         Transform Body => hero.transform;
         Vector3 velocity, checkpoint, eye;
@@ -259,6 +259,7 @@ namespace Source.UI
             UpdateMobileActionButton();
             var k=Keyboard.current;
             fade.alpha=Mathf.MoveTowards(fade.alpha,0,dt*2);
+            if(phase==Phase.ShoreBattle) return;
             if(phase==Phase.Intro)
             {
                 float t=Mathf.SmoothStep(0,1,elapsed/8);
@@ -311,7 +312,7 @@ namespace Source.UI
                 return;
             }
             else Fly(move,press,dt);
-            if(phase==Phase.End) return;
+            if(phase==Phase.End || phase==Phase.ShoreBattle) return;
             bool air=phase==Phase.Flight || phase==Phase.Landing;
             Vector3 offset=air?AirView:GroundView;
             var focus=Body.position+Up*1.3f+Vector3.forward*2;
@@ -453,17 +454,20 @@ namespace Source.UI
                 wake.emitting=false;
                 beacon.gameObject.SetActive(false);
                 animator.SetBool("IsGrounded",true);
-                hero.SetVictoryPose(true);
-                phase=Phase.End;
-                elapsed=0;
-                header.text="THE GREAT LEAP     •     COMPLETE";
-                caption.text="Beyond the walls of Lanka lies Ashoka Vatika. The search for Sita begins.";
-                controls.text = Touchscreen.current != null
-                    ? "TAP LEFT   •   REPLAY                         TAP RIGHT   •   MENU"
-                    : "SPACE   /   REPLAY                         F   /   MENU";
                 sound.PlayOneShot(chime);
                 flightVfx?.OnLanded(landing.position);
-                quest.CompleteObjective(Source.Interaction.QuestObjectiveId.LandAtLanka);
+
+                var battle = GetComponent<Chapter9ShoreBattle>();
+                if (battle != null)
+                {
+                    phase = Phase.ShoreBattle;
+                    if (fade != null) fade.alpha = 0f;
+                    UpdateMobileActionButton();
+                    battle.BeginBattle(Body, hero, animator, lens, landing.position, header, caption, controls, sound, chime, impact, CompleteChapterAfterBattle);
+                    return;
+                }
+
+                CompleteChapterAfterBattle();
                 return;
             }
             if(seal) header.SetText(recharge>0?"SHADOW SEALS    •    DASH RECHARGING    {0:1}":"SHADOW SEALS    •    DASH THROUGH THE VIOLET CENTRE    {0:0}",recharge>0?recharge:target-firstSeal+1);
@@ -488,6 +492,22 @@ namespace Source.UI
                 controls.text="A / D   STEER      S   DESCEND      /      DRAG DOWN TO LAND";
             }
             else passages[target].gameObject.SetActive(true);
+        }
+
+        void CompleteChapterAfterBattle()
+        {
+            Body.SetPositionAndRotation(landing.position, Quaternion.identity);
+            animator.SetBool("IsGrounded", true);
+            hero.SetVictoryPose(true);
+            phase = Phase.End;
+            elapsed = 0;
+            header.text = "THE GREAT LEAP     •     COMPLETE";
+            caption.text = "Beyond the walls of Lanka lies Ashoka Vatika. The search for Sita begins.";
+            controls.text = Touchscreen.current != null
+                ? "TAP LEFT   •   REPLAY                         TAP RIGHT   •   MENU"
+                : "SPACE   /   REPLAY                         F   /   MENU";
+            sound.PlayOneShot(chime);
+            quest.CompleteObjective(Source.Interaction.QuestObjectiveId.LandAtLanka);
         }
 
         void LateUpdate()

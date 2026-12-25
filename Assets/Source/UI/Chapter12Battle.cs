@@ -33,6 +33,7 @@ namespace Source.UI
         readonly float[] stagger=new float[12];
         readonly float[] pressure=new float[12];
         readonly TMP_Text[] buttons=new TMP_Text[4];
+        RoyalMobileBattleControls mobileHud;
         RectTransform enemyPanel;
         TMP_Text enemyLabel;
         Image enemyFill;
@@ -108,6 +109,7 @@ namespace Source.UI
                 label.fontSizeMax=37;
                 panel.gameObject.SetActive(false);
             }
+            mobileHud=RoyalMobileBattleControls.Install(transform,controls!=null?controls.font:null);
         }
 
         void CombatMode(bool enabled)
@@ -125,12 +127,22 @@ namespace Source.UI
                 SetSlotName(specialSlot,active==0?"ASTRA":active==1?"LUNGE":"QUAKE");
             }
             controls.transform.parent.gameObject.SetActive(!mobile);
-            foreach(var b in buttons) b.transform.parent.gameObject.SetActive(mobile);
-            if(!mobile) return;
+            foreach(var b in buttons) b.transform.parent.gameObject.SetActive(false);
             buttons[0].text="DRAG TO MOVE";
             buttons[1].text=active==1?"PARRY":"DODGE";
             buttons[2].text=active==0?"ASTRA":active==1?"LUNGE":"QUAKE";
             buttons[3].text=active==0?"SHOOT":active==1?"SLASH":"GADA";
+            if(mobileHud!=null)
+            {
+                mobileHud.SetVisible(enabled);
+                if(enabled)
+                {
+                    if(active==0) mobileHud.ConfigureSlots("SHOOT","icon_ch14_shoot","DODGE","icon_ch14_dodge","ASTRA","icon_ch12_astra",false);
+                    else if(active==1) mobileHud.ConfigureSlots("SLASH","icon_ch12_slash","PARRY","icon_ch12_parry","LUNGE","icon_ch12_lunge",true);
+                    else mobileHud.ConfigureSlots("GADA","icon_ch12_gada","DODGE","icon_ch14_dodge","QUAKE","icon_ch12_quake",false);
+                    mobileHud.SetJoystickVisible(true);
+                }
+            }
         }
 
         static void SetSlotName(AbilitySlotUI slot,string label)
@@ -173,32 +185,31 @@ namespace Source.UI
             confirm=k!=null && (k.eKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame);
             held=k!=null && k.eKey.isPressed;
             skip=k!=null && k.qKey.wasPressedThisFrame;
+            if(mobileHud!=null) mobileHud.PollInput();
             if(Touchscreen.current!=null)
-                foreach(var touch in Touchscreen.current.touches)
+            {
+                if(!playing)
                 {
-                    int id=touch.touchId.ReadValue();
-                    Vector2 p=touch.position.ReadValue()/new Vector2(Screen.width,Screen.height);
-                    if(touch.press.wasPressedThisFrame)
+                    foreach(var touch in Touchscreen.current.touches)
                     {
-                        if(!playing)
+                        Vector2 p=touch.position.ReadValue()/new Vector2(Mathf.Max(1f,Screen.width),Mathf.Max(1f,Screen.height));
+                        if(touch.press.wasPressedThisFrame)
                         {
                             if(p.x>.78f && p.y<.28f) skip=true;
                             else confirm=attack=true;
                         }
-                        else if(p.x<.45f) { start=p; finger=id; }
-                        else if(p.x<.63f) guard=true;
-                        else if(p.x<.8f) power=true;
-                        else attack=true;
-                    }
-                    if(!touch.press.isPressed) { if(id==finger) finger=-1; continue; }
-                    if(id==finger) move=(p-start)*7;
-                    if(!playing) held=true;
-                    else if(p.x>=.8f && id!=finger)
-                    {
-                        aim=true;
-                        if(active==0) attack=true;
+                        if(touch.press.isPressed) held=true;
                     }
                 }
+                else if(mobileHud!=null)
+                {
+                    if(mobileHud.Move.sqrMagnitude>.001f) move=mobileHud.Move;
+                    guard|=mobileHud.GuardPressed;
+                    power|=mobileHud.SpecialPressed;
+                    attack|=mobileHud.PrimaryPressed;
+                    if(mobileHud.PrimaryHeld && active==0) { aim=true; attack=true; }
+                }
+            }
             move=Vector2.ClampMagnitude(move,1);
         }
 
@@ -221,6 +232,12 @@ namespace Source.UI
                 if(attackSlot!=null) attackSlot.Display(true,false,Mathf.Max(0,swing),maxSwing);
                 if(guardSlot!=null) guardSlot.Display(true,evade>0,Mathf.Max(0,evade+.5f),.88f,Mathf.Max(0,evade),.38f);
                 if(specialSlot!=null) specialSlot.Display(true,false,Mathf.Max(0,cooldown),4f);
+                if(mobileHud!=null)
+                {
+                    mobileHud.SetCooldown(0,Mathf.Max(0,swing),maxSwing);
+                    mobileHud.SetCooldown(1,Mathf.Max(0,evade+.5f),.88f,evade>0);
+                    mobileHud.SetCooldown(2,Mathf.Max(0,cooldown),4f);
+                }
             }
             if(!war) return;
             timer+=Dt;

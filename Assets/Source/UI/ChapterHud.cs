@@ -109,6 +109,27 @@ namespace Source.UI
             Hint(touch ? .785f:.615f,touch ? .99f:.79f,touch?"TAP":"E","INTERACT");
         }
 
+        public void SetBattleMode(bool active)
+        {
+            if (battle == active) return;
+            battle = active;
+            if (chapter != null) chapter.enabled = !active;
+            if (headingFrame != null) { Destroy(headingFrame); headingFrame = Mount(top.gameObject, battle ? Kind.Panel : Kind.Crest); }
+            Type(heading, Ivory, battle ? 28 : 27);
+            if (!battle && chapter != null)
+            {
+                heading.alignment = TextAlignmentOptions.Left;
+                Fit(chapter.rectTransform, .055f, .59f, .95f, .94f);
+                Fit(heading.rectTransform, .055f, .045f, .96f, .54f);
+            }
+            else
+            {
+                heading.alignment = TextAlignmentOptions.Center;
+                Fit(heading.rectTransform, .04f, .08f, .96f, .92f);
+            }
+            lastTitle = lastLine = lastHints = null;
+        }
+
         public const string Travel = "WASD   MOVE       F   ANIMA       E   INTERACT";
 
         public void Guide(string place,string destination,string direction,int metres,bool use)
@@ -139,8 +160,8 @@ namespace Source.UI
             {
                 lastTitle=heading.text;
                 headingFrame.enabled=!string.IsNullOrEmpty(lastTitle);
-                if (chapter) chapter.enabled=headingFrame.enabled;
-                if (battle) Place(top,.19f,.924f,.81f,.986f);
+                if (chapter) chapter.enabled = !battle && headingFrame.enabled;
+                if (battle) Place(top,.23f,.924f,.77f,.986f);
                 else if (lastTitle!=null && lastTitle.StartsWith("LANKA DAHAN"))
                     Place(top,.29f,.842f,.71f,.985f);
                 else Place(top,.024f,.825f,width < height * 1.55f ?.48f:.355f,.964f);
@@ -169,7 +190,9 @@ namespace Source.UI
                 }
                 else if (battle)
                 {
-                    Place(bottom,.04f,.095f,.685f,.156f);
+                    bool mobileBattle = Touchscreen.current != null;
+                    if (mobileBattle) Place(bottom,.20f,.032f,.72f,.098f);
+                    else Place(bottom,.04f,.095f,.685f,.156f);
                     Fit(line.rectTransform,.03f,.10f,.97f,.90f);
                     line.fontSizeMax=21;
                 }

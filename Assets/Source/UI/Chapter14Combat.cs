@@ -103,6 +103,7 @@ namespace Source.UI
                     pulse.localScale = Vector3.one * (4 - Mathf.Clamp01((swing-.35f)*4)*.85f);
                     if (primarySlot != null)
                         primarySlot.Display(true, false, Mathf.Max(0f, swing), .58f);
+                    mobileHud?.SetCooldown(0, Mathf.Max(0f, swing), .58f);
                     UpdateHudMeters(line/12f, left/(guards.Length*3f));
                     header.SetText("VANARA LINE   {0}/12             ROYAL GUARD   {1}/9", (float)Mathf.Max(0,line), left);
                     if (target >= 0) caption.SetText("Guard {0}     {1}/3 HP      •      {2:1} m     /     Strike within 4 m",
@@ -325,6 +326,12 @@ namespace Source.UI
                     }
                     if (primarySlot != null)
                         primarySlot.Display(true, false, Mathf.Max(0f, attack), shotInterval);
+                    if (mobileHud != null)
+                    {
+                        mobileHud.SetCooldown(0, Mathf.Max(0f, attack), shotInterval);
+                        mobileHud.SetCooldown(1, Mathf.Max(0f, evade + .55f), .87f, evade > 0f);
+                        mobileHud.SetCooldown(2, Mathf.Max(0f, block + .35f), .81f, block > 0f);
+                    }
                     if (volleyBar != null)
                     {
                         volleyBar.SetActive(marked);
