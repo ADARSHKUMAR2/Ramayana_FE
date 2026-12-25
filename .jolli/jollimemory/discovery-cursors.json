@@ -484,10 +484,42 @@
 		},
 		"/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T15-26-25-01a2aca1-5b64-7603-a72e-7e36cbbb738c.jsonl": {
 			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T15-26-25-01a2aca1-5b64-7603-a72e-7e36cbbb738c.jsonl",
-			"lineNumber": 42,
-			"updatedAt": "2026-12-25T09:57:25.314Z",
+			"lineNumber": 130,
+			"updatedAt": "2026-12-25T11:15:46.381Z",
 			"extractors": {
-				"skills": 42
+				"skills": 130
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T16-05-29-01a2acc5-1cca-73c1-bd6a-9554ba2b4431.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T16-05-29-01a2acc5-1cca-73c1-bd6a-9554ba2b4431.jsonl",
+			"lineNumber": 672,
+			"updatedAt": "2026-12-25T11:15:46.875Z",
+			"extractors": {
+				"skills": 672
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T16-05-29-01a2acc5-20c1-72b0-8b5c-ded50e3d72fa.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T16-05-29-01a2acc5-20c1-72b0-8b5c-ded50e3d72fa.jsonl",
+			"lineNumber": 3,
+			"updatedAt": "2026-12-25T11:15:46.878Z",
+			"extractors": {
+				"skills": 3
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T16-14-46-01a2accd-9d92-7b31-8a71-5af09d199dfc.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T16-14-46-01a2accd-9d92-7b31-8a71-5af09d199dfc.jsonl",
+			"lineNumber": 794,
+			"updatedAt": "2026-12-25T11:15:46.910Z",
+			"extractors": {
+				"skills": 794
+			}
+		},
+		"/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T16-34-58-01a2ace0-1dca-7873-9e87-962eb2a7bf6d.jsonl": {
+			"transcriptPath": "/Users/adarsh/.codex/sessions/2026/12/25/rollout-2026-12-25T16-34-58-01a2ace0-1dca-7873-9e87-962eb2a7bf6d.jsonl",
+			"lineNumber": 106,
+			"updatedAt": "2026-12-25T11:15:46.921Z",
+			"extractors": {
+				"skills": 106
 			}
 		}
 	}
