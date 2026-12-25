@@ -549,7 +549,7 @@ namespace Source.Enemies
             _health.IsInvulnerable = true;
 
             Vector3 origin = transform.position;
-            PlayEffekseerSafe("AstralChargeSigil", origin + Vector3.up * 1.0f, 1.1f, AccentColor);
+            PlayEffekseerSafe("AstralChargeSigil", origin + Vector3.up * 1.0f, 1.1f, AccentColor, duration: 0.85f);
             DivineCombatVfxRuntime.Instance.SpawnShockwaveDome(origin, AccentColor, 1.8f);
             SetVisible(false);
 
@@ -604,7 +604,7 @@ namespace Source.Enemies
         {
             _isBusy = true;
             // Raise casting arms & charge orbiting braziers
-            PlayEffekseerSafe("AstralChargeSigil", transform.position + Vector3.up * 2.1f, 1.25f, AccentColor);
+            PlayEffekseerSafe("AstralChargeSigil", transform.position + Vector3.up * 2.1f, 1.25f, AccentColor, duration: 0.90f);
             float t = 0f;
             while (t < 0.65f)
             {
@@ -742,7 +742,7 @@ namespace Source.Enemies
             Vector3 center = transform.position;
             DivineCombatVfxRuntime.Instance.SpawnMandalaPulse(center, AccentColor, 6.2f, 1.15f);
             DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(center, 6.0f, 1.15f, AccentColor);
-            PlayEffekseerSafe("AstralChargeSigil", center + Vector3.up * 1.4f, 1.6f, AccentColor);
+            PlayEffekseerSafe("AstralChargeSigil", center + Vector3.up * 1.4f, 1.6f, AccentColor, duration: 1.15f);
 
             float t = 0f;
             while (t < 1.15f)
@@ -912,10 +912,8 @@ namespace Source.Enemies
 
         private IEnumerator DefeatRoutine()
         {
-            PlayEffekseerSafe("CombatDefeatBurst", transform.position + Vector3.up * 1.2f, 1.35f, AccentColor);
+            // CombatHitVfxController.HandleDefeated already spawns CombatDefeatBurst, ground slam, hit-stop & camera punch.
             DivineCombatVfxRuntime.Instance.SpawnShockwaveDome(transform.position, AccentColor, 3.2f);
-            CombatHitVfxController.Instance.TriggerHitStop(0.08f, 0.06f);
-            if (_cameraCtrl != null) _cameraCtrl.AddShake(0.24f, 0.28f);
 
             float t = 0f;
             Quaternion startRot = _modelRoot.localRotation;
@@ -931,11 +929,12 @@ namespace Source.Enemies
             gameObject.SetActive(false);
         }
 
-        private static void PlayEffekseerSafe(string name, Vector3 pos, float scale, Color tint)
+        private static void PlayEffekseerSafe(string name, Vector3 pos, float scale, Color tint, float duration = 1.4f)
         {
             try
             {
-                EffekseerEffectHelper.Play(name, pos, uniformScale: scale, tint: tint);
+                // PlayBurst automatically stops looping Effekseer handles (e.g. AstralChargeSigil) after duration so nothing leaks!
+                DivineCombatVfxRuntime.Instance.PlayBurst(duration, name, pos, Quaternion.identity, scale, tint);
             }
             catch { }
         }
