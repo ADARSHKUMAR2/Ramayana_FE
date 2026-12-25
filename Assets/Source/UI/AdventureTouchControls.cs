@@ -395,6 +395,8 @@ namespace Source.UI
                 int id = touch.touchId.ReadValue();
                 if (id == 0 || (!touch.press.isPressed && !touch.press.wasPressedThisFrame)) continue;
                 Vector2 p = touch.position.ReadValue();
+                if (DeceptionHud.VisionButton && DeceptionHud.VisionButton.gameObject.activeInHierarchy &&
+                    RectTransformUtility.RectangleContainsScreenPoint(DeceptionHud.VisionButton, p)) continue;
 
                 if (touch.press.wasPressedThisFrame)
                 {

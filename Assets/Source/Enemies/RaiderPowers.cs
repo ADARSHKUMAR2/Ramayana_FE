@@ -22,7 +22,7 @@ namespace Source.Enemies
             _ => new Color(.09f,1,.64f)
         };
 
-        internal void SetRole(RaiderRole role, QuestObjectiveId objective, bool introduceWave)
+        public void SetRole(RaiderRole role, QuestObjectiveId objective, bool introduceWave)
         {
             _role = role;
             _introduceWave = introduceWave;

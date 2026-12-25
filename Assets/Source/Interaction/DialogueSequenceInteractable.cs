@@ -55,7 +55,15 @@ namespace Source.Interaction
             NotifyFinished();
         }
 
+        public Action<Action> BeforeCompletion { get; set; }
+
         private void NotifyFinished()
+        {
+            if (BeforeCompletion != null) BeforeCompletion(CompleteDialogue);
+            else CompleteDialogue();
+        }
+
+        private void CompleteDialogue()
         {
             OnDialogueSequenceCompleted?.Invoke(this);
 

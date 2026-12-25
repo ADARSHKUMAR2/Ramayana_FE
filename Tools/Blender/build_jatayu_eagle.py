@@ -413,4 +413,5 @@ def build():
     print("JATAYU_SOURCE_GROUPS", len(BUFFERS), "MATERIALS", len(mat_names))
 
 
-build()
+if __name__ == "__main__":
+    build()

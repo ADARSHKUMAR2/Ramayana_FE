@@ -18,7 +18,7 @@ namespace Source.Editor
         public const string ScenePath = "Assets/Scenes/Chapter6_GoldenDeception.unity";
         const string Folder = "Assets/Art/Chapter6";
         static readonly QuestObjectiveId[] Ids = { QuestObjectiveId.HearGoldenDeerRequest, QuestObjectiveId.PursueGoldenDeer, QuestObjectiveId.WitnessSitaAbduction, QuestObjectiveId.ReturnToEmptyHermitage, QuestObjectiveId.FollowAbductionTrail, QuestObjectiveId.HearJatayuTestimony };
-        static readonly string[] Descriptions = { "Speak with Sita at the hermitage", "Follow the golden deer south, then strike it with an arrow", "Witness the deception at Panchavati", "Return to the empty hermitage", "Inspect the scattered ornaments on the southern trail", "Find Jatayu and hear his testimony" };
+        static readonly string[] Descriptions = { "Speak with Sita at the hermitage", "Hunt the deer north of the hut and defeat Maricha", "Protect Sita as Jatayu", "Return to the empty hermitage", "Inspect the scattered ornaments on the southern trail", "Find Jatayu and hear his testimony" };
         static void Set(Object target, string name, Object value) { var s = new SerializedObject(target); s.FindProperty(name).objectReferenceValue = value; s.ApplyModifiedPropertiesWithoutUndo(); }
         static void Str(SerializedObject s, string name, string value) => s.FindProperty(name).stringValue = value;
         static T Asset<T>(string path) where T : ScriptableObject
@@ -63,6 +63,7 @@ namespace Source.Editor
             var ravanaSage = CreateSageDisguiseActor();
             var quest = Asset<QuestDefinition>("Assets/GameData/Story/Quests/QuestDefinition_Chapter6.asset");
             var qs = new SerializedObject(quest);
+            qs.FindProperty("_raiderPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Rakshasa_Enemy.prefab");
             Str(qs, "_questId", "ch6-golden-deception"); Str(qs, "_title", "The Golden Deception"); Str(qs, "_sceneName", "Chapter6_GoldenDeception");
             Str(qs, "_summary", "Pursue Maricha's golden illusion, return to the empty hermitage and follow the trail to Jatayu.");
             var objectives = qs.FindProperty("_objectives"); objectives.arraySize = Ids.Length;

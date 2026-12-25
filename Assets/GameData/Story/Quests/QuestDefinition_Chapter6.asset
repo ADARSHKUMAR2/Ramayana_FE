@@ -21,10 +21,10 @@ MonoBehaviour:
     _description: Speak with Sita at the hermitage
     _completionType: 0
   - _objectiveId: 30
-    _description: Follow the golden deer south, then strike it with an arrow
+    _description: Hunt the deer north of the hut and defeat Maricha
     _completionType: 1
   - _objectiveId: 31
-    _description: Witness the deception at Panchavati
+    _description: Protect Sita as Jatayu
     _completionType: 4
   - _objectiveId: 32
     _description: Return to the empty hermitage
@@ -36,3 +36,4 @@ MonoBehaviour:
     _description: Find Jatayu and hear his testimony
     _completionType: 0
   _prerequisiteQuests: []
+  _raiderPrefab: {fileID: 4940604575881114569, guid: 3b167560289354535817098fdc80859f, type: 3}

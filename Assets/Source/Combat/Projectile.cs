@@ -26,6 +26,10 @@ namespace Source.Combat
         private Rigidbody _rigidbodyComponent;
         private ProjectilePool _projectilePoolComponent;
         private Transform _ownerTransform;
+        public static event UnityAction<Projectile, Health> DirectAimHit;
+        public static long ReleaseCount { get; private set; }
+        public long ReleaseId { get; private set; }
+        public void CancelFlight() { if (_isInitialized && !_hasImpacted) ReturnToPool(); }
         public Transform Owner => _ownerTransform;
         public Vector3 LaunchPosition { get; private set; }
         public static event UnityAction<Projectile, Health, Vector3> OnLethalArrow;
@@ -131,6 +135,7 @@ namespace Source.Combat
             bool isEmpoweredAstra = false,
             bool isSpecialSuryaArrow = false)
         {
+            ReleaseId = ++ReleaseCount;
             LaunchPosition = transform.position;
             _ownerTransform = ownerTransform;
             _isEnemyBolt = isEnemyBolt;
@@ -245,6 +250,8 @@ namespace Source.Combat
             _hasImpacted = true;
 
             IDamageable damageable = other != null ? other.GetComponentInParent<IDamageable>() : null;
+            if (_precisionShot && !_isSpecialSuryaArrow && damageable is Health direct)
+                DirectAimHit?.Invoke(this, direct);
             if (!_isEnemyBolt && damageable is Health target && !target.IsDefeated &&
                 !target.IsInvulnerable && target.CurrentHealth <= _damage && _ownerTransform != null &&
                 _ownerTransform.TryGetComponent<PlayerCombat>(out _))

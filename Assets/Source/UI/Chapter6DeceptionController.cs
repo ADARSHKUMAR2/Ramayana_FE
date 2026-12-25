@@ -9,7 +9,7 @@ using Source.Quests;
 
 namespace Source.UI
 {
-    public class Chapter6DeceptionController : MonoBehaviour
+    public partial class Chapter6DeceptionController : MonoBehaviour
     {
         public QuestManager quest;
         public Transform rama, sita, lakshmana, deer, ravana, ravanaSage, jatayu;
@@ -49,7 +49,7 @@ namespace Source.UI
         private void OnEnable()
         {
             QuestManager.OnObjectiveCompleted += OnObjective;
-            Health.OnDefeated += OnDefeated;
+            Projectile.DirectAimHit += OnArrow;
         }
         private IEnumerator Start()
         {
@@ -81,6 +81,7 @@ namespace Source.UI
             if (ravanaSage != null) ravanaSage.gameObject.SetActive(false);
             captionPanel.gameObject.SetActive(false);
             yield return null;
+            SetupEncounters();
             started = true;
             StartCoroutine(Opening());
         }
@@ -94,7 +95,8 @@ namespace Source.UI
         private void OnDisable()
         {
             QuestManager.OnObjectiveCompleted -= OnObjective;
-            Health.OnDefeated -= OnDefeated;
+            Projectile.DirectAimHit -= OnArrow;
+            ReleaseEncounters();
             StopAllCoroutines();
             StopSageWalkAnimation();
             if (IsPlaying) EndFilm();
@@ -108,39 +110,24 @@ namespace Source.UI
 
         private void Update()
         {
-            if (!started || IsPlaying || !quest.IsObjectiveCurrentlyActive(QuestObjectiveId.PursueGoldenDeer)) return;
-            if (waypoint >= route.Length)
-            {
-                foreach (var leg in legs) leg.localRotation = Quaternion.identity;
-                if (deerKnees != null)
-                    foreach (var knee in deerKnees)
-                        if (knee != null) knee.localRotation = Quaternion.identity;
-                deerHealth.IsInvulnerable = false;
-                return;
-            }
-            if (Vector3.Distance(rama.position, deer.position) > pursuitDistance) return;
-            Vector3 delta = route[waypoint].position - deer.position;
-            if (delta.magnitude < .25f) { waypoint++; return; }
-            deer.position = Vector3.MoveTowards(deer.position, route[waypoint].position, deerSpeed * Time.deltaTime);
-            delta.y = 0;
-            if (delta.sqrMagnitude > .01f) deer.rotation = Quaternion.Slerp(deer.rotation, Quaternion.LookRotation(delta), Time.deltaTime * 9f);
-            for (int i = 0; i < legs.Length; i++)
+            if (!started || IsPlaying || Time.timeScale <= 0) return;
+            UpdateAdventure();
+        }
+
+        private void RunLegs(Transform[] limbs, Transform[] knees, float speed)
+        {
+            for (int i = 0; i < limbs.Length; i++)
             {
                 // Diagonal pairs alternate; the lower leg folds on its backward swing.
                 float phase = i == 0 || i == 3 ? 0f : Mathf.PI;
-                float stride = Mathf.Sin(Time.time * 10f + phase);
-                legs[i].localRotation = Quaternion.Euler(stride * (i >= 2 ? 28f : 24f), 0, 0);
-                if (deerKnees != null && deerKnees[i] != null)
+                float stride = Mathf.Sin(Time.time * 10f + phase) * speed;
+                limbs[i].localRotation = Quaternion.Euler(stride * (i >= 2 ? 28f : 24f), 0, 0);
+                if (knees != null && knees[i] != null)
                 {
                     float bend = Mathf.Max(0f, -stride) * 48f * (i >= 2 ? -1f : 1f);
-                    deerKnees[i].localRotation = Quaternion.Euler(bend, 0, 0);
+                    knees[i].localRotation = Quaternion.Euler(bend, 0, 0);
                 }
             }
-        }
-        private void OnDefeated(Health target)
-        {
-            if (target != deerHealth || !quest.IsObjectiveCurrentlyActive(QuestObjectiveId.PursueGoldenDeer)) return;
-            quest.CompleteObjective(QuestObjectiveId.PursueGoldenDeer);
         }
         private void OnObjective(QuestManager manager, QuestObjectiveId id)
         {
@@ -152,18 +139,21 @@ namespace Source.UI
         {
             get
             {
-                skipFilm |= AdventureTouchControls.Tapped;
+                skipFilm |= AdventureTouchControls.Tapped || UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true;
                 return skipFilm ? 1000f : Time.unscaledDeltaTime;
             }
         }
 
+        private System.Action resumeCombat;
         private void BeginFilm()
         {
+            hud?.Hide();
             skipFilm = false;
             IsPlaying = true;
             SuppressInteractions();
             cameraPosition = cam.transform.position; cameraRotation = cam.transform.rotation;
             movementEnabled = movement.enabled; combatEnabled = combat.enabled; followEnabled = follow != null && follow.enabled;
+            if (combatEnabled) resumeCombat = combat.SuspendForStory();
             movement.enabled = false; combat.enabled = false;
             if (follow != null) follow.enabled = false;
             wasInvulnerable = playerHealth.IsInvulnerable; playerHealth.IsInvulnerable = true;
@@ -171,6 +161,8 @@ namespace Source.UI
         }
         private void EndFilm()
         {
+            resumeCombat?.Invoke();
+            resumeCombat = null;
             if (movement != null) movement.enabled = movementEnabled;
             if (combat != null) combat.enabled = combatEnabled;
             if (follow != null) follow.enabled = followEnabled;
@@ -227,8 +219,9 @@ namespace Source.UI
 
         private IEnumerator Flight()
         {
-            caption.text = "THE SOUTHERN SKY\nJatayu rises to defend Sita. Ravana strikes him down and escapes southward.";
+            caption.text = "THE SOUTHERN SKY\nBreak Ravana’s shield so Sita can leave a trail for Rama.";
             Vector3 birdRest = jatayu.position;
+            PrepareBird();
             Vector3 departure = sita.position;
             var sitaController = sita.GetComponent<CharacterController>();
             if (sitaController != null) sitaController.enabled = false;
@@ -284,19 +277,17 @@ namespace Source.UI
                     cam.transform.position = flight + new Vector3(8f, 4f, 9f);
                     cam.transform.LookAt(flight + Vector3.up);
                 }
-                Vector3 intercept = flight + new Vector3(-3f, 1f, -2f);
-                jatayu.position = u < .5f ? Vector3.Lerp(birdRest, intercept, u * 2f) : Vector3.Lerp(intercept, birdRest, (u - .5f) * 2f);
-                jatayu.rotation = Quaternion.Euler(u > .5f ? (1f-u)*65f : -12f, 180f, Mathf.Sin(u * 20f) * 8f);
+                skyBird.position = Vector3.Lerp(birdRest, flight + new Vector3(0, 3, 14), Mathf.SmoothStep(0,1,u));
+                AnimateBird(-12, 0, 0);
                 yield return null;
             }
-            jatayu.SetPositionAndRotation(birdRest, Quaternion.identity);
+            yield return SkyBattle();
+            jatayu.gameObject.SetActive(true);
+            if (pushpakVimana) pushpakVimana.gameObject.SetActive(false);
         }
         private IEnumerator Abduction()
         {
             BeginFilm();
-            yield return Shot(deer, "MARICHA'S DECEPTION\nThe golden illusion fades. Maricha cries out in Rama's voice, calling for Sita and Lakshmana.", new Vector3(3, 2, -4));
-            deer.gameObject.SetActive(false);
-
             Vector3 sitaOrigin = sita.position;
             const float rekhaRadius = 2.65f;
 
@@ -324,8 +315,10 @@ namespace Source.UI
             sita.gameObject.SetActive(false);
             ravana.gameObject.SetActive(false);
             yield return Shot(jatayu, "JATAYU'S STAND\nThe aged king of birds intercepts Ravana and fights to protect Sita. Wounded, he falls beside the forest trail.", new Vector3(4, 2, -4));
+            yield return BlendToRamaFollowView(1f);
             EndFilm();
             quest.CompleteObjective(QuestObjectiveId.WitnessSitaAbduction);
+            StartReturn();
             lakshmana.position = rama.position + rama.right * 2;
             lakshmana.gameObject.SetActive(true);
         }

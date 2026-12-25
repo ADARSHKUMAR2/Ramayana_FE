@@ -149,6 +149,27 @@ namespace Source.Combat
             }
         }
 
+        public System.Action SuspendForStory()
+        {
+            float start = Time.time;
+            float guardReady = _nextGuardTime;
+            SetAiming(false);
+            CancelSkyDraw();
+            StopAllCoroutines();
+            _isExecutingAstra = IsDrawingSpecialArrow = false;
+            return () =>
+            {
+                float delay = Time.time - start;
+                _nextGuardTime = guardReady + delay;
+                _nextFireTime += delay;
+                _nextWind += delay;
+                _nextChain += delay;
+                _nextAstraTime += delay;
+                _nextSpecialArrowTime += delay;
+                _herbReady += delay;
+            };
+        }
+
         private void OnEnable()
         {
             Health.OnDamageReceived += InterruptHeal;

@@ -54,6 +54,9 @@ namespace Source.Combat
             }
         }
 
+        // A local encounter may own a retry without invoking global chapter defeat.
+        public System.Func<bool> TryCheckpointRetry { get; set; }
+
         public void TakeDamage(float damage)
         {
             if (IsDefeated || IsInvulnerable) return;
@@ -64,6 +67,7 @@ namespace Source.Combat
                 return;
             }
 
+            if (damage >= CurrentHealth && TryCheckpointRetry?.Invoke() == true) return;
             CurrentHealth = Mathf.Max(CurrentHealth - damage, 0f);
             RaiseDamageReceived(this, damage);
             RaiseHealthChanged(this, CurrentHealth, MaximumHealth);
