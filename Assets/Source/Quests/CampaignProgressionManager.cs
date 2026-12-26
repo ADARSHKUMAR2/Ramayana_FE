@@ -15,7 +15,11 @@ namespace Source.Quests
         public static event UnityAction<QuestDefinition> OnCampaignQuestStarted;
         public static event UnityAction OnCampaignCompleted;
 
-        public static void RaiseChapterStarted(ChapterDefinition chapterDefinition) => OnChapterStarted?.Invoke(chapterDefinition);
+        public static void RaiseChapterStarted(ChapterDefinition chapterDefinition)
+        {
+            ChapterMastery.Begin(chapterDefinition ? chapterDefinition.ChapterNumber : 0);
+            OnChapterStarted?.Invoke(chapterDefinition);
+        }
         public static void RaiseChapterCompleted(ChapterDefinition completedChapter, ChapterDefinition nextChapter) => OnChapterCompleted?.Invoke(completedChapter, nextChapter);
         public static void RaiseCampaignQuestStarted(QuestDefinition questDefinition) => OnCampaignQuestStarted?.Invoke(questDefinition);
         public static void RaiseCampaignCompleted() => OnCampaignCompleted?.Invoke();
@@ -39,6 +43,8 @@ namespace Source.Quests
         }
 
         public int LastPunyaAward { get; private set; }
+        public int RunSeals { get; private set; }
+        public bool NewGold { get; private set; }
         public float ChapterStartedAt { get; private set; }
         public bool IsWaitingForChapterContinue { get; private set; }
 
@@ -195,6 +201,11 @@ namespace Source.Quests
                 return;
             }
 
+            int number = CurrentChapter.ChapterNumber;
+            int previous = ChapterMastery.Best(_campaignDefinition, number);
+            var feedback = CombatHitVfxController.Instance;
+            RunSeals = ChapterMastery.Finish(number, feedback.BestChain, feedback.Finishers);
+            NewGold = previous != 7 && (previous | RunSeals) == 7;
             LastPunyaAward = ChapterProgressSave.IsChapterCompleted(CurrentChapter, CurrentChapterIndex)
                 ? 0 : ChapterProgressSave.FirstClearPunya;
             ChapterProgressSave.MarkChapterCompleted(CurrentChapter, CurrentChapterIndex);

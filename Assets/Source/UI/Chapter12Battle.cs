@@ -542,6 +542,7 @@ namespace Source.UI
                         {
                             if(evade>0 && active==1)
                             {
+                                Source.Quests.ChapterMastery.Observe(12, Source.Quests.ChapterMastery.First);
                                 open=2; hp-=2; hit=.18f;
                                 CombatHitVfxController.Instance.ConfirmStrike(StrikeKind.Counter,hp<=0,foe.position,true);
                                 Vector3 clashPos=(Hero.position+foe.position)*.5f+Up(1.35f);

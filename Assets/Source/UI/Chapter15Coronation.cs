@@ -171,7 +171,12 @@ namespace Source.UI
                     ship.rotation=Quaternion.Slerp(ship.rotation,Quaternion.Euler(0,0,-input.x*8)*level,
                         1-Mathf.Exp(-6*Time.deltaTime));
                     Look(p+new Vector3(0,11,-24),p+Up*5+Vector3.forward*10);
-                    if (aligned && p.z>=gate.position.z) break;
+                    if (aligned && p.z>=gate.position.z)
+                    {
+                        if (d.x*d.x+d.y*d.y<=9) Source.Quests.ChapterMastery.Observe(15, Source.Quests.ChapterMastery.First);
+                        break;
+                    }
+                    if (!aligned && d.z<=9.01f) Source.Quests.ChapterMastery.Observe(15, Source.Quests.ChapterMastery.Second);
                     if (!aligned && d.z<=10)
                         caption.text = Mathf.Abs(d.x)>Mathf.Abs(d.y)
                             ? (d.x>0?"Steer right":"Steer left") : (d.y>0?"Rise toward the seal":"Descend toward the seal");

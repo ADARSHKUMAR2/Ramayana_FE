@@ -394,6 +394,7 @@ namespace Source.UI
 
         void Retry(string reason)
         {
+            Source.Quests.ChapterMastery.Observe(9,phase==Phase.Climb ? Source.Quests.ChapterMastery.First : Source.Quests.ChapterMastery.Second);
             Body.SetPositionAndRotation(checkpoint,Quaternion.identity);
             vertical=boost=recharge=0;
             velocity=Vector3.zero;

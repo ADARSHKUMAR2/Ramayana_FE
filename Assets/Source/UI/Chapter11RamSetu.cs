@@ -249,6 +249,7 @@ namespace Source.UI
             if(integrity<=0)
             {
                 ResetDefense();
+                Source.Quests.ChapterMastery.Observe(11, Source.Quests.ChapterMastery.First);
                 Say("The line broke! Defend the workers again. Your bridge is safe.");
                 return;
             }
@@ -261,7 +262,7 @@ namespace Source.UI
             hero.TriggerAttack();
             pulse.position=Body.position+Vector3.up*.4f;
             pulse.gameObject.SetActive(true);
-            if(!target) return;
+            if(!target) { Source.Quests.ChapterMastery.Observe(11, Source.Quests.ChapterMastery.Second); return; }
             var dir=target.position-Body.position;
             dir.y=0;
             if(dir.sqrMagnitude>.001f) Body.forward=dir;

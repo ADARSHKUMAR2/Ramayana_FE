@@ -316,7 +316,12 @@ namespace Source.UI
 
             if (_chapterSynopsisText != null) _chapterSynopsisText.text = chapter.Synopsis;
             bool premium = CampaignPurchase.RequiresPurchase(chapterIndex);
-            if (_chapterStatusText != null) _chapterStatusText.text = premium ? "PREMIUM  ·  FULL GAME" : GetStatusLabel(accessState);
+            if (_chapterStatusText != null)
+            {
+                int best = ChapterMastery.Best(_campaignDefinition, chapter.ChapterNumber);
+                _chapterStatusText.text = premium ? "PREMIUM  ·  FULL GAME" : best == 0 ? GetStatusLabel(accessState) :
+                    $"COMPLETED  •  {ChapterMastery.Rank(best)}  {ChapterMastery.Count(best)}/3  •  REPLAY";
+            }
             if (_chapterPreviewImage != null)
             {
                 _chapterPreviewImage.sprite = chapter.ChapterImage ? chapter.ChapterImage : _defaultPreview;

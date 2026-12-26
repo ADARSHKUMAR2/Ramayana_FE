@@ -356,7 +356,7 @@ namespace Source.UI
                         ring.startColor=ring.endColor=Color.red;
                         if(windup>1.35f)
                         {
-                            if(distance<2.7f) { resolve--; sound.PlayOneShot(thunder,.3f); }
+                            if(distance<2.7f) { Source.Quests.ChapterMastery.Observe(7, Source.Quests.ChapterMastery.Second); resolve--; sound.PlayOneShot(thunder,.3f); }
                             windup=0;
                             marker.gameObject.SetActive(false);
                         }
@@ -371,6 +371,7 @@ namespace Source.UI
                             ready=Time.time+5;
                             hero.GetComponent<Animator>().SetTrigger("AttackMagic");
                             DivineCombatVfxRuntime.Instance.SpawnLightningBeamStrike(King.position+Up,target.position+Up,Color.cyan,Gold);
+                            Source.Quests.ChapterMastery.Observe(7, Source.Quests.ChapterMastery.First);
                             health-=2;
                         }
                         else

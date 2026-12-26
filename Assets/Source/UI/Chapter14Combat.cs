@@ -18,6 +18,7 @@ namespace Source.UI
         IEnumerator Retry(string line)
         {
             particles.Clear();
+            Source.Quests.ChapterMastery.Observe(14, Source.Quests.ChapterMastery.Second);
             Mode("REGROUP");
             caption.text = line;
             controls.text = "E   /   TAP     Retry this phase";
@@ -302,6 +303,7 @@ namespace Source.UI
                                 Effects.SpawnBlueLightningCleave(ward.position, ravana.position + Up(1.5f), 3.1f, WardLight);
                                 CombatHitVfxController.Instance.SpawnClashBannerFeedback(ward.position + Up(.8f), "COUNTER!", WardLight);
                                 CombatHitVfxController.Instance.TriggerHitStop(.07f, .06f);
+                                Source.Quests.ChapterMastery.Observe(14, Source.Quests.ChapterMastery.First);
                                 boss = Mathf.Max(floor, boss-5);
                                 CombatHitVfxController.Instance.ConfirmStrike(StrikeKind.Counter,false,ravana.position,true);
                                 particles.Impact(ravana.position + Up(1.5f), WardLight);

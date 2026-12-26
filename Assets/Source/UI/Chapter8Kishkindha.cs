@@ -173,6 +173,7 @@ namespace Source.UI
             Frame(origin+offset,origin+Up,58);
             caption.text="Follow the golden rings. Hold W or touch the screen to take flight.";
             yield return Fade(0);
+            float departure = Time.time;
             Vector3 velocity=Vector3.zero;
             Vector2 start=Vector2.zero;
             bool held=false;
@@ -221,6 +222,8 @@ namespace Source.UI
                 }
                 sound.PlayOneShot(bell);
             }
+            if (Time.time - departure <= 22f)
+                Source.Quests.ChapterMastery.Observe(8, route == ascent ? Source.Quests.ChapterMastery.First : Source.Quests.ChapterMastery.Second);
             gate.gameObject.SetActive(false);
             wake.emitting=false;
             yield return EndBeat();

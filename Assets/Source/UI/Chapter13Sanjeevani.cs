@@ -176,6 +176,7 @@ namespace Source.UI
                     {
                         storm.Rotate(0,0,-85*Dt);
                         if((p-storm.position).sqrMagnitude>20) continue;
+                        Source.Quests.ChapterMastery.Observe(13, Source.Quests.ChapterMastery.Second);
                         p.z=storm.position.z-sign*10;
                         p.y=Mathf.Min(50,storm.position.y+6);
                         velocity=Vector2.zero;
@@ -285,6 +286,7 @@ namespace Source.UI
             }
             animator.SetFloat("MoveSpeed",0);
             carry=found<3;
+            if (!carry) Source.Quests.ChapterMastery.Observe(13, Source.Quests.ChapterMastery.First);
             quest.CompleteObjective(GatherSanjeevani);
             hero.position=Peak;
             hero.rotation=Quaternion.Euler(0,180,0);

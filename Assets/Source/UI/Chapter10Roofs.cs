@@ -205,6 +205,7 @@ namespace Source.UI
                 {
                     caption.text=wind<=0?"The sparks are crossing the walls. Open the blue sluices earlier.":
                         "The watch caught up. Leap to another roof before they surround you.";
+                    Source.Quests.ChapterMastery.Observe(10, Source.Quests.ChapterMastery.Second);
                     controls.text="E   /   TAP   Retry the rooftop run";
                     do {yield return null;}while(!dahanUse && !dahanTap);
                     ResetDistrict();

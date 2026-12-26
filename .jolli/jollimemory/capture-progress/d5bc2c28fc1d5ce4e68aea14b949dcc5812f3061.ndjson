@@ -1,0 +1,6 @@
+{"step":"start","hash":"d5bc2c28fc1d5ce4e68aea14b949dcc5812f3061","ts":1798262746583}
+{"step":"diff","hash":"d5bc2c28fc1d5ce4e68aea14b949dcc5812f3061","ts":1798262747859,"data":{"filesChanged":54,"insertions":922,"deletions":76}}
+{"step":"references","hash":"d5bc2c28fc1d5ce4e68aea14b949dcc5812f3061","ts":1798262747987,"data":{"references":[],"notes":0}}
+{"step":"analyzing","hash":"d5bc2c28fc1d5ce4e68aea14b949dcc5812f3061","ts":1798262747987}
+{"step":"stored","hash":"d5bc2c28fc1d5ce4e68aea14b949dcc5812f3061","ts":1798262750142,"data":{"topics":0,"llmFailure":"No LLM provider available. Set an Anthropic API key (ANTHROPIC_API_KEY) or configure a Jolli Space API key (jolliApiKey)."}}
+{"step":"end","hash":"d5bc2c28fc1d5ce4e68aea14b949dcc5812f3061","ts":1798262750143,"terminal":true}

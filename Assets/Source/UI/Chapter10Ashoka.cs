@@ -254,6 +254,7 @@ namespace Source.UI
             cameraPoint=checkpoint+Follow;
             shade.alpha=.85f;
             sound.PlayOneShot(alarm,.4f);
+            Source.Quests.ChapterMastery.Observe(10, Source.Quests.ChapterMastery.First);
             Say("Spotted! Back at the last safe point. Use Anima to slip through the patrols.");
         }
 

@@ -12,7 +12,7 @@ using UnityEngine.UI;
 namespace Source.UI
 {
     // One overlay for the adventure HUD and the standalone cinematic chapters.
-    public sealed class JourneyRewards : MonoBehaviour
+    public sealed partial class JourneyRewards : MonoBehaviour
     {
         static readonly string[] Hooks = {
             "", "", "Defend Vishvamitra’s sacred fire from a forest ambush.",
@@ -149,6 +149,7 @@ namespace Source.UI
 
         void BuildSummary(ChapterDefinition chapter)
         {
+            resultNumber = chapter.ChapterNumber;
             summary = Panel(safe, "Chapter complete", .035f, .045f, .965f, .955f);
             var kicker = Text(summary, "Kicker", next ? $"CHAPTER  {chapter.ChapterNumber:00}   /   COMPLETE" : "CAMPAIGN COMPLETE", 0, .91f, 1, 1, 30, Gold);
             if (manager.LastPunyaAward > 0)
@@ -180,7 +181,9 @@ namespace Source.UI
             if (hits.BestChain > 0)
                 record += $"\nBest chain  x{hits.BestChain}   •   Finishers  {hits.Finishers}";
             Text(reward, "Run", record, .035f, .405f, .965f, .607f, 24, Gold);
-            Text(reward, "Aftermath", chapter.CompletionSummary, .065f, .075f, .935f, .39f, 25, Ivory);
+            Text(reward, "Aftermath", chapter.CompletionSummary, .065f, .22f, .935f, .4f, 21, Ivory);
+            nextSeal = Text(reward, "Mastery", "", .04f, .035f, .96f, .212f, 22, Gold);
+            ShowResultRank();
             var preview = Panel(summary, "Preview", .465f, .195f, 1, .75f, true);
             var window = Panel(preview, "Window", .018f, .343f, .982f, .97f);
             window.gameObject.AddComponent<RectMask2D>();
@@ -271,7 +274,7 @@ namespace Source.UI
             if (!skills)
             {
                 skills = Panel(safe, "Disciplines", .04f, .055f, .96f, .945f);
-                Text(skills, "Heading", "Paths of Dharma", .02f, .85f, .98f, 1, 56, Ivory);
+                selectedTitle = Text(skills, "Heading", "Paths of Dharma", .02f, .85f, .98f, 1, 56, Ivory);
                 balance = Text(skills, "Wallet", "", .025f, .754f, .975f, .855f, 30, Gold);
                 for (int i = 0; i < 3; i++)
                 {
@@ -290,9 +293,10 @@ namespace Source.UI
                     buy[i] = Button(card, "Advance", .06f, .045f, .94f, .26f, () => Advance(index), true);
                 }
                 hint = Text(skills, "Hint", "", 0, .13f, 1, .225f, 24, Ivory);
-                Button(skills, "BACK", .035f, 0, .245f, .126f, CloseSkills);
-                journalButton = Button(skills, "RELIC JOURNAL", .635f, 0, .965f, .126f, OpenJournal, true);
-                astrasButton = Button(skills, "DIVINE ASTRAS", .27f, 0, .61f, .126f, OpenAstras, true);
+                Button(skills, "BACK", .01f, 0, .175f, .126f, CloseSkills);
+                masteryButton = Button(skills,"MASTERY",.765f,0,.99f,.126f,OpenMastery,true);
+                journalButton = Button(skills, "RELIC JOURNAL", .48f, 0, .75f, .126f, OpenJournal, true);
+                astrasButton = Button(skills, "DIVINE ASTRAS", .19f, 0, .465f, .126f, OpenAstras, true);
             }
             skills.gameObject.SetActive(true);
             RefreshRanks();
@@ -419,6 +423,7 @@ namespace Source.UI
 
         void RefreshRanks()
         {
+            selectedTitle.text = WithTitle("Paths of Dharma");
             int available = Balance;
             balance.text = $"{available}  PUNYA    /    100 PER FIRST CLEAR";
             hint.text = "Upgrades persist across chapters and replays on this device.";
@@ -463,6 +468,11 @@ namespace Source.UI
         void Update()
         {
             FitScreen();
+            if (gallery && gallery.gameObject.activeSelf)
+            {
+                if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) CloseMastery();
+                return;
+            }
             if (journal && journal.gameObject.activeSelf)
             {
                 if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) CloseJournal();
