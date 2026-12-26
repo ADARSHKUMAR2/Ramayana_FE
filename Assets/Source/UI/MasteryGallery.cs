@@ -11,6 +11,9 @@ namespace Source.UI
         RectTransform gallery;
         ButtonControl masteryButton, wear, backFromGallery;
         TMP_Text chapterRank, trophy, totals, selectedTitle, nextSeal;
+        RectTransform sealBoxRef;
+        TMP_Text sealBestLabel, sealRunLabel;
+        readonly Image[] sealGems = new Image[3];
         readonly TMP_Text[] tasks = new TMP_Text[3];
         readonly TMP_Text[] milestones = new TMP_Text[5];
         int focusChapter;
@@ -116,13 +119,76 @@ namespace Source.UI
             return title==0 ? heading : heading+"    •    "+ChapterMastery.Titles[title-1];
         }
 
+        RectTransform MakeBorderedBox(Transform parent, string name, float x0, float y0, float x1, float y1, Color fill, Color border)
+        {
+            var outer = Panel(parent, name, x0, y0, x1, y1);
+            var bi = outer.gameObject.AddComponent<Image>();
+            bi.color = border;
+            bi.raycastTarget = false;
+            var inner = new GameObject("Fill", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+            inner.SetParent(outer, false);
+            inner.anchorMin = Vector2.zero;
+            inner.anchorMax = Vector2.one;
+            inner.offsetMin = new Vector2(1.5f, 1.5f);
+            inner.offsetMax = new Vector2(-1.5f, -1.5f);
+            var fi = inner.GetComponent<Image>();
+            fi.color = fill;
+            fi.raycastTarget = false;
+            return outer;
+        }
+
+        void AddDivider(Transform parent, float x0, float x1, float y, Color col)
+        {
+            var bar = Panel(parent, "Divider", x0, y, x1, y + 0.004f);
+            var img = bar.gameObject.AddComponent<Image>();
+            img.color = col;
+            img.raycastTarget = false;
+        }
+
+        void MakeMiniCard(Transform parent, string name, string label, string value, float x0, float y0, float x1, float y1, Color valueColor)
+        {
+            var box = MakeBorderedBox(parent, name, x0, y0, x1, y1,
+                new Color(0.06f, 0.032f, 0.042f, 0.88f), new Color(0.95f, 0.74f, 0.30f, 0.48f));
+            var k = Text(box, "K", label, .06f, .54f, .94f, .90f, 13, new Color(1f, 0.92f, 0.76f, 0.68f));
+            k.fontStyle = FontStyles.Bold;
+            var v = Text(box, "V", value, .06f, .08f, .94f, .58f, 22, valueColor);
+            v.fontStyle = FontStyles.Bold;
+        }
+
+        void MakeStatRow(Transform parent, string name, string label, string value, float x0, float y0, float x1, float y1)
+        {
+            var box = MakeBorderedBox(parent, name, x0, y0, x1, y1,
+                new Color(0.06f, 0.032f, 0.042f, 0.80f), new Color(0.95f, 0.74f, 0.30f, 0.28f));
+            var k = Text(box, "K", label, .06f, .08f, .70f, .92f, 14, new Color(1f, 0.94f, 0.82f, 0.82f));
+            k.alignment = TextAlignmentOptions.MidlineLeft;
+            k.fontStyle = FontStyles.Bold;
+            var v = Text(box, "V", value, .66f, .08f, .94f, .92f, 19, Gold);
+            v.alignment = TextAlignmentOptions.MidlineRight;
+            v.fontStyle = FontStyles.Bold;
+        }
+
         void ShowResultRank()
         {
-            int mask=ChapterMastery.Best(campaign,resultNumber);
-            string info=manager.NewGold ? "Title earned    •    "+ChapterMastery.Titles[resultNumber-1] :
-                mask==7 ? "Mastered    •    "+ChapterMastery.Titles[resultNumber-1] :
-                "Next seal    •    "+ChapterMastery.Goal(resultNumber,(mask&2)==0?0:1);
-            nextSeal.text=$"BEST   {ChapterMastery.Rank(mask)}   {ChapterMastery.Count(mask)}/3      •      THIS RUN   {ChapterMastery.Count(manager.RunSeals)}/3\n{info}";
+            int mask = ChapterMastery.Best(campaign, resultNumber);
+            int bestCount = ChapterMastery.Count(mask);
+            int runCount = ChapterMastery.Count(manager.RunSeals);
+            for (int i = 0; i < 3; i++)
+            {
+                if (sealGems[i] == null) continue;
+                bool earned = (mask & (1 << i)) != 0;
+                sealGems[i].color = earned ? Gold : new Color(0.28f, 0.20f, 0.16f, 0.85f);
+            }
+            if (sealBestLabel != null)
+                sealBestLabel.text = $"{ChapterMastery.Rank(mask)}   {bestCount} / 3";
+            if (sealRunLabel != null)
+                sealRunLabel.text = $"THIS RUN   {runCount} / 3";
+
+            string info = manager.NewGold
+                ? "TITLE EARNED  •  " + ChapterMastery.Titles[resultNumber - 1]
+                : mask == 7
+                    ? "MASTERED  •  " + ChapterMastery.Titles[resultNumber - 1]
+                    : "NEXT SEAL  •  " + ChapterMastery.Goal(resultNumber, (mask & 2) == 0 ? 0 : 1);
+            nextSeal.text = info;
         }
     }
 }

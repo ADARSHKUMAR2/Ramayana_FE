@@ -163,27 +163,84 @@ namespace Source.UI
             Text(summary, "Chapter", chapter.Title, .01f, .79f, .99f, .91f, 62, Ivory);
             var reward = Panel(summary, "Reward", 0, .195f, .445f, .75f, true);
             shownAt = Time.unscaledTime;
-            award = Text(reward, "Award", manager.LastPunyaAward > 0 ? $"+{manager.LastPunyaAward}   PUNYA" : "REPLAY COMPLETE", .045f, .73f, .955f, .96f, 49, Gold);
-            string sourceLine = manager.LastPunyaAward > 0 ? "First completion reward" : "First completion reward already collected";
+
+            // 1. Title header + thin gold divider
+            award = Text(reward, "Award", manager.LastPunyaAward > 0 ? $"+{manager.LastPunyaAward}   PUNYA" : "REPLAY COMPLETE", .06f, .815f, .94f, .945f, 44, Gold);
+            award.fontStyle = FontStyles.Bold;
+            AddDivider(reward, .07f, .93f, .795f, new Color(0.95f, 0.74f, 0.32f, 0.45f));
+
+            // 2. Collectibles row — 3 clean side-by-side mini cards (no bullet soup!)
             if (chapter.ChapterNumber is >= 1 and <= RelicJournal.Chapters)
             {
                 int flags = RelicJournal.Flags(chapter.ChapterNumber);
-                sourceLine = $"Relics {(flags&1)+((flags>>1)&1)}/2   •   Trial {((flags&8)!=0 ? "complete" : "open")}   •   {RelicJournal.Bonus(chapter.ChapterNumber)} Punya collected";
+                int rel = (flags & 1) + ((flags >> 1) & 1);
+                bool trialDone = (flags & 8) != 0;
+                int earned = RelicJournal.Bonus(chapter.ChapterNumber);
+                MakeMiniCard(reward, "RelicsCard", "RELICS", $"{rel} / 2", .06f, .66f, .335f, .77f, rel == 2 ? Gold : Ivory);
+                MakeMiniCard(reward, "TrialCard", "TRIAL", trialDone ? "DONE" : "OPEN", .36f, .66f, .64f, .77f, trialDone ? Gold : Ivory);
+                MakeMiniCard(reward, "PunyaCard", "PUNYA", $"{earned}", .665f, .66f, .94f, .77f, Gold);
             }
-            Text(reward, "Source", sourceLine, .05f, .61f, .95f, .735f, 24, Ivory);
+            else
+            {
+                string src = manager.LastPunyaAward > 0 ? "First completion reward" : "First completion reward already collected";
+                var note = Text(reward, "Source", src, .06f, .67f, .94f, .765f, 20, new Color(1f, 0.94f, 0.80f, 0.85f));
+                note.fontStyle = FontStyles.Normal;
+            }
+
+            // 3. Aligned 2-column run stat rows (only shows populated rows, evenly spaced!)
+            var rows = new System.Collections.Generic.List<(string k1, string v1, string k2, string v2)>();
             var quest = FindAnyObjectByType<QuestManager>();
-            string objectives = quest ? $"{quest.CompletedObjectiveCount} / {quest.TotalObjectiveCount} objectives   •   " : "";
             int seconds = Mathf.Max(0, Mathf.FloorToInt(Time.time - manager.ChapterStartedAt));
-            string record = objectives + $"{seconds / 60:00}:{seconds % 60:00}";
+            rows.Add((
+                quest ? "OBJECTIVES" : "PROGRESS",
+                quest ? $"{quest.CompletedObjectiveCount} / {quest.TotalObjectiveCount}" : "CLEARED",
+                "TIME",
+                $"{seconds / 60:00}:{seconds % 60:00}"));
             var combat = FindAnyObjectByType<PlayerCombat>(FindObjectsInactive.Include);
             if (combat && chapter.ChapterNumber <= 6)
-                record += $"\n{manager.HostilesDefeated} enemies defeated   •   {combat.PerfectGuardCount} perfect guards";
+                rows.Add(("DEFEATED", $"{manager.HostilesDefeated}", "PERFECT GUARDS", $"{combat.PerfectGuardCount}"));
             var hits = CombatHitVfxController.Instance;
-            if (hits.BestChain > 0)
-                record += $"\nBest chain  x{hits.BestChain}   •   Finishers  {hits.Finishers}";
-            Text(reward, "Run", record, .035f, .405f, .965f, .607f, 24, Gold);
-            Text(reward, "Aftermath", chapter.CompletionSummary, .065f, .22f, .935f, .4f, 21, Ivory);
-            nextSeal = Text(reward, "Mastery", "", .04f, .035f, .96f, .212f, 22, Gold);
+            if (hits != null && hits.BestChain > 0)
+                rows.Add(("BEST CHAIN", $"x{hits.BestChain}", "FINISHERS", $"{hits.Finishers}"));
+
+            float gridTop = .63f, gridBot = .39f;
+            float rowStep = (gridTop - gridBot) / Mathf.Max(1, rows.Count);
+            float rowPad = 0.008f;
+            for (int r = 0; r < rows.Count; r++)
+            {
+                float y1 = gridTop - r * rowStep - rowPad;
+                float y0 = gridTop - (r + 1) * rowStep + rowPad;
+                var row = rows[r];
+                MakeStatRow(reward, $"StatL_{r}", row.k1, row.v1, .06f, y0, .488f, y1);
+                MakeStatRow(reward, $"StatR_{r}", row.k2, row.v2, .512f, y0, .94f, y1);
+            }
+
+            // 4. Story aftermath caption with subtle divider
+            AddDivider(reward, .12f, .88f, .365f, new Color(0.95f, 0.74f, 0.32f, 0.28f));
+            var after = Text(reward, "Aftermath", chapter.CompletionSummary, .08f, .225f, .92f, .352f, 19, new Color(1f, 0.95f, 0.85f, 0.92f));
+            after.fontStyle = FontStyles.Italic;
+
+            // 5. Structured Mastery Seal Footer Box (populated by ShowResultRank)
+            var sealBox = MakeBorderedBox(reward, "MasteryBox", .06f, .048f, .94f, .205f,
+                new Color(0.06f, 0.032f, 0.042f, 0.92f), new Color(0.95f, 0.74f, 0.30f, 0.55f));
+            sealBoxRef = sealBox;
+            for (int i = 0; i < 3; i++)
+            {
+                var gem = Panel(sealBox, $"SealGem_{i}", .04f + i * .048f, .59f, .072f + i * .048f, .84f);
+                var gi = gem.gameObject.AddComponent<Image>();
+                gi.color = new Color(0.30f, 0.22f, 0.18f, 0.85f);
+                gi.raycastTarget = false;
+                gem.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                sealGems[i] = gi;
+            }
+            sealBestLabel = Text(sealBox, "BestRank", "", .19f, .52f, .62f, .90f, 19, Gold);
+            sealBestLabel.alignment = TextAlignmentOptions.MidlineLeft;
+            sealBestLabel.fontStyle = FontStyles.Bold;
+            sealRunLabel = Text(sealBox, "ThisRun", "", .60f, .52f, .955f, .90f, 18, new Color(1f, 0.94f, 0.78f, 0.92f));
+            sealRunLabel.alignment = TextAlignmentOptions.MidlineRight;
+            AddDivider(sealBox, .04f, .96f, .475f, new Color(0.95f, 0.74f, 0.32f, 0.25f));
+            nextSeal = Text(sealBox, "Mastery", "", .04f, .07f, .96f, .44f, 18, Gold);
+            nextSeal.fontStyle = FontStyles.Normal;
             ShowResultRank();
             var preview = Panel(summary, "Preview", .465f, .195f, 1, .75f, true);
             var window = Panel(preview, "Window", .018f, .343f, .982f, .97f);
