@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using Source.Audio;
 using Source.Combat;
 using Source.Enemies;
 using Source.Quests;
@@ -246,7 +247,8 @@ namespace Source.UI
         void Pulse(Vector3 p,Color color)
         {
             DivineCombatVfxRuntime.Instance.SpawnMandalaPulse(p+Up*.08f,color,3,.7f);
-            sound.PlayOneShot(bell,.55f);
+            if (GameAudioManager.Instance != null) GameAudioManager.Instance.PlayTempleBell(0.62f);
+            else sound.PlayOneShot(bell,.55f);
         }
 
         IEnumerator Kailash()
@@ -284,7 +286,8 @@ namespace Source.UI
                 peak.position=basePos+Up*(totalLift*(i+1)/sealCount);
             }
             marker.gameObject.SetActive(false);
-            sound.PlayOneShot(thunder);
+            if (GameAudioManager.Instance != null) GameAudioManager.Instance.PlayThunderSlam(0.90f);
+            else sound.PlayOneShot(thunder);
             peak.position=basePos;
             King.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
             hero.SetTenHeadsMode(true);

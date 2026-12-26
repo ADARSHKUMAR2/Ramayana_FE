@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Source.Audio;
 using Source.Combat;
 using Source.Player;
 using TMPro;
@@ -127,6 +128,8 @@ namespace Source.UI
 
             var hud = FindAnyObjectByType<ChapterHud>();
             if (hud != null) hud.SetBattleMode(true);
+            GameAudioManager.Instance?.SetMood(MusicMood.Battle);
+            GameAudioManager.Instance?.PlayShankha(0.80f);
 
             bool completed = false;
             while (!completed)
@@ -138,7 +141,12 @@ namespace Source.UI
                 for (int w = 0; w < _waves.Length; w++)
                 {
                     if (_header != null) _header.text = _waves[w].waveTitle;
-                    if (_sound != null && _bell != null) _sound.PlayOneShot(_bell, 0.7f);
+                    if (w > 0)
+                    {
+                        GameAudioManager.Instance?.SetMood(MusicMood.Boss);
+                        GameAudioManager.Instance?.PlayShankha(0.85f);
+                    }
+                    else if (_sound != null && _bell != null) _sound.PlayOneShot(_bell, 0.55f);
                     SpawnWave(_waves[w].roster);
 
                     while (AliveCount() > 0)
@@ -166,6 +174,8 @@ namespace Source.UI
             if (_uiGo != null) _uiGo.SetActive(false);
             if (_defeatGo != null) _defeatGo.SetActive(false);
             if (hud != null) hud.SetBattleMode(false);
+            GameAudioManager.Instance?.PlayVictoryGong(0.88f);
+            GameAudioManager.Instance?.SetMood(MusicMood.Exploration);
             ClearEnemies();
             _hero.localScale = _heroBaseScale;
         }
@@ -355,12 +365,13 @@ namespace Source.UI
             Color fx = _fieryTailMode ? new Color(1f, 0.44f, 0.12f) : new Color(1f, 0.84f, 0.30f);
             Vector3 hitCenter = _hero.position + _hero.forward * 2.0f;
             PlayBurstSafe("BladeSlashArc", hitCenter + Vector3.up * 1.15f, _comboStep == 3 ? 1.45f : 1.15f, fx, 0.45f);
-            if (_sound != null && _bell != null) _sound.PlayOneShot(_bell, 0.35f);
+            GameAudioManager.Instance?.PlayGadaHit(_comboStep == 3 ? 0.92f : 0.68f);
 
             float dmg = (_comboStep == 3 ? 34f : 23f) + (_fieryTailMode ? 8f : 0f);
             int hits = DamageRadius(hitCenter, _comboStep == 3 ? 4.0f : 3.3f, dmg, _comboStep == 3 ? 4.2f : 1.5f, _comboStep == 3 ? 0.6f : 0.25f);
             if (hits > 0)
             {
+                GameAudioManager.Instance?.PlayEnemyHit(0.72f);
                 PlayBurstSafe("DirectionalSparkShower", hitCenter + Vector3.up * 1.1f, 1.0f, fx, 0.45f);
                 Feel(_comboStep == 3 ? 0.25f : 0.12f, _comboStep == 3 ? 0.06f : 0.03f);
             }
@@ -378,6 +389,7 @@ namespace Source.UI
             Color fx = _fieryTailMode ? new Color(1f, 0.52f, 0.16f) : new Color(0.46f, 0.92f, 1f);
             PlayBurstSafe("FlameStreamBlast", _hero.position + Vector3.up * 1.0f, 1.2f, fx, 0.65f);
             DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(_hero.position, 2.5f, 0.42f, fx);
+            GameAudioManager.Instance?.PlayWindDash(0.82f);
 
             var hit = new HashSet<Unit>();
             for (float t = 0f; t < 0.26f; t += Time.deltaTime)
@@ -413,7 +425,7 @@ namespace Source.UI
             float rad = _fieryTailMode ? 6.8f : 5.6f;
             PlayBurstSafe(_fieryTailMode ? "RakshasaInfernoSlam" : "HeavyGroundSlam", _hero.position, 1.45f, fx, 1.25f);
             DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(_hero.position, rad, fx);
-            if (_sound != null && _alarm != null) _sound.PlayOneShot(_alarm, 0.5f);
+            GameAudioManager.Instance?.PlayQuakeSlam(0.95f);
             int hits = DamageRadius(_hero.position, rad, _fieryTailMode ? 52f : 42f, 5.2f, 1.3f);
             Feel(hits > 0 ? 0.42f : 0.26f, hits > 0 ? 0.08f : 0.04f);
             yield return new WaitForSeconds(0.26f);
@@ -446,6 +458,7 @@ namespace Source.UI
             {
                 e.Dead = true;
                 e.Anim?.TriggerDeath();
+                GameAudioManager.Instance?.PlayEnemyDefeat(0.82f);
                 PlayBurstSafe("CombatDefeatBurst", e.Go.transform.position + Vector3.up * 1.2f, 1.3f, e.Accent, 1.25f);
                 DivineCombatVfxRuntime.Instance.SpawnShockwaveDome(e.Go.transform.position, e.Accent, 2.8f);
                 Destroy(e.Go, 0.62f);
@@ -565,6 +578,7 @@ namespace Source.UI
             if (_defeated || Time.time < _invulnUntil) return;
             _hp = Mathf.Max(0f, _hp - dmg);
             _anim?.SetTrigger("Hit");
+            GameAudioManager.Instance?.PlayHeroHit(0.76f);
             Feel(0.22f, 0.035f);
             if (_hp <= 0f)
             {

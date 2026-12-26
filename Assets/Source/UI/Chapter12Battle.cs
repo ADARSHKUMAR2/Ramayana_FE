@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using Source.Audio;
 using Source.Combat;
 using Source.Quests;
 using static Source.Interaction.QuestObjectiveId;
@@ -248,7 +249,7 @@ namespace Source.UI
             {
                 rhythm=(rhythm+1)%5;
                 beat=(rhythm==1 || rhythm==2?.21f:.42f)*(active==1?.88f:1);
-                sound.PlayOneShot(drum,rhythm==0?.45f:.2f);
+                // Real orchestral war-drum soundtrack (BGM_Boss: "Five Armies") replaces the legacy synthetic drum clip!
             }
             for(int i=0;i<allies.Length;i++)
             {
@@ -293,7 +294,8 @@ namespace Source.UI
             ring.position=at+Up(.12f);
             ring.gameObject.SetActive(true);
             pulse=.36f;
-            sound.PlayOneShot(crash,volume);
+            if (GameAudioManager.Instance != null) GameAudioManager.Instance.PlayQuakeSlam(Mathf.Clamp01(volume * 1.4f));
+            else sound.PlayOneShot(crash,volume);
             AddShake(Mathf.Lerp(.08f,.42f,Mathf.Clamp01(volume/.5f)),.24f);
         }
 
@@ -334,7 +336,7 @@ namespace Source.UI
             while(swing>0) yield return null;
             if(next!=active)
             {
-                sound.PlayOneShot(bell,.6f);
+                GameAudioManager.Instance?.PlayShankha(0.65f);
                 caption.text=call;
                 var ally=heroes[next];
                 Face(ally,ally.position+Vector3.back);

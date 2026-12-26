@@ -2,6 +2,7 @@
     "name": "Source.Enemies",
     "rootNamespace": "Source.Enemies",
     "references": [
+        "Source.Audio",
         "Source.Combat",
         "Source.Interaction",
         "Source.Player",

@@ -1,4 +1,5 @@
 using System.Collections;
+using Source.Audio;
 using Source.Quests;
 using TMPro;
 using UnityEngine;
@@ -204,7 +205,9 @@ namespace Source.UI
             Mode("XIV     /     THE FINAL BATTLE OF LANKA");
             yield return Shot("LAKSHMANA     I can stand, brother. Let me hold the line beside you.", 4,
                 P(-10,-18,6), P(-4,-8,1.7f), P(-2,-11,1.25f));
-            sound.PlayOneShot(thunder, .48f);
+            GameAudioManager.Instance?.SetMood(MusicMood.Boss);
+            GameAudioManager.Instance?.PlayThunderSlam(0.75f);
+            GameAudioManager.Instance?.PlayShankha(0.78f);
             king.SetFloat("MoveSpeed", .7f);
             yield return Shot("RAVANA     You have come a long way, Rama. Here your road ends.", 4.6f,
                 P(9,3,1), P(-1.6f,7,1.2f), P(0,12,1.55f),
@@ -223,6 +226,8 @@ namespace Source.UI
             yield return RevealDashanan();
 
             Mode("MATALI     /     INDRA'S CHARIOT");
+            GameAudioManager.Instance?.SetMood(MusicMood.BossClimax);
+            GameAudioManager.Instance?.PlayShankha(0.84f);
             sound.PlayOneShot(bell);
             chariot.gameObject.SetActive(true);
             Vector3 landing = rama.position - Up(.95f);
@@ -338,7 +343,8 @@ namespace Source.UI
             prince.speed = 1;
             king.speed = .46f;
             king.SetTrigger("Die");
-            sound.PlayOneShot(thunder, .5f);
+            GameAudioManager.Instance?.PlayThunderSlam(0.75f);
+            GameAudioManager.Instance?.PlayVictoryGong(0.95f);
             pulse.position = ravana.position + Up(.09f);
             pulse.gameObject.SetActive(true);
             yield return Shot("The last echo rolls out across the sea.", 5, P(3,7,1), P(7,6,3), ravana.position + Up(.85f),
@@ -354,6 +360,7 @@ namespace Source.UI
         IEnumerator Farewell()
         {
             Mode("LANKA     /     AFTER THE BATTLE");
+            GameAudioManager.Instance?.SetMood(MusicMood.Exploration);
             sound.Stop();
             chariot.gameObject.SetActive(false);
             vibhishana.position = P(-1.55f,11);

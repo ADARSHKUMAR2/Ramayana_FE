@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using Source.Audio;
 using Source.Player;
 
 namespace Source.Combat
@@ -75,6 +76,7 @@ namespace Source.Combat
             _guardUntil = Time.time + _guardDuration;
             _nextGuardTime = _guardUntil + _guardRecovery;
             _guardDisc.SetActive(true);
+            GameAudioManager.Instance?.PlayParryClang(0.62f);
             DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(
                 transform.position,
                 maxRadius: 2.35f,
@@ -354,6 +356,7 @@ namespace Source.Combat
             }
 
             RaiseArrowFired();
+            GameAudioManager.Instance?.PlayBowShot(0.76f);
         }
 
         public void UnlockSpecialArrow()
@@ -427,6 +430,7 @@ namespace Source.Combat
             CombatHitVfxController.Instance.TriggerCombatCameraPunch(0.18f, 3.4f, 0.22f);
             OnSpecialArrowFired?.Invoke();
             RaiseArrowFired();
+            GameAudioManager.Instance?.PlayBowShot(0.76f);
         }
 
         public void TryTriggerDivineAstra()

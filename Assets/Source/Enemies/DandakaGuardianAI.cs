@@ -1,4 +1,5 @@
 using System.Collections;
+using Source.Audio;
 using Source.Combat;
 using Source.Interaction;
 using Source.Player;
@@ -867,7 +868,12 @@ namespace Source.Enemies
             if (_playerHealth == null || _playerHealth.IsDefeated) return;
             if (Time.time < _staggerUntil) return;
             _playerHealth.TakeDamage(dmg);
-            if (_playerHealth.TryGetComponent<PlayerCombat>(out var player) && player.IsGuarding) return;
+            if (_playerHealth.TryGetComponent<PlayerCombat>(out var player) && player.IsGuarding)
+            {
+                GameAudioManager.Instance?.PlayParryClang(0.80f);
+                return;
+            }
+            GameAudioManager.Instance?.PlayHeroHit(0.75f);
             if (_cameraCtrl != null) _cameraCtrl.AddShake(shakeAmp, 0.22f);
             CombatHitVfxController.Instance.TriggerHitStop(hitStop, 0.08f);
         }

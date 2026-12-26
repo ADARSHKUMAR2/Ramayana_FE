@@ -1,5 +1,6 @@
 using System.Collections;
 using Source.Quests;
+using Source.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -77,7 +78,8 @@ namespace Source.UI
 
         void Bless(Vector3 point)
         {
-            sound.PlayOneShot(bell,.65f);
+            if (GameAudioManager.Instance != null) GameAudioManager.Instance.PlayTempleBell(0.72f);
+            else sound.PlayOneShot(bell,.65f);
             glow.Impact(point,LankaDuelParticles.Gold,.65f);
         }
 

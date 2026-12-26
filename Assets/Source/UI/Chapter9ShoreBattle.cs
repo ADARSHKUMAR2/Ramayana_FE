@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Source.Audio;
 using Source.Combat;
 using Source.Player;
 using TMPro;
@@ -201,6 +202,8 @@ namespace Source.UI
             BuildUi();
             var hud = FindAnyObjectByType<ChapterHud>();
             if (hud != null) hud.SetBattleMode(true);
+            GameAudioManager.Instance?.SetMood(MusicMood.Battle);
+            GameAudioManager.Instance?.PlayShankha(0.80f);
             if (_uiCanvasGo != null) _uiCanvasGo.SetActive(true);
             StartCoroutine(BattleLoopRoutine());
         }
@@ -244,6 +247,8 @@ namespace Source.UI
 
             // Victory!
             _active = false;
+            GameAudioManager.Instance?.PlayVictoryGong(0.90f);
+            GameAudioManager.Instance?.SetMood(MusicMood.Exploration);
             var hud = FindAnyObjectByType<ChapterHud>();
             if (hud != null) hud.SetBattleMode(false);
             if (_uiCanvasGo != null) _uiCanvasGo.SetActive(false);
@@ -255,7 +260,12 @@ namespace Source.UI
         {
             _waveIndex = num;
             if (_header != null) _header.text = title;
-            if (_sound != null && _chime != null) _sound.PlayOneShot(_chime, 0.75f);
+            if (num == 3)
+            {
+                GameAudioManager.Instance?.SetMood(MusicMood.Boss);
+                GameAudioManager.Instance?.PlayShankha(0.88f);
+            }
+            else if (_sound != null && _chime != null) _sound.PlayOneShot(_chime, 0.55f);
 
             for (int i = 0; i < roster.Length; i++)
             {
@@ -429,13 +439,14 @@ namespace Source.UI
             Color fxCol = _comboStep == 3 ? new Color(1f, 0.72f, 0.14f) : new Color(1f, 0.88f, 0.34f);
             Vector3 hitCenter = _hero.position + _hero.forward * 2.1f;
             PlayBurstSafe("BladeSlashArc", hitCenter + Vector3.up * 1.15f, _comboStep == 3 ? 1.5f : 1.15f, fxCol, 0.45f);
-            if (_sound != null && _impact != null) _sound.PlayOneShot(_impact, _comboStep == 3 ? 0.75f : 0.45f);
+            GameAudioManager.Instance?.PlayGadaHit(_comboStep == 3 ? 0.92f : 0.68f);
 
             float dmg = _comboStep == 3 ? 34f : 22f;
             float range = _comboStep == 3 ? 4.2f : 3.4f;
             int hits = DamageEnemiesInRadius(hitCenter, range, dmg, knockback: _comboStep == 3 ? 4.5f : 1.6f, stun: _comboStep == 3 ? 0.65f : 0.25f);
             if (hits > 0)
             {
+                GameAudioManager.Instance?.PlayEnemyHit(0.75f);
                 PlayBurstSafe("DirectionalSparkShower", hitCenter + Vector3.up * 1.1f, 1.0f, fxCol, 0.45f);
                 TriggerImpactFeel(_comboStep == 3 ? 0.26f : 0.12f, _comboStep == 3 ? 0.065f : 0.03f);
             }
@@ -464,7 +475,7 @@ namespace Source.UI
             Vector3 slamPos = _hero.position;
             PlayBurstSafe("HeavyGroundSlam", slamPos, 1.55f, new Color(1f, 0.72f, 0.18f), 1.35f);
             DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(slamPos, 6.2f, new Color(1f, 0.74f, 0.18f));
-            if (_sound != null && _impact != null) _sound.PlayOneShot(_impact, 0.95f);
+            GameAudioManager.Instance?.PlayQuakeSlam(0.95f);
 
             int hits = DamageEnemiesInRadius(slamPos, 6.2f, 44f, knockback: 5.5f, stun: 1.4f);
             TriggerImpactFeel(hits > 0 ? 0.42f : 0.28f, hits > 0 ? 0.085f : 0.04f);
@@ -484,7 +495,7 @@ namespace Source.UI
 
             PlayBurstSafe("FlameStreamBlast", _hero.position + Vector3.up * 1.0f, 1.25f, new Color(0.45f, 0.92f, 1.0f), 0.75f);
             DivineCombatVfxRuntime.Instance.SpawnGroundDustRing(_hero.position, 2.8f, 0.45f, new Color(0.55f, 0.94f, 1f));
-            if (_sound != null && _chime != null) _sound.PlayOneShot(_chime, 0.65f);
+            GameAudioManager.Instance?.PlayWindDash(0.82f);
 
             float t = 0f;
             var alreadyHit = new HashSet<EnemyUnit>();
@@ -521,7 +532,7 @@ namespace Source.UI
             _titanScale = 1.85f;
             PlayBurstSafe("AstralChargeSigil", _hero.position + Vector3.up * 1.4f, 1.8f, new Color(1f, 0.68f, 0.14f), 0.95f);
             if (_caption != null) _caption.text = "JAI SHREE RAM!   •   MAHAKAYA GARJAN!";
-            if (_sound != null && _chime != null) _sound.PlayOneShot(_chime, 0.9f);
+            GameAudioManager.Instance?.PlayShankha(0.76f);
 
             yield return new WaitForSeconds(0.55f);
 
@@ -540,7 +551,8 @@ namespace Source.UI
             PlayBurstSafe("MechanismActivation", slamPos, 1.9f, new Color(1f, 0.72f, 0.18f), 1.4f);
             PlayBurstSafe("RakshasaInfernoSlam", slamPos, 1.6f, new Color(1f, 0.56f, 0.14f), 1.3f);
             DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(slamPos, 8.8f, new Color(1f, 0.66f, 0.16f));
-            if (_sound != null && _impact != null) _sound.PlayOneShot(_impact, 1.0f);
+            GameAudioManager.Instance?.PlayQuakeSlam(1.0f);
+            GameAudioManager.Instance?.PlayThunderSlam(0.75f);
 
             DamageEnemiesInRadius(slamPos, 8.8f, 75f, knockback: 7.5f, stun: 1.9f);
             TriggerImpactFeel(0.58f, 0.11f);
@@ -585,6 +597,7 @@ namespace Source.UI
             {
                 e.Dead = true;
                 e.Anim?.TriggerDeath();
+                GameAudioManager.Instance?.PlayEnemyDefeat(0.82f);
                 PlayBurstSafe("CombatDefeatBurst", e.Go.transform.position + Vector3.up * 1.2f, 1.35f, e.Accent, 1.35f);
                 DivineCombatVfxRuntime.Instance.SpawnShockwaveDome(e.Go.transform.position, e.Accent, 3.0f);
                 Destroy(e.Go, 0.62f);
@@ -727,6 +740,7 @@ namespace Source.UI
             if (_defeated || Time.time < _invulnUntil) return;
             _hp = Mathf.Max(0f, _hp - dmg * Source.Combat.PunyaSkills.Incoming);
             _driver?.TriggerHit();
+            GameAudioManager.Instance?.PlayHeroHit(0.78f);
             TriggerImpactFeel(0.24f, 0.04f);
             if (_hp <= 0f) ShowDefeatOverlay();
         }

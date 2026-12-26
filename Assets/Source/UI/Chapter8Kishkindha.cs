@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using TMPro;
+using Source.Audio;
 using Source.Player;
 using Source.Quests;
 
@@ -115,6 +116,7 @@ namespace Source.UI
             wake.emitting=true;
             caption.text="";
             sound.PlayOneShot(thunder,.55f);
+            GameAudioManager.Instance?.PlayWindDash(0.75f);
             for(float t=0;t<1 && !skip;t+=Time.deltaTime/4)
             {
                 Hero.position=Vector3.Lerp(new Vector3(-8,18,30),Vector3.zero,t)+Up*(5*Mathf.Sin(t*Mathf.PI));
@@ -126,6 +128,7 @@ namespace Source.UI
             Hero.SetPositionAndRotation(Vector3.zero,Quaternion.Euler(0,180,0));
             wake.emitting=false;
             halo.gameObject.SetActive(true);
+            GameAudioManager.Instance?.PlayShankha(0.82f);
             sound.PlayOneShot(thunder);
             for(float t=0;t<1 && !skip;t+=Time.deltaTime/5)
             {
@@ -138,7 +141,8 @@ namespace Source.UI
                 if(t>.36f && title.text.Length==0)
                 {
                     title.text="H A N U M A N\n<size=43%>S O N   O F   T H E   W I N D</size>";
-                    sound.PlayOneShot(bell);
+                    if (GameAudioManager.Instance != null) GameAudioManager.Instance.PlayTempleBell(0.75f);
+                    else sound.PlayOneShot(bell);
                 }
                 yield return null;
             }

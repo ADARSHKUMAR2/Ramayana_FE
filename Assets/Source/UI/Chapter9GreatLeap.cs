@@ -1,3 +1,4 @@
+using Source.Audio;
 using Source.Player;
 using Source.Quests;
 using TMPro;
@@ -297,6 +298,8 @@ namespace Source.UI
                 {
                     quest.CompleteObjective(Source.Interaction.QuestObjectiveId.LeapAcrossOcean);
                     phase=Phase.Flight;
+                    GameAudioManager.Instance?.PlayShankha(0.78f);
+                    GameAudioManager.Instance?.SetMood(MusicMood.Battle);
                     sound.PlayOneShot(impact);
                     checkpoint=Body.position+Up*4+Vector3.forward*6;
                     velocity=new Vector3(0,12,20);
@@ -411,7 +414,8 @@ namespace Source.UI
             {
                 boost=.52f;
                 recharge=1.5f;
-                sound.PlayOneShot(chime,.6f);
+                GameAudioManager.Instance?.PlayWindDash(0.72f);
+                sound.PlayOneShot(chime,.45f);
                 flightVfx?.OnDash(Body.position,Body.forward);
             }
             var goal=landingRun?landing:passages[target];

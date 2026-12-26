@@ -1,4 +1,5 @@
 using System.Collections;
+using Source.Audio;
 using Source.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -79,6 +80,8 @@ namespace Source.UI
                         if (!smash || range > 4) continue;
                         left--;
                         Burst(hp[i] == 1 ? "CombatDefeatBurst" : "CombatHitSpark", guard.position + Up(1), 1.1f, Solar);
+                        if (hp[i] == 1) GameAudioManager.Instance?.PlayEnemyDefeat(0.78f);
+                        else GameAudioManager.Instance?.PlayEnemyHit(0.65f);
                         CombatHitVfxController.Instance.ConfirmStrike(StrikeKind.Melee,hp[i]==1,guard.position,true);
                         if (--hp[i] == 0)
                         {
@@ -92,6 +95,7 @@ namespace Source.UI
                     {
                         swing = .58f;
                         vanara.SetTrigger("Attack");
+                        GameAudioManager.Instance?.PlayGadaHit(0.80f);
                         Effects.SpawnVolumetricFlameArc(hanuman.position + Up(1), hanuman.rotation, Color.white, Solar, 3.6f, .28f, 7);
                         Effects.SpawnGroundDustRing(hanuman.position, 3.0f, .36f, Solar);
                         if (closest <= 4)
@@ -202,7 +206,10 @@ namespace Source.UI
                             Effects.PlayBurst(.46f, "AstralChargeSigil", rama.position + Up(1.3f) + rama.forward,
                                 rama.rotation, .7f, WardLight, rama);
                         else if (evade > 0)
+                        {
+                            GameAudioManager.Instance?.PlayWindDash(0.75f);
                             Effects.SpawnGroundDustRing(rama.position, 2.0f, .30f);
+                        }
                     }
                     var velocity = evade > 0 ? dash*16 : dir * (riding ? 10 : 6);
                     var next = BoundsOnField(rama.position + velocity*Dt,-12,1);
@@ -244,6 +251,7 @@ namespace Source.UI
                     if (aim && fire && attack <= 0 && evade <= 0 && block <= 0 && boss > floor)
                     {
                         prince.SetTrigger("Shoot");
+                        GameAudioManager.Instance?.PlayBowShot(0.78f);
                         origin = rama.position + Up(1.45f) + rama.forward;
                         Burst("CombatHitSpark", origin, .55f, Solar);
                         Launch(arrow,origin,ravana.position + Up(1.5f));
@@ -298,7 +306,7 @@ namespace Source.UI
                                 CombatHitVfxController.Instance.ConfirmStrike(StrikeKind.Counter,false,ravana.position,true);
                                 particles.Impact(ravana.position + Up(1.5f), WardLight);
                                 king.SetTrigger("Hit");
-                                sound.PlayOneShot(bell);
+                                GameAudioManager.Instance?.PlayParryClang(0.92f);
                                 response = "COUNTER     Ravana takes 5 damage";
                             }
                             else if (danger && evade <= 0 && boss > floor)
@@ -308,7 +316,7 @@ namespace Source.UI
                                 CombatHitVfxController.Instance.BreakChain();
                                 health--;
                                 prince.SetTrigger("Hit");
-                                sound.PlayOneShot(thunder,.3f);
+                                GameAudioManager.Instance?.PlayHeroHit(0.80f);
                                 response = "HIT     Move outside the red circles or counter at impact";
                             }
                             else response = "EVADED";

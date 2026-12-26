@@ -2,6 +2,7 @@
     "name": "Source.Combat",
     "rootNamespace": "Source.Combat",
     "references": [
+        "Source.Audio",
         "Source.Player",
         "Unity.InputSystem",
         "Unity.ugui",

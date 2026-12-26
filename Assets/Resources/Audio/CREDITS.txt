@@ -1,11 +1,36 @@
-Background Music Attribution (Creative Commons Attribution 4.0 International — CC BY 4.0)
+Audio Attribution Credits
+
+=== Background Music (Creative Commons Attribution 4.0 International — CC BY 4.0) ===
 
 Main Menu Theme (Assets/Resources/Audio/BGM_MainMenu.mp3):
 "Ascending the Vale" Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
 
-Gameplay Theme (Assets/Resources/Audio/BGM_Gameplay.mp3):
+Exploration / Story Theme (Assets/Resources/Audio/BGM_Gameplay.mp3):
 "Nu Flute" Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
+
+Combat / Action Battle Theme (Assets/Resources/Audio/BGM_Battle.mp3):
+"Clash Defiant" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+Epic Boss Battle Theme (Assets/Resources/Audio/BGM_Boss.mp3):
+"Five Armies" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+Boss Climax / Finale Theme (Assets/Resources/Audio/BGM_BossClimax.mp3):
+"Strength of the Titans" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+=== Acoustic Sound Effects (Wikimedia Commons) ===
+- SFX_Shankha.wav: Derived from "File:Conch_shell.ogg" (David Bolton, CC BY-SA) — noise-cleaned, warm reverb & loudness-matched.
+- SFX_VictoryGong.wav: Derived from "File:Gong_or_bell_vibrant.ogg" (Wikimedia Commons).
+- SFX_TempleBell.wav: Derived from "File:Bonsyou5599.ogg" (Wikimedia Commons).
+- SFX_ThunderSlam.wav: Derived from "File:Thunder.ogg" (Wikimedia Commons).
+- Combat foley SFX (GadaHit, SwordSlash, ParryClang, BowShot, WindDash, QuakeSlam, EnemyHit, EnemyDefeat, HeroHit):
+  Layered from the acoustic recordings above with sculpted sub-bass/whoosh transients (Tools/generate_combat_sfx.py).
