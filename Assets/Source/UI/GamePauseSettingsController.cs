@@ -146,7 +146,7 @@ namespace Source.UI
             if (_lastSafeArea != Screen.safeArea)
                 ApplySafeArea();
 
-            if (JourneyRewards.Visible) return;
+            if (JourneyRewards.Visible || JourneyAtlas.Visible) return;
             var kb = Keyboard.current;
             if (kb != null && (kb.escapeKey.wasPressedThisFrame || (!_isMenuScene && kb.pKey.wasPressedThisFrame)))
             {

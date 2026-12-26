@@ -61,6 +61,12 @@ namespace Source.UI
         {
             ResolveReferences();
             ConfigureNavigationButtons();
+            if (_campaignDefinition && _campaignTitleText)
+            {
+                var map = CreatePopupButton("World Map", _campaignTitleText.transform.parent, _chapterTitleText,
+                    "WORLD MAP",new Vector2(.018f,.919f),new Vector2(.173f,.981f),Color.white,false);
+                map.onClick.AddListener(() => JourneyAtlas.Show(this,_chapterTitleText,map,_selectedChapter));
+            }
             if (_chapterTitleText && _chapterTitleText.transform.parent.name == "ChapterDetailsPanel")
                 RoyalFrame.Mount(_chapterTitleText.transform.parent.gameObject);
             RoyalFrame.Type(_chapterNumberText, RoyalFrame.Gold, 28);
