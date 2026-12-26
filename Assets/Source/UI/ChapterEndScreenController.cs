@@ -74,7 +74,7 @@ namespace Source.UI
         {
             if (_adBreakPassed) return false;
             _adBreakPassed = true;
-            bool show = chapter > 0 && chapter <= CampaignPurchase.FreeChapters &&
+            bool show = !JourneyRewards.ShowingTeaser && chapter > 0 && chapter <= CampaignPurchase.FreeChapters &&
                         _adPrepared && _purchase && _purchase.CanShowChapterAds;
             if (_adPrepared && !show) AdCommand("discard");
             _adPrepared = false;

@@ -41,7 +41,7 @@ namespace Source.UI
         static readonly Color Ink = new(.055f, .032f, .064f, .97f);
         public static bool Visible => current;
         static JourneyRewards current;
-        void OnDestroy() { if (current == this) current = null; }
+        void OnDestroy() { if (billing) billing.Changed -= UpdateOffer; if (current == this) current = null; }
         CampaignDefinition campaign;
         CampaignProgressionManager manager;
         ChapterDefinition next;
@@ -70,6 +70,7 @@ namespace Source.UI
             view.manager = m;
             view.next = m.NextChapter;
             view.BuildSummary(m.CurrentChapter);
+            view.PrepareTeaser();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             return true;
@@ -251,6 +252,7 @@ namespace Source.UI
 
         void TogglePreview()
         {
+            if (billing && !billing.Owned) { OpenTrailer(); return; }
             previewTime = previewTime >= Duration ? 0 : Duration;
             DrawPreview();
         }
@@ -468,6 +470,7 @@ namespace Source.UI
         void Update()
         {
             FitScreen();
+            if (ShowingTeaser) { TickTrailer(); return; }
             if (gallery && gallery.gameObject.activeSelf)
             {
                 if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) CloseMastery();
@@ -493,7 +496,7 @@ namespace Source.UI
                 float u = Mathf.Clamp01((Time.unscaledTime - shownAt) / .65f);
                 award.transform.localScale = Vector3.one * (Mathf.SmoothStep(.65f, 1, u) + .15f * Mathf.Sin(u * Mathf.PI));
             }
-            if (previewLabel && previewTime < Duration)
+            if ((!billing || billing.Owned) && previewLabel && previewTime < Duration)
             {
                 previewTime = Mathf.Min(Duration, previewTime + Time.unscaledDeltaTime);
                 DrawPreview();
