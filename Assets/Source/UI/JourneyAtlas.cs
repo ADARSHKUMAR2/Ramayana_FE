@@ -31,6 +31,7 @@ namespace Source.UI
         RectTransform safe, map, selection;
         AtlasInk route;
         Image picture;
+        AspectRatioFitter artFrame;
         Button[] pins;
         TMP_Text[] numbers;
         int index;
@@ -134,9 +135,11 @@ namespace Source.UI
             Control(panel,"BACK",.05f,.894f,.31f,.976f,Close);
             region=Type(panel,"",.33f,.896f,.95f,.978f,23,Honey);
             var window=Box(panel,"Scene",.055f,.577f,.945f,.866f);
-            window.gameObject.AddComponent<RectMask2D>();
-            picture=Box(window,"Chapter art",0,0,1,1).gameObject.AddComponent<Image>();
-            picture.gameObject.AddComponent<AspectRatioFitter>().aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
+            var frame=Box(window,"Artwork frame",0,0,1,1);
+            frame.gameObject.AddComponent<RectMask2D>();
+            artFrame=frame.gameObject.AddComponent<AspectRatioFitter>();
+            picture=Box(frame,"Chapter art",0,0,1,1).gameObject.AddComponent<Image>();
+            picture.gameObject.AddComponent<AspectRatioFitter>();
             Box(panel,"Inlay",.055f,.574f,.945f,.578f).gameObject.AddComponent<Image>().color=Honey;
             heading=Type(panel,"",.052f,.438f,.948f,.565f,40,Paper);
             status=Type(panel,"",.05f,.371f,.95f,.438f,24,Honey);
@@ -202,8 +205,7 @@ namespace Source.UI
             picture.enabled=picture.sprite;
             if(picture.sprite)
             {
-                picture.GetComponent<AspectRatioFitter>().aspectRatio=picture.sprite.rect.width/picture.sprite.rect.height;
-                picture.rectTransform.pivot=new Vector2(.5f,.38f);
+                FrameArt(chapter.ChapterNumber);
             }
             status.text=premium ? "FULL GAME" : unavailable ? "LOCKED" : rank==0 ? "AVAILABLE" :
                 $"{ChapterMastery.Rank(rank)}     •     {ChapterMastery.Count(rank)} / 3 SEALS";
@@ -215,6 +217,42 @@ namespace Source.UI
             actionLabel.text=premium ? "UNLOCK FULL GAME" : unavailable ? "LOCKED" : rank==0 ? "START JOURNEY" : "REPLAY";
             prev.interactable=index>0;
             next.interactable=index+1<pins.Length;
+        }
+
+        void FrameArt(int chapter)
+        {
+            // Reserve a vertical slice of the portrait, measured from the top.
+            // Fit that slice within the banner even on ultrawide displays.
+            (float top, float bottom) = chapter switch
+            {
+                1 => (0f, .56f),
+                7 => (.21f, .56f),
+                8 => (.23f, .59f),
+                9 => (.06f, .50f),
+                11 => (.22f, .58f),
+                13 => (.02f, .50f),
+                _ => (0f, 0f)
+            };
+            var rect = picture.sprite.rect;
+            var fitter = picture.GetComponent<AspectRatioFitter>();
+            var art = picture.rectTransform;
+            if (bottom == 0f)
+            {
+                artFrame.aspectMode = AspectRatioFitter.AspectMode.None;
+                RoyalFrame.Fit(artFrame.GetComponent<RectTransform>(), 0, 0, 1, 1);
+                art.pivot = new Vector2(.5f, .38f);
+                fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fitter.aspectRatio = rect.width / rect.height;
+                return;
+            }
+
+            fitter.aspectMode = AspectRatioFitter.AspectMode.None;
+            art.pivot = new Vector2(.5f, .5f);
+            float height = 1f / (bottom - top);
+            artFrame.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            artFrame.aspectRatio = height * rect.width / rect.height;
+            float upper = 1f + top * height;
+            RoyalFrame.Fit(art, 0, upper-height, 1, upper);
         }
 
         void Launch()
