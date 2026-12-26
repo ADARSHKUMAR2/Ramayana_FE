@@ -297,6 +297,7 @@ namespace Source.Audio
 
         public void PlayUiClick()
         {
+            GameHaptics.Light();
             if (!SoundEnabled || _uiSource == null || _uiClickClip == null) return;
             _uiSource.pitch = Random.Range(0.96f, 1.04f);
             _uiSource.PlayOneShot(_uiClickClip, 0.55f);
@@ -304,6 +305,7 @@ namespace Source.Audio
 
         public void PlaySfx(CombatSfx sfx, float volume = 0.8f, float pitchSpread = 0.06f)
         {
+            TriggerHapticForSfx(sfx);
             if (!SoundEnabled || !_sfxClips.TryGetValue(sfx, out var clip) || clip == null) return;
             bool isStinger = sfx == CombatSfx.Shankha || sfx == CombatSfx.VictoryGong;
             var src = isStinger ? _stingerSource : _sfxSource;
@@ -312,6 +314,41 @@ namespace Source.Audio
             src.PlayOneShot(clip, Mathf.Clamp01(volume));
             if (isStinger)
                 _stingerDuckUntil = Mathf.Max(_stingerDuckUntil, Time.unscaledTime + (sfx == CombatSfx.Shankha ? 2.4f : 2.1f));
+        }
+
+        private static void TriggerHapticForSfx(CombatSfx sfx)
+        {
+            switch (sfx)
+            {
+                case CombatSfx.BowShot:
+                case CombatSfx.SwordSlash:
+                    GameHaptics.Light();
+                    break;
+                case CombatSfx.GadaHit:
+                case CombatSfx.WindDash:
+                case CombatSfx.EnemyHit:
+                    GameHaptics.Medium();
+                    break;
+                case CombatSfx.QuakeSlam:
+                case CombatSfx.ThunderSlam:
+                    GameHaptics.Heavy();
+                    break;
+                case CombatSfx.ParryClang:
+                    GameHaptics.Parry();
+                    break;
+                case CombatSfx.EnemyDefeat:
+                    GameHaptics.Defeat();
+                    break;
+                case CombatSfx.HeroHit:
+                    GameHaptics.HeroHit();
+                    break;
+                case CombatSfx.VictoryGong:
+                    GameHaptics.Victory();
+                    break;
+                case CombatSfx.Shankha:
+                    GameHaptics.Medium();
+                    break;
+            }
         }
 
         public void PlayShankha(float vol = 0.78f) => PlaySfx(CombatSfx.Shankha, vol, 0f);

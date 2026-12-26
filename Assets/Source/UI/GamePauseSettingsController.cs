@@ -138,7 +138,7 @@ namespace Source.UI
             if (_menuButton != null)
                 _menuButton.gameObject.SetActive(!_isMenuScene);
             if (_modalCard != null)
-                _modalCard.sizeDelta = new Vector2(540f, _isMenuScene ? 610f : 684f);
+                _modalCard.sizeDelta = new Vector2(540f, _isMenuScene ? 678f : 752f);
         }
 
         private void Update()
@@ -367,7 +367,7 @@ namespace Source.UI
             _modalCard.anchorMin = new Vector2(0.5f, 0.5f);
             _modalCard.anchorMax = new Vector2(0.5f, 0.5f);
             _modalCard.pivot = new Vector2(0.5f, 0.5f);
-            _modalCard.sizeDelta = new Vector2(540f, 590f);
+            _modalCard.sizeDelta = new Vector2(540f, 658f);
             RoyalFrame.Mount(cardGo, RoyalFrame.Kind.Panel);
 
             // Vertical stack inside card
@@ -414,6 +414,22 @@ namespace Source.UI
             // Background Music Toggle
             _musicButton = CreateToggleButton(stackGo.transform, "MusicToggleBtn", "BACKGROUND MUSIC   •   ON", out _musicLabel, out _musicAccent);
             _musicButton.onClick.AddListener(OnToggleMusic);
+
+            // Mobile Haptics Toggle
+            var hapticsBtn = CreateToggleButton(stackGo.transform, "HapticsToggleBtn", "", out var hapticsText, out var hapticsAccent);
+            void RefreshHaptics()
+            {
+                bool on = GameHaptics.Enabled;
+                hapticsText.text = on ? "HAPTICS   •   ON" : "HAPTICS   •   OFF";
+                hapticsAccent.color = on ? RoyalFrame.Gold : Color.gray;
+            }
+            hapticsBtn.onClick.AddListener(() =>
+            {
+                GameHaptics.Toggle();
+                if (GameHaptics.Enabled) GameHaptics.Medium();
+                RefreshHaptics();
+            });
+            RefreshHaptics();
 
             var impact = CreateToggleButton(stackGo.transform, "CombatMotion", "", out var impactText, out var accent);
             void RefreshImpact()

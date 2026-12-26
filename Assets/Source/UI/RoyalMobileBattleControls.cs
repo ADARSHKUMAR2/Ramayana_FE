@@ -1,3 +1,4 @@
+using Source.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -187,6 +188,7 @@ namespace Source.UI
                         _slots[hit].PressedThisFrame = true;
                         _slots[hit].Held = true;
                         _slots[hit].PressScale = 0.84f;
+                        GameHaptics.Light();
                         continue;
                     }
 

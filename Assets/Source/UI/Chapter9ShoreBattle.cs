@@ -820,6 +820,7 @@ namespace Source.UI
                             {
                                 _pressed[i] = true;
                                 _btns[i].PressScale = 0.86f;
+                                GameHaptics.Light();
                                 hitBtn = true;
                             }
                         }
