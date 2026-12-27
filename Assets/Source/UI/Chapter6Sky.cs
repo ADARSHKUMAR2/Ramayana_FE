@@ -1,3 +1,4 @@
+using Source.Audio;
 using System.Collections;
 using UnityEngine;
 using Source.Player;
@@ -123,6 +124,7 @@ namespace Source.UI
 
         IEnumerator SkyBattle()
         {
+            GameAudioManager.Instance?.SetMood(MusicMood.Boss);
             skyOrigin = (pushpakVimana ? pushpakVimana.position : ravana.position) + Vector3.up * 16;
             ResetSky();
             var start = cam.transform.position;
@@ -164,6 +166,7 @@ namespace Source.UI
             skipFilm = false;
             skyArt.Clear();
             yield return Sacrifice();
+            GameAudioManager.Instance?.SetMood(MusicMood.Exploration);
             ClearSky();
         }
 
@@ -197,12 +200,14 @@ namespace Source.UI
             bool near = Vector2.Distance(weak, steer) < 3.4f;
             if (Use(0, 4))
             {
+                GameAudioManager.Instance?.PlayWindDash(.5f);
                 SkyImpact(skyBird.position,Amber,.82f);
                 dash = clock + 1.8f;
                 Fx.SpawnDivineWingSurge(skyBird, .55f, Amber);
             }
             if (Use(2, 4))
             {
+                GameAudioManager.Instance?.PlayEffect(CombatSfx.Cyclone, .62f);
                 SkyImpact(skyBird.position,Color.cyan,1.1f);
                 wind = clock + 1;
                 Fx.SpawnShockwaveDome(skyBird.position, Color.cyan, 4, .5f);
@@ -210,6 +215,7 @@ namespace Source.UI
             }
             if (near && clock < dash && shield > 25 && (shield > 60 || clock < exposed) && Use(1, 1.1f))
             {
+                GameAudioManager.Instance?.PlaySwordSlash(.65f);
                 SkyImpact(sealPoint,Amber,1.32f);
                 lunge = clock + .5f;
                 shield = Mathf.Max(shield > 60 ? 60 : 25, shield - 4);
@@ -218,6 +224,7 @@ namespace Source.UI
             }
             if (shield <= 25 && near && clock < exposed && Use(3, 5))
             {
+                GameAudioManager.Instance?.PlayEffect(CombatSfx.EagleCry, .72f);
                 SkyImpact(sealPoint,Amber,1.65f);
                 dive = clock + .9f;
                 shield = Mathf.Max(0, shield - 9);
@@ -253,6 +260,7 @@ namespace Source.UI
         {
             if (!marked && clock >= attackAt - 1.4f)
             {
+                GameAudioManager.Instance?.PlayEffect(CombatSfx.ShadowCharge, .54f);
                 marked = true;
                 sweep = shield <= 25;
                 vertical = ++volley % 2 == 0;
@@ -277,6 +285,7 @@ namespace Source.UI
             var diff = steer - lockPoint;
             bool danger = sweep ? Mathf.Abs(vertical ? diff.x : diff.y) < 1.9f : diff.magnitude < 2.35f;
             bool reflect = !sweep && wind > clock;
+            GameAudioManager.Instance?.PlayEffect(reflect ? CombatSfx.ParryClang : CombatSfx.ShadowBolt, .72f);
             skyArt.SkyBolt(reflect ? skyBird.position : sealPoint,reflect ? sealPoint : spot,reflect);
             SkyImpact(reflect ? sealPoint : spot,reflect ? Color.cyan : Violet,1.2f);
             Fx.SpawnLightningBeamStrike(reflect ? skyBird.position : sealPoint, reflect ? sealPoint : spot,
@@ -288,6 +297,7 @@ namespace Source.UI
             }
             else if (danger && clock >= dash)
             {
+                GameAudioManager.Instance?.PlayHeroHit(.54f);
                 birdLife -= 14 * Source.Combat.PunyaSkills.Incoming;
                 SkyImpact(skyBird.position,Violet,.94f);
                 hit = clock + .32f;
@@ -299,6 +309,7 @@ namespace Source.UI
         IEnumerator Sacrifice()
         {
             caption.text = "THE SHIELD BREAKS\nSita casts her ornaments down to mark the southern trail.";
+            GameAudioManager.Instance?.PlayEffect(CombatSfx.DivineImpact, .76f);
             SkyImpact(sealPoint,Amber,1.85f);
             EffekseerEffectHelper.Play("DivineAstraImpact", sealPoint, tint: Amber);
             var jewel = Instantiate(ornaments.GetChild(0), sita.position, Quaternion.identity);
@@ -321,6 +332,7 @@ namespace Source.UI
                 yield return null;
             }
             ravana.GetComponentInChildren<Source.Enemies.RavanaAnimationDriver>(true)?.PlaySwordAttack();
+            GameAudioManager.Instance?.PlaySwordSlash(.75f);
             SkyImpact(to,Violet,1.55f);
             Fx.SpawnSlashArc(to, Quaternion.identity, Violet, 3, .5f);
             var departure = ship;

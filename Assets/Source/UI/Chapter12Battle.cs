@@ -612,6 +612,7 @@ namespace Source.UI
                     damage=special?5:active==2?3:2;
                     if(active==0)
                     {
+                        GameAudioManager.Instance?.PlayEffect(special ? CombatSfx.AstraLaunch : CombatSfx.BowShot, .56f);
                         player.SetTrigger("Shoot");
                         launch=pos+Up(1.45f);
                         flight=.32f;
@@ -627,6 +628,7 @@ namespace Source.UI
                     }
                     else
                     {
+                        GameAudioManager.Instance?.PlayEffect(active == 2 ? CombatSfx.GadaHit : CombatSfx.SwordSlash, .46f);
                         if(active==2) player.SetTrigger("Attack");
                         if(special && active==1)
                         {
@@ -797,6 +799,7 @@ namespace Source.UI
                 u=>arrow.position=Vector3.Lerp(bolt,brother.position+Up(1.2f),u));
             arrow.gameObject.SetActive(false);
             enemy.gameObject.SetActive(false);
+            GameAudioManager.Instance?.PlayEffect(CombatSfx.ShadowBolt, .64f);
             BattleSpectacle.Spark(lens,brother.position+Up(1.2f),new Color(.74f,.22f,1),1.35f);
             Impact(brother.position,.55f);
             actors[1].SetTrigger("Defeat");
@@ -858,6 +861,7 @@ namespace Source.UI
                 P(-19,-29)+Up(17),P(9,-17)+Up(7),P(0,9)+Up(2));
             war=true;
             yield return Pan("RAMA     Protect the Vanaras. No one stands alone today!",3,P(4,-5)+Up(2),P(1,-6)+Up(1),Hero.position+Up(1.4f));
+            GameAudioManager.Instance?.SetMood(MusicMood.Battle);
             yield return Switch(0,"");
             yield return Fight(0,10,"Hold both mouse buttons or hold SHOOT to fire. Defeat both commanders to switch to Lakshmana.");
             yield return Fight(1,14,Touchscreen.current!=null
@@ -883,6 +887,7 @@ namespace Source.UI
             beam.gameObject.SetActive(false);
             wounded.gameObject.SetActive(false);
             quest.CompleteObjective(RescueVanaras);
+            GameAudioManager.Instance?.SetMood(MusicMood.Boss);
             yield return Awaken();
             yield return Switch(0,"HANUMAN     Rama! Aim for the giant as he strikes.");
             yield return Fight(4,44,"Dodge the giant’s marked strikes. Aim and fire between impacts.");
@@ -906,8 +911,10 @@ namespace Source.UI
             yield return new WaitForSeconds(.8f);
             for(int i=0;i<3;i++) foes[i].gameObject.SetActive(false);
             yield return Switch(1,"HANUMAN     Indrajit has revealed himself! Close the gap, Lakshmana!");
+            GameAudioManager.Instance?.SetMood(MusicMood.BossClimax);
             yield return Fight(6,30,"Keep moving through the storm. Lunge with F, then strike at close range.");
             quest.CompleteObjective(RepelIndrajit);
+            GameAudioManager.Instance?.SetMood(MusicMood.Exploration);
             yield return Ending();
         }
     }

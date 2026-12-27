@@ -170,7 +170,9 @@ namespace Source.UI
             yield return Kailash();
             yield return Done();
             Begin("IV    /    THE DIVINE SWORD",false);
+            GameAudioManager.Instance?.SetMood(MusicMood.Battle);
             yield return Training();
+            GameAudioManager.Instance?.SetMood(MusicMood.Exploration);
             yield return Done();
 
             arena.gameObject.SetActive(false);
@@ -371,6 +373,7 @@ namespace Source.UI
                         {
                             ready=Time.time+5;
                             hero.GetComponent<Animator>().SetTrigger("AttackMagic");
+                            GameAudioManager.Instance?.PlayEffect(CombatSfx.AstraLaunch, .58f);
                             DivineCombatVfxRuntime.Instance.SpawnLightningBeamStrike(King.position+Up,target.position+Up,Color.cyan,Gold);
                             Source.Quests.ChapterMastery.Observe(7, Source.Quests.ChapterMastery.First);
                             health-=2;
@@ -378,6 +381,7 @@ namespace Source.UI
                         }
                         else
                         {
+                            GameAudioManager.Instance?.PlaySwordSlash(.6f);
                             hero.PlaySwordAttack();
                             if(distance<3.6f)
                             {

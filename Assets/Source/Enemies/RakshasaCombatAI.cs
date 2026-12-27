@@ -1,3 +1,4 @@
+using Source.Audio;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
@@ -168,6 +169,7 @@ namespace Source.Enemies
                 return;
             }
 
+            GameAudioManager.Instance?.ReportCombat();
             if (dist > 0.05f)
             {
                 Quaternion targetRot = Quaternion.LookRotation(toPlayer.normalized, Vector3.up);
@@ -239,6 +241,7 @@ namespace Source.Enemies
             Vector3 strikeCenter = transform.position + Vector3.up * 1.2f + forward * 0.45f;
             Quaternion strikeRot = Quaternion.LookRotation(forward, Vector3.up);
 
+            GameAudioManager.Instance?.PlayEffect(CombatSfx.SwordSlash, .38f);
             _spectacle?.PlayPose(RakshasaCombatPose.SlashFollowThrough, 0.28f);
             DivineCombatVfxRuntime.Instance.SpawnVolumetricFlameArc(
                 strikeCenter,
@@ -291,6 +294,7 @@ namespace Source.Enemies
             if (_isDefeated) yield break;
 
             Vector3 slamCenter = transform.position;
+            GameAudioManager.Instance?.PlayEffect(CombatSfx.FireBurst, .62f);
             _spectacle?.PlayPose(RakshasaCombatPose.InfernoSlam, 0.32f);
             DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(
                 slamCenter,
@@ -316,6 +320,7 @@ namespace Source.Enemies
             _nextRangedBoltTime = Time.time + _rangedBoltCooldown;
             _nextAttackTime = Time.time + 1.15f;
 
+            GameAudioManager.Instance?.PlayEffect(CombatSfx.ShadowBolt, .52f);
             _spectacle?.PlayPose(RakshasaCombatPose.CastBolt, 0.42f);
             _animDriver?.PlayAttack();
 

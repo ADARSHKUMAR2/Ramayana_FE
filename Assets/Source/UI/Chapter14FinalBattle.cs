@@ -324,6 +324,7 @@ namespace Source.UI
             Vector3 from = here + Up(1.46f) + rama.forward;
             Vector3 to = ravana.position + Up(1.45f);
             Burst("DivineAstraImpact", from, .65f, Solar);
+            GameAudioManager.Instance?.PlayEffect(CombatSfx.AstraLaunch, .76f);
             astras.Begin(LankaAstraDisplay.Astra.Brahmastra, to-from);
             Launch(arrow, from, to, true);
             arrowTrail.time = .7f;
@@ -353,8 +354,8 @@ namespace Source.UI
             prince.speed = 1;
             king.speed = .46f;
             king.SetTrigger("Die");
-            GameAudioManager.Instance?.PlayThunderSlam(0.75f);
-            GameAudioManager.Instance?.PlayVictoryGong(0.95f);
+            GameAudioManager.Instance?.PlayThunderSlam(.38f);
+            GameAudioManager.Instance?.PlayVictoryGong(.72f);
             pulse.position = ravana.position + Up(.09f);
             pulse.gameObject.SetActive(true);
             caption.text = "The last echo rolls out across the sea.";

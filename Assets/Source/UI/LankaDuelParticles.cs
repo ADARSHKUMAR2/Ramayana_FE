@@ -142,7 +142,7 @@ namespace Source.UI
         public void Dispose()
         {
             foreach (var mat in materials) Object.Destroy(mat);
-            Object.Destroy(root.gameObject);
+            if (root) Object.Destroy(root.gameObject);
         }
     }
 }

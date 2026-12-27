@@ -1,3 +1,4 @@
+using Source.Audio;
 using Source.Combat;
 using UnityEngine;
 using Astra = Source.UI.LankaAstraDisplay.Astra;
@@ -81,6 +82,7 @@ namespace Source.UI
             },lethal ? 1 : .68f);
             if (layer.lastFrame==Time.frameCount) return;
             layer.lastFrame = Time.frameCount;
+            GameAudioManager.Instance?.PlayEffect(CombatSfx.HitSpark, lethal ? .52f : .36f);
             if (Time.time-layer.lastHit>3) layer.combo=0;
             layer.lastHit=Time.time;
             layer.combo++;

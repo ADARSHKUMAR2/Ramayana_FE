@@ -1,3 +1,4 @@
+using Source.Audio;
 using System.Collections;
 using Effekseer;
 using Source.Combat;
@@ -31,22 +32,10 @@ namespace Source.UI
         void AstraImpact(LankaAstraDisplay.Astra kind)
         {
             astras.Land(ravana.position);
-            var audioManager = Source.Audio.GameAudioManager.Instance;
-            switch (kind)
-            {
-                case LankaAstraDisplay.Astra.Varuna:
-                    audioManager?.PlayQuakeSlam(.42f);
-                    break;
-                case LankaAstraDisplay.Astra.Vayavya:
-                    audioManager?.PlayWindDash(.78f);
-                    break;
-                case LankaAstraDisplay.Astra.Garuda:
-                    audioManager?.PlayTempleBell(.54f);
-                    break;
-                case LankaAstraDisplay.Astra.Agneya:
-                    audioManager?.PlayThunderSlam(.48f);
-                    break;
-            }
+            // The shared display plays the elemental sound once on landing.
+            if (kind == LankaAstraDisplay.Astra.Vayavya) GameHaptics.Medium();
+            if (kind == LankaAstraDisplay.Astra.Varuna || kind == LankaAstraDisplay.Astra.Agneya)
+                GameHaptics.Heavy();
             if (CombatHitVfxController.ReducedImpacts) return;
             var color = AstraColor(kind);
             if (kind == LankaAstraDisplay.Astra.Garuda)

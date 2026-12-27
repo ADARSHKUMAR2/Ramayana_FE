@@ -299,7 +299,6 @@ namespace Source.UI
                     quest.CompleteObjective(Source.Interaction.QuestObjectiveId.LeapAcrossOcean);
                     phase=Phase.Flight;
                     GameAudioManager.Instance?.PlayShankha(0.78f);
-                    GameAudioManager.Instance?.SetMood(MusicMood.Battle);
                     sound.PlayOneShot(impact);
                     checkpoint=Body.position+Up*4+Vector3.forward*6;
                     velocity=new Vector3(0,12,20);

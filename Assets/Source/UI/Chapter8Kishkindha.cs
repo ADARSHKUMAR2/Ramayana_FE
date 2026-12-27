@@ -322,14 +322,18 @@ namespace Source.UI
             rama.position=City+new Vector3(-2,0,-4);
             yield return Shot(City+Up*1.2f,new Vector3(6,1,-2),new Vector3(5,.4f,1),
                 "SUGRIVA     Vali! I have come for the kingdom you took from me.");
+            GameAudioManager.Instance?.SetMood(MusicMood.Battle);
             yield return Duel(false);
+            GameAudioManager.Instance?.SetMood(MusicMood.Exploration);
             sugriva.position=City+new Vector3(0,0,-2);
             vali.position=City+new Vector3(0,0,2);
             yield return Shot(rama.position+Up*1.5f,new Vector3(1,.2f,3),new Vector3(.4f,0,2),
                 "RAMA     In battle I could scarcely tell you apart. Wear this garland, my friend. I will know you by it.",6);
             garland.gameObject.SetActive(true);
             yield return Shot(sugriva.position+Up*1.42f,new Vector3(1,0,-2),new Vector3(2,.1f,1),"",1.8f);
+            GameAudioManager.Instance?.SetMood(MusicMood.Boss);
             yield return Duel(true);
+            GameAudioManager.Instance?.SetMood(MusicMood.Exploration);
             yield return Fade(1);
             vali.gameObject.SetActive(false);
             sugriva.rotation=Quaternion.Euler(0,180,0);

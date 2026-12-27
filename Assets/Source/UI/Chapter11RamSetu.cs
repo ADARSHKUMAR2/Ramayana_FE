@@ -1,3 +1,4 @@
+using Source.Audio;
 using Astra = Source.UI.LankaAstraDisplay.Astra;
 using Source.Player;
 using Source.Quests;
@@ -112,6 +113,8 @@ namespace Source.UI
 
         void Enter(Phase next)
         {
+            if (next == Phase.Defend) GameAudioManager.Instance?.SetMood(MusicMood.Battle);
+            else if (phase == Phase.Defend) GameAudioManager.Instance?.SetMood(MusicMood.Exploration);
             phase=next;
             elapsed=0;
             notice=0;

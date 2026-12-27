@@ -255,6 +255,7 @@ namespace Source.UI
                         {
                             bool special = element != LankaAstraDisplay.Astra.None;
                             Burst("ArrowImpact", arrow.position, 1.4f, special ? AstraColor(element) : Solar);
+                            GameAudioManager.Instance?.PlayEffect(CombatSfx.HitSpark, .44f);
                             particles.Impact(arrow.position, AstraColor(element));
                             if (special) AstraImpact(element);
                             arrow.gameObject.SetActive(false);
@@ -276,6 +277,7 @@ namespace Source.UI
                         Color tint = Solar;
                         if (element != LankaAstraDisplay.Astra.None)
                         {
+                            GameAudioManager.Instance?.PlayEffect(CombatSfx.AstraLaunch, .48f);
                             astras.Begin(element, ravana.position - origin);
                             tint = AstraColor(element);
                             invocation = AstraNames[(int)element];
@@ -288,6 +290,7 @@ namespace Source.UI
                     }
                     if (!marked && clock >= 0)
                     {
+                        GameAudioManager.Instance?.PlayEffect(CombatSfx.ShadowCharge, .46f);
                         MarkVolley(riding, pattern++);
                         Effects.PlayBurst(tell, "AstralChargeSigil", ravana.position + Up(1.4f) + ravana.forward,
                             ravana.rotation, riding ? 1.15f : .8f, Crimson, ravana);
@@ -301,6 +304,7 @@ namespace Source.UI
                         king.SetTrigger("AttackMagic");
                         launched = true;
                         source = ravana.position + Up(1.65f) + ravana.forward * .75f;
+                        GameAudioManager.Instance?.PlayEffect(CombatSfx.ShadowBolt, .66f);
                         particles.Impact(source, LankaDuelParticles.Fire, 1.1f);
                         Burst("CombatHitSpark", source, 1.35f, Crimson);
                         for (int i=0; i<count; i++) Launch(bolts[i],source,warnings[i].position);
@@ -324,6 +328,7 @@ namespace Source.UI
                                 Burst(i == 0 ? "RakshasaInfernoSlam" : "ArrowImpact",
                                     warnings[i].position, i == 0 ? .8f : 1.05f, Crimson);
                             }
+                            GameAudioManager.Instance?.PlayEffect(CombatSfx.FireBurst, .48f);
                             if (block > 0 && danger)
                             {
                                 Effects.SpawnParryClash(ward.position, WardLight, 1.35f);

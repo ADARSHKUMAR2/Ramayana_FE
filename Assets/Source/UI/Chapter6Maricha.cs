@@ -1,3 +1,4 @@
+using Source.Audio;
 using System.Collections;
 using UnityEngine;
 using Source.Player;
@@ -54,6 +55,7 @@ namespace Source.UI
         {
             hud.Hide();
             BeginFilm();
+            GameAudioManager.Instance?.SetMood(MusicMood.Boss);
             pool = FindAnyObjectByType<ProjectilePool>();
             maricha = BuildMaricha();
             maricha.IsInvulnerable = true;
@@ -62,6 +64,7 @@ namespace Source.UI
             FaceHorizontal(maricha.transform, rama.position - point);
             caption.text = "MARICHA\nYou followed my shadow, prince. Who guards your home?";
             Fx.SpawnSkyMoodShift(new Color(.22f, .08f, .32f), .035f, 2);
+            GameAudioManager.Instance?.PlayEffect(CombatSfx.ShadowCharge, .55f);
             EffekseerEffectHelper.Play("AstralWaveBlast", point, tint: Violet);
             deer.gameObject.SetActive(false);
             for (float t = 0; t < 3; t += FilmStep)
@@ -114,6 +117,7 @@ namespace Source.UI
             if (cast == 1)
             {
                 EffekseerEffectHelper.Play("CombatDefeatBurst", body.position, tint: Violet);
+                GameAudioManager.Instance?.PlayWindDash(.48f);
                 body.position = destination;
                 for (int i = 0; i < 2; i++)
                 {
@@ -147,6 +151,7 @@ namespace Source.UI
             }
             if (cast == 3)
             {
+                GameAudioManager.Instance?.PlayThunderSlam(.56f);
                 bool hit = false;
                 foreach (var spot in storm)
                 {
@@ -160,6 +165,7 @@ namespace Source.UI
             {
                 Vector3 from = body.position + Vector3.up * 1.45f + body.forward;
                 var direction = (rama.position + Vector3.up - from).normalized;
+                GameAudioManager.Instance?.PlayEffect(CombatSfx.ShadowBolt, .54f);
                 pool.Get(from, Quaternion.LookRotation(direction), body, 13, 12, true);
                 EffekseerEffectHelper.Play("PerilDangerFlash", from, tint: Violet);
             }
@@ -170,6 +176,7 @@ namespace Source.UI
         IEnumerator Cry()
         {
             BeginFilm();
+            GameAudioManager.Instance?.SetMood(MusicMood.Exploration);
             ClearShots();
             hud.Hide();
             foreach (var copy in mirrors) if (copy) Destroy(copy.gameObject);

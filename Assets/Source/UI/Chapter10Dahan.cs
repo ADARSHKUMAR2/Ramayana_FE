@@ -1,3 +1,4 @@
+using Source.Audio;
 using System.Collections;
 using Source.Combat;
 using UnityEngine;
@@ -152,7 +153,9 @@ namespace Source.UI
             Body.position=roofs[4].position;
             yield return Cut("Five military roofs. Open both blue sluices to keep the sparks from spreading.",4,
                 Body.position+new Vector3(-35,25,-38),Body.position+new Vector3(0,24,-27),Body.position);
+            GameAudioManager.Instance?.SetMood(MusicMood.Battle);
             yield return RooftopRun();
+            GameAudioManager.Instance?.SetMood(MusicMood.Exploration);
             quest.CompleteObjective(SecureLankaRoofs);
             yield return AfterFire(garden);
         }

@@ -1,3 +1,4 @@
+using Source.Audio;
 using System;
 using Source.Combat;
 using Source.Quests;
@@ -65,6 +66,7 @@ namespace Source.UI
         {
             var m = FindAnyObjectByType<CampaignProgressionManager>();
             if (!m || !m.IsWaitingForChapterContinue || !m.CurrentChapter) return false;
+            GameAudioManager.Instance?.SetMood(MusicMood.Exploration);
             if (FindAnyObjectByType<JourneyRewards>()) return true;
             var view = Create(m.Campaign, source);
             view.manager = m;

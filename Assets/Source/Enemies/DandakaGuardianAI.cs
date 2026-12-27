@@ -345,6 +345,7 @@ namespace Source.Enemies
                 _hasAggro = false;
             }
 
+            if (_hasAggro) GameAudioManager.Instance?.ReportCombat();
             if (!_hasAggro || _isBusy)
             {
                 ApplyGravity(dt);
@@ -940,6 +941,15 @@ namespace Source.Enemies
             try
             {
                 // PlayBurst automatically stops looping Effekseer handles (e.g. AstralChargeSigil) after duration so nothing leaks!
+                var audio = GameAudioManager.Instance;
+                switch (name)
+                {
+                    case "BladeSlashArc": audio?.PlayEffect(CombatSfx.SwordSlash, .42f); break;
+                    case "AstralChargeSigil": audio?.PlayEffect(CombatSfx.ShadowCharge, .42f); break;
+                    case "RakshasaInfernoSlam":
+                    case "FlameStreamBlast": audio?.PlayEffect(CombatSfx.FireBurst, .62f); break;
+                    case "HeavyGroundSlam": audio?.PlayEffect(CombatSfx.QuakeSlam, .52f); break;
+                }
                 DivineCombatVfxRuntime.Instance.PlayBurst(duration, name, pos, Quaternion.identity, scale, tint);
             }
             catch { }

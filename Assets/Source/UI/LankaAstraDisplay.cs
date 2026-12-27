@@ -1,3 +1,4 @@
+using Source.Audio;
 using System.Collections.Generic;
 using Source.Combat;
 using UnityEngine;
@@ -6,7 +7,7 @@ using static UnityEngine.Mathf;
 
 namespace Source.UI
 {
-    // Chapter 14 only. One dynamic mesh batches the water, wind, wings, fire and ground scars.
+    // Shared battle effects. One dynamic mesh batches the water, wind, wings, fire and ground scars.
     // The projectile and damage remain owned by the duel, including on touch devices.
     internal sealed partial class LankaAstraDisplay
     {
@@ -59,7 +60,7 @@ namespace Source.UI
 
         public void Dispose()
         {
-            Object.Destroy(renderer.gameObject);
+            if (renderer) Object.Destroy(renderer.gameObject);
             Object.Destroy(mesh);
             Object.Destroy(material);
             Object.Destroy(noise);
@@ -69,7 +70,7 @@ namespace Source.UI
         {
             boltLife = 0;
             kind = Astra.None;
-            renderer.enabled = false;
+            if (renderer) renderer.enabled = false;
         }
 
         public void Begin(Astra element, Vector3 direction, float size = 1f)
@@ -86,6 +87,18 @@ namespace Source.UI
 
         public void Land(Vector3 ground)
         {
+            if (flying && kind != Astra.None)
+            {
+                var cue = kind switch
+                {
+                    Astra.Varuna => CombatSfx.TidalCrash,
+                    Astra.Vayavya => CombatSfx.Cyclone,
+                    Astra.Garuda => CombatSfx.EagleCry,
+                    Astra.Agneya => CombatSfx.FireBurst,
+                    _ => CombatSfx.DivineImpact
+                };
+                GameAudioManager.Instance?.PlayEffect(cue, .68f * Clamp(scale, .65f, 1f));
+            }
             flying = false;
             center = ground + Up*.075f;
             age = 0;

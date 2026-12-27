@@ -27,7 +27,16 @@ namespace Source.Audio
         QuakeSlam,
         EnemyHit,
         EnemyDefeat,
-        HeroHit
+        HeroHit,
+        TidalCrash,
+        Cyclone,
+        EagleCry,
+        FireBurst,
+        DivineImpact,
+        AstraLaunch,
+        ShadowCharge,
+        ShadowBolt,
+        HitSpark
     }
 
     /// <summary>
@@ -44,7 +53,7 @@ namespace Source.Audio
         private const string PrefMusicVolume = "ayodhya_music_volume";
 
         private const string UiClickPath = "Audio/UI_Click";
-        private const float CrossfadeSpeed = 0.90f; // ~1.1s smooth orchestral blend
+        private const float CrossfadeSeconds = 2.2f;
 
         private static readonly string[] TrackPaths =
         {
@@ -69,7 +78,16 @@ namespace Source.Audio
             "SFX_QuakeSlam",
             "SFX_EnemyHit",
             "SFX_EnemyDefeat",
-            "SFX_HeroHit"
+            "SFX_HeroHit",
+            "SFX_TidalCrash",
+            "SFX_Cyclone",
+            "SFX_EagleCry",
+            "SFX_FireBurst",
+            "SFX_DivineImpact",
+            "SFX_AstraLaunch",
+            "SFX_ShadowCharge",
+            "SFX_ShadowBolt",
+            "SFX_HitSpark"
         };
 
         public static GameAudioManager Instance { get; private set; }
@@ -88,6 +106,10 @@ namespace Source.Audio
         private AudioClip _uiClickClip;
 
         private MusicMood _targetMood = MusicMood.Menu;
+        private readonly float[] _fadeFrom = new float[TrackPaths.Length];
+        private readonly float[] _nextCue = new float[SfxNames.Length];
+        private float _fade = 1f;
+        private float _combatUntil;
         private float _currentDuck = 1f;
         private float _stingerDuckUntil;
         private float _lastUiClickTime = -10f;
@@ -180,8 +202,9 @@ namespace Source.Audio
         {
             if (index < 0 || index >= _musicSources.Length) return;
             var src = _musicSources[index];
-            if (src != null && src.clip != null && !src.isPlaying)
-                src.Play();
+            if (src == null || src.clip == null || src.isPlaying) return;
+            src.UnPause();
+            if (!src.isPlaying) src.Play();
         }
 
         private static bool IsMenuScene(string sceneName)
@@ -193,10 +216,6 @@ namespace Source.Audio
         public static MusicMood DefaultMoodForScene(string sceneName)
         {
             if (string.IsNullOrEmpty(sceneName) || IsMenuScene(sceneName)) return MusicMood.Menu;
-            if (sceneName.Contains("Chapter14") || sceneName.Contains("Chapter12")) return MusicMood.Boss;
-            if (sceneName.Contains("Chapter7") || sceneName.Contains("Chapter8")
-                || sceneName.Contains("Chapter11") || sceneName.Contains("Chapter13"))
-                return MusicMood.Battle;
             return MusicMood.Exploration;
         }
 
@@ -208,17 +227,34 @@ namespace Source.Audio
             SetMood(mood);
 
             // Play a soft distant conch shell (Shankha) when entering battle/boss chapters!
-            if (mood == MusicMood.Boss || next.name.Contains("Chapter14") || next.name.Contains("Chapter12"))
+            if (next.name.Contains("Chapter12"))
                 PlayShankha(0.68f);
         }
 
         public void SetMood(MusicMood mood, bool restart = false)
         {
-            _targetMood = mood;
+            // Explicit chapter cues always take precedence over enemy proximity.
+            _combatUntil = 0f;
+            if (_targetMood != mood)
+            {
+                System.Array.Copy(_weights, _fadeFrom, _weights.Length);
+                _fade = 0f;
+                _targetMood = mood;
+            }
             int idx = (int)mood;
             if (restart && idx >= 0 && idx < _musicSources.Length && _musicSources[idx] != null && _musicSources[idx].clip != null)
                 _musicSources[idx].time = 0f;
             EnsureSourcePlaying(idx);
+        }
+
+        // Multiple enemies can refresh the same encounter. A pause or stagger
+        // should not end it, and an enemy despawn needs no cleanup callback.
+        public void ReportCombat()
+        {
+            if (Time.timeScale <= 0f) return;
+            if (_targetMood == MusicMood.Exploration) SetMood(MusicMood.Battle);
+            else if (_combatUntil == 0f) return;
+            _combatUntil = Time.time + 2.5f;
         }
 
         private void Update()
@@ -226,13 +262,18 @@ namespace Source.Audio
             float dt = Time.unscaledDeltaTime;
             if (dt <= 0f) return;
 
+            if (_combatUntil > 0f && Time.time >= _combatUntil)
+                SetMood(MusicMood.Exploration);
+
             int targetIdx = (int)_targetMood;
+            _fade = Mathf.Min(1f, _fade + dt / CrossfadeSeconds);
+            float blend = Mathf.SmoothStep(0f, 1f, _fade);
             for (int i = 0; i < _weights.Length; i++)
             {
                 float goal = (i == targetIdx) ? 1f : 0f;
-                _weights[i] = Mathf.MoveTowards(_weights[i], goal, CrossfadeSpeed * dt);
+                _weights[i] = Mathf.Lerp(_fadeFrom[i], goal, blend);
                 // Pause completely faded-out streams to save CPU/battery on mobile
-                if (i != targetIdx && _weights[i] <= 0.001f && _musicSources[i] != null && _musicSources[i].isPlaying)
+                if (i != targetIdx && _fade >= 1f && _musicSources[i] != null && _musicSources[i].isPlaying)
                     _musicSources[i].Pause();
             }
 
@@ -307,6 +348,15 @@ namespace Source.Audio
             if (!SoundEnabled || _uiSource == null || _uiClickClip == null) return;
             _uiSource.pitch = Random.Range(0.96f, 1.04f);
             _uiSource.PlayOneShot(_uiClickClip, 0.55f);
+        }
+
+        // Limit simultaneous copies when area attacks hit a whole group.
+        public void PlayEffect(CombatSfx cue, float volume)
+        {
+            int index = (int)cue;
+            if (!SoundEnabled || Time.unscaledTime < _nextCue[index]) return;
+            _nextCue[index] = Time.unscaledTime + (cue == CombatSfx.HitSpark ? .09f : .18f);
+            PlaySfx(cue, volume, .045f);
         }
 
         public void PlaySfx(CombatSfx sfx, float volume = 0.8f, float pitchSpread = 0.06f)
