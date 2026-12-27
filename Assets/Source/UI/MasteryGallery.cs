@@ -178,7 +178,9 @@ namespace Source.UI
             {
                 if (sealGems[i] == null) continue;
                 bool earned = (mask & (1 << i)) != 0;
-                if (earned) completionMotion.Stage(sealGems[i].rectTransform, .86f + .105f*i, 0, .26f);
+                if (earned)
+                    completionMotion.Stage(sealGems[i].rectTransform, .86f + .105f*i, 0, .26f,
+                        ChapterCompletionMotion.Cue.Seal1 + i);
                 sealGems[i].color = earned ? Gold : new Color(0.28f, 0.20f, 0.16f, 0.85f);
             }
             if (sealBestLabel != null)

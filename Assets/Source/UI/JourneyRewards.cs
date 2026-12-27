@@ -164,13 +164,13 @@ namespace Source.UI
             var reward = Panel(summary, "Reward", 0, .195f, .445f, .75f, true);
             completionMotion = Panel(summary, "Victory flourish", .27f, .75f, .73f, .79f)
                 .gameObject.AddComponent<ChapterCompletionMotion>();
-            completionMotion.Stage(kicker.rectTransform, 0, -10);
+            completionMotion.Stage(kicker.rectTransform, 0, -10, sound: ChapterCompletionMotion.Cue.Sweep);
             completionMotion.Stage(titleText.rectTransform, .06f, 12);
 
             // 1. Title header + thin gold divider
             var award = Text(reward, "Award", manager.LastPunyaAward > 0 ? $"+{manager.LastPunyaAward}   PUNYA" : "REPLAY COMPLETE", .06f, .815f, .94f, .945f, 44, Gold);
             award.fontStyle = FontStyles.Bold;
-            completionMotion.Stage(award.rectTransform, .16f, 0, .055f);
+            completionMotion.Stage(award.rectTransform, .16f, 0, .055f, ChapterCompletionMotion.Cue.Reward);
             AddDivider(reward, .07f, .93f, .795f, new Color(0.95f, 0.74f, 0.32f, 0.45f));
 
             // 2. Collectibles row — 3 clean side-by-side mini cards (no bullet soup!)

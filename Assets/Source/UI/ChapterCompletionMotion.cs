@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Source.Audio;
 using Source.Combat;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,28 +10,44 @@ namespace Source.UI
     [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class ChapterCompletionMotion : MaskableGraphic
     {
+        public enum Cue { Silent, Sweep, Reward, Seal1, Seal2, Seal3 }
+
         struct Reveal
         {
             public RectTransform Target;
             public CanvasGroup Group;
             public Vector2 Rest;
             public float At, Rise, Pop;
+            public Cue Sound;
+            public AudioClip Clip;
         }
 
         readonly List<Reveal> cues = new(24);
+        AudioSource speaker;
+        bool checkAudio;
         float elapsed;
         const float Duration = 1.42f;
 
-        public void Stage(RectTransform target, float at, float rise = 7f, float pop = 0)
+        public void Stage(RectTransform target, float at, float rise = 7f, float pop = 0, Cue sound = Cue.Silent)
         {
             var group = target.gameObject.AddComponent<CanvasGroup>();
             cues.Add(new Reveal { Target = target, Group = group, Rest = target.anchoredPosition,
-                At = at, Rise = rise, Pop = pop });
+                At = at, Rise = rise, Pop = pop, Sound = sound,
+                Clip = sound == Cue.Silent ? null : Resources.Load<AudioClip>("Audio/SFX/SFX_Result" + sound) });
         }
 
         public void Play()
         {
             raycastTarget = false;
+            if (!speaker)
+            {
+                speaker = gameObject.AddComponent<AudioSource>();
+                speaker.playOnAwake = false;
+                speaker.spatialBlend = 0;
+                speaker.ignoreListenerPause = true;
+            }
+            // Wait for the first visible frame. Chapter 4 may open its teaser before then.
+            checkAudio = true;
             elapsed = CombatHitVfxController.ReducedImpacts ? Duration : 0;
             Draw();
         }
@@ -38,10 +55,35 @@ namespace Source.UI
         // Local time keeps the reveal paused behind the premium teaser or upgrades.
         void Update()
         {
-            if (elapsed >= Duration) return;
-            elapsed = CombatHitVfxController.ReducedImpacts ? Duration :
-                Mathf.Min(Duration, elapsed + Mathf.Min(Time.unscaledDeltaTime, .08f));
+            if (elapsed >= Duration && !checkAudio) return;
+            bool reduced = CombatHitVfxController.ReducedImpacts;
+            elapsed = reduced ? Duration : Mathf.Min(Duration, elapsed + Mathf.Min(Time.unscaledDeltaTime, .08f));
+            if (checkAudio) PlayDueSounds(reduced);
             Draw();
+        }
+
+        void PlayDueSounds(bool reduced)
+        {
+            checkAudio = false;
+            for (int i = 0; i < cues.Count; i++)
+            {
+                var cue = cues[i];
+                if (!cue.Clip) continue;
+                // Align the transient with the visible part of the fade.
+                float delay = cue.Sound == Cue.Sweep ? .03f : .09f;
+                if (elapsed < cue.At + delay)
+                {
+                    checkAudio = true;
+                    continue;
+                }
+                var audioManager = GameAudioManager.Instance;
+                if (audioManager && audioManager.SoundEnabled && (!reduced || cue.Sound == Cue.Reward))
+                    speaker.PlayOneShot(cue.Clip, reduced ? .38f : .65f);
+
+                // Consume muted cues too. Returning from the teaser must not replay rewards.
+                cue.Clip = null;
+                cues[i] = cue;
+            }
         }
 
         void Draw()
