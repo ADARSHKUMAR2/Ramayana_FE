@@ -90,6 +90,7 @@ namespace Source.Audio
         private MusicMood _targetMood = MusicMood.Menu;
         private float _currentDuck = 1f;
         private float _stingerDuckUntil;
+        private float _lastUiClickTime = -10f;
         private bool _pauseDuck;
         private bool _dialogueDuck;
 
@@ -297,6 +298,11 @@ namespace Source.Audio
 
         public void PlayUiClick()
         {
+            // Throttle prevents double-firing when both manual callers and GlobalButtonClickSound trigger.
+            float now = Time.unscaledTime;
+            if (now - _lastUiClickTime < 0.06f) return;
+            _lastUiClickTime = now;
+
             GameHaptics.Light();
             if (!SoundEnabled || _uiSource == null || _uiClickClip == null) return;
             _uiSource.pitch = Random.Range(0.96f, 1.04f);
