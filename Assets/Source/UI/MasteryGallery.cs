@@ -145,7 +145,7 @@ namespace Source.UI
             img.raycastTarget = false;
         }
 
-        void MakeMiniCard(Transform parent, string name, string label, string value, float x0, float y0, float x1, float y1, Color valueColor)
+        RectTransform MakeMiniCard(Transform parent, string name, string label, string value, float x0, float y0, float x1, float y1, Color valueColor)
         {
             var box = MakeBorderedBox(parent, name, x0, y0, x1, y1,
                 new Color(0.06f, 0.032f, 0.042f, 0.88f), new Color(0.95f, 0.74f, 0.30f, 0.48f));
@@ -153,9 +153,10 @@ namespace Source.UI
             k.fontStyle = FontStyles.Bold;
             var v = Text(box, "V", value, .06f, .08f, .94f, .58f, 22, valueColor);
             v.fontStyle = FontStyles.Bold;
+            return box;
         }
 
-        void MakeStatRow(Transform parent, string name, string label, string value, float x0, float y0, float x1, float y1)
+        RectTransform MakeStatRow(Transform parent, string name, string label, string value, float x0, float y0, float x1, float y1)
         {
             var box = MakeBorderedBox(parent, name, x0, y0, x1, y1,
                 new Color(0.06f, 0.032f, 0.042f, 0.80f), new Color(0.95f, 0.74f, 0.30f, 0.28f));
@@ -165,6 +166,7 @@ namespace Source.UI
             var v = Text(box, "V", value, .66f, .08f, .94f, .92f, 19, Gold);
             v.alignment = TextAlignmentOptions.MidlineRight;
             v.fontStyle = FontStyles.Bold;
+            return box;
         }
 
         void ShowResultRank()
@@ -176,6 +178,7 @@ namespace Source.UI
             {
                 if (sealGems[i] == null) continue;
                 bool earned = (mask & (1 << i)) != 0;
+                if (earned) completionMotion.Stage(sealGems[i].rectTransform, .86f + .105f*i, 0, .26f);
                 sealGems[i].color = earned ? Gold : new Color(0.28f, 0.20f, 0.16f, 0.85f);
             }
             if (sealBestLabel != null)

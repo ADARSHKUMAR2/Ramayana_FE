@@ -192,7 +192,7 @@ namespace Source.UI
         {
             trailer.gameObject.SetActive(false);
             summary.gameObject.SetActive(true);
-            shownAt=Time.unscaledTime;
+            completionMotion.Play();
             RefreshSummary();
             forward.Select();
         }

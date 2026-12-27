@@ -45,9 +45,9 @@ namespace Source.UI
         CampaignDefinition campaign;
         CampaignProgressionManager manager;
         ChapterDefinition next;
-        TMP_Text font, balance, hint, previewLabel, forwardLabel, award, hookText;
+        TMP_Text font, balance, hint, previewLabel, forwardLabel, hookText;
         string invitation;
-        float shownAt;
+        ChapterCompletionMotion completionMotion;
         bool revealed;
         RectTransform safe, summary, skills, art, progress;
         UnityEngine.UI.Button forward, upgrade, origin;
@@ -160,13 +160,17 @@ namespace Source.UI
                         kicker.text += $"     •     {DivineAstras.Title(art).ToUpperInvariant()} UNLOCKED";
                         kicker.color = DivineAstras.Tint(art);
                     }
-            Text(summary, "Chapter", chapter.Title, .01f, .79f, .99f, .91f, 62, Ivory);
+            var titleText = Text(summary, "Chapter", chapter.Title, .01f, .79f, .99f, .91f, 62, Ivory);
             var reward = Panel(summary, "Reward", 0, .195f, .445f, .75f, true);
-            shownAt = Time.unscaledTime;
+            completionMotion = Panel(summary, "Victory flourish", .27f, .75f, .73f, .79f)
+                .gameObject.AddComponent<ChapterCompletionMotion>();
+            completionMotion.Stage(kicker.rectTransform, 0, -10);
+            completionMotion.Stage(titleText.rectTransform, .06f, 12);
 
             // 1. Title header + thin gold divider
-            award = Text(reward, "Award", manager.LastPunyaAward > 0 ? $"+{manager.LastPunyaAward}   PUNYA" : "REPLAY COMPLETE", .06f, .815f, .94f, .945f, 44, Gold);
+            var award = Text(reward, "Award", manager.LastPunyaAward > 0 ? $"+{manager.LastPunyaAward}   PUNYA" : "REPLAY COMPLETE", .06f, .815f, .94f, .945f, 44, Gold);
             award.fontStyle = FontStyles.Bold;
+            completionMotion.Stage(award.rectTransform, .16f, 0, .055f);
             AddDivider(reward, .07f, .93f, .795f, new Color(0.95f, 0.74f, 0.32f, 0.45f));
 
             // 2. Collectibles row — 3 clean side-by-side mini cards (no bullet soup!)
@@ -176,15 +180,19 @@ namespace Source.UI
                 int rel = (flags & 1) + ((flags >> 1) & 1);
                 bool trialDone = (flags & 8) != 0;
                 int earned = RelicJournal.Bonus(chapter.ChapterNumber);
-                MakeMiniCard(reward, "RelicsCard", "RELICS", $"{rel} / 2", .06f, .66f, .335f, .77f, rel == 2 ? Gold : Ivory);
-                MakeMiniCard(reward, "TrialCard", "TRIAL", trialDone ? "DONE" : "OPEN", .36f, .66f, .64f, .77f, trialDone ? Gold : Ivory);
-                MakeMiniCard(reward, "PunyaCard", "PUNYA", $"{earned}", .665f, .66f, .94f, .77f, Gold);
+                completionMotion.Stage(
+                    MakeMiniCard(reward, "RelicsCard", "RELICS", $"{rel} / 2", .06f, .66f, .335f, .77f, rel == 2 ? Gold : Ivory), .32f);
+                completionMotion.Stage(
+                    MakeMiniCard(reward, "TrialCard", "TRIAL", trialDone ? "DONE" : "OPEN", .36f, .66f, .64f, .77f, trialDone ? Gold : Ivory), .37f);
+                completionMotion.Stage(
+                    MakeMiniCard(reward, "PunyaCard", "PUNYA", $"{earned}", .665f, .66f, .94f, .77f, Gold), .42f);
             }
             else
             {
                 string src = manager.LastPunyaAward > 0 ? "First completion reward" : "First completion reward already collected";
                 var note = Text(reward, "Source", src, .06f, .67f, .94f, .765f, 20, new Color(1f, 0.94f, 0.80f, 0.85f));
                 note.fontStyle = FontStyles.Normal;
+                completionMotion.Stage(note.rectTransform, .36f);
             }
 
             // 3. Aligned 2-column run stat rows (only shows populated rows, evenly spaced!)
@@ -211,14 +219,17 @@ namespace Source.UI
                 float y1 = gridTop - r * rowStep - rowPad;
                 float y0 = gridTop - (r + 1) * rowStep + rowPad;
                 var row = rows[r];
-                MakeStatRow(reward, $"StatL_{r}", row.k1, row.v1, .06f, y0, .488f, y1);
-                MakeStatRow(reward, $"StatR_{r}", row.k2, row.v2, .512f, y0, .94f, y1);
+                completionMotion.Stage(
+                    MakeStatRow(reward, $"StatL_{r}", row.k1, row.v1, .06f, y0, .488f, y1), .47f + r * .055f);
+                completionMotion.Stage(
+                    MakeStatRow(reward, $"StatR_{r}", row.k2, row.v2, .512f, y0, .94f, y1), .47f + r * .055f);
             }
 
             // 4. Story aftermath caption with subtle divider
             AddDivider(reward, .12f, .88f, .365f, new Color(0.95f, 0.74f, 0.32f, 0.28f));
             var after = Text(reward, "Aftermath", chapter.CompletionSummary, .08f, .225f, .92f, .352f, 19, new Color(1f, 0.95f, 0.85f, 0.92f));
             after.fontStyle = FontStyles.Italic;
+            completionMotion.Stage(after.rectTransform, .64f);
 
             // 5. Structured Mastery Seal Footer Box (populated by ShowResultRank)
             var sealBox = MakeBorderedBox(reward, "MasteryBox", .06f, .048f, .94f, .205f,
@@ -241,10 +252,12 @@ namespace Source.UI
             AddDivider(sealBox, .04f, .96f, .475f, new Color(0.95f, 0.74f, 0.32f, 0.25f));
             nextSeal = Text(sealBox, "Mastery", "", .04f, .07f, .96f, .44f, 18, Gold);
             nextSeal.fontStyle = FontStyles.Normal;
+            completionMotion.Stage(sealBox, .72f);
             ShowResultRank();
             var preview = Panel(summary, "Preview", .465f, .195f, 1, .75f, true);
             var window = Panel(preview, "Window", .018f, .343f, .982f, .97f);
             window.gameObject.AddComponent<RectMask2D>();
+            completionMotion.Stage(window, .10f, 0);
             var imageChapter = next ? next : chapter;
             art = Panel(window, "Illustration", 0, 0, 1, 1);
             var picture = art.gameObject.AddComponent<Image>();
@@ -258,10 +271,12 @@ namespace Source.UI
             }
             else picture.color = Ink;
             string title = next ? $"NEXT   /   {next.ChapterNumber:00}     {next.Title}" : "AYODHYA   /   THE JOURNEY HOME";
-            Text(preview, "Destination", title, .035f, .17f, .965f, .32f, 29, Gold);
+            var destination = Text(preview, "Destination", title, .035f, .17f, .965f, .32f, 29, Gold);
             string hook = next && next.ChapterNumber < Hooks.Length ? Hooks[next.ChapterNumber] : "The kingdom celebrates. Return to any chapter with your upgrades.";
             invitation = hook;
             hookText = Text(preview, "Hook", hook, .04f, .03f, .96f, .17f, 24, Ivory);
+            completionMotion.Stage(destination.rectTransform, .36f);
+            completionMotion.Stage(hookText.rectTransform, .48f);
             if (next)
             {
                 var toggle = Button(preview, "Preview", .69f, .765f, .97f, .945f, TogglePreview);
@@ -277,6 +292,7 @@ namespace Source.UI
             forward = Button(summary, next ? "CONTINUE" : "FINISH", .695f, 0, 1, .145f, Continue, true);
             forwardLabel = forward.GetComponentInChildren<TMP_Text>();
             RefreshSummary();
+            completionMotion.Play();
             forward.Select();
         }
 
@@ -547,11 +563,6 @@ namespace Source.UI
             {
                 if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) CloseSkills();
                 return;
-            }
-            if (award)
-            {
-                float u = Mathf.Clamp01((Time.unscaledTime - shownAt) / .65f);
-                award.transform.localScale = Vector3.one * (Mathf.SmoothStep(.65f, 1, u) + .15f * Mathf.Sin(u * Mathf.PI));
             }
             if ((!billing || billing.Owned) && previewLabel && previewTime < Duration)
             {
