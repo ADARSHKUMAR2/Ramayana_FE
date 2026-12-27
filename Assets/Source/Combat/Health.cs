@@ -57,7 +57,7 @@ namespace Source.Combat
         // A local encounter may own a retry without invoking global chapter defeat.
         public System.Func<bool> TryCheckpointRetry { get; set; }
 
-        internal StrikeKind IncomingStrike { get; private set; }
+        public StrikeKind IncomingStrike { get; private set; }
 
         internal void TakeStrike(float damage, StrikeKind kind)
         {

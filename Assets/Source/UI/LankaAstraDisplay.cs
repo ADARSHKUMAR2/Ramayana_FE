@@ -8,7 +8,7 @@ namespace Source.UI
 {
     // Chapter 14 only. One dynamic mesh batches the water, wind, wings, fire and ground scars.
     // The projectile and damage remain owned by the duel, including on touch devices.
-    internal sealed class LankaAstraDisplay
+    internal sealed partial class LankaAstraDisplay
     {
         internal enum Astra { None, Varuna, Vayavya, Garuda, Agneya, Brahmastra }
         enum Surface { Light, Feather, Water, Spray, Flame, Ground }
@@ -27,7 +27,7 @@ namespace Source.UI
         static readonly Vector3 Up = Vector3.up;
         Astra kind;
         Vector3 center, forward, right;
-        float age, intensity;
+        float age, intensity, scale;
         bool flying;
 
         public LankaAstraDisplay(Camera camera)
@@ -67,14 +67,17 @@ namespace Source.UI
 
         public void Clear()
         {
+            boltLife = 0;
             kind = Astra.None;
             renderer.enabled = false;
         }
 
-        public void Begin(Astra element, Vector3 direction)
+        public void Begin(Astra element, Vector3 direction, float size = 1f)
         {
+            scale = size;
             kind = element;
             forward = Vector3.ProjectOnPlane(direction,Up).normalized;
+            if (forward.sqrMagnitude < .01f) forward = Vector3.forward;
             right = Vector3.Cross(Up,forward);
             intensity = CombatHitVfxController.ReducedImpacts ? .47f : 1f;
             flying = true;
@@ -112,6 +115,11 @@ namespace Source.UI
                 }
             }
             age += dt;
+            Upload();
+        }
+
+        void Upload()
+        {
             mesh.Clear();
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
@@ -126,7 +134,7 @@ namespace Source.UI
 
         void Vertex(Vector3 p,float u,float v,Surface surface,float time,Color color)
         {
-            vertices.Add(p);
+            vertices.Add(scale == 1f ? p : center + (p-center)*scale);
             uv.Add(new Vector4(u,v,(float)surface,time));
             color.a *= intensity;
             colors.Add(color);

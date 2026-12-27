@@ -81,6 +81,12 @@ namespace Source.UI
                         if (range < closest) { closest = range; target = i; }
                         if (!smash || range > 4) continue;
                         left--;
+                        particles.Impact(guard.position+Up(1),LankaDuelParticles.Gold,.7f);
+                        if (hp[i]==1)
+                        {
+                            astras.Begin(LankaAstraDisplay.Astra.Vayavya,guard.position-hanuman.position,.55f);
+                            astras.Land(guard.position);
+                        }
                         Burst(hp[i] == 1 ? "CombatDefeatBurst" : "CombatHitSpark", guard.position + Up(1), 1.1f, Solar);
                         if (hp[i] == 1) GameAudioManager.Instance?.PlayEnemyDefeat(0.78f);
                         else GameAudioManager.Instance?.PlayEnemyHit(0.65f);

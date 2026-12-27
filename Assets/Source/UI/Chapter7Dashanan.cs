@@ -1,3 +1,4 @@
+using Astra = Source.UI.LankaAstraDisplay.Astra;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -356,7 +357,7 @@ namespace Source.UI
                         ring.startColor=ring.endColor=Color.red;
                         if(windup>1.35f)
                         {
-                            if(distance<2.7f) { Source.Quests.ChapterMastery.Observe(7, Source.Quests.ChapterMastery.Second); resolve--; sound.PlayOneShot(thunder,.3f); }
+                            if(distance<2.7f) { Source.Quests.ChapterMastery.Observe(7, Source.Quests.ChapterMastery.Second); resolve--; BattleSpectacle.Spark(lens,King.position+Up,LankaDuelParticles.Fire); sound.PlayOneShot(thunder,.3f); }
                             windup=0;
                             marker.gameObject.SetActive(false);
                         }
@@ -373,11 +374,16 @@ namespace Source.UI
                             DivineCombatVfxRuntime.Instance.SpawnLightningBeamStrike(King.position+Up,target.position+Up,Color.cyan,Gold);
                             Source.Quests.ChapterMastery.Observe(7, Source.Quests.ChapterMastery.First);
                             health-=2;
+                            BattleSpectacle.Strike(lens,target.position,Astra.Vayavya,health<=0);
                         }
                         else
                         {
                             hero.PlaySwordAttack();
-                            if(distance<3.6f) health--;
+                            if(distance<3.6f)
+                            {
+                                health--;
+                                BattleSpectacle.Strike(lens,target.position,health==0 ? Astra.Agneya : Astra.None,health==0);
+                            }
                         }
                     }
                     if(Time.frameCount%6==0 && health>0)

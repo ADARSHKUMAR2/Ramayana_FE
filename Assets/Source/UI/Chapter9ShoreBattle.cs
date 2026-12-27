@@ -1,3 +1,4 @@
+using Astra = Source.UI.LankaAstraDisplay.Astra;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -443,7 +444,7 @@ namespace Source.UI
 
             float dmg = _comboStep == 3 ? 34f : 22f;
             float range = _comboStep == 3 ? 4.2f : 3.4f;
-            int hits = DamageEnemiesInRadius(hitCenter, range, dmg, knockback: _comboStep == 3 ? 4.5f : 1.6f, stun: _comboStep == 3 ? 0.65f : 0.25f);
+            int hits = DamageEnemiesInRadius(hitCenter, range, dmg, knockback: _comboStep == 3 ? 4.5f : 1.6f, stun: _comboStep == 3 ? 0.65f : 0.25f, element: _comboStep == 3 ? Astra.Vayavya : Astra.None);
             if (hits > 0)
             {
                 GameAudioManager.Instance?.PlayEnemyHit(0.75f);
@@ -477,7 +478,7 @@ namespace Source.UI
             DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(slamPos, 6.2f, new Color(1f, 0.74f, 0.18f));
             GameAudioManager.Instance?.PlayQuakeSlam(0.95f);
 
-            int hits = DamageEnemiesInRadius(slamPos, 6.2f, 44f, knockback: 5.5f, stun: 1.4f);
+            int hits = DamageEnemiesInRadius(slamPos, 6.2f, 44f, knockback: 5.5f, stun: 1.4f, element: Astra.Varuna);
             TriggerImpactFeel(hits > 0 ? 0.42f : 0.28f, hits > 0 ? 0.085f : 0.04f);
 
             yield return new WaitForSeconds(0.28f);
@@ -514,7 +515,7 @@ namespace Source.UI
                     if (Vector3.Distance(_hero.position, e.Go.transform.position) <= 3.0f)
                     {
                         alreadyHit.Add(e);
-                        DamageUnit(e, 24f, dir * 5.8f, 0.85f);
+                        DamageUnit(e, 24f, dir * 5.8f, 0.85f, Astra.Vayavya);
                     }
                 }
                 yield return null;
@@ -554,7 +555,7 @@ namespace Source.UI
             GameAudioManager.Instance?.PlayQuakeSlam(1.0f);
             GameAudioManager.Instance?.PlayThunderSlam(0.75f);
 
-            DamageEnemiesInRadius(slamPos, 8.8f, 75f, knockback: 7.5f, stun: 1.9f);
+            DamageEnemiesInRadius(slamPos, 8.8f, 75f, knockback: 7.5f, stun: 1.9f, element: Astra.Garuda);
             TriggerImpactFeel(0.58f, 0.11f);
 
             yield return new WaitForSeconds(0.75f);
@@ -562,7 +563,7 @@ namespace Source.UI
             _isAttacking = false;
         }
 
-        private int DamageEnemiesInRadius(Vector3 center, float radius, float dmg, float knockback, float stun)
+        private int DamageEnemiesInRadius(Vector3 center, float radius, float dmg, float knockback, float stun, Astra element)
         {
             int hits = 0;
             foreach (var e in _enemies)
@@ -572,17 +573,18 @@ namespace Source.UI
                 if (diff.magnitude > radius) continue;
                 hits++;
                 Vector3 pushDir = diff.sqrMagnitude > 0.01f ? diff.normalized : _hero.forward;
-                DamageUnit(e, dmg, pushDir * knockback, stun);
+                DamageUnit(e, dmg, pushDir * knockback, stun, element);
             }
             return hits;
         }
 
-        private void DamageUnit(EnemyUnit e, float dmg, Vector3 knockVec, float stun)
+        private void DamageUnit(EnemyUnit e, float dmg, Vector3 knockVec, float stun, Astra element)
         {
             if (e.Dead) return;
             e.Hp = Mathf.Max(0f, e.Hp - dmg);
             e.StunTimer = Mathf.Max(e.StunTimer, stun);
             e.Anim?.TriggerHit();
+            BattleSpectacle.Strike(_lens,e.Go.transform.position,element,e.Hp<=0f);
             if (e.HpFill != null) e.HpFill.fillAmount = e.Hp / e.MaxHp;
 
             Vector3 next = e.Go.transform.position + knockVec * 0.45f;
@@ -740,6 +742,7 @@ namespace Source.UI
             if (_defeated || Time.time < _invulnUntil) return;
             _hp = Mathf.Max(0f, _hp - dmg * Source.Combat.PunyaSkills.Incoming);
             _driver?.TriggerHit();
+            BattleSpectacle.Spark(_lens,_hero.position+Vector3.up,LankaDuelParticles.Fire);
             GameAudioManager.Instance?.PlayHeroHit(0.78f);
             TriggerImpactFeel(0.24f, 0.04f);
             if (_hp <= 0f) ShowDefeatOverlay();

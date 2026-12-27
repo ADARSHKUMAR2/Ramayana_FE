@@ -1,3 +1,4 @@
+using Astra = Source.UI.LankaAstraDisplay.Astra;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -80,6 +81,7 @@ namespace Source.UI
             if(Military(roof))
             {
                 ++fires;
+                BattleSpectacle.Strike(lens,roofs[roof].position+Vector3.forward*3,Astra.Agneya);
                 DivineCombatVfxRuntime.Instance.SpawnInfernoBurst(roofs[roof].position+Vector3.forward*3,3);
                 sound.PlayOneShot(alarm,.32f);
                 Say(fires==2&&channels<2?"The wind has turned! Open the blue sluices before the embers cross the walls.":
@@ -88,6 +90,7 @@ namespace Source.UI
             else
             {
                 ++channels;
+                BattleSpectacle.Strike(lens,roofs[roof].position,Astra.Varuna);
                 bool garden=roof==1;
                 streams[garden?0:1].SetActive(true);
                 (garden?groveShield:homeShield).gameObject.SetActive(true);

@@ -1,3 +1,4 @@
+using Astra = Source.UI.LankaAstraDisplay.Astra;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -269,6 +270,7 @@ namespace Source.UI
                 bool win=Random.value<(pressure[i]<-2?.8f:pressure[i]>2?.2f:.5f);
                 var attacker=win?friends[i]:enemies[i];
                 if(attacker && attacker.runtimeAnimatorController) attacker.SetTrigger("Attack");
+                BattleSpectacle.Spark(lens,(win ? raider : ally).position+Up(1),win ? LankaDuelParticles.Gold : LankaDuelParticles.Fire,.33f);
                 if(!win && friends[i]) friends[i].SetTrigger("Hit");
                 pressure[i]=Mathf.Clamp(pressure[i]+(win?.65f:-.65f),-3,3);
                 stagger[i]=.48f;
@@ -519,6 +521,7 @@ namespace Source.UI
                     {
                         if(anim) anim.SetTrigger("Attack");
                         warning.gameObject.SetActive(false);
+                        BattleSpectacle.Spark(lens,target+Up(.6f),LankaDuelParticles.Fire,giant ? 1.2f : .65f);
                         Impact(target,giant?.48f:storm?.38f:.32f);
                         if(giant)
                         {
@@ -543,6 +546,7 @@ namespace Source.UI
                             if(evade>0 && active==1)
                             {
                                 Source.Quests.ChapterMastery.Observe(12, Source.Quests.ChapterMastery.First);
+                                BattleSpectacle.Strike(lens,foe.position,Astra.Vayavya);
                                 open=2; hp-=2; hit=.18f;
                                 CombatHitVfxController.Instance.ConfirmStrike(StrikeKind.Counter,hp<=0,foe.position,true);
                                 Vector3 clashPos=(Hero.position+foe.position)*.5f+Up(1.35f);
@@ -657,6 +661,8 @@ namespace Source.UI
                         {
                             if(active==1 && open>0) damage+=2;
                             hp-=damage;
+                            BattleSpectacle.Strike(lens,foe.position,
+                                special ? (active==2 ? Astra.Agneya : Astra.Vayavya) : Astra.None,hp<=0);
                             CombatHitVfxController.Instance.ConfirmStrike(special?StrikeKind.Divine:StrikeKind.Melee,hp<=0,foe.position,true);
                             hit=.18f;
                             Impact(foe.position,special?.38f:.24f);
@@ -678,6 +684,7 @@ namespace Source.UI
                     if(flight<=0)
                     {
                         hp-=damage;
+                        BattleSpectacle.Strike(lens,foe.position,damage>=5 ? Astra.Varuna : Astra.None,hp<=0,giant ? 4 : 1.3f);
                         CombatHitVfxController.Instance.ConfirmStrike(damage>=5?StrikeKind.Divine:StrikeKind.Arrow,hp<=0,end,true);
                         hit=.18f;
                         Impact(foe.position,damage>=5?.40f:.24f);
@@ -790,6 +797,7 @@ namespace Source.UI
                 u=>arrow.position=Vector3.Lerp(bolt,brother.position+Up(1.2f),u));
             arrow.gameObject.SetActive(false);
             enemy.gameObject.SetActive(false);
+            BattleSpectacle.Spark(lens,brother.position+Up(1.2f),new Color(.74f,.22f,1),1.35f);
             Impact(brother.position,.55f);
             actors[1].SetTrigger("Defeat");
             actors[0].SetFloat("MoveSpeed",1);
@@ -893,6 +901,7 @@ namespace Source.UI
             yield return Prompt("Break the last shield wall with three gada strikes",false);
             for(int i=0;i<3;i++) Anim(foes[i]).SetTrigger("Die");
             actors[2].SetTrigger("Attack");
+            BattleSpectacle.Strike(lens,Hero.position+Hero.forward*2,Astra.Vayavya);
             Impact(Hero.position);
             yield return new WaitForSeconds(.8f);
             for(int i=0;i<3;i++) foes[i].gameObject.SetActive(false);

@@ -1,3 +1,4 @@
+using Astra = Source.UI.LankaAstraDisplay.Astra;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -250,6 +251,7 @@ namespace Source.UI
             if(skip) yield break;
             prince.SetTrigger("Attack");
             king.SetTrigger("Attack");
+            BattleSpectacle.Strike(lens,City,Astra.Vayavya);
             sound.PlayOneShot(thunder,.42f);
             yield return Shot(City+Up*1.2f,new Vector3(4,1,1),new Vector3(3,.1f,0),"",1.5f);
             if(!second || skip) yield break;
@@ -270,6 +272,7 @@ namespace Source.UI
             arrow.gameObject.SetActive(false);
             archer.SetBool("IsAiming",false);
             if(skip) yield break;
+            BattleSpectacle.Strike(lens,vali.position,Astra.Garuda,true);
             king.SetTrigger("Defeat");
             sound.PlayOneShot(thunder,.6f);
             yield return Shot(vali.position+Up,new Vector3(3,0,-2),new Vector3(5,2,-3),"",2);

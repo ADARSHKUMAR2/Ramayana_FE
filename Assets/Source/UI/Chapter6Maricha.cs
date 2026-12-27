@@ -150,6 +150,7 @@ namespace Source.UI
                 bool hit = false;
                 foreach (var spot in storm)
                 {
+                    BattleSpectacle.Spark(cam,spot+Vector3.up*.4f,Violet);
                     Fx.SpawnLightningBeamStrike(spot + Vector3.up * 12, spot, Violet, Color.white, .22f, .34f, false, false);
                     hit |= Vector3.Distance(spot, rama.position) < 2.3f;
                 }

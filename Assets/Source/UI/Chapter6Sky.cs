@@ -6,6 +6,14 @@ namespace Source.UI
 {
     public partial class Chapter6DeceptionController
     {
+        LankaAstraDisplay skyArt;
+        LankaDuelParticles skySparks;
+
+        void SkyImpact(Vector3 point, Color tint, float strength)
+        {
+            skySparks.Impact(point,tint,Source.Combat.CombatHitVfxController.ReducedImpacts ? strength*.45f : strength);
+        }
+
         Transform skyBird, port, starboard, fan, claws;
         Quaternion portRest, starRest, fanRest, clawRest;
         LineRenderer seal, warning;
@@ -20,6 +28,8 @@ namespace Source.UI
 
         void PrepareBird()
         {
+            skyArt = new LankaAstraDisplay(cam);
+            skySparks = new LankaDuelParticles(transform,cam);
             jatayu.gameObject.SetActive(false);
             skyBird = new GameObject("Jatayu in flight").transform;
             var model = Instantiate(Resources.Load<GameObject>("Deception/SkyKing"), skyBird, false).transform;
@@ -75,6 +85,10 @@ namespace Source.UI
 
         void ClearSky()
         {
+            skyArt?.Dispose();
+            skyArt=null;
+            skySparks?.Dispose();
+            skySparks=null;
             if (groundCanvas) groundCanvas.enabled = canvasState;
             if (skyBird) Destroy(skyBird.gameObject);
             if (seal) Destroy(seal.gameObject);
@@ -94,6 +108,8 @@ namespace Source.UI
 
         void ResetSky()
         {
+            skyArt.Clear();
+            skySparks.Clear();
             birdLife = shield = 100;
             clock = dash = wind = lunge = dive = hit = exposed = 0;
             volley = 0;
@@ -131,6 +147,8 @@ namespace Source.UI
                 if (Time.timeScale > 0) SkyTick();
                 if (birdLife <= 0)
                 {
+                    skyArt.Clear();
+                    skySparks.Clear();
                     hud.Hide();
                     captionPanel.gameObject.SetActive(true);
                     caption.text = "JATAYU  •  RETRY\nCatch the wind. Intercept the Vimana again.";
@@ -144,6 +162,7 @@ namespace Source.UI
             seal.enabled = warning.enabled = false;
             captionPanel.gameObject.SetActive(true);
             skipFilm = false;
+            skyArt.Clear();
             yield return Sacrifice();
             ClearSky();
         }
@@ -178,17 +197,20 @@ namespace Source.UI
             bool near = Vector2.Distance(weak, steer) < 3.4f;
             if (Use(0, 4))
             {
+                SkyImpact(skyBird.position,Amber,.82f);
                 dash = clock + 1.8f;
                 Fx.SpawnDivineWingSurge(skyBird, .55f, Amber);
             }
             if (Use(2, 4))
             {
+                SkyImpact(skyBird.position,Color.cyan,1.1f);
                 wind = clock + 1;
                 Fx.SpawnShockwaveDome(skyBird.position, Color.cyan, 4, .5f);
                 EffekseerEffectHelper.Play("AstralWaveBlast", skyBird.position, tint: Color.cyan);
             }
             if (near && clock < dash && shield > 25 && (shield > 60 || clock < exposed) && Use(1, 1.1f))
             {
+                SkyImpact(sealPoint,Amber,1.32f);
                 lunge = clock + .5f;
                 shield = Mathf.Max(shield > 60 ? 60 : 25, shield - 4);
                 Fx.SpawnSlashArc(sealPoint, skyBird.rotation, Amber);
@@ -196,6 +218,7 @@ namespace Source.UI
             }
             if (shield <= 25 && near && clock < exposed && Use(3, 5))
             {
+                SkyImpact(sealPoint,Amber,1.65f);
                 dive = clock + .9f;
                 shield = Mathf.Max(0, shield - 9);
                 Fx.SpawnLightningBeamStrike(skyBird.position, sealPoint, Amber, Color.white, .24f, .45f, false, false);
@@ -209,6 +232,9 @@ namespace Source.UI
             cam.transform.position = Vector3.Lerp(cam.transform.position, eye, 1 - Mathf.Exp(-7 * Time.deltaTime));
             cam.transform.LookAt(center + Plane(steer) * .28f + Vector3.forward * 6);
             if (shield > 0) Volley(center);
+            skyArt.Sky(Time.deltaTime,skyBird.position,sealPoint,center+Plane(lockPoint)+Vector3.forward*14,
+                dash-clock,wind-clock,lunge-clock,dive-clock,
+                marked ? Mathf.Clamp01(1-(attackAt-clock)/1.4f) : 0,sweep,vertical);
             hud.Flight(birdLife, shield, ready);
             hud.Hint(marked && sweep ? "Cross the red line to safety" : marked && shield <= 60 && shield > 25 ? "Wind Blast as the bolt arrives!" :
                 marked ? "Evade the red ring or dash" : shield <= 25 && clock >= exposed ? "Avoid the sweep to open a dive window" :
@@ -251,6 +277,8 @@ namespace Source.UI
             var diff = steer - lockPoint;
             bool danger = sweep ? Mathf.Abs(vertical ? diff.x : diff.y) < 1.9f : diff.magnitude < 2.35f;
             bool reflect = !sweep && wind > clock;
+            skyArt.SkyBolt(reflect ? skyBird.position : sealPoint,reflect ? sealPoint : spot,reflect);
+            SkyImpact(reflect ? sealPoint : spot,reflect ? Color.cyan : Violet,1.2f);
             Fx.SpawnLightningBeamStrike(reflect ? skyBird.position : sealPoint, reflect ? sealPoint : spot,
                 reflect ? Color.cyan : Violet, Color.white, .33f, .38f, false, false);
             if (reflect || sweep && (!danger || clock < dash))
@@ -261,6 +289,7 @@ namespace Source.UI
             else if (danger && clock >= dash)
             {
                 birdLife -= 14 * Source.Combat.PunyaSkills.Incoming;
+                SkyImpact(skyBird.position,Violet,.94f);
                 hit = clock + .32f;
                 Fx.SpawnParryClash(skyBird.position, Violet);
             }
@@ -270,6 +299,7 @@ namespace Source.UI
         IEnumerator Sacrifice()
         {
             caption.text = "THE SHIELD BREAKS\nSita casts her ornaments down to mark the southern trail.";
+            SkyImpact(sealPoint,Amber,1.85f);
             EffekseerEffectHelper.Play("DivineAstraImpact", sealPoint, tint: Amber);
             var jewel = Instantiate(ornaments.GetChild(0), sita.position, Quaternion.identity);
             jewel.localScale = Vector3.one * .27f;
@@ -291,6 +321,7 @@ namespace Source.UI
                 yield return null;
             }
             ravana.GetComponentInChildren<Source.Enemies.RavanaAnimationDriver>(true)?.PlaySwordAttack();
+            SkyImpact(to,Violet,1.55f);
             Fx.SpawnSlashArc(to, Quaternion.identity, Violet, 3, .5f);
             var departure = ship;
             for (float t = 0; t < 4; t += FilmStep)

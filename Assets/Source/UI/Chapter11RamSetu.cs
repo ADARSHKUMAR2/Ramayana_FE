@@ -1,3 +1,4 @@
+using Astra = Source.UI.LankaAstraDisplay.Astra;
 using Source.Player;
 using Source.Quests;
 using TMPro;
@@ -240,6 +241,7 @@ namespace Source.UI
                     {
                         f.GetComponent<Animator>().SetFloat("MoveSpeed",0);
                         f.GetComponent<Animator>().SetTrigger("Attack");
+                        BattleSpectacle.Spark(lens,destination+Vector3.up,LankaDuelParticles.Fire);
                     }
                 }
                 float distance=Vector3.Distance(f.position,Body.position);
@@ -267,7 +269,9 @@ namespace Source.UI
             dir.y=0;
             if(dir.sqrMagnitude>.001f) Body.forward=dir;
             sound.PlayOneShot(crash,.17f);
-            if(--health[System.Array.IndexOf(foes,target)]==0)
+            bool defeated=--health[System.Array.IndexOf(foes,target)]==0;
+            BattleSpectacle.Strike(lens,target.position,defeated ? Astra.Varuna : Astra.None,defeated);
+            if(defeated)
             {
                 target.gameObject.SetActive(false);
                 if(alive==1) { quest.CompleteObjective(ProtectSetu); Build(); }

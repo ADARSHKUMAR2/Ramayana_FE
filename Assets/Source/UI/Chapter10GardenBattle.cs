@@ -1,3 +1,4 @@
+using Astra = Source.UI.LankaAstraDisplay.Astra;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -368,7 +369,8 @@ namespace Source.UI
             GameAudioManager.Instance?.PlayGadaHit(_comboStep == 3 ? 0.92f : 0.68f);
 
             float dmg = (_comboStep == 3 ? 34f : 23f) + (_fieryTailMode ? 8f : 0f);
-            int hits = DamageRadius(hitCenter, _comboStep == 3 ? 4.0f : 3.3f, dmg, _comboStep == 3 ? 4.2f : 1.5f, _comboStep == 3 ? 0.6f : 0.25f);
+            int hits = DamageRadius(hitCenter, _comboStep == 3 ? 4.0f : 3.3f, dmg, _comboStep == 3 ? 4.2f : 1.5f, _comboStep == 3 ? 0.6f : 0.25f,
+                _comboStep != 3 ? Astra.None : _fieryTailMode ? Astra.Agneya : Astra.Vayavya);
             if (hits > 0)
             {
                 GameAudioManager.Instance?.PlayEnemyHit(0.72f);
@@ -401,7 +403,7 @@ namespace Source.UI
                     if (Vector3.Distance(_hero.position, e.Go.transform.position) <= 2.8f)
                     {
                         hit.Add(e);
-                        HitUnit(e, _fieryTailMode ? 28f : 20f, dir * 5.0f, 0.7f);
+                        HitUnit(e, _fieryTailMode ? 28f : 20f, dir * 5.0f, 0.7f, _fieryTailMode ? Astra.Agneya : Astra.Vayavya);
                     }
                 }
                 yield return null;
@@ -426,13 +428,13 @@ namespace Source.UI
             PlayBurstSafe(_fieryTailMode ? "RakshasaInfernoSlam" : "HeavyGroundSlam", _hero.position, 1.45f, fx, 1.25f);
             DivineCombatVfxRuntime.Instance.SpawnHeavyGroundSlam(_hero.position, rad, fx);
             GameAudioManager.Instance?.PlayQuakeSlam(0.95f);
-            int hits = DamageRadius(_hero.position, rad, _fieryTailMode ? 52f : 42f, 5.2f, 1.3f);
+            int hits = DamageRadius(_hero.position, rad, _fieryTailMode ? 52f : 42f, 5.2f, 1.3f, _fieryTailMode ? Astra.Agneya : Astra.Garuda);
             Feel(hits > 0 ? 0.42f : 0.26f, hits > 0 ? 0.08f : 0.04f);
             yield return new WaitForSeconds(0.26f);
             _isAttacking = false;
         }
 
-        private int DamageRadius(Vector3 origin, float rad, float dmg, float knock, float stun)
+        private int DamageRadius(Vector3 origin, float rad, float dmg, float knock, float stun, Astra element)
         {
             int n = 0;
             foreach (var e in _enemies)
@@ -441,16 +443,17 @@ namespace Source.UI
                 Vector3 d = e.Go.transform.position - origin; d.y = 0f;
                 if (d.magnitude > rad) continue;
                 n++;
-                HitUnit(e, dmg, (d.sqrMagnitude > 0.01f ? d.normalized : _hero.forward) * knock, stun);
+                HitUnit(e, dmg, (d.sqrMagnitude > 0.01f ? d.normalized : _hero.forward) * knock, stun, element);
             }
             return n;
         }
 
-        private void HitUnit(Unit e, float dmg, Vector3 push, float stun)
+        private void HitUnit(Unit e, float dmg, Vector3 push, float stun, Astra element)
         {
             e.Hp = Mathf.Max(0f, e.Hp - dmg);
             e.StunTimer = Mathf.Max(e.StunTimer, stun);
             e.Anim?.TriggerHit();
+            BattleSpectacle.Strike(_lens,e.Go.transform.position,element,e.Hp<=0f);
             if (e.HpFill != null) e.HpFill.fillAmount = Mathf.Clamp01(e.Hp / Mathf.Max(1f, e.MaxHp));
             e.Go.transform.position = ClampArena(e.Go.transform.position + push * 0.4f);
             PlayBurstSafe("CombatHitSpark", e.Go.transform.position + Vector3.up * 1.25f, 0.9f, e.Accent, 0.5f);
@@ -578,6 +581,7 @@ namespace Source.UI
             if (_defeated || Time.time < _invulnUntil) return;
             _hp = Mathf.Max(0f, _hp - dmg);
             _anim?.SetTrigger("Hit");
+            BattleSpectacle.Spark(_lens,_hero.position+Vector3.up,LankaDuelParticles.Fire);
             GameAudioManager.Instance?.PlayHeroHit(0.76f);
             Feel(0.22f, 0.035f);
             if (_hp <= 0f)
