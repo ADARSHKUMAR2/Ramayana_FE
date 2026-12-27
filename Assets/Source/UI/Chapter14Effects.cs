@@ -15,6 +15,48 @@ namespace Source.UI
 
         EffekseerHandle? drawLight;
         LankaDuelParticles particles;
+        LankaAstraDisplay astras;
+        static readonly Color Ocean = new(.04f,.68f,1f);
+        static readonly Color Flame = new(1,.24f,.025f);
+        static readonly string[] AstraNames = { "", "VARUNA", "VAYAVYA", "GARUDA", "AGNEYA" };
+
+        static Color AstraColor(LankaAstraDisplay.Astra kind) => kind switch
+        {
+            LankaAstraDisplay.Astra.Varuna => Ocean,
+            LankaAstraDisplay.Astra.Vayavya => WardLight,
+            LankaAstraDisplay.Astra.Agneya => Flame,
+            _ => LankaDuelParticles.Gold
+        };
+
+        void AstraImpact(LankaAstraDisplay.Astra kind)
+        {
+            astras.Land(ravana.position);
+            var audioManager = Source.Audio.GameAudioManager.Instance;
+            switch (kind)
+            {
+                case LankaAstraDisplay.Astra.Varuna:
+                    audioManager?.PlayQuakeSlam(.42f);
+                    break;
+                case LankaAstraDisplay.Astra.Vayavya:
+                    audioManager?.PlayWindDash(.78f);
+                    break;
+                case LankaAstraDisplay.Astra.Garuda:
+                    audioManager?.PlayTempleBell(.54f);
+                    break;
+                case LankaAstraDisplay.Astra.Agneya:
+                    audioManager?.PlayThunderSlam(.48f);
+                    break;
+            }
+            if (CombatHitVfxController.ReducedImpacts) return;
+            var color = AstraColor(kind);
+            if (kind == LankaAstraDisplay.Astra.Garuda)
+                Effects.SpawnMandalaPulse(ravana.position, Solar, 3.8f, .65f);
+            else if (kind == LankaAstraDisplay.Astra.Agneya)
+                Effects.SpawnDirectionalSparkShower(ravana.position + Up(.5f), Vector3.up, Solar, Flame, 34, 11, .65f);
+            else
+                Effects.SpawnGroundDustRing(ravana.position, 4.5f, .48f, color);
+        }
+
         Transform head;
         readonly Transform[] faces = new Transform[9];
         readonly Vector3[] faceOffsets = new Vector3[9];
@@ -55,13 +97,19 @@ namespace Source.UI
         {
             StopDrawLight();
             particles?.Clear();
+            astras?.Clear();
         }
 
-        void OnDestroy() => particles?.Dispose();
+        void OnDestroy()
+        {
+            particles?.Dispose();
+            astras?.Dispose();
+        }
 
         void Awake()
         {
             particles = new LankaDuelParticles(transform, lens);
+            astras = new LankaAstraDisplay(lens);
             // Capture the prefab's spread before the Animator collapses it for single-face idle.
             head = ravana.Find("Hips/Spine/Chest/UpperChest/Neck/Head");
             for (int i = 0; i < faces.Length; i++)
@@ -75,6 +123,7 @@ namespace Source.UI
 
         void LateUpdate()
         {
+            astras.Tick(arrow.position, Dt);
             // The magic and hit clips key opposite head counts. Keep the body animation
             // and apply only the extra face transforms after Animator evaluation.
             for (int i = 0; i < faces.Length; i++)

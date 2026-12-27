@@ -18,6 +18,7 @@ namespace Source.UI
         IEnumerator Retry(string line)
         {
             particles.Clear();
+            astras.Clear();
             Source.Quests.ChapterMastery.Observe(14, Source.Quests.ChapterMastery.Second);
             Mode("REGROUP");
             caption.text = line;
@@ -126,14 +127,14 @@ namespace Source.UI
             for (int i=0; i<allies.Length; i++) allies[i].position = P(-12, -5 + 3*i);
         }
 
-        void Launch(Transform projectile, Vector3 from, Vector3 to, bool divine = false)
+        void Launch(Transform projectile, Vector3 from, Vector3 to, bool divine = false, Color? tint = null)
         {
             projectile.SetPositionAndRotation(from, Quaternion.LookRotation(to - from));
             projectile.gameObject.SetActive(true);
             projectile.GetComponent<TrailRenderer>().Clear();
             bool friendly = projectile == arrow;
             Effects.PlayBurst(divine ? 3f : .7f, "ArrowTrail", from, projectile.rotation,
-                divine ? 1.85f : 1f, friendly ? Solar : Crimson, projectile);
+                divine ? 1.85f : 1f, tint ?? (friendly ? Solar : Crimson), projectile);
         }
 
         void ClearVolley()
@@ -175,6 +176,10 @@ namespace Source.UI
                     Touch ? "Drag left to move     •     Use DODGE, COUNTER & SHOOT buttons"
                         : "WASD    Move      SPACE    Dodge      G    Counter      Hold RIGHT + LEFT MOUSE    Shoot", "SHOOT", true);
                 int health = hitsToFall, boss = riding ? 55 : 100, pattern = 0;
+                int shots = 0;
+                var element = LankaAstraDisplay.Astra.None;
+                float nameTime = 0;
+                string invocation = "";
                 float clock = -1.1f, attack = 0, flight = 0, evade = 0, block = 0, feedback = 0, elapsed = 0;
                 var origin = Vector3.zero;
                 var dash = Vector3.zero;
@@ -193,6 +198,7 @@ namespace Source.UI
                     block -= Dt;
                     attack -= Dt;
                     feedback -= Dt;
+                    nameTime -= Dt;
                     Vector3 dir = new Vector3(move.x,0,move.y);
                     if (evade < -.55f && block < -.35f)
                     {
@@ -238,11 +244,13 @@ namespace Source.UI
                     if (flight > 0)
                     {
                         flight -= Dt;
-                        particles.Fly(arrow, Vector3.Lerp(origin, ravana.position + Up(1.5f), 1 - flight/.3f), LankaDuelParticles.Gold);
+                        particles.Fly(arrow, Vector3.Lerp(origin, ravana.position + Up(1.5f), 1 - flight/.3f), AstraColor(element));
                         if (flight <= 0)
                         {
-                            Burst("ArrowImpact", arrow.position, 1.4f, Solar);
-                            particles.Impact(arrow.position, LankaDuelParticles.Gold);
+                            bool special = element != LankaAstraDisplay.Astra.None;
+                            Burst("ArrowImpact", arrow.position, 1.4f, special ? AstraColor(element) : Solar);
+                            particles.Impact(arrow.position, AstraColor(element));
+                            if (special) AstraImpact(element);
                             arrow.gameObject.SetActive(false);
                             boss = Mathf.Max(floor, boss-3);
                             CombatHitVfxController.Instance.ConfirmStrike(StrikeKind.Arrow,false,ravana.position,true);
@@ -254,8 +262,21 @@ namespace Source.UI
                         prince.SetTrigger("Shoot");
                         GameAudioManager.Instance?.PlayBowShot(0.78f);
                         origin = rama.position + Up(1.45f) + rama.forward;
-                        Burst("CombatHitSpark", origin, .55f, Solar);
-                        Launch(arrow,origin,ravana.position + Up(1.5f));
+                        // Open with a divine shot, then leave two normal arrows between casts.
+                        element = shots % 3 == 0
+                            ? (LankaAstraDisplay.Astra)(1 + (shots/3 + (riding ? 2 : 0)) % 4)
+                            : LankaAstraDisplay.Astra.None;
+                        shots++;
+                        Color tint = Solar;
+                        if (element != LankaAstraDisplay.Astra.None)
+                        {
+                            astras.Begin(element, ravana.position - origin);
+                            tint = AstraColor(element);
+                            invocation = AstraNames[(int)element];
+                            nameTime = 1.15f;
+                        }
+                        Burst("CombatHitSpark", origin, .55f, tint);
+                        Launch(arrow,origin,ravana.position + Up(1.5f), tint: tint);
                         attack = shotInterval / PunyaSkills.ArrowPower;
                         flight = .3f;
                     }
@@ -360,11 +381,16 @@ namespace Source.UI
                     else if (block > 0) caption.text = "COUNTER READY";
                     else if (marked) caption.SetText("VOLLEY     {0:1} s     •     Leave the red circles or counter at impact", tell+travel-clock);
                     else if (feedback > 0) caption.text = response;
+                    else if (nameTime > 0) caption.text = invocation;
                     else caption.text = riding ? "Steer diagonally between volleys. Keep firing!" : "Aim at Ravana and keep firing.";
                     Vector3 look = Vector3.Lerp(rama.position,ravana.position,.32f);
-                    Frame(rama.position + new Vector3(-rama.position.x*.35f,6,-9),look+Up(.65f),55);
+                    // Lower the archer's sightline, keeping the landing zones below his feet in view.
+                    Vector3 cameraOffset = riding ? new Vector3(-rama.position.x*.35f,6,-9)
+                        : new Vector3(-rama.position.x*.29f,4.35f,-7.6f);
+                    Frame(rama.position + cameraOffset,look+Up(riding ? .65f : 1.05f),55);
                 }
                 ClearVolley();
+                if (flight > 0) astras.Clear();
                 arrow.gameObject.SetActive(false);
                 ward.gameObject.SetActive(false);
                 prince.SetBool("IsAiming",false);

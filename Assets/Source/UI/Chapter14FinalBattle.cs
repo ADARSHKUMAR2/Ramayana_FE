@@ -1,5 +1,6 @@
 using System.Collections;
 using Source.Audio;
+using Source.Combat;
 using Source.Quests;
 using TMPro;
 using UnityEngine;
@@ -323,6 +324,7 @@ namespace Source.UI
             Vector3 from = here + Up(1.46f) + rama.forward;
             Vector3 to = ravana.position + Up(1.45f);
             Burst("DivineAstraImpact", from, .65f, Solar);
+            astras.Begin(LankaAstraDisplay.Astra.Brahmastra, to-from);
             Launch(arrow, from, to, true);
             arrowTrail.time = .7f;
             prince.speed = king.speed = .25f;
@@ -336,7 +338,15 @@ namespace Source.UI
                 yield return null;
             }
             arrow.gameObject.SetActive(false);
-            Effects.SpawnSuryaArrowImpact(from, to, 4.7f);
+            astras.Land(ravana.position);
+            bool reduced = CombatHitVfxController.ReducedImpacts;
+            if (!reduced)
+            {
+                Effects.SpawnSuryaArrowImpact(from, to, 4.7f);
+                Effects.SpawnGroundDustRing(ravana.position, 10, 1.1f);
+                Effects.SpawnDebrisBurst(ravana.position + Up(.25f), 20, 5f, 11);
+                Effects.SpawnDirectionalSparkShower(to, Vector3.up, Color.white, Solar, 80, 17, 1.2f);
+            }
             particles.Impact(to, LankaDuelParticles.Gold, 2.2f);
             bow.gameObject.SetActive(false);
             prince.SetBool("IsAiming", false);
@@ -347,12 +357,22 @@ namespace Source.UI
             GameAudioManager.Instance?.PlayVictoryGong(0.95f);
             pulse.position = ravana.position + Up(.09f);
             pulse.gameObject.SetActive(true);
-            yield return Shot("The last echo rolls out across the sea.", 5, P(3,7,1), P(7,6,3), ravana.position + Up(.85f),
-                u =>
-                {
-                    pulse.localScale = Vector3.one * (1 + 6*u);
-                    faceSpread = 1 - Mathf.Clamp01(u * 8);
-                });
+            caption.text = "The last echo rolls out across the sea.";
+            // Catch the pressure wave from above, then ease back in as the embers cool.
+            for (float t = 0; t < 5; t += Dt)
+            {
+                float pull = reduced ? 1 : Mathf.SmoothStep(0,1,t/1.05f);
+                float settle = Mathf.SmoothStep(0,1,(t-1.4f)/3.6f);
+                Vector3 eye = Vector3.Lerp(P(4,5,2), P(10,-6,12), pull);
+                Frame(Vector3.Lerp(eye,P(7,6,3),settle),
+                    ravana.position + Up(Mathf.Lerp(2.1f,.85f,settle)), 52);
+                pulse.localScale = Vector3.one * (1 + 6*Mathf.SmoothStep(0,1,t/5));
+                faceSpread = 1 - Mathf.Clamp01(t/.7f);
+                yield return null;
+                if (skip) break;
+            }
+            faceSpread = 0;
+            astras.Clear();
             pulse.gameObject.SetActive(false);
             king.speed = 1;
         }
