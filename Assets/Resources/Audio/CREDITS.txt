@@ -8,9 +8,10 @@ Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
 
 Exploration / Story Theme (Assets/Resources/Audio/BGM_Gameplay.mp3):
-"Nu Flute" Kevin MacLeod (incompetech.com)
-Licensed under Creative Commons: By Attribution 4.0 License
-http://creativecommons.org/licenses/by/4.0/
+Blended peaceful morning birdsong & soft ambient underscore:
+- "Meditation Impromptu 01" Kevin MacLeod (incompetech.com), CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)
+- "File:Birdsong_morning_01.ogg" (Wikimedia Commons)
+- "File:Dawnchorus-uk.ogg" (Wikimedia Commons, Public Domain)
 
 Combat / Action Battle Theme (Assets/Resources/Audio/BGM_Battle.mp3):
 "Clash Defiant" Kevin MacLeod (incompetech.com)
