@@ -103,7 +103,7 @@ namespace Source.UI
             fill.color = RoyalFrame.Gold;
             life = PanelLabel("Jatayu", 0.145f, 0.885f, 0.21f, 0.072f, 24f);
 
-            foreach (float mark in new[] { 0.3f, 0.7f, 0.25f, 0.6f })
+            foreach (float mark in new[] { 0.3f, 0.7f, 0.25f, 0.6f, 0.333f, 0.667f })
             {
                 var tick = new GameObject("Phase", typeof(Image)).GetComponent<Image>();
                 tick.transform.SetParent(boss.transform.parent, false);
@@ -274,7 +274,7 @@ namespace Source.UI
             finger = 0;
         }
 
-        public void Read(bool flying, bool canScan, bool duel = false)
+        public void Read(bool flying, bool canScan, bool duel = false, bool showBar = false)
         {
             safe.gameObject.SetActive(true);
             area = Screen.safeArea;
@@ -287,12 +287,17 @@ namespace Source.UI
             if (x1 - x0 < 0.25f || y1 - y0 < 0.25f) { x0 = 0f; y0 = 0f; x1 = 1f; y1 = 1f; }
             RoyalFrame.Fit(safe, x0, y0, x1, y1);
 
-            Show(boss, flying || (canScan && duel));
-            for (int i = 0; i < markers.Count; i++) markers[i].enabled = flying == (i >= 2);
+            bool barVisible = flying || (canScan && (duel || showBar));
+            Show(boss, barVisible);
+            for (int i = 0; i < markers.Count; i++)
+            {
+                bool on = flying ? (i == 2 || i == 3) : (duel ? (i == 0 || i == 1) : (showBar && (i == 4 || i == 5)));
+                markers[i].enabled = on;
+            }
             Show(life, flying);
             if (visionBtn != null) visionBtn.Rect.gameObject.SetActive(canScan);
 
-            // Prevent Objective hint box from ever overlapping the Dialogue panel or [E] Interact prompt on foot!
+            // Prevent Objective hint box from ever overlapping the Dialogue panel, [E] Interact prompt, or top boss/progress bar!
             if (_playerCtrl == null) _playerCtrl = Object.FindAnyObjectByType<Source.Player.PlayerController>();
             if (_interactPromptGo == null)
             {
@@ -310,8 +315,9 @@ namespace Source.UI
             hintBox.gameObject.SetActive(showHint);
             if (showHint)
             {
-                float hy = flying ? 0.145f : 0.905f;
-                RoyalFrame.Fit(hintBox, 0.5f - 0.18f, hy - 0.038f, 0.5f + 0.18f, hy + 0.038f);
+                float hy = flying ? 0.145f : 0.095f;
+                float hw = flying ? 0.38f : (barVisible ? 0.46f : 0.40f);
+                RoyalFrame.Fit(hintBox, 0.5f - hw * 0.5f, hy - 0.037f, 0.5f + hw * 0.5f, hy + 0.037f);
             }
 
             var k = Keyboard.current;

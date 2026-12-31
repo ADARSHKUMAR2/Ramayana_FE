@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using Source.Audio;
 using Source.Player;
 using Source.Combat;
 using Source.Enemies;
@@ -25,7 +27,10 @@ namespace Source.UI
         int track, round, slot;
         long firstArrow;
         float startedRound, visionUntil, nextVision, nextPrint, nextMist;
-        bool retry, roundWon;
+        float huntFeedbackUntil, revealAt;
+        string huntFeedbackText = "";
+        int trueHits;
+        bool retry, roundWon, revealStarted;
         Vector3 checkpoint;
         Quaternion checkpointRotation;
         Transform ornaments;
@@ -115,7 +120,14 @@ namespace Source.UI
             var resume = combat.SuspendForStory();
             resume();
             nextVision = visionUntil = 0;
-            if (act == Act.Hunt) BeginRound();
+            if (act == Act.Hunt)
+            {
+                trueHits = round;
+                huntFeedbackUntil = 0f;
+                revealAt = 0f;
+                revealStarted = false;
+                BeginRound();
+            }
             else if (act == Act.Duel) ResetDuel();
             else StartReturn();
             Fx.SpawnMandalaPulse(checkpoint, Amber);
@@ -128,7 +140,7 @@ namespace Source.UI
             if (act is Act.Waiting or Act.Finished) { hud.Hide(); return; }
             if (retry) RestartGround();
             bool scan = act is Act.Hunt or Act.Duel or Act.Trail;
-            hud.Read(false, scan, act == Act.Duel);
+            hud.Read(false, scan, act == Act.Duel, act == Act.Hunt);
             if (scan && hud.Scan && Time.time >= nextVision)
             {
                 visionUntil = Time.time + 5;
@@ -176,6 +188,8 @@ namespace Source.UI
             act = Act.Hunt;
             SavePoint();
             roundWon = false;
+            revealAt = 0f;
+            revealStarted = false;
             nextVision = visionUntil = 0;
             firstArrow = Projectile.ReleaseCount + 1;
             slot = Random.Range(0, Count);
@@ -223,13 +237,36 @@ namespace Source.UI
                 ClearShots();
                 foreach (var h in herd) if (h && h != deerHealth) h.gameObject.SetActive(false);
                 foreach (var line in prints) line.enabled = false;
-                if (round == 2) StartCoroutine(Reveal());
-                else { round++; BeginRound(); }
+                if (round == 2)
+                {
+                    hud.Bar($"GOLDEN DEER   •   HITS   {trueHits} / 3", 1f);
+                    hud.Hint(huntFeedbackText);
+                    if (!revealStarted && Time.time >= revealAt)
+                    {
+                        revealStarted = true;
+                        StartCoroutine(Reveal());
+                    }
+                    return;
+                }
+                round++;
+                BeginRound();
                 return;
             }
-            hud.Hint(round == 0 ? "I   /   Use Divine Vision. Aim at the deer leaving tracks." :
-                round == 1 ? "II   /   Follow the prints as paths cross. Aim and fire." :
-                "III   /   Look for disturbed leaves in the mist.");
+            hud.Bar($"GOLDEN DEER   •   HITS   {trueHits} / 3", trueHits / 3f);
+            if (Time.time < huntFeedbackUntil && !string.IsNullOrEmpty(huntFeedbackText))
+            {
+                hud.Hint(huntFeedbackText);
+            }
+            else
+            {
+                string visionKey = Touchscreen.current != null ? "Tap VISION" : "Press T (VISION)";
+                int left = Mathf.Max(0, 3 - trueHits);
+                hud.Hint(round == 0
+                    ? $"Hit the TRUE deer {left} times  •  {visionKey} to see golden tracks"
+                    : round == 1
+                        ? $"Paths cross! ({left} hits left)  •  {visionKey} for golden prints"
+                        : "FINAL HIT!  •  Spot green disturbed leaves around the real deer");
+            }
             float t = Mathf.Max(0, Time.time - startedRound - (round == 0 ? 3 : 1));
             for (int i = 0; i < Count; i++) if (herd[i].gameObject.activeSelf) MoveDeer(i, Path(i, t), deerSpeed);
             Footprints(deer.position);
@@ -253,12 +290,27 @@ namespace Source.UI
             if (target == deerHealth)
             {
                 roundWon = true;
+                trueHits = Mathf.Min(3, round + 1);
+                int remaining = Mathf.Max(0, 3 - trueHits);
+                huntFeedbackText = remaining > 0
+                    ? $"<color=#FFE066>✓  TRUE DEER HIT!   ({trueHits} / 3)  •  {remaining} more hit{(remaining == 1 ? "" : "s")}</color>"
+                    : "<color=#FFE066>✓  TRUE DEER HIT!   (3 / 3)  •  Illusion broken!</color>";
+                huntFeedbackUntil = Time.time + 2.6f;
+                if (remaining == 0) revealAt = Time.time + 0.95f;
+                hud.Bar($"GOLDEN DEER   •   HITS   {trueHits} / 3", trueHits / 3f);
+                if (remaining == 0) GameAudioManager.Instance?.PlayVictoryGong(0.75f);
+                else GameAudioManager.Instance?.PlayTempleBell(0.72f);
+                Fx.SpawnMandalaPulse(deer.position, Amber, 2.2f, 0.65f);
                 EffekseerEffectHelper.Play("InteractableBurst", deer.position, tint: Amber);
                 return;
             }
             int i = System.Array.IndexOf(herd, target);
             if (i < 1 || i >= Count || !target.gameObject.activeSelf) return;
             Dissolve(target);
+            string vHint = Touchscreen.current != null ? "tap VISION" : "press T";
+            huntFeedbackText = $"<color=#FF7E5F>✗  DECOY! Wrong deer  •  {vHint} & follow golden tracks</color>";
+            huntFeedbackUntil = Time.time + 2.5f;
+            GameAudioManager.Instance?.PlayHeroHit(0.45f);
             attackers.RemoveAll(h => !h || h.IsDefeated);
             if (attackers.Count < 2) Summon(target.transform.position, RaiderRole.Veil, QuestObjectiveId.PursueGoldenDeer);
         }

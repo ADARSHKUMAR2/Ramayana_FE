@@ -14,9 +14,9 @@ import com.google.android.gms.ads.RequestConfiguration;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 
-// Google sample inventory only. All ad objects are accessed on the Android UI thread.
+// Production AdMob chapter-completion interstitials. All ad objects are accessed on the Android UI thread.
 public final class ChapterAds {
-    private static final String TEST_UNIT = "ca-app-pub-3940256099942544/1033173712";
+    private static final String INTERSTITIAL_UNIT = "ca-app-pub-6112415378868236/9577520699";
     private static final String TAG = "AyodhyaAds";
     private static boolean initialized;
     private static volatile int generation;
@@ -37,7 +37,7 @@ public final class ChapterAds {
             try {
                 if (!initialized) {
                     MobileAds.setRequestConfiguration(new RequestConfiguration.Builder()
-                        .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G).build());
+                        .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_PG).build());
                     MobileAds.initialize(activity.getApplicationContext(), status ->
                         activity.runOnUiThread(() -> {
                             initialized = true;
@@ -47,7 +47,7 @@ public final class ChapterAds {
                     load(activity, ticket);
                 }
             } catch (RuntimeException error) {
-                Log.w(TAG, "Test ad initialization skipped", error);
+                Log.w(TAG, "Chapter ad initialization skipped", error);
             }
         });
     }
@@ -59,7 +59,7 @@ public final class ChapterAds {
         try {
             AdRequest request = new AdRequest.Builder()
                 .addNetworkExtrasBundle(AdMobAdapter.class, extras).build();
-            InterstitialAd.load(activity, TEST_UNIT, request, new InterstitialAdLoadCallback() {
+            InterstitialAd.load(activity, INTERSTITIAL_UNIT, request, new InterstitialAdLoadCallback() {
                 @Override public void onAdLoaded(InterstitialAd ad) {
                     if (!valid(activity, ticket)) return;
                     loadedAt = SystemClock.elapsedRealtime();
@@ -67,11 +67,11 @@ public final class ChapterAds {
                 }
 
                 @Override public void onAdFailedToLoad(LoadAdError error) {
-                    Log.i(TAG, "No test ad available: " + error.getCode());
+                    Log.i(TAG, "No chapter ad available: " + error.getCode());
                 }
             });
         } catch (RuntimeException error) {
-            Log.w(TAG, "Test ad load skipped", error);
+            Log.w(TAG, "Chapter ad load skipped", error);
         }
     }
 
@@ -96,12 +96,12 @@ public final class ChapterAds {
             try {
                 ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                     @Override public void onAdFailedToShowFullScreenContent(AdError error) {
-                        Log.i(TAG, "Test ad skipped: " + error.getCode());
+                        Log.i(TAG, "Chapter ad skipped: " + error.getCode());
                     }
                 });
                 ad.show(activity);
             } catch (RuntimeException error) {
-                Log.w(TAG, "Test ad display skipped", error);
+                Log.w(TAG, "Chapter ad display skipped", error);
             }
         });
     }

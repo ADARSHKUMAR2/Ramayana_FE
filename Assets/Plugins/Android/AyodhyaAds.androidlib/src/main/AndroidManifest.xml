@@ -1,13 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           xmlns:tools="http://schemas.android.com/tools">
-    <!-- Test-only build. Do not request advertising identifier access. -->
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" tools:node="remove" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
     <application>
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
-                   android:value="ca-app-pub-3940256099942544~3347511713"/>
+                   android:value="ca-app-pub-6112415378868236~2687990356"/>
         <meta-data android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"
                    android:value="true"/>
     </application>

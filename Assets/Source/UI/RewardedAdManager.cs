@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,18 +18,58 @@ namespace Source.UI
     }
 
     /// <summary>
-    /// Persistent rewarded ad coordinator used by PlayerDefeatScreenController to revive
-    /// players right where they fell. Uses a registered SDK provider when configured, or
-    /// a clearly-labeled 3-second preview overlay while testing before an ad SDK is linked.
+    /// Persistent rewarded ad coordinator used by defeat/revive screens to revive
+    /// players right where they fell. Automatically wires Google AdMob (Revive_Rewarded)
+    /// on Android builds, and keeps a 3-second preview overlay in the Unity Editor.
     /// </summary>
     public sealed class RewardedAdManager : MonoBehaviour
     {
         public static RewardedAdManager Instance { get; private set; }
 
         private static IRewardedAdProvider _customProvider;
+        private static readonly object QueueLock = new object();
+        private static readonly Queue<Action> MainThreadQueue = new Queue<Action>();
         private bool _isShowing;
 
-        public static bool IsAdAvailable => _customProvider == null || _customProvider.IsAdReady;
+        public static bool IsAdAvailable
+        {
+            get
+            {
+#if UNITY_ANDROID && !UNITY_EDITOR
+                EnsureAndroidProvider();
+                return _customProvider != null && _customProvider.IsAdReady;
+#else
+                return _customProvider == null || _customProvider.IsAdReady;
+#endif
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Bootstrap()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            EnsureInstance();
+#endif
+        }
+
+        private static void EnsureAndroidProvider()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (_customProvider == null)
+            {
+                _customProvider = new AndroidAdMobRewardedProvider();
+            }
+#endif
+        }
+
+        private static void EnqueueMainThread(Action action)
+        {
+            if (action == null) return;
+            lock (QueueLock)
+            {
+                MainThreadQueue.Enqueue(action);
+            }
+        }
 
         public static void SetProvider(IRewardedAdProvider provider)
         {
@@ -37,6 +78,7 @@ namespace Source.UI
 
         public static void EnsureInstance()
         {
+            EnsureAndroidProvider();
             if (Instance != null) return;
             var go = new GameObject("[RewardedAdManager]");
             DontDestroyOnLoad(go);
@@ -52,30 +94,129 @@ namespace Source.UI
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            EnsureAndroidProvider();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            (_customProvider as AndroidAdMobRewardedProvider)?.Prepare();
+#endif
+        }
+
+        private void Update()
+        {
+            while (true)
+            {
+                Action next = null;
+                lock (QueueLock)
+                {
+                    if (MainThreadQueue.Count > 0) next = MainThreadQueue.Dequeue();
+                }
+                if (next == null) break;
+                next.Invoke();
+            }
         }
 
         public void ShowRewardedReviveAd(Action onRewardEarned, Action onClosedWithoutReward = null)
         {
             if (_isShowing) return;
+            EnsureAndroidProvider();
 
             if (_customProvider != null)
             {
                 if (!_customProvider.IsAdReady)
                 {
+#if UNITY_ANDROID && !UNITY_EDITOR
+                    (_customProvider as AndroidAdMobRewardedProvider)?.Prepare();
+#endif
                     onClosedWithoutReward?.Invoke();
                     return;
                 }
                 _isShowing = true;
                 _customProvider.ShowRewarded(
-                    () => { _isShowing = false; onRewardEarned?.Invoke(); },
-                    () => { _isShowing = false; onClosedWithoutReward?.Invoke(); });
+                    () => EnqueueMainThread(() => { _isShowing = false; onRewardEarned?.Invoke(); }),
+                    () => EnqueueMainThread(() => { _isShowing = false; onClosedWithoutReward?.Invoke(); }));
                 return;
             }
 
-            // Built-in preview overlay so Watch-Ad-to-Revive works end-to-end before adding AdMob / Unity Ads.
+#if UNITY_ANDROID && !UNITY_EDITOR
+            onClosedWithoutReward?.Invoke();
+#else
+            // Editor preview overlay so Watch-Ad-to-Revive can be tested in Play Mode.
             StartCoroutine(SimulatedRewardedAdRoutine(3.0f, onRewardEarned));
+#endif
         }
 
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private sealed class RewardedCallbackProxy : AndroidJavaProxy
+        {
+            private readonly Action _onEarned;
+            private readonly Action _onClosed;
+
+            public RewardedCallbackProxy(Action onEarned, Action onClosed)
+                : base("com.adarsh.ayodhya.ads.RewardedAds$Callback")
+            {
+                _onEarned = onEarned;
+                _onClosed = onClosed;
+            }
+
+            public void onResult(bool earned)
+            {
+                if (earned) _onEarned?.Invoke();
+                else _onClosed?.Invoke();
+            }
+        }
+
+        private sealed class AndroidAdMobRewardedProvider : IRewardedAdProvider
+        {
+            public bool IsAdReady
+            {
+                get
+                {
+                    try
+                    {
+                        using var ads = new AndroidJavaClass("com.adarsh.ayodhya.ads.RewardedAds");
+                        return ads.CallStatic<bool>("isReady");
+                    }
+                    catch (AndroidJavaException error)
+                    {
+                        Debug.LogWarning("Rewarded ad availability check skipped: " + error.Message);
+                        return false;
+                    }
+                }
+            }
+
+            public void Prepare()
+            {
+                try
+                {
+                    using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                    using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                    using var ads = new AndroidJavaClass("com.adarsh.ayodhya.ads.RewardedAds");
+                    ads.CallStatic("prepare", activity);
+                }
+                catch (AndroidJavaException error)
+                {
+                    Debug.LogWarning("Rewarded ad prepare skipped: " + error.Message);
+                }
+            }
+
+            public void ShowRewarded(Action onRewardEarned, Action onClosedWithoutReward)
+            {
+                try
+                {
+                    using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                    using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                    using var ads = new AndroidJavaClass("com.adarsh.ayodhya.ads.RewardedAds");
+                    ads.CallStatic("show", activity, new RewardedCallbackProxy(onRewardEarned, onClosedWithoutReward));
+                }
+                catch (AndroidJavaException error)
+                {
+                    Debug.LogWarning("Rewarded ad display skipped: " + error.Message);
+                    onClosedWithoutReward?.Invoke();
+                }
+            }
+        }
+#endif
+
+#if !UNITY_ANDROID || UNITY_EDITOR
         private IEnumerator SimulatedRewardedAdRoutine(float duration, Action onRewardEarned)
         {
             _isShowing = true;
@@ -171,5 +312,6 @@ namespace Source.UI
             tmp.raycastTarget = false;
             return tmp;
         }
+#endif
     }
 }
