@@ -44,6 +44,40 @@ namespace Source.UI
             }
         }
 
+        public static bool IsAdLoading
+        {
+            get
+            {
+#if UNITY_ANDROID && !UNITY_EDITOR
+                EnsureAndroidProvider();
+                return _customProvider is AndroidAdMobRewardedProvider android && android.IsLoading;
+#else
+                return false;
+#endif
+            }
+        }
+
+        public static string LastError
+        {
+            get
+            {
+#if UNITY_ANDROID && !UNITY_EDITOR
+                EnsureAndroidProvider();
+                return (_customProvider as AndroidAdMobRewardedProvider)?.LastError ?? string.Empty;
+#else
+                return string.Empty;
+#endif
+            }
+        }
+
+        public void PrepareAd(bool forceRetry = false)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            EnsureAndroidProvider();
+            (_customProvider as AndroidAdMobRewardedProvider)?.Prepare(forceRetry);
+#endif
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
         {
@@ -183,14 +217,46 @@ namespace Source.UI
                 }
             }
 
-            public void Prepare()
+            public bool IsLoading
+            {
+                get
+                {
+                    try
+                    {
+                        using var ads = new AndroidJavaClass("com.adarsh.ayodhya.ads.RewardedAds");
+                        return ads.CallStatic<bool>("isLoading");
+                    }
+                    catch (AndroidJavaException)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            public string LastError
+            {
+                get
+                {
+                    try
+                    {
+                        using var ads = new AndroidJavaClass("com.adarsh.ayodhya.ads.RewardedAds");
+                        return ads.CallStatic<string>("getLastError") ?? string.Empty;
+                    }
+                    catch (AndroidJavaException)
+                    {
+                        return string.Empty;
+                    }
+                }
+            }
+
+            public void Prepare(bool forceRetry = false)
             {
                 try
                 {
                     using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
                     using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
                     using var ads = new AndroidJavaClass("com.adarsh.ayodhya.ads.RewardedAds");
-                    ads.CallStatic("prepare", activity);
+                    ads.CallStatic(forceRetry ? "forceRetry" : "prepare", activity);
                 }
                 catch (AndroidJavaException error)
                 {

@@ -311,20 +311,13 @@ namespace Source.Combat
             _lastShotTime = Time.time;
             bool isEmpoweredThirdShot = (_comboCount % 3) == 0;
 
-            Vector3 aimDirection = IsAiming ? GetAimDirection() : GetQuickFireDirection();
-            if (!IsAiming)
-            {
-                Vector3 flatDir = aimDirection;
-                flatDir.y = 0f;
-                if (flatDir.sqrMagnitude > 0.001f)
-                {
-                    transform.rotation = Quaternion.LookRotation(flatDir.normalized, Vector3.up);
-                }
-            }
+            // Compute target point FIRST, rotate Rama toward it, THEN compute the final arrow direction
+            // from the POST-rotation _arrowSpawnPoint so rotating Rama never shifts the shot off-target.
+            Vector3 aimDirection = ComputeShotDirectionAndFaceTarget(out Vector3 spawnPos);
 
             Quaternion spawnRotation = Quaternion.LookRotation(aimDirection);
             Projectile arrow = _projectilePool.Get(
-                _arrowSpawnPoint.position,
+                spawnPos,
                 spawnRotation,
                 transform,
                 speedOverride: isEmpoweredThirdShot ? 44f : -1f,
@@ -381,13 +374,7 @@ namespace Source.Combat
             IsDrawingSpecialArrow = true;
             _nextSpecialArrowTime = Time.time + _specialArrowCooldown;
 
-            Vector3 initialDir = IsAiming ? GetAimDirection() : GetQuickFireDirection();
-            Vector3 flatInitial = initialDir;
-            flatInitial.y = 0f;
-            if (flatInitial.sqrMagnitude > 0.001f)
-            {
-                transform.rotation = Quaternion.LookRotation(flatInitial.normalized, Vector3.up);
-            }
+            ComputeShotDirectionAndFaceTarget(out _);
 
             OnSpecialArrowCharging?.Invoke(_specialArrowDrawTime);
             yield return new WaitForSeconds(_specialArrowDrawTime);
@@ -395,20 +382,11 @@ namespace Source.Combat
             IsDrawingSpecialArrow = false;
             if (_playerHealth != null && _playerHealth.IsDefeated) yield break;
 
-            Vector3 aimDirection = IsAiming ? GetAimDirection() : GetQuickFireDirection();
-            if (!IsAiming)
-            {
-                Vector3 flatDir = aimDirection;
-                flatDir.y = 0f;
-                if (flatDir.sqrMagnitude > 0.001f)
-                {
-                    transform.rotation = Quaternion.LookRotation(flatDir.normalized, Vector3.up);
-                }
-            }
+            Vector3 aimDirection = ComputeShotDirectionAndFaceTarget(out Vector3 spawnPos);
 
             Quaternion spawnRotation = Quaternion.LookRotation(aimDirection);
             Projectile arrow = _projectilePool.Get(
-                _arrowSpawnPoint.position,
+                spawnPos,
                 spawnRotation,
                 transform,
                 speedOverride: _specialArrowSpeed,
@@ -528,14 +506,6 @@ namespace Source.Combat
 
         private Vector3 GetQuickFireDirection()
         {
-            Health nearest = FindNearestActiveEnemy(28f);
-            Vector3 spawnPos = _arrowSpawnPoint != null ? _arrowSpawnPoint.position : transform.position + Vector3.up * 1.42f;
-            if (nearest != null)
-            {
-                Vector3 targetCenter = nearest.transform.position + Vector3.up * 1.22f;
-                Vector3 toEnemy = targetCenter - spawnPos;
-                if (toEnemy.sqrMagnitude > 0.01f) return toEnemy.normalized;
-            }
             return GetAimDirection();
         }
 
@@ -585,6 +555,162 @@ namespace Source.Combat
             return _mainCameraComponent.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         }
 
+        private readonly RaycastHit[] _aimHitBuffer = new RaycastHit[64];
+        private const int IgnoredAimLayers = (1 << 2) | (1 << 5); // Ignore Raycast + UI
+
+        private bool IsValidAimTarget(Collider col, out Health healthTarget)
+        {
+            healthTarget = null;
+            if (col == null) return false;
+
+            Health h = col.GetComponentInParent<Health>();
+            if (h != null)
+            {
+                if (h == _playerHealth || h.CompareTag("Player") || !h.gameObject.activeInHierarchy || h.IsDefeated || h.IsInvulnerable)
+                    return false;
+                healthTarget = h;
+                return true;
+            }
+
+            var target = col.GetComponentInParent<ArcheryTrainingTarget>();
+            if (target != null && target.gameObject.activeInHierarchy && !target.HasBeenHit)
+                return true;
+
+            IDamageable dmg = col.GetComponentInParent<IDamageable>();
+            if (dmg is Component c && c.gameObject.activeInHierarchy && !c.CompareTag("Player") && !c.transform.IsChildOf(transform))
+                return true;
+
+            return false;
+        }
+
+        private bool ResolveCenterAim(out Health target, out Vector3 targetPoint)
+        {
+            return ResolveCenterAim(out target, out _, out targetPoint);
+        }
+
+        private bool ResolveCenterAim(out Health target, out bool hasAnyDamageable, out Vector3 targetPoint)
+        {
+            target = null;
+            hasAnyDamageable = false;
+            targetPoint = transform.position + transform.forward * 20f + Vector3.up * 1.42f;
+            if (_mainCameraComponent == null) return false;
+
+            Vector3 spawnPos = _arrowSpawnPoint != null ? _arrowSpawnPoint.position : transform.position + Vector3.up * 1.42f;
+            Ray ray = GetAimRay();
+            targetPoint = ray.GetPoint(_maxAimDistance);
+
+            int mask = _aimMask & ~IgnoredAimLayers;
+            // Plane distance from camera to Rama's bow along the view ray so we ignore obstacles behind Rama
+            // and avoid violent parallax bends when a grazing leaf/step sits < 2.5m ahead of the bow.
+            float camToPlayer = Mathf.Max(0f, Vector3.Dot(transform.position + Vector3.up * 1.42f - ray.origin, ray.direction));
+            float minPropDist = camToPlayer + 2.8f;
+
+            int hitCount = Physics.RaycastNonAlloc(ray, _aimHitBuffer, _maxAimDistance, mask, QueryTriggerInteraction.Collide);
+            float bestSolidDist = float.MaxValue;
+            float bestAimDist = float.MaxValue;
+            Collider bestCol = null;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                RaycastHit hit = _aimHitBuffer[i];
+                if (!Projectile.CanHit(hit.collider, transform)) continue;
+                if (Vector3.Dot(hit.point - spawnPos, ray.direction) <= 0.1f) continue;
+
+                bool isTarget = IsValidAimTarget(hit.collider, out _);
+                if (!hit.collider.isTrigger && hit.distance > camToPlayer && hit.distance < bestSolidDist)
+                {
+                    bestSolidDist = hit.distance;
+                }
+
+                // Always converge on damageable targets (even close up). Ignore non-damageable props/leaves
+                // right in front of the bow so camera-to-bow parallax never whips arrows sideways/upward.
+                if (!isTarget && hit.distance < minPropDist) continue;
+
+                if (hit.distance < bestAimDist)
+                {
+                    bestAimDist = hit.distance;
+                    bestCol = hit.collider;
+                    targetPoint = hit.point;
+                }
+            }
+
+            if (bestCol != null && IsValidAimTarget(bestCol, out Health directHealth))
+            {
+                target = directHealth;
+                hasAnyDamageable = true;
+                return true;
+            }
+
+            // Tight forward reticle magnetism ONLY when hip-firing (never snaps behind/beside the player
+            // and never overrides precision AIM mode where surgical hits matter, e.g. Golden Deer decoys).
+            if (!IsAiming)
+            {
+                float maxAssistDist = Mathf.Min(bestSolidDist, 45f);
+                int assistCount = Physics.SphereCastNonAlloc(ray, 0.22f, _aimHitBuffer, maxAssistDist, mask, QueryTriggerInteraction.Collide);
+                float bestAssist = float.MaxValue;
+                for (int i = 0; i < assistCount; i++)
+                {
+                    RaycastHit hit = _aimHitBuffer[i];
+                    if (hit.distance <= camToPlayer + 0.25f || !Projectile.CanHit(hit.collider, transform)) continue;
+                    if (!IsValidAimTarget(hit.collider, out Health h)) continue;
+                    if (hit.distance > bestSolidDist + 0.35f) continue;
+
+                    if (hit.distance < bestAssist)
+                    {
+                        bestAssist = hit.distance;
+                        target = h;
+                        hasAnyDamageable = true;
+                        targetPoint = hit.point;
+                    }
+                }
+                return hasAnyDamageable;
+            }
+
+            return false;
+        }
+
+        public bool SampleAimTarget(out Health target, out Vector3 aimPoint)
+        {
+            return ResolveCenterAim(out target, out _, out aimPoint);
+        }
+
+        public bool SampleAimLock(out Vector3 aimPoint)
+        {
+            ResolveCenterAim(out _, out bool anyTarget, out aimPoint);
+            return anyTarget;
+        }
+
+        private Vector3 ComputeShotDirectionAndFaceTarget(out Vector3 spawnPos)
+        {
+            spawnPos = _arrowSpawnPoint != null ? _arrowSpawnPoint.position : transform.position + Vector3.up * 1.42f;
+            if (_mainCameraComponent == null) return transform.forward;
+
+            Ray ray = GetAimRay();
+            ResolveCenterAim(out _, out _, out Vector3 targetPoint);
+
+            // Rotate Rama FIRST toward the reticle ray / target so _arrowSpawnPoint settles in its final spot.
+            Vector3 faceDir = targetPoint - transform.position;
+            faceDir.y = 0f;
+            if (faceDir.sqrMagnitude < 0.25f)
+            {
+                faceDir = ray.direction;
+                faceDir.y = 0f;
+            }
+            if (faceDir.sqrMagnitude > 0.001f)
+            {
+                transform.rotation = Quaternion.LookRotation(faceDir.normalized, Vector3.up);
+            }
+
+            // Re-read _arrowSpawnPoint AFTER rotation so the launch direction has zero spawn-shift miss.
+            spawnPos = _arrowSpawnPoint != null ? _arrowSpawnPoint.position : transform.position + Vector3.up * 1.42f;
+            Vector3 toTarget = targetPoint - spawnPos;
+            if (toTarget.sqrMagnitude > 0.04f && Vector3.Dot(toTarget.normalized, ray.direction) > 0.25f)
+            {
+                return toTarget.normalized;
+            }
+            return ray.direction.normalized;
+        }
+
         public Vector3 GetAimDirection()
         {
             if (_mainCameraComponent == null)
@@ -594,26 +720,12 @@ namespace Source.Combat
 
             Vector3 spawnPos = _arrowSpawnPoint != null ? _arrowSpawnPoint.position : transform.position + Vector3.up * 1.42f;
             Ray ray = GetAimRay();
-
-            RaycastHit[] hits = Physics.RaycastAll(ray, _maxAimDistance, _aimMask, QueryTriggerInteraction.Collide);
-            float bestDist = float.MaxValue;
-            Vector3 targetPoint = ray.GetPoint(_maxAimDistance);
-
-            for (int i = 0; i < hits.Length; i++)
-            {
-                RaycastHit hit = hits[i];
-                if (!Projectile.CanHit(hit.collider, transform)) continue;
-                if (Vector3.Dot(hit.point - spawnPos, ray.direction) <= 0f) continue;
-
-                if (hit.distance < bestDist)
-                {
-                    bestDist = hit.distance;
-                    targetPoint = hit.point;
-                }
-            }
+            ResolveCenterAim(out _, out _, out Vector3 targetPoint);
 
             Vector3 dir = targetPoint - spawnPos;
-            return dir.sqrMagnitude > 0.0001f ? dir.normalized : ray.direction;
+            return dir.sqrMagnitude > 0.04f && Vector3.Dot(dir.normalized, ray.direction) > 0.25f
+                ? dir.normalized
+                : ray.direction.normalized;
         }
     }
 }

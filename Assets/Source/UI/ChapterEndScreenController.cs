@@ -76,6 +76,12 @@ namespace Source.UI
             _adBreakPassed = true;
             bool show = !JourneyRewards.ShowingTeaser && chapter > 0 && chapter <= CampaignPurchase.FreeChapters &&
                         _adPrepared && _purchase && _purchase.CanShowChapterAds;
+            if (!show)
+            {
+                Debug.Log($"[AyodhyaAds] Chapter {chapter} ad skipped " +
+                          $"(teaser={JourneyRewards.ShowingTeaser}, freeRange={chapter > 0 && chapter <= CampaignPurchase.FreeChapters}, " +
+                          $"prepared={_adPrepared}, owned={(_purchase ? _purchase.Owned : false)}, canShow={(_purchase ? _purchase.CanShowChapterAds : false)})");
+            }
             if (_adPrepared && !show) AdCommand("discard");
             _adPrepared = false;
             return show;

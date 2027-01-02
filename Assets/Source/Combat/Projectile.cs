@@ -72,7 +72,9 @@ namespace Source.Combat
             _remainingLifetime = _lifetime;
             _hasImpacted = false;
 
-            if (_rigidbodyComponent == null || _rigidbodyComponent.isKinematic) return;
+            if (_rigidbodyComponent == null) return;
+            _rigidbodyComponent.interpolation = RigidbodyInterpolation.None;
+            if (_rigidbodyComponent.isKinematic) return;
 
             _rigidbodyComponent.linearVelocity = Vector3.zero;
             _rigidbodyComponent.angularVelocity = Vector3.zero;
@@ -140,7 +142,7 @@ namespace Source.Combat
             _ownerTransform = ownerTransform;
             _isEnemyBolt = isEnemyBolt;
             _precisionShot = !isEnemyBolt && ownerTransform &&
-                ownerTransform.TryGetComponent<PlayerCombat>(out var shooter) && shooter.IsAiming;
+                ownerTransform.TryGetComponent<PlayerCombat>(out _);
             _isEmpoweredAstra = isEmpoweredAstra;
             _isSpecialSuryaArrow = isSpecialSuryaArrow;
 
@@ -155,9 +157,13 @@ namespace Source.Combat
 
             if (_rigidbodyComponent != null)
             {
+                // Disable interpolation while teleporting out of the pool so reused arrows never streak
+                // visually from their previous impact point across the screen.
+                _rigidbodyComponent.interpolation = RigidbodyInterpolation.None;
                 _rigidbodyComponent.position = transform.position;
                 _rigidbodyComponent.rotation = transform.rotation;
                 Physics.SyncTransforms();
+                _rigidbodyComponent.interpolation = RigidbodyInterpolation.Interpolate;
             }
 
             ConfigureVisualTrail(isEnemyBolt, isEmpoweredAstra, isSpecialSuryaArrow);
@@ -192,7 +198,9 @@ namespace Source.Combat
                 _trailRenderer.emitting = false;
             }
 
-            if (_rigidbodyComponent == null || _rigidbodyComponent.isKinematic) return;
+            if (_rigidbodyComponent == null) return;
+            _rigidbodyComponent.interpolation = RigidbodyInterpolation.None;
+            if (_rigidbodyComponent.isKinematic) return;
 
             _rigidbodyComponent.linearVelocity = Vector3.zero;
             _rigidbodyComponent.angularVelocity = Vector3.zero;

@@ -36,6 +36,7 @@ namespace Source.UI
         [SerializeField] private PlayerCombat _playerCombatComponent;
 
         private AnimatedHealthBarEffect _healthBarAnimator;
+        private RoyalAimReticle _royalReticle;
         private bool _isDialogueOpen;
         private string _cachedPrompt = string.Empty;
         private string _cachedDescription = string.Empty;
@@ -362,6 +363,11 @@ namespace Source.UI
             if (_playerCombatComponent == null) _playerCombatComponent = Object.FindAnyObjectByType<PlayerCombat>();
             if (_playerCombatComponent && _aimReticle)
                 _playerCombatComponent.SetAimReticle(_aimReticle.transform as RectTransform);
+            if (_aimReticle != null && _playerCombatComponent != null)
+            {
+                _royalReticle = _aimReticle.GetComponent<RoyalAimReticle>() ?? _aimReticle.AddComponent<RoyalAimReticle>();
+                _royalReticle.Initialize(_playerCombatComponent, _playerHealthComponent);
+            }
         }
 
         private void InitializeHud()
@@ -369,7 +375,7 @@ namespace Source.UI
             if (_healthPanel != null) _healthPanel.SetActive(_playerHealthComponent != null);
             if (_questPanel != null) _questPanel.SetActive(_questManagerComponent != null);
             if (_interactionPromptPanel != null) _interactionPromptPanel.SetActive(false);
-            if (_aimReticle != null) _aimReticle.SetActive(_playerCombatComponent != null && _playerCombatComponent.IsAiming);
+            if (_aimReticle != null) _aimReticle.SetActive(_playerCombatComponent != null);
 
             if (_playerHealthComponent != null)
             {
@@ -471,16 +477,17 @@ namespace Source.UI
 
         private void OnAimStateChanged(bool isAiming)
         {
-            if (_aimReticle != null) _aimReticle.SetActive(isAiming && !_isDialogueOpen);
+            if (_aimReticle != null && _royalReticle == null) _aimReticle.SetActive(isAiming && !_isDialogueOpen);
         }
 
         private void OnDialogueStateChanged(bool isOpen)
         {
             _isDialogueOpen = isOpen;
+            if (_royalReticle != null) _royalReticle.SetDialogueOpen(isOpen);
             if (isOpen)
             {
                 if (_interactionPromptPanel != null) _interactionPromptPanel.SetActive(false);
-                if (_aimReticle != null) _aimReticle.SetActive(false);
+                if (_aimReticle != null && _royalReticle == null) _aimReticle.SetActive(false);
             }
             else
             {

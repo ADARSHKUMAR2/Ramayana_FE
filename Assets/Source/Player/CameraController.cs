@@ -17,6 +17,7 @@ namespace Source.Player
         [Header("Follow & Aim Offsets")]
         [SerializeField] private float _defaultDistance = 4.5f;
         [SerializeField] private float _aimDistance = 2.6f;
+        [SerializeField] private Vector3 _hipShoulderOffset = new Vector3(0.32f, 0.14f, 0f);
         [SerializeField] private Vector3 _aimShoulderOffset = new Vector3(0.65f, 0.15f, 0f);
         [SerializeField] private float _smoothSpeed = 12f;
 
@@ -185,7 +186,7 @@ namespace Source.Player
             Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
 
             float targetDistance = IsAiming ? _aimDistance : _defaultDistance;
-            Vector3 targetShoulder = IsAiming ? _aimShoulderOffset : Vector3.zero;
+            Vector3 targetShoulder = IsAiming ? _aimShoulderOffset : _hipShoulderOffset;
 
             _currentDistance = Mathf.Lerp(_currentDistance, targetDistance, _smoothSpeed * Time.deltaTime);
             _currentShoulderOffset = Vector3.Lerp(_currentShoulderOffset, targetShoulder, _smoothSpeed * Time.deltaTime);

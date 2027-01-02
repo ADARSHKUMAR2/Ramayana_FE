@@ -681,11 +681,21 @@ namespace Source.UI
             var ttl = MakeTxt("Title", card.transform, font, "HANUMAN FALLS", RoyalFrame.Gold, 36f); RoyalFrame.Fit(ttl.rectTransform, 0.08f, 0.66f, 0.92f, 0.88f);
             var msg = MakeTxt("Msg", card.transform, font, "Rise again to defend Sita and break free from Lanka.", RoyalFrame.Ivory, 22f); RoyalFrame.Fit(msg.rectTransform, 0.08f, 0.44f, 0.92f, 0.64f);
             var rev = MakeBtn("ReviveBtn", card.transform, font, "WATCH AD  •  REVIVE", new Vector2(0.08f, 0.14f), new Vector2(0.52f, 0.34f), new Color(0.56f, 0.24f, 0.08f, 0.98f));
+            var revLbl = rev.GetComponentInChildren<TMP_Text>();
             rev.onClick.AddListener(() => {
                 if (_showingAd) return;
-                _showingAd = true;
                 RewardedAdManager.EnsureInstance();
-                RewardedAdManager.Instance.ShowRewardedReviveAd(() => { _showingAd = false; ReviveHere(); }, () => { _showingAd = false; });
+                if (!RewardedAdManager.IsAdAvailable)
+                {
+                    RewardedAdManager.Instance.PrepareAd(forceRetry: true);
+                    msg.text = "Revive ad not ready yet — retrying now. Tap again in a moment.";
+                    if (revLbl) revLbl.text = "LOADING AD…  RETRY";
+                    return;
+                }
+                _showingAd = true;
+                RewardedAdManager.Instance.ShowRewardedReviveAd(
+                    () => { _showingAd = false; if (revLbl) revLbl.text = "WATCH AD  •  REVIVE"; ReviveHere(); },
+                    () => { _showingAd = false; msg.text = "Ad closed before completing. Tap again to retry."; if (revLbl) revLbl.text = "WATCH AD  •  REVIVE"; });
             });
             var retry = MakeBtn("RetryBtn", card.transform, font, "RETRY BATTLE", new Vector2(0.56f, 0.14f), new Vector2(0.92f, 0.34f), new Color(0.22f, 0.11f, 0.12f, 0.98f));
             retry.onClick.AddListener(() => { _defeated = false; _active = false; });

@@ -40,6 +40,10 @@ namespace Source.UI
         private int _moveId;
         private int _lookId;
         private int _aimId;
+        private int _fireId;
+        private Vector2 _firePressOrigin;
+        private bool _fireDragging;
+        private float _nextFireRepeatTime;
         private Vector2 _origin;
         private Rect _safe;
         private int _width;
@@ -328,7 +332,8 @@ namespace Source.UI
             _sprintToggle = false;
             _autoSprinting = false;
             MobileInputController.RaiseSprintStateChanged(false);
-            _aimId = _lookId = 0;
+            _aimId = _lookId = _fireId = 0;
+            _fireDragging = false;
         }
 
         private void OnDisable() => ResetInputs();
@@ -389,6 +394,7 @@ namespace Source.UI
             bool moving = false;
             bool looking = false;
             bool aimingHold = false;
+            bool fireHold = false;
 
             foreach (var touch in screen.touches)
             {
@@ -410,6 +416,10 @@ namespace Source.UI
                     else if (Hit(_fire, p))
                     {
                         PulseBtn(_fire);
+                        _fireId = id;
+                        _firePressOrigin = p;
+                        _fireDragging = false;
+                        _nextFireRepeatTime = Time.unscaledTime + 0.30f;
                         MobileInputController.RaiseFireRequested();
                     }
                     else if (Hit(_jump, p))
@@ -484,11 +494,29 @@ namespace Source.UI
                     aimingHold |= id == _aimId;
                     MobileInputController.RaiseLookInputChanged(touch.delta.ReadValue() * (165f / Mathf.Max(1f, _safe.height)));
                 }
+
+                if (id == _fireId)
+                {
+                    fireHold = true;
+                    // Shoot-and-track: dragging thumb while holding FIRE pans the camera smoothly
+                    // so the player can keep the center reticle right on moving targets with one thumb.
+                    if (!_fireDragging && (p - _firePressOrigin).sqrMagnitude >= 64f)
+                        _fireDragging = true;
+                    if (_fireDragging)
+                        MobileInputController.RaiseLookInputChanged(touch.delta.ReadValue() * (165f / Mathf.Max(1f, _safe.height)));
+                    if (Time.unscaledTime >= _nextFireRepeatTime)
+                    {
+                        _nextFireRepeatTime = Time.unscaledTime + 0.16f;
+                        PulseBtn(_fire);
+                        MobileInputController.RaiseFireRequested();
+                    }
+                }
             }
 
             if (!moving && _moveId != 0) ResetStick();
             if (!looking) _lookId = 0;
             if (!aimingHold && _aimId != 0) _aimId = 0;
+            if (!fireHold && _fireId != 0) { _fireId = 0; _fireDragging = false; }
         }
 
         private void UpdateButtonVisuals(float dt)

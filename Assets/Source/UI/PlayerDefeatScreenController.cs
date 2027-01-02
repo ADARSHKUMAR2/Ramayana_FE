@@ -35,6 +35,8 @@ namespace Source.UI
         private int _revivesUsed;
         private bool _hasTriggered;
         private bool _isShowingAd;
+        private float _nextAdPollTime;
+        private string _adStatusNote;
 
         private void Awake()
         {
@@ -101,16 +103,42 @@ namespace Source.UI
             RefreshReviveButton();
         }
 
+        private void Update()
+        {
+            if (_defeatPanel != null && _defeatPanel.activeInHierarchy && !_isShowingAd && Time.unscaledTime >= _nextAdPollTime)
+            {
+                _nextAdPollTime = Time.unscaledTime + 0.5f;
+                RefreshReviveButton();
+            }
+        }
+
         private void RefreshReviveButton()
         {
             if (_reviveButton == null) return;
             int remaining = Mathf.Max(0, _maxRevivesPerChapter - _revivesUsed);
-            bool canRevive = remaining > 0 && RewardedAdManager.IsAdAvailable;
+            bool ready = RewardedAdManager.IsAdAvailable;
+            bool loading = !ready && RewardedAdManager.IsAdLoading;
             _reviveButton.gameObject.SetActive(remaining > 0);
-            _reviveButton.interactable = canRevive && !_isShowingAd;
+            // Keep button clickable while revives remain so tapping never triggers locked shake feedback;
+            // instead, tapping when not ready actively triggers a fresh AdMob load retry.
+            _reviveButton.interactable = remaining > 0 && !_isShowingAd;
             if (_reviveButtonLabel != null)
             {
-                _reviveButtonLabel.text = $"WATCH AD  •  REVIVE  ({remaining} LEFT)";
+                if (ready) _reviveButtonLabel.text = $"WATCH AD  •  REVIVE  ({remaining} LEFT)";
+                else if (loading) _reviveButtonLabel.text = "LOADING AD…  (TAP TO RETRY)";
+                else _reviveButtonLabel.text = "NO AD READY  •  TAP TO RETRY";
+            }
+            if (_bodyText != null && remaining > 0)
+            {
+                if (ready)
+                {
+                    _adStatusNote = null;
+                    _bodyText.text = "Lord Rama has fallen before the trial was complete. Watch a short ad to revive right here with full health, or replay the chapter.";
+                }
+                else if (!string.IsNullOrEmpty(_adStatusNote))
+                {
+                    _bodyText.text = _adStatusNote;
+                }
             }
         }
 
@@ -219,20 +247,35 @@ namespace Source.UI
         private void OnWatchAdRevivePressed()
         {
             if (_isShowingAd || _revivesUsed >= _maxRevivesPerChapter) return;
+            RewardedAdManager.EnsureInstance();
+
+            if (!RewardedAdManager.IsAdAvailable)
+            {
+                RewardedAdManager.Instance.PrepareAd(forceRetry: true);
+                string err = RewardedAdManager.LastError;
+                _adStatusNote = string.IsNullOrEmpty(err)
+                    ? "Loading a revive ad… please wait a moment and tap again, or replay the chapter."
+                    : "No revive ad is available right now. Retrying — tap again shortly, or replay the chapter.";
+                RefreshReviveButton();
+                return;
+            }
+
             _isShowingAd = true;
+            _adStatusNote = null;
             RefreshReviveButton();
 
-            RewardedAdManager.EnsureInstance();
             RewardedAdManager.Instance.ShowRewardedReviveAd(
                 onRewardEarned: () =>
                 {
                     _isShowingAd = false;
+                    _adStatusNote = null;
                     _revivesUsed++;
                     RevivePlayerInPlace();
                 },
                 onClosedWithoutReward: () =>
                 {
                     _isShowingAd = false;
+                    _adStatusNote = "Ad closed before completing. Tap again to retry, or replay the chapter.";
                     RefreshReviveButton();
                 });
         }

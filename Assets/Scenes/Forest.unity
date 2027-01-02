@@ -7332,12 +7332,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Source.Player::Source.Player.CameraController
   _target: {fileID: 506100755}
-  _targetOffset: {x: 0, y: 1.5, z: 0}
+  _targetOffset: {x: 0, y: 1.55, z: 0}
   _sensitivity: 0.15
   _minPitch: -30
   _maxPitch: 65
-  _defaultDistance: 2
-  _aimDistance: 8
+  _defaultDistance: 5.2
+  _aimDistance: 2.8
   _aimShoulderOffset: {x: 0.65, y: 0.15, z: 0}
   _smoothSpeed: 12
   _collisionMask:

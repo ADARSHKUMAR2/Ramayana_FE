@@ -1034,14 +1034,22 @@ namespace Source.UI
 
             var revBtn = MakeDialogButton("ReviveBtn", card.transform, font, "WATCH AD  •  REVIVE",
                 new Vector2(0.08f, 0.14f), new Vector2(0.52f, 0.34f), new Color(0.56f, 0.24f, 0.08f, 0.98f));
+            var revLbl = revBtn.GetComponentInChildren<TMP_Text>();
             revBtn.onClick.AddListener(() =>
             {
                 if (_showingAd) return;
-                _showingAd = true;
                 RewardedAdManager.EnsureInstance();
+                if (!RewardedAdManager.IsAdAvailable)
+                {
+                    RewardedAdManager.Instance.PrepareAd(forceRetry: true);
+                    msg.text = "Revive ad not ready yet — retrying now. Tap again in a moment.";
+                    if (revLbl) revLbl.text = "LOADING AD…  RETRY";
+                    return;
+                }
+                _showingAd = true;
                 RewardedAdManager.Instance.ShowRewardedReviveAd(
-                    () => { _showingAd = false; ReviveHeroOnShore(); },
-                    () => { _showingAd = false; });
+                    () => { _showingAd = false; if (revLbl) revLbl.text = "WATCH AD  •  REVIVE"; ReviveHeroOnShore(); },
+                    () => { _showingAd = false; msg.text = "Ad closed before completing. Tap again to retry."; if (revLbl) revLbl.text = "WATCH AD  •  REVIVE"; });
             });
 
             var retryBtn = MakeDialogButton("RetryBtn", card.transform, font, "RETRY BATTLE",

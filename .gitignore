@@ -74,3 +74,6 @@ crashlytics-build.properties
 
 # macOS
 .DS_Store
+
+# Trailer renders, raw clips, and After Effects files (too large for GitHub)
+/Trailer/
